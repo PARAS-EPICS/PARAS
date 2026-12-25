@@ -1,0 +1,186 @@
+// SPDX-License-Identifier: LicenseRef-PARAS
+#include "PVDatabase.h"
+#include <utility>
+
+PVDatabase::PVDatabase()
+    : mutex_(pva::osal::createMutex())
+{
+}
+
+PVDatabase::~PVDatabase()
+{
+    delete mutex_;
+    mutex_ = 0;
+}
+
+
+bool PVDatabase::add(PVRecord record)
+{
+    pva::osal::LockGuard lock(*mutex_);
+
+    std::string name = record.name;
+
+    std::map<std::string, PVRecord>::iterator it =
+        records.find(name);
+
+    if(it != records.end())
+        return false;
+
+    records.emplace(
+        std::move(name),
+        std::move(record));
+
+    return true;
+}
+
+
+bool PVDatabase::exists(const std::string& name) const
+{
+    pva::osal::LockGuard lock(*mutex_);
+
+    return records.find(name) != records.end();
+}
+
+
+PVRecord* PVDatabase::find(const std::string& name)
+{
+    pva::osal::LockGuard lock(*mutex_);
+
+    std::map<std::string, PVRecord>::iterator it =
+        records.find(name);
+
+    if(it == records.end())
+        return 0;
+
+    return &it->second;
+}
+
+
+const PVRecord* PVDatabase::find(const std::string& name) const
+{
+    pva::osal::LockGuard lock(*mutex_);
+
+    std::map<std::string, PVRecord>::const_iterator it =
+        records.find(name);
+
+    if(it == records.end())
+        return 0;
+
+    return &it->second;
+}
+
+
+bool PVDatabase::withRecords(
+    const std::vector<std::string>& names,
+    const std::function<void(const std::vector<const PVRecord*>&)>& fn) const
+{
+    std::vector<const PVRecord*> inOrder(names.size(), 0);
+    std::map<std::string, const PVRecord*> sorted;   // unique, sorted by name
+    {
+        pva::osal::LockGuard lock(*mutex_);
+        for(std::size_t i = 0; i < names.size(); ++i)
+        {
+            std::map<std::string, PVRecord>::const_iterator it = records.find(names[i]);
+            if(it == records.end())
+                continue;
+            inOrder[i] = &it->second;
+            sorted[names[i]] = &it->second;
+        }
+    }
+    /* RAII: every lock taken is released in reverse order when the guard
+     * goes out of scope, also if `fn` throws. */
+    struct MultiLock
+    {
+        std::vector<pva::osal::IMutex*> held;
+        ~MultiLock()
+        {
+            for(std::size_t i = held.size(); i > 0; --i)
+                held[i - 1]->unlock();
+        }
+    } guard;
+    for(std::map<std::string, const PVRecord*>::const_iterator it = sorted.begin();
+        it != sorted.end(); ++it)
+    {
+        it->second->mutex_->lock();
+        guard.held.push_back(it->second->mutex_);
+    }
+    fn(inOrder);
+    return true;
+}
+
+bool PVDatabase::withRecord(
+    const std::string& name,
+    const std::function<void(PVRecord&)>& fn)
+{
+    PVRecord* record = 0;
+
+    {
+        pva::osal::LockGuard lock(*mutex_);
+
+        std::map<std::string, PVRecord>::iterator it =
+            records.find(name);
+
+        if(it == records.end())
+            return false;
+
+        /*
+         * std::map references remain valid when other records are
+         * inserted. Records are not removed from PVDatabase.
+         * Release the global database lock before touching the
+         * mutable record state.
+         */
+        record = &it->second;
+    }
+
+    pva::osal::LockGuard recordLock(*record->mutex_);
+    fn(*record);
+
+    return true;
+}
+
+
+bool PVDatabase::withRecord(
+    const std::string& name,
+    const std::function<void(const PVRecord&)>& fn) const
+{
+    const PVRecord* record = 0;
+
+    {
+        pva::osal::LockGuard lock(*mutex_);
+
+        std::map<std::string, PVRecord>::const_iterator it =
+            records.find(name);
+
+        if(it == records.end())
+            return false;
+
+        record = &it->second;
+    }
+
+    pva::osal::LockGuard recordLock(*record->mutex_);
+    fn(*record);
+
+    return true;
+}
+
+uint64_t PVDatabase::nextUpdateSequence()
+{
+    /* A mutex rather than std::atomic<uint64_t>: 32-bit FreeRTOS targets
+     * typically lack lock-free 64-bit atomics (and libatomic). */
+    static pva::osal::IMutex* sequenceMutex = pva::osal::createMutex();
+    static uint64_t sequence = 0;
+
+    pva::osal::LockGuard lock(*sequenceMutex);
+    return ++sequence;
+}
+
+std::vector<std::string> PVDatabase::names() const
+{
+    pva::osal::LockGuard lock(*mutex_);
+    std::vector<std::string> result;
+    result.reserve(records.size());
+    for(std::map<std::string, PVRecord>::const_iterator it = records.begin();
+        it != records.end(); ++it)
+        result.push_back(it->first);
+    return result;
+}

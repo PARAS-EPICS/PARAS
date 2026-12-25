@@ -1,0 +1,2377 @@
+# Site record file llrf_lehipa_float.db (LLRF board records), with llrf_lehipa-db.patch (DESC on
+# every record, rotator limits/units, CM_G_H_RBV, SP_Q_RBV group field), converted from asyn
+# to DTYP "Driver" for the llrfsim soft IOC by ../../asyn2paras.py. Record names unchanged.
+###################################################################
+#  These records are phase rotator of output                             #
+###################################################################
+#record(ao, "$(P)$(R)PH_ROT_OP")
+#{
+#   field(PINI, "1")
+#   field(DTYP, "Driver")
+#   field(OUT,  "@$(PORT) PH_ROT_OP_WRITE PP")
+#   field(PREC, "3")
+#}
+#record(ao, "$(P)$(R)PH_ROT_OP_WRITE")
+#{
+#     field(SDIS, "$(P)$(R)PH_ROT_OP_SYNC.PACT")
+#     field(DISV, "1")
+#     field(DTYP, "Driver")
+#     field(OUT, "@$(PORT) PH_ROT_OP")
+#}
+
+
+#record(ai, "$(P)$(R)PH_ROT_OP_RBV")
+#{
+#   field(PINI, "1")
+#   field(DTYP, "Driver")
+#   field(INP,  "@$(PORT) PH_ROT_OP")
+#   field(PREC, "3")
+#   field(SCAN, ".1 second")
+#   field(FLNK, "$(P)$(R)PH_ROT_OP_SYNC")
+#}
+
+
+#record(longout, "$(P)$(R)PH_ROT_OP_SYNC")
+#{
+#     field(DOL,  "$(P)$(R)PH_ROT_OP_RBV NPP")
+#     field(OMSL, "closed_loop")
+#     field(OUT,  "$(P)$(R)PH_ROT_OP PP")
+#}
+
+###################################################################
+#  These records are conditioning mode gain low                            #
+###################################################################
+record(ao, "$(P)$(R)CM_G_L")						# done
+{
+   field(DESC, "CM gain low")
+   field(PINI, "1")
+   field(DTYP, "Driver")
+   field(OUT,  "@$(PORT) CM_G_L")
+   field(PREC, "3")
+    info(Q:group, {
+        "$(ADDR):llrfBoard":{"cm_g_l": {+channel:"VAL",+putorder:0}}
+        })
+}
+
+record(ai, "$(P)$(R)CM_G_L_RBV")
+{
+   field(DESC, "CM gain low readback")
+   field(PINI, "1")
+   field(DTYP, "Driver")
+   field(INP,  "@$(PORT) CM_G_L")
+   field(PREC, "3")
+   field(SCAN, "1 second")
+    info(Q:group, {
+        "$(ADDR):llrfBoard":{"cm_g_l_rbv": {+channel:"VAL",+putorder:0}}
+        })
+}
+
+
+###################################################################
+#  These records are conditioning mode gain high                           #
+###################################################################
+record(ao, "$(P)$(R)CM_G_H")					#done
+{
+   field(DESC, "CM gain high")
+   field(PINI, "1")
+   field(DTYP, "Driver")
+   field(OUT,  "@$(PORT) CM_G_H")
+   field(PREC, "3")
+    info(Q:group, {
+        "$(ADDR):llrfBoard":{"cm_g_h": {+channel:"VAL",+putorder:0}}
+        })
+}
+
+record(ai, "$(P)$(R)CM_G_H_RBV")
+{
+   field(DESC, "CM gain high readback")
+   field(PINI, "1")
+   field(DTYP, "Driver")
+   field(INP,  "@$(PORT) CM_G_H")
+   field(PREC, "3")
+   field(SCAN, "1 second")
+    info(Q:group, {
+        "$(ADDR):llrfBoard":{"cm_g_h_rbv": {+channel:"VAL",+putorder:0}}
+        })
+}
+
+
+
+###################################################################
+#  These records are feedforward amplitude                           #
+###################################################################
+record(ao, "$(P)$(R)FF_AMP")			#done
+{
+   field(DESC, "Feedforward amplitude")
+   field(PINI, "1")
+   field(DTYP, "Driver")
+   field(OUT,  "@$(PORT) FF_AMP")
+   field(PREC, "3")
+    info(Q:group, {
+        "$(ADDR):llrfBoard":{"ff_amp": {+channel:"VAL",+putorder:0}}
+        })
+}
+
+record(ai, "$(P)$(R)FF_AMP_RBV")
+{
+   field(DESC, "Feedforward amplitude readback")
+   field(PINI, "1")
+   field(DTYP, "Driver")
+   field(INP,  "@$(PORT) FF_AMP")
+   field(PREC, "3")
+   field(SCAN, "1 second")
+    info(Q:group, {
+        "$(ADDR):llrfBoard":{"ff_amp_rbv": {+channel:"VAL",+putorder:0}}
+        })
+}
+
+
+
+###################################################################
+#  These records are feedforward phase                           #
+###################################################################
+record(ao, "$(P)$(R)FF_PH")			#done
+{
+   field(DESC, "Feedforward phase (deg)")
+   field(PINI, "1")
+   field(DTYP, "Driver")
+   field(OUT,  "@$(PORT) FF_PH")
+   field(PREC, "3")
+    info(Q:group, {
+        "$(ADDR):llrfBoard":{"ff_ph": {+channel:"VAL",+putorder:0}}
+        })
+}
+
+record(ai, "$(P)$(R)FF_PH_RBV")
+{
+   field(DESC, "Feedforward phase (deg) readback")
+   field(PINI, "1")
+   field(DTYP, "Driver")
+   field(INP,  "@$(PORT) FF_PH")
+   field(PREC, "3")
+   field(SCAN, "1 second")
+    info(Q:group, {
+        "$(ADDR):llrfBoard":{"ff_ph_rbv": {+channel:"VAL",+putorder:0}}
+        })
+}
+
+
+
+###################################################################
+#  These records are feedforward readback I                           #
+###################################################################
+record(ao, "$(P)$(R)FF_I")			#done
+{
+   field(DESC, "Feedforward I")
+   field(PINI, "1")
+   field(DTYP, "Driver")
+   field(OUT,  "@$(PORT) FF_I")
+   field(PREC, "3")
+    info(Q:group, {
+        "$(ADDR):llrfBoard":{"ff_i": {+channel:"VAL",+putorder:0}}
+        })
+}
+
+record(ai, "$(P)$(R)FF_I_RBV")
+{
+   field(DESC, "Feedforward I readback")
+   field(PINI, "1")
+   field(DTYP, "Driver")
+   field(INP,  "@$(PORT) FF_I")
+   field(PREC, "3")
+   field(SCAN, "1 second")
+    info(Q:group, {
+        "$(ADDR):llrfBoard":{"ff_i_rbv": {+channel:"VAL",+putorder:0}}
+        })
+}
+
+
+
+###################################################################
+#  These records are feedforward readback Q                           #
+###################################################################
+record(ao, "$(P)$(R)FF_Q")			#done
+{
+   field(DESC, "Feedforward Q")
+   field(PINI, "1")
+   field(DTYP, "Driver")
+   field(OUT,  "@$(PORT) FF_Q")
+   field(PREC, "3")
+    info(Q:group, {
+        "$(ADDR):llrfBoard":{"ff_q": {+channel:"VAL",+putorder:0}}
+        })
+}
+
+record(ai, "$(P)$(R)FF_Q_RBV")
+{
+   field(DESC, "Feedforward Q readback")
+   field(PINI, "1")
+   field(DTYP, "Driver")
+   field(INP,  "@$(PORT) FF_Q")
+   field(PREC, "3")
+   field(SCAN, "1 second")
+    info(Q:group, {
+        "$(ADDR):llrfBoard":{"ff_q_rbv": {+channel:"VAL",+putorder:0}}
+        })
+}
+
+
+
+
+###################################################################
+#  These records are controller P gain                           #
+###################################################################
+record(ao, "$(P)$(R)P_GAIN")			#done
+{
+   field(DESC, "Feedback proportional gain")
+   field(PINI, "1")
+   field(DTYP, "Driver")
+   field(OUT,  "@$(PORT) P_GAIN")
+   field(PREC, "3")
+    info(Q:group, {
+        "$(ADDR):llrfBoard":{"p_gain": {+channel:"VAL",+putorder:0}}
+        })
+}
+
+record(ai, "$(P)$(R)P_GAIN_RBV")
+{
+   field(DESC, "Feedback proportional gain readback")
+   field(PINI, "1")
+   field(DTYP, "Driver")
+   field(INP,  "@$(PORT) P_GAIN")
+   field(PREC, "3")
+   field(SCAN, "1 second")
+    info(Q:group, {
+        "$(ADDR):llrfBoard":{"p_gain_rbv": {+channel:"VAL",+putorder:0}}
+        })
+}
+
+
+
+###################################################################
+#  These records are controller I gain                           #
+###################################################################
+record(ao, "$(P)$(R)I_GAIN")			#done
+{
+   field(DESC, "Feedback integral gain")
+   field(PINI, "1")
+   field(DTYP, "Driver")
+   field(OUT,  "@$(PORT) I_GAIN")
+   field(PREC, "3")
+   info(Q:group, {
+        "$(ADDR):llrfBoard":{"i_gain": {+channel:"VAL",+putorder:0}}
+        })
+}
+
+record(ai, "$(P)$(R)I_GAIN_RBV")
+{
+   field(DESC, "Feedback integral gain readback")
+   field(PINI, "1")
+   field(DTYP, "Driver")
+   field(INP,  "@$(PORT) I_GAIN")
+   field(PREC, "3")
+   field(SCAN, "1 second")
+   info(Q:group, {
+        "$(ADDR):llrfBoard":{"i_gain_rbv": {+channel:"VAL",+putorder:0}}
+        })
+}
+
+
+
+
+###################################################################
+#  These records are ASDT controller I gain                           #
+###################################################################
+record(ao, "$(P)$(R)ASDT_I_GAIN")		#done
+{
+   field(DESC, "ASDT integral gain")
+   field(PINI, "1")
+   field(DTYP, "Driver")
+   field(OUT,  "@$(PORT) ASDT_I_GAIN")
+   field(PREC, "3")
+   info(Q:group, {
+        "$(ADDR):llrfBoard":{"asdt_i_gain": {+channel:"VAL",+putorder:0}}
+        })
+}
+
+record(ai, "$(P)$(R)ASDT_I_GAIN_RBV")		
+{
+   field(DESC, "ASDT integral gain readback")
+   field(PINI, "1")
+   field(DTYP, "Driver")
+   field(INP,  "@$(PORT) ASDT_I_GAIN")
+   field(PREC, "3")
+   field(SCAN, "1 second")
+   info(Q:group, {
+        "$(ADDR):llrfBoard":{"asdt_i_gain_rbv": {+channel:"VAL",+putorder:0}}
+        })
+}
+
+
+###################################################################
+#  These records are controller P gain                           #
+###################################################################
+record(ao, "$(P)$(R)ASDT_P_GAIN")		#done
+{
+   field(DESC, "ASDT proportional gain")
+   field(PINI, "1")
+   field(DTYP, "Driver")
+   field(OUT,  "@$(PORT) ASDT_P_GAIN")
+   field(PREC, "3")
+   info(Q:group, {
+        "$(ADDR):llrfBoard":{"asdt_p_gain": {+channel:"VAL",+putorder:0}}
+        })
+}
+
+record(ai, "$(P)$(R)ASDT_P_GAIN_RBV")
+{
+   field(DESC, "ASDT proportional gain readback")
+   field(PINI, "1")
+   field(DTYP, "Driver")
+   field(INP,  "@$(PORT) ASDT_P_GAIN")
+   field(PREC, "3")
+   field(SCAN, "1 second")
+   info(Q:group, {
+        "$(ADDR):llrfBoard":{"asdt_p_gain_rbv": {+channel:"VAL",+putorder:0}}
+        })
+}
+
+
+
+
+###################################################################
+#  These records are Setpoint Phase                           #
+###################################################################
+record(ao, "$(P)$(R)SP_PH")			#done
+{
+   field(DESC, "Setpoint phase (deg)")
+   field(PINI, "1")
+   field(DTYP, "Driver")
+   field(OUT,  "@$(PORT) SP_PH")
+   field(PREC, "3")
+   info(Q:group, {
+        "$(ADDR):llrfBoard":{"sp_ph": {+channel:"VAL",+putorder:0}}
+        })
+}
+
+record(ai, "$(P)$(R)SP_PH_RBV")
+{
+   field(DESC, "Setpoint phase (deg) readback")
+   field(PINI, "1")
+   field(DTYP, "Driver")
+   field(INP,  "@$(PORT) SP_PH")
+   field(PREC, "3")
+   field(SCAN, "1 second")
+   info(Q:group, {
+        "$(ADDR):llrfBoard":{"sp_ph_rbv": {+channel:"VAL",+putorder:0}}
+        })
+}
+
+
+###################################################################
+#  These records are Setpoint Amplitude                           #
+###################################################################
+record(ao, "$(P)$(R)SP_AMP")			#done
+{
+   field(DESC, "Setpoint amplitude")
+   field(PINI, "1")
+   field(DTYP, "Driver")
+   field(OUT,  "@$(PORT) SP_AMP")
+   field(PREC, "3")
+   info(Q:group, {
+        "$(ADDR):llrfBoard":{"sp_amp": {+channel:"VAL",+putorder:0}}
+        })
+}
+
+record(ai, "$(P)$(R)SP_AMP_RBV")
+{
+   field(DESC, "Setpoint amplitude readback")
+   field(PINI, "1")
+   field(DTYP, "Driver")
+   field(INP,  "@$(PORT) SP_AMP")
+   field(PREC, "3")
+   field(SCAN, "1 second")
+   info(Q:group, {
+        "$(ADDR):llrfBoard":{"sp_amp_rbv": {+channel:"VAL",+putorder:0}}
+        })
+}
+
+
+
+###################################################################
+#  These records are Setpoint I readback                           #
+###################################################################
+record(ao, "$(P)$(R)SP_I")			#done
+{	
+   field(DESC, "Setpoint I")
+   field(PINI, "1")
+   field(DTYP, "Driver")
+   field(OUT,  "@$(PORT) SP_I")
+   field(PREC, "3")
+   info(Q:group, {
+        "$(ADDR):llrfBoard":{"sp_i": {+channel:"VAL",+putorder:0}}
+        })
+}
+
+record(ai, "$(P)$(R)SP_I_RBV")
+{
+   field(DESC, "Setpoint I readback")
+   field(PINI, "1")
+   field(DTYP, "Driver")
+   field(INP,  "@$(PORT) SP_I")
+   field(PREC, "3")
+   field(SCAN, "1 second")
+   info(Q:group, {
+        "$(ADDR):llrfBoard":{"sp_i_rbv": {+channel:"VAL",+putorder:0}}
+        })
+}
+
+
+
+
+###################################################################
+#  These records are Setpoint Q readback                           #
+###################################################################
+record(ao, "$(P)$(R)SP_Q")		#done
+{
+   field(DESC, "Setpoint Q")
+   field(PINI, "1")
+   field(DTYP, "Driver")
+   field(OUT,  "@$(PORT) SP_Q")
+   field(PREC, "3")
+   info(Q:group, {
+        "$(ADDR):llrfBoard":{"sp_q": {+channel:"VAL",+putorder:0}}
+        })
+}
+
+record(ai, "$(P)$(R)SP_Q_RBV")
+{
+   field(DESC, "Setpoint Q readback")
+   field(PINI, "1")
+   field(DTYP, "Driver")
+   field(INP,  "@$(PORT) SP_Q")
+   field(PREC, "3")
+   field(SCAN, "1 second")
+   info(Q:group, {
+        "$(ADDR):llrfBoard":{"sp_q_rbv": {+channel:"VAL",+putorder:0}}
+        })
+}
+
+
+
+###################################################################
+#  These records are Error I readback                           #
+###################################################################
+record(ao, "$(P)$(R)ERR_I")		#done
+{
+   field(DESC, "Error I (setpoint - pickup)")
+   field(PINI, "1")
+   field(DTYP, "Driver")
+   field(OUT,  "@$(PORT) ERR_I")
+   field(PREC, "3")
+   info(Q:group, {
+        "$(ADDR):llrfBoard":{"err_i": {+channel:"VAL",+putorder:0}}
+        })
+}
+
+record(ai, "$(P)$(R)ERR_I_RBV")
+{
+   field(DESC, "Error I (setpoint - pickup) readback")
+   field(PINI, "1")
+   field(DTYP, "Driver")
+   field(INP,  "@$(PORT) ERR_I")
+   field(PREC, "3")
+   field(SCAN, "1 second")
+   info(Q:group, {
+        "$(ADDR):llrfBoard":{"err_i_rbv": {+channel:"VAL",+putorder:0}}
+        })
+}
+
+
+
+
+###################################################################
+#  These records are Error Q readback                           #
+###################################################################
+record(ao, "$(P)$(R)ERR_Q")		#done
+{	
+   field(DESC, "Error Q (setpoint - pickup)")
+   field(PINI, "1")
+   field(DTYP, "Driver")
+   field(OUT,  "@$(PORT) ERR_Q")
+   field(PREC, "3")
+   info(Q:group, {
+        "$(ADDR):llrfBoard":{"err_q": {+channel:"VAL",+putorder:0}}
+        })
+}
+
+record(ai, "$(P)$(R)ERR_Q_RBV")
+{
+   field(DESC, "Error Q (setpoint - pickup) readback")
+   field(PINI, "1")
+   field(DTYP, "Driver")
+   field(INP,  "@$(PORT) ERR_Q")
+   field(PREC, "3")
+   field(SCAN, "1 second")
+   info(Q:group, {
+        "$(ADDR):llrfBoard":{"err_q_rbv": {+channel:"VAL",+putorder:0}}
+        })
+}
+
+
+
+
+
+###################################################################
+#  These records are Sp table length                          #
+###################################################################
+record(ao, "$(P)$(R)SP_TB_LEN")
+{
+   field(DESC, "Setpoint table length")
+   field(PINI, "1")
+   field(DTYP, "Driver")
+   field(OUT,  "@$(PORT) SP_TB_LEN")
+   field(PREC, "3")
+   info(Q:group, {
+        "$(ADDR):llrfBoard":{"sp_tb_len": {+channel:"VAL",+putorder:0}}
+        })
+}
+
+record(ai, "$(P)$(R)SP_TB_LEN_RBV")
+{
+   field(DESC, "Setpoint table length readback")
+   field(PINI, "1")
+   field(DTYP, "Driver")
+   field(INP,  "@$(PORT) SP_TB_LEN")
+   field(PREC, "3")
+   field(SCAN, "1 second")
+   info(Q:group, {
+        "$(ADDR):llrfBoard":{"sp_tb_len_rbv": {+channel:"VAL",+putorder:0}}
+        })
+}
+
+
+
+
+###################################################################
+#  These records are phase rotator of pickup                           #
+###################################################################
+record(ao, "$(P)$(R)PH_ROT_IP") #done
+{
+   field(DESC, "Pickup phase rotator (deg)")
+   field(PINI, "1")
+   field(DTYP, "Driver")
+   field(OUT,  "@$(PORT) PH_ROT_IP")
+   field(PREC, "3")
+   field(EGU, "deg")
+   field(DRVL, "-180")
+   field(DRVH, "180")
+   field(LOPR, "-180")
+   field(HOPR, "180")
+   info(Q:group, {
+        "$(ADDR):llrfBoard":{"ph_rot_ip": {+channel:"VAL",+putorder:0}}
+        })
+}
+
+record(ai, "$(P)$(R)PH_ROT_IP_RBV")
+{
+   field(DESC, "Pickup phase rotator (deg) readback")
+   field(PINI, "1")
+   field(DTYP, "Driver")
+   field(INP,  "@$(PORT) PH_ROT_IP")
+   field(PREC, "3")
+   field(EGU, "deg")
+   field(LOPR, "-180")
+   field(HOPR, "180")
+   field(SCAN, "1 second")
+   info(Q:group, {
+        "$(ADDR):llrfBoard":{"ph_rot_ip_rbv": {+channel:"VAL",+putorder:0}}
+        })
+}
+
+
+###################################################################
+#  These records are readback phase rotator sin of pickup                           #
+###################################################################
+record(ao, "$(P)$(R)PH_ROT_IP_SIN")
+{
+   field(DESC, "Pickup phase rotator sine")
+   field(PINI, "1")
+   field(DTYP, "Driver")
+   field(OUT,  "@$(PORT) PH_ROT_IP_SIN")
+   field(PREC, "3")
+   info(Q:group, {
+        "$(ADDR):llrfBoard":{"ph_rot_ip_sin": {+channel:"VAL",+putorder:0}}
+        })
+}
+
+record(ai, "$(P)$(R)PH_ROT_IP_SIN_RBV")
+{
+   field(DESC, "Pickup phase rotator sine readback")
+   field(PINI, "1")
+   field(DTYP, "Driver")
+   field(INP,  "@$(PORT) PH_ROT_IP_SIN")
+   field(PREC, "3")
+   field(SCAN, "1 second")
+   info(Q:group, {
+        "$(ADDR):llrfBoard":{"ph_rot_ip_sin_rbv": {+channel:"VAL",+putorder:0}}
+        })
+}
+
+
+###################################################################
+#  These records are readback phase rotator cos of pickup                           #
+###################################################################
+record(ao, "$(P)$(R)PH_ROT_IP_COS")
+{
+   field(DESC, "Pickup phase rotator cosine")
+   field(PINI, "1")
+   field(DTYP, "Driver")
+   field(OUT,  "@$(PORT) PH_ROT_IP_COS")
+   field(PREC, "3")
+   info(Q:group, {
+        "$(ADDR):llrfBoard":{"ph_rot_ip_cos": {+channel:"VAL",+putorder:0}}
+        })
+}
+
+record(ai, "$(P)$(R)PH_ROT_IP_COS_RBV")
+{
+   field(DESC, "Pickup phase rotator cosine readback")
+   field(PINI, "1")
+   field(DTYP, "Driver")
+   field(INP,  "@$(PORT) PH_ROT_IP_COS")
+   field(PREC, "3")
+   field(SCAN, "1 second")
+   info(Q:group, {
+        "$(ADDR):llrfBoard":{"ph_rot_ip_cos_rbv": {+channel:"VAL",+putorder:0}}
+        })
+}
+
+
+
+###################################################################
+#  These records are readback phase rotator I of pickup           #
+###################################################################
+record(ao, "$(P)$(R)PH_ROT_IP_I")
+{
+   field(DESC, "Pickup I after rotator")
+   field(PINI, "1")
+   field(DTYP, "Driver")
+   field(OUT,  "@$(PORT) PH_ROT_IP_I")
+   field(PREC, "3")
+   info(Q:group, {
+        "$(ADDR):llrfBoard":{"ph_rot_ip_i": {+channel:"VAL",+putorder:0}}
+        })
+}
+
+record(ai, "$(P)$(R)PH_ROT_IP_I_RBV")
+{
+   field(DESC, "Pickup I after rotator readback")
+   field(PINI, "1")
+   field(DTYP, "Driver")
+   field(INP,  "@$(PORT) PH_ROT_IP_I")
+   field(PREC, "3")
+   field(SCAN, "1 second")
+   info(Q:group, {
+        "$(ADDR):llrfBoard":{"ph_rot_ip_i_rbv": {+channel:"VAL",+putorder:0}}
+        })
+}
+
+
+
+###################################################################
+#  These records are readback phase rotator Q of pickup           #
+###################################################################
+record(ao, "$(P)$(R)PH_ROT_IP_Q")
+{
+   field(DESC, "Pickup Q after rotator")
+   field(PINI, "1")
+   field(DTYP, "Driver")
+   field(OUT,  "@$(PORT) PH_ROT_IP_Q")
+   field(PREC, "3")
+   info(Q:group, {
+        "$(ADDR):llrfBoard":{"ph_rot_ip_q": {+channel:"VAL",+putorder:0}}
+        })
+}
+
+record(ai, "$(P)$(R)PH_ROT_IP_Q_RBV")
+{
+   field(DESC, "Pickup Q after rotator readback")
+   field(PINI, "1")
+   field(DTYP, "Driver")
+   field(INP,  "@$(PORT) PH_ROT_IP_Q")
+   field(PREC, "3")
+   field(SCAN, "1 second")
+   info(Q:group, {
+        "$(ADDR):llrfBoard":{"ph_rot_ip_q_rbv": {+channel:"VAL",+putorder:0}}
+        })
+}
+
+
+
+
+###################################################################
+#  These records are readback phase of pickup           #
+###################################################################
+record(ao, "$(P)$(R)PH_ROT_IP_PH")
+{
+   field(DESC, "Pickup phase after rotator")
+   field(PINI, "1")
+   field(DTYP, "Driver")
+   field(OUT,  "@$(PORT) PH_ROT_IP_PH")
+   field(PREC, "3")
+   info(Q:group, {
+        "$(ADDR):llrfBoard":{"ph_rot_ip_ph": {+channel:"VAL",+putorder:0}}
+        })
+}
+
+record(ai, "$(P)$(R)PH_ROT_IP_PH_RBV")
+{
+   field(DESC, "Pickup phase after rotator readback")
+   field(PINI, "1")
+   field(DTYP, "Driver")
+   field(INP,  "@$(PORT) PH_ROT_IP_PH")
+   field(PREC, "3")
+   field(SCAN, "1 second")
+   info(Q:group, {
+        "$(ADDR):llrfBoard":{"ph_rot_ip_ph_rbv": {+channel:"VAL",+putorder:0}}
+        })
+}
+
+
+
+
+###################################################################
+#  These records are control of ip LP filter           #
+###################################################################
+record(ao, "$(P)$(R)PK_LP_FL")
+{
+   field(DESC, "Pickup low-pass filter (kHz)")
+   field(PINI, "1")
+   field(DTYP, "Driver")
+   field(OUT,  "@$(PORT) PK_LP_FL")
+   field(PREC, "3")
+   info(Q:group, {
+        "$(ADDR):llrfBoard":{"pk_lp_fl": {+channel:"VAL",+putorder:0}}
+        })
+}
+
+record(ai, "$(P)$(R)PK_LP_FL_RBV")
+{
+   field(DESC, "Pickup low-pass filter (kHz) readback")
+   field(PINI, "1")
+   field(DTYP, "Driver")
+   field(INP,  "@$(PORT) PK_LP_FL")
+   field(PREC, "3")
+   field(SCAN, "1 second")
+   info(Q:group, {
+        "$(ADDR):llrfBoard":{"pk_lp_fl_rbv": {+channel:"VAL",+putorder:0}}
+        })
+}
+
+
+
+
+
+###################################################################
+#  These records are control of Forward Power LP Filter           #
+###################################################################
+record(ao, "$(P)$(R)FP_LP_FL")
+{
+   field(DESC, "Forward low-pass filter (kHz)")
+   field(PINI, "1")
+   field(DTYP, "Driver")
+   field(OUT,  "@$(PORT) FP_LP_FL")
+   field(PREC, "3")
+   info(Q:group, {
+        "$(ADDR):llrfBoard":{"fp_lp_fl": {+channel:"VAL",+putorder:0}}
+        })
+}
+
+record(ai, "$(P)$(R)FP_LP_FL_RBV")
+{
+   field(DESC, "Forward low-pass filter (kHz) readback")
+   field(PINI, "1")
+   field(DTYP, "Driver")
+   field(INP,  "@$(PORT) FP_LP_FL")
+   field(PREC, "3")
+   field(SCAN, "1 second")
+   info(Q:group, {
+        "$(ADDR):llrfBoard":{"fp_lp_fl_rbv": {+channel:"VAL",+putorder:0}}
+        })
+}
+
+
+
+
+###################################################################
+#  These records are control of Forward Power Phase Rotator           #
+###################################################################
+record(ao, "$(P)$(R)FP_PH_ROT")
+{
+   field(DESC, "Forward phase rotator (deg)")
+   field(PINI, "1")
+   field(DTYP, "Driver")
+   field(OUT,  "@$(PORT) FP_PH_ROT")
+   field(PREC, "3")
+   field(EGU, "deg")
+   field(DRVL, "-180")
+   field(DRVH, "180")
+   field(LOPR, "-180")
+   field(HOPR, "180")
+   info(Q:group, {
+        "$(ADDR):llrfBoard":{"fp_ph_rot": {+channel:"VAL",+putorder:0}}
+        })
+}
+
+record(ai, "$(P)$(R)FP_PH_ROT_RBV")
+{
+   field(DESC, "Forward phase rotator (deg) readback")
+   field(PINI, "1")
+   field(DTYP, "Driver")
+   field(INP,  "@$(PORT) FP_PH_ROT")
+   field(PREC, "3")
+   field(EGU, "deg")
+   field(LOPR, "-180")
+   field(HOPR, "180")
+   field(SCAN, "1 second")
+   info(Q:group, {
+        "$(ADDR):llrfBoard":{"fp_ph_rot_rbv": {+channel:"VAL",+putorder:0}}
+        })
+}
+
+
+
+
+###################################################################
+#  These records are control of readback Forward Power LP I           #
+###################################################################
+record(ao, "$(P)$(R)FP_LP_FL_I")
+{
+   field(DESC, "Forward I after low-pass")
+   field(PINI, "1")
+   field(DTYP, "Driver")
+   field(OUT,  "@$(PORT) FP_LP_FL_I")
+   field(PREC, "3")
+   info(Q:group, {
+        "$(ADDR):llrfBoard":{"fp_lp_fl_i": {+channel:"VAL",+putorder:0}}
+        })
+}
+
+record(ai, "$(P)$(R)FP_LP_FL_I_RBV")
+{
+   field(DESC, "Forward I after low-pass readback")
+   field(PINI, "1")
+   field(DTYP, "Driver")
+   field(INP,  "@$(PORT) FP_LP_FL_I")
+   field(PREC, "3")
+   field(SCAN, "1 second")
+   field(PREC, "3")
+   info(Q:group, {
+        "$(ADDR):llrfBoard":{"fp_lp_fl_i_rbv": {+channel:"VAL",+putorder:0}}
+        })
+}
+
+
+
+###################################################################
+#  These records are control of readback Forward Power LP Q           #
+###################################################################
+record(ao, "$(P)$(R)FP_LP_FL_Q")
+{
+   field(DESC, "Forward Q after low-pass")
+   field(PINI, "1")
+   field(DTYP, "Driver")
+   field(OUT,  "@$(PORT) FP_LP_FL_Q")
+   field(PREC, "3")
+   field(PREC, "3")
+   info(Q:group, {
+        "$(ADDR):llrfBoard":{"fp_lp_fl_q": {+channel:"VAL",+putorder:0}}
+        })
+}
+
+record(ai, "$(P)$(R)FP_LP_FL_Q_RBV")
+{
+   field(DESC, "Forward Q after low-pass readback")
+   field(PINI, "1")
+   field(DTYP, "Driver")
+   field(INP,  "@$(PORT) FP_LP_FL_Q")
+   field(PREC, "3")
+   field(SCAN, "1 second")
+   field(PREC, "3")
+   info(Q:group, {
+        "$(ADDR):llrfBoard":{"fp_lp_fl_q_rbv": {+channel:"VAL",+putorder:0}}
+        })
+}
+
+
+
+
+###################################################################
+#  These records are readback phase of forward           #
+###################################################################
+record(ao, "$(P)$(R)PH_ROT_FP_PH")
+{
+   field(DESC, "Forward phase after rotator")
+   field(PINI, "1")
+   field(DTYP, "Driver")
+   field(OUT,  "@$(PORT) PH_ROT_FP_PH")
+   field(PREC, "3")
+   field(PREC, "3")
+   info(Q:group, {
+        "$(ADDR):llrfBoard":{"fp_rot_fp_ph": {+channel:"VAL",+putorder:0}}
+        })
+}
+
+record(ai, "$(P)$(R)PH_ROT_FP_PH_RBV")
+{
+   field(DESC, "Forward phase after rotator readback")
+   field(PINI, "1")
+   field(DTYP, "Driver")
+   field(INP,  "@$(PORT) PH_ROT_FP_PH")
+   field(PREC, "3")
+   field(SCAN, "1 second")
+   info(Q:group, {
+        "$(ADDR):llrfBoard":{"fp_rot_fp_ph_rbv": {+channel:"VAL",+putorder:0}}
+        })
+}
+
+
+
+
+
+
+###################################################################
+#  These records are control of Forward Power Phase Rotator           #
+###################################################################
+record(ao, "$(P)$(R)RP_PH_ROT")
+{
+   field(DESC, "Reflected phase rotator (deg)")
+   field(PINI, "1")
+   field(DTYP, "Driver")
+   field(OUT,  "@$(PORT) RP_PH_ROT")
+   field(PREC, "3")
+   field(EGU, "deg")
+   field(DRVL, "-180")
+   field(DRVH, "180")
+   field(LOPR, "-180")
+   field(HOPR, "180")
+   info(Q:group, {
+        "$(ADDR):llrfBoard":{"rp_ph_rot": {+channel:"VAL",+putorder:0}}
+        })
+}
+
+record(ai, "$(P)$(R)RP_PH_ROT_RBV")
+{
+   field(DESC, "Reflected phase rotator (deg) readback")
+   field(PINI, "1")
+   field(DTYP, "Driver")
+   field(INP,  "@$(PORT) RP_PH_ROT")
+   field(PREC, "3")
+   field(EGU, "deg")
+   field(LOPR, "-180")
+   field(HOPR, "180")
+   field(SCAN, "1 second")
+   info(Q:group, {
+        "$(ADDR):llrfBoard":{"rp_ph_rot_rbv": {+channel:"VAL",+putorder:0}}
+        })
+}
+
+
+
+###################################################################
+#  These records are control of readback Forward Power LP I           #
+###################################################################
+record(ao, "$(P)$(R)RP_LP_FL")
+{
+   field(DESC, "Reflected low-pass filter (kHz)")
+   field(PINI, "1")
+   field(DTYP, "Driver")
+   field(OUT,  "@$(PORT) RP_LP_FL")
+   field(PREC, "3")
+   info(Q:group, {
+        "$(ADDR):llrfBoard":{"rp_lp_fl": {+channel:"VAL",+putorder:0}}
+        })
+}
+
+record(ai, "$(P)$(R)RP_LP_FL_RBV")
+{
+   field(DESC, "Reflected low-pass filter (kHz) readback")
+   field(PINI, "1")
+   field(DTYP, "Driver")
+   field(INP,  "@$(PORT) RP_LP_FL")
+   field(PREC, "3")
+   field(SCAN, "1 second")
+   info(Q:group, {
+        "$(ADDR):llrfBoard":{"rp_lp_fl_rbv": {+channel:"VAL",+putorder:0}}
+        })
+}
+
+
+
+###################################################################
+#  These records are control of readback Forward Power LP I           #
+###################################################################
+record(ao, "$(P)$(R)RP_LP_FL_I")
+{
+   field(DESC, "Reflected I after low-pass")
+   field(PINI, "1")
+   field(DTYP, "Driver")
+   field(OUT,  "@$(PORT) RP_LP_FL_I")
+   field(PREC, "3")
+   info(Q:group, {
+        "$(ADDR):llrfBoard":{"rp_lp_fl_i": {+channel:"VAL",+putorder:0}}
+        })
+}
+
+record(ai, "$(P)$(R)RP_LP_FL_I_RBV")
+{
+   field(DESC, "Reflected I after low-pass readback")
+   field(PINI, "1")
+   field(DTYP, "Driver")
+   field(INP,  "@$(PORT) RP_LP_FL_I")
+   field(PREC, "3")
+   field(SCAN, "1 second")
+   info(Q:group, {
+        "$(ADDR):llrfBoard":{"rp_lp_fl_i_rbv": {+channel:"VAL",+putorder:0}}
+        })
+}
+
+
+
+###################################################################
+#  These records are control of readback Forward Power LP Q           #
+###################################################################
+record(ao, "$(P)$(R)RP_LP_FL_Q")
+{
+   field(DESC, "Reflected Q after low-pass")
+   field(PINI, "1")
+   field(DTYP, "Driver")
+   field(OUT,  "@$(PORT) RP_LP_FL_Q")
+   field(PREC, "3")
+   info(Q:group, {
+        "$(ADDR):llrfBoard":{"rp_lp_fl_q": {+channel:"VAL",+putorder:0}}
+        })
+}
+
+record(ai, "$(P)$(R)RP_LP_FL_Q_RBV")
+{
+   field(DESC, "Reflected Q after low-pass readback")
+   field(PINI, "1")
+   field(DTYP, "Driver")
+   field(INP,  "@$(PORT) RP_LP_FL_Q")
+   field(PREC, "3")
+   field(SCAN, "1 second")
+   info(Q:group, {
+        "$(ADDR):llrfBoard":{"rp_lp_fl_q_rbv": {+channel:"VAL",+putorder:0}}
+        })
+}
+
+
+
+
+
+
+###################################################################
+#  These records are control of Reference Power LP Filter           #
+###################################################################
+record(ao, "$(P)$(R)PHD_LP_FL")
+{
+   field(DESC, "Phase detector low-pass (kHz)")
+   field(PINI, "1")
+   field(DTYP, "Driver")
+   field(OUT,  "@$(PORT) PHD_LP_FL")
+   field(PREC, "3")
+   info(Q:group, {
+        "$(ADDR):llrfBoard":{"phd_lp_fl": {+channel:"VAL",+putorder:0}}
+        })
+}
+
+record(ai, "$(P)$(R)PHD_LP_FL_RBV")
+{
+   field(DESC, "Phase detector low-pass (kHz) readback")
+   field(PINI, "1")
+   field(DTYP, "Driver")
+   field(INP,  "@$(PORT) PHD_LP_FL")
+   field(PREC, "3")
+   field(SCAN, "1 second")
+   info(Q:group, {
+        "$(ADDR):llrfBoard":{"phd_lp_fl_rbv": {+channel:"VAL",+putorder:0}}
+        })
+}
+
+
+
+
+
+
+
+
+###################################################################
+#  These records are control of Reference Power LP Filter           #
+###################################################################
+record(ao, "$(P)$(R)REF_LP_FL")
+{
+   field(DESC, "Reference low-pass filter (kHz)")
+   field(PINI, "1")
+   field(DTYP, "Driver")
+   field(OUT,  "@$(PORT) REF_LP_FL")
+   field(PREC, "3")
+   info(Q:group, {
+        "$(ADDR):llrfBoard":{"ref_lp_fl": {+channel:"VAL",+putorder:0}}
+        })
+}
+
+record(ai, "$(P)$(R)REF_LP_FL_RBV")
+{
+   field(DESC, "Reference low-pass filter (kHz) readback")
+   field(PINI, "1")
+   field(DTYP, "Driver")
+   field(INP,  "@$(PORT) REF_LP_FL")
+   field(PREC, "3")
+   field(SCAN, "1 second")
+   info(Q:group, {
+        "$(ADDR):llrfBoard":{"ref_lp_fl_rbv": {+channel:"VAL",+putorder:0}}
+        })
+}
+
+
+
+
+###################################################################
+#  These records are control of Reference Phase         #
+###################################################################
+record(ao, "$(P)$(R)REF_PHA")
+{
+   field(DESC, "Reference phase (deg)")
+   field(PINI, "1")
+   field(DTYP, "Driver")
+   field(OUT,  "@$(PORT) REF_PHA")
+   field(PREC, "3")
+   info(Q:group, {
+        "$(ADDR):llrfBoard":{"ref_pha": {+channel:"VAL",+putorder:0}}
+        })
+}
+
+record(ai, "$(P)$(R)REF_PHA_RBV")
+{
+   field(DESC, "Reference phase (deg) readback")
+   field(PINI, "0")
+   field(DTYP, "Driver")
+   field(INP,  "@$(PORT) REF_PHA")
+   field(PREC, "3")
+   field(SCAN, "1 second")
+   info(Q:group, {
+        "$(ADDR):llrfBoard":{"ref_pha_rbv": {+channel:"VAL",+putorder:0}}
+        })
+}
+
+
+
+
+###################################################################
+#  These records are control of Pulse On time           #
+###################################################################
+record(ao, "$(P)$(R)PL_ON")
+{
+   field(DESC, "Pulse on time (us)")
+   field(PINI, "1")
+   field(DTYP, "Driver")
+   field(OUT,  "@$(PORT) PL_ON")
+   field(PREC, "3")
+   info(Q:group, {
+        "$(ADDR):llrfBoard":{"pl_on": {+channel:"VAL",+putorder:0}}
+        })
+}
+
+
+record(ai, "$(P)$(R)PL_ON_RBV")
+{
+   field(DESC, "Pulse on time (us) readback")
+   field(PINI, "1")
+   field(DTYP, "Driver")
+   field(INP,  "@$(PORT) PL_ON")
+   field(PREC, "3")
+   field(SCAN, "1 second")
+   info(Q:group, {
+        "$(ADDR):llrfBoard":{"pl_on_rbv": {+channel:"VAL",+putorder:0}}
+        })
+}
+
+
+
+
+
+###################################################################
+#  These records are control of Pulse Off time           #
+###################################################################
+record(ao, "$(P)$(R)PL_OFF")
+{
+   field(DESC, "Pulse off time (us)")
+   field(PINI, "1")
+   field(DTYP, "Driver")
+   field(OUT,  "@$(PORT) PL_OFF")
+   field(PREC, "3")
+   info(Q:group, {
+        "$(ADDR):llrfBoard":{"pl_off": {+channel:"VAL",+putorder:0}}
+        })
+}
+
+record(ai, "$(P)$(R)PL_OFF_RBV")
+{
+   field(DESC, "Pulse off time (us) readback")
+   field(PINI, "1")
+   field(DTYP, "Driver")
+   field(INP,  "@$(PORT) PL_OFF")
+   field(PREC, "3")
+   field(SCAN, "1 second")
+   info(Q:group, {
+        "$(ADDR):llrfBoard":{"pl_off_rbv": {+channel:"VAL",+putorder:0}}
+        })
+}
+
+
+
+
+###################################################################
+#  These records are control of cavity mode           #
+###################################################################
+record(mbbo, "$(P)$(R)CVTY_MODE")
+{
+   field(DESC, "Cavity mode")
+   field(PINI, "1")
+   field(DTYP, "Driver")
+   field(OUT,  "@$(PORT) CVTY_MODE")
+   field(ZRST,"NORMAL MODE")
+   field(FRST,"TRACKING MODE")
+   field(FVST,"CONDITIONING NODE")
+   field(SXST,"AMP STABLE")
+   
+    
+   field(ZRVL,"0x0")
+   field(FRVL,"0x4")
+   field(FVVL,"0x5")
+   field(SXVL,"0x6")
+   info(Q:group, {
+        "$(ADDR):llrfBoard":{"cvty_mode": {+channel:"VAL",+putorder:0}}
+        })
+}
+
+###################################################################
+#  These records are control of lsdac           #
+###################################################################
+record(mbbo, "$(P)$(R)LSDAC_1")
+{
+   field(DESC, "Low-speed DAC 1 source")
+   field(PINI, "0")
+   field(DTYP, "Driver")
+   field(OUT,  "@$(PORT) LSDAC_1")
+   field(NOBT, "4")
+   field(SHFT, "0")
+
+   field(ZRST,"DDS_I")
+   field(ONST,"ERROR_I_DATA")
+   field(TWST,"PICKUP_AMP")
+   field(THST,"FP1_AMP")
+   field(FRST,"PICKUP_LPF_I_OUT")
+   field(FVST,"PICKUP_PHA")
+   field(SXST,"PHA_DIFF_PK_FP1_SD")
+   field(SVST,"RP1_AMP_DECMN")
+   field(EIST,"FP1_PHASE")
+   field(NIST,"____")
+   field(TEST,"___")
+   field(ELST,"__")
+   field(TVST,"_")
+   field(TTST,"0x000")
+   field(FTST,"0x3FF")
+   field(FFST,"0x200")
+  
+    
+   field(ZRVL,"0x0")
+   field(ONVL,"0x1")
+   field(TWVL,"0x2")
+   field(THVL,"0x3")
+   field(FRVL,"0x4")
+   field(FVVL,"0x5")
+   field(SXVL,"0x6")
+   field(SVVL,"0x7")
+   field(EIVL,"0x8") 
+   field(NIVL,"0x9")
+   field(TEVL,"0x10")
+   field(ELVL,"0x11")
+   field(TVVL,"0x12")
+   field(TTVL,"0x13")
+   field(FTVL,"0x14")
+   field(FFVL,"0x15") 
+   #info(Q:group, {
+   #     "$(ADDR):llrfBoard":{"lsdac_1": {+channel:"VAL",+putorder:0}}
+   #     }) 
+}
+
+
+###################################################################
+#  These records are control of lsdac           #
+###################################################################
+record(mbbo, "$(P)$(R)LSDAC_2")
+{
+   field(DESC, "Low-speed DAC 2 source")
+   field(PINI, "1")
+   field(DTYP, "Driver")
+   field(OUT,  "@$(PORT) LSDAC_2")
+   field(ZRST,"DDS_Q")
+   field(ONST,"ERROR_Q_DATA")
+   field(TWST,"PICKUP_PHASE")
+   field(THST,"FP1_PHASE")
+   field(FRST,"PICKUP_LPF_Q_OUT")
+   field(FVST,"LPF_PHD_OUT")
+   field(SXST,"PHA_DIFF")
+   field(SVST,"FP_AMP")
+   field(EIST,"RP1_PHASE")
+   field(NIST,"RP1_AMP")
+   field(TEST,"___")
+   field(ELST,"__")
+   field(TVST,"_")
+   field(TTST,"0x000")
+   field(FTST,"0x3FF")
+   field(FFST,"0x200")
+  
+    
+   field(ZRVL,"0x0")
+   field(ONVL,"0x1")
+   field(TWVL,"0x2")
+   field(THVL,"0x3")
+   field(FRVL,"0x4")
+   field(FVVL,"0x5")
+   field(SXVL,"0x6")
+   field(SVVL,"0x7")
+   field(EIVL,"0x8") 
+   field(NIVL,"0x9")
+   field(TEVL,"0x10")
+   field(ELVL,"0x11")
+   field(TVVL,"0x12")
+   field(TTVL,"0x13")
+   field(FTVL,"0x14")
+   field(FFVL,"0x15")  
+   info(Q:group, {
+        "$(ADDR):llrfBoard":{"lsdac_2": {+channel:"VAL",+putorder:0}}
+        }) 
+}
+
+
+
+
+
+###################################################################
+#  These records are control of timing type           #
+###################################################################
+record(mbbo, "$(P)$(R)TRIG_TYPE")
+{
+   field(DESC, "Trigger type")
+   field(PINI, "1")
+   field(DTYP, "Driver")
+   field(OUT,  "@$(PORT) TRIG_TYPE")
+   field(ZRST,"INTERNAL MANUAL")
+   field(ONST,"INT RF LOOP SW CLOSE")
+   field(TWST,"INT RF LOOP SW OPEN")
+   field(THST,"EXTERNAL RISING EDGE")
+   field(FRST,"EXTERNAL FALLING EDGE")
+   field(FVST,"INTERNAL PULSE ON")
+   field(SXST,"INTERNAL PULSE OFF")
+   field(SVST,"______")
+   field(EIST,"_____")
+   field(NIST,"____")
+   field(TEST,"___")
+   field(ELST,"__")
+   field(TVST,"_")
+   field(TTST,"0x000")
+   field(FTST,"0x3FF")
+   field(FFST,"0x200")
+  
+    
+   field(ZRVL,"0x0")
+   field(ONVL,"0x1")
+   field(TWVL,"0x2")
+   field(THVL,"0x3")
+   field(FRVL,"0x4")
+   field(FVVL,"0x5")
+   field(SXVL,"0x6")
+   field(SVVL,"0x7")
+   field(EIVL,"0x8") 
+   field(NIVL,"0x9")
+   field(TEVL,"0x10")
+   field(ELVL,"0x11")
+   field(TVVL,"0x12")
+   field(TTVL,"0x13")
+   field(FTVL,"0x14")
+   field(FFVL,"0x15") 
+   info(Q:group, {
+        "$(ADDR):llrfBoard":{"trig_type": {+channel:"VAL",+putorder:0}}
+        })  
+}
+
+
+
+###################################################################
+#  These records are control of clock           #
+###################################################################
+record(mbbo, "$(P)$(R)SRAM_CLK")
+{
+   field(DESC, "SRAM clock divider")
+   field(PINI, "1")
+   field(DTYP, "Driver")
+   field(OUT,  "@$(PORT) SRAM_CLK")
+   field(ZRST,"CLK/2")
+   field(ONST,"CLK/4")
+   field(TWST,"CLK/8")
+   field(THST,"CLK/16")
+   field(FRST,"CLK/32")
+   field(FVST,"CLK/64")
+   field(SXST,"CLK/128")
+   field(SVST,"CLK")
+   
+  
+    
+   field(ZRVL,"0x0")
+   field(ONVL,"0x1")
+   field(TWVL,"0x2")
+   field(THVL,"0x3")
+   field(FRVL,"0x4")
+   field(FVVL,"0x5")
+   field(SXVL,"0x6")
+   field(SVVL,"0x7")
+   info(Q:group, {
+        "$(ADDR):llrfBoard":{"sram_clk": {+channel:"VAL",+putorder:0}}
+        }) 
+ 
+}
+
+
+
+###################################################################
+#  These records are control of record length           #
+###################################################################
+record(mbbo, "$(P)$(R)REC_LENGTH")
+{
+   field(DESC, "Record length (samples)")
+   field(PINI, "1")
+   field(DTYP, "Driver")
+   field(OUT,  "@$(PORT) REC_LENGTH")
+   field(ZRST,"8K")
+   field(ONST,"16K")
+   field(TWST,"32K")
+   field(THST,"128K")
+   field(FRST,"1M")
+   
+   
+  
+    
+   field(ZRVL,"8192")
+   field(ONVL,"16384")
+   field(TWVL,"32768")
+   field(THVL,"131072")
+   field(FRVL,"1048576")
+   info(Q:group, {
+        "$(ADDR):llrfBoard":{"rec_length": {+channel:"VAL",+putorder:0}}
+        }) 
+  
+ 
+}
+
+
+
+
+###################################################################
+#  These records are readback of loop state          #
+###################################################################
+
+record(mbbi, "$(P)$(R)LOOP_RBV")
+{
+   field(DESC, "Feedback loop open/closed")
+   field(PINI, "0")
+   field(DTYP, "Driver")
+   field(INP,  "@$(PORT) LOOP_RBV")
+   field(ZRST, "LOOP OPEN")
+   field(ZRVL, "0")
+   field(ONST, "LOOP CLOSED")
+   field(ONVL, "1")
+
+
+   
+   field(SCAN, "1 second")
+   info(Q:group, {
+        "$(ADDR):llrfBoard":{"loop_rbv": {+channel:"VAL",+putorder:0}}
+        }) 
+}
+
+
+###################################################################
+#  These records are readback of Pulse mode          #
+###################################################################
+
+record(mbbi, "$(P)$(R)PL_MODE_RBV")
+{
+   field(DESC, "Pulsed / continuous mode readback")
+   field(PINI, "0")
+   field(DTYP, "Driver")
+   field(INP,  "@$(PORT) PL_MODE_RBV")
+   field(ZRST, "PULSED")
+   field(ZRVL, "0")
+   field(ONST, "CONTINOUS")
+   field(ONVL, "1")
+  
+   field(SCAN, "1 second")
+   info(Q:group, {
+        "$(ADDR):llrfBoard":{"pl_mode_rbv": {+channel:"VAL",+putorder:0}}
+        }) 
+}
+
+
+
+
+
+###################################################################
+#  These records are control of Lock Threshold           #
+###################################################################
+record(ao, "$(P)$(R)LCK_THR")
+{
+   field(DESC, "Lock threshold (%)")
+   field(PINI, "1")
+   field(DTYP, "Driver")
+   field(OUT,  "@$(PORT) LCK_THR")
+   field(PREC, "3")
+   info(Q:group, {
+        "$(ADDR):llrfBoard":{"lck_thr": {+channel:"VAL",+putorder:0}}
+        }) 
+}
+
+record(ai, "$(P)$(R)LCK_THR_RBV")
+{
+   field(DESC, "Lock threshold (%) readback")
+   field(PINI, "1")
+   field(DTYP, "Driver")
+   field(INP,  "@$(PORT) LCK_THR")
+   field(PREC, "3")
+   field(SCAN, "1 second")
+   info(Q:group, {
+        "$(ADDR):llrfBoard":{"lck_thr_rbv": {+channel:"VAL",+putorder:0}}
+        }) 
+}
+
+
+
+
+
+
+###################################################################
+#  These records are control of Pulse Off time           #
+###################################################################
+record(ao, "$(P)$(R)LEAKAGE_AMP")
+{
+   field(DESC, "Leakage compensation amplitude")
+   field(PINI, "1")
+   field(DTYP, "Driver")
+   field(OUT,  "@$(PORT) LEAKAGE_AMP")
+   field(PREC, "3")
+   info(Q:group, {
+        "$(ADDR):llrfBoard":{"leakage_amp": {+channel:"VAL",+putorder:0}}
+        }) 
+}
+
+record(ai, "$(P)$(R)LEAKAGE_AMP_RBV")
+{
+   field(DESC, "Leakage compensation amplitude readback")
+   field(PINI, "1")
+   field(DTYP, "Driver")
+   field(INP,  "@$(PORT) LEAKAGE_AMP")
+   field(PREC, "3")
+   field(SCAN, "1 second")
+   info(Q:group, {
+        "$(ADDR):llrfBoard":{"leakage_amp_rbv": {+channel:"VAL",+putorder:0}}
+        }) 
+}
+
+
+###################################################################
+#  These records are control of Pulse Off time           #
+###################################################################
+record(ao, "$(P)$(R)LEAKAGE_PH")
+{
+   field(DESC, "Leakage compensation phase")
+   field(PINI, "1")
+   field(DTYP, "Driver")
+   field(OUT,  "@$(PORT) LEAKAGE_PH")
+   field(PREC, "3")
+   info(Q:group, {
+        "$(ADDR):llrfBoard":{"leakage_ph": {+channel:"VAL",+putorder:0}}
+        }) 
+}
+
+record(ai, "$(P)$(R)LEAKAGE_PH_RBV")
+{
+   field(DESC, "Leakage compensation phase readback")
+   field(PINI, "1")
+   field(DTYP, "Driver")
+   field(INP,  "@$(PORT) LEAKAGE_PH")
+   field(PREC, "3")
+   field(SCAN, "1 second")
+   info(Q:group, {
+        "$(ADDR):llrfBoard":{"leakage_ph_rbv": {+channel:"VAL",+putorder:0}}
+        }) 
+}
+
+
+
+
+###################################################################
+#  These records are control of Pulse Off time           #
+###################################################################
+record(ao, "$(P)$(R)LEAKAGE_I")
+{
+   field(DESC, "Leakage compensation I")
+   field(PINI, "1")
+   field(DTYP, "Driver")
+   field(OUT,  "@$(PORT) LEAKAGE_I")
+   field(PREC, "3")
+   info(Q:group, {
+        "$(ADDR):llrfBoard":{"leakage_i": {+channel:"VAL",+putorder:0}}
+        }) 
+}
+
+record(ai, "$(P)$(R)LEAKAGE_I_RBV")
+{
+   field(DESC, "Leakage compensation I readback")
+   field(PINI, "1")
+   field(DTYP, "Driver")
+   field(INP,  "@$(PORT) LEAKAGE_I")
+   field(PREC, "3")
+   field(SCAN, "1 second")
+   info(Q:group, {
+        "$(ADDR):llrfBoard":{"leakage_i_rbv": {+channel:"VAL",+putorder:0}}
+        }) 
+}
+
+
+
+###################################################################
+#  These records are control of Pulse Off time           #
+###################################################################
+record(ao, "$(P)$(R)LEAKAGE_Q")
+{
+   field(DESC, "Leakage compensation Q")
+   field(PINI, "1")
+   field(DTYP, "Driver")
+   field(OUT,  "@$(PORT) LEAKAGE_Q")
+   field(PREC, "3")
+   info(Q:group, {
+        "$(ADDR):llrfBoard":{"leakage_q": {+channel:"VAL",+putorder:0}}
+        }) 
+}
+
+record(ai, "$(P)$(R)LEAKAGE_Q_RBV")
+{
+   field(DESC, "Leakage compensation Q readback")
+   field(PINI, "1")
+   field(DTYP, "Driver")
+   field(INP,  "@$(PORT) LEAKAGE_Q")
+   field(PREC, "3")
+   field(SCAN, "1 second")
+   info(Q:group, {
+        "$(ADDR):llrfBoard":{"leakage_q_rbv": {+channel:"VAL",+putorder:0}}
+        }) 
+}
+
+
+
+
+
+###################################################################
+#  These records are control of SRAM 1 data type           #
+###################################################################
+record(mbbo, "$(P)$(R)SRAM_1")
+{
+   field(DESC, "SRAM channel 1 source")
+   field(PINI, "1")
+   field(DTYP, "Driver")
+   field(OUT,  "@$(PORT) SRAM_1")
+   field(ZRST,"ADC1 DATA")
+   field(ONST,"CORDIC PICKUP AMP")
+   field(TWST,"SRAM ADDR")
+   field(THST,"PHA PK")
+   field(FRST,"SLR1")
+   field(FVST,"DDS I")
+   field(SXST,"CORDIC PKP AMP FINAL")
+   field(SVST,"COR PHA PKP")
+    
+   field(ZRVL,"0x0")
+   field(ONVL,"0x1")
+   field(TWVL,"0x2")
+   field(THVL,"0x3")
+   field(FRVL,"0x4")
+   field(FVVL,"0x5")
+   field(SXVL,"0x6")
+   field(SVVL,"0x7")
+   info(Q:group, {
+        "$(ADDR):llrfBoard":{"sram_1": {+channel:"VAL",+putorder:0}}
+        }) 
+    
+}
+
+
+
+
+###################################################################
+#  These records are control of SRAM 1 data type           #
+###################################################################
+record(mbbo, "$(P)$(R)SRAM_2")
+{
+   field(DESC, "SRAM channel 2 source")
+   field(PINI, "1")
+   field(DTYP, "Driver")
+   field(OUT,  "@$(PORT) SRAM_2")
+   field(ZRST,"ADC2 DATA")
+   field(ONST,"CORDIC PICKUP PHA")
+   field(TWST,"SRAM ADDR")
+   field(THST,"PHA FP")
+   field(FRST,"SQR1")
+   field(FVST,"DDS Q")
+   field(SXST,"PKP PHA")
+   
+   field(ZRVL,"0x0")
+   field(ONVL,"0x1")
+   field(TWVL,"0x2")
+   field(THVL,"0x3")
+   field(FRVL,"0x4")
+   field(FVVL,"0x5")
+   field(SXVL,"0x6")
+   info(Q:group, {
+        "$(ADDR):llrfBoard":{"sram_2": {+channel:"VAL",+putorder:0}}
+        }) 
+    
+}
+
+
+###################################################################
+#  These records are control of SRAM 1 data type           #
+###################################################################
+record(mbbo, "$(P)$(R)SRAM_3")
+{
+   field(DESC, "SRAM channel 3 source")
+   field(PINI, "1")
+   field(DTYP, "Driver")
+   field(OUT,  "@$(PORT) SRAM_3")
+   field(ZRST,"ADC3 DATA")
+   field(ONST,"TEST1234")
+   field(TWST,"SRAM ADDR")
+   field(THST,"LPF OUT I")
+   field(FRST,"SLR2")
+   field(FVST,"SINT ADDR I")
+   field(SXST,"FP1 AMP")
+   field(SVST,"SERROR I")
+   
+   field(ZRVL,"0x0")
+   field(ONVL,"0x1")
+   field(TWVL,"0x2")
+   field(THVL,"0x3")
+   field(FRVL,"0x4")
+   field(FVVL,"0x5")
+   field(SXVL,"0x6")
+   field(SVVL,"0x7")
+   info(Q:group, {
+        "$(ADDR):llrfBoard":{"sram_3": {+channel:"VAL",+putorder:0}}
+        }) 
+    
+}
+
+
+
+###################################################################
+#  These records are control of SRAM 1 data type           #
+###################################################################
+record(mbbo, "$(P)$(R)SRAM_4")
+{
+   field(DESC, "SRAM channel 4 source")
+   field(PINI, "1")
+   field(DTYP, "Driver")
+   field(OUT,  "@$(PORT) SRAM_4")
+   field(ZRST,"ADC4 DATA")
+   field(ONST,"TEST1234")
+   field(TWST,"SRAM ADDR")
+   field(THST,"LPF OUT Q")
+   field(FRST,"SQR2")
+   field(FVST,"SINT ADDR Q")
+   field(SXST,"FP1 PH")
+   field(SVST,"SERROR Q")
+   
+   field(ZRVL,"0x0")
+   field(ONVL,"0x1")
+   field(TWVL,"0x2")
+   field(THVL,"0x3")
+   field(FRVL,"0x4")
+   field(FVVL,"0x5")
+   field(SXVL,"0x6")
+   field(SVVL,"0x7")
+   info(Q:group, {
+        "$(ADDR):llrfBoard":{"sram_4": {+channel:"VAL",+putorder:0}}
+        }) 
+    
+}
+
+
+
+
+
+###################################################################
+#  These records are control of SRAM 1 data type           #
+###################################################################
+record(mbbo, "$(P)$(R)SRAM_5")
+{
+   field(DESC, "SRAM channel 5 source")
+   field(PINI, "1")
+   field(DTYP, "Driver")
+   field(OUT,  "@$(PORT) SRAM_5")
+   field(ZRST,"ADC5 DATA")
+   field(ONST,"TEST1234")
+   field(TWST,"CORDIC REF AMP")
+   field(THST,"TEST1")
+   field(FRST,"SLR3")
+   field(FVST,"_")
+   field(SXST,"RP1 AMP")
+   
+   
+   field(ZRVL,"0x0")
+   field(ONVL,"0x1")
+   field(TWVL,"0x2")
+   field(THVL,"0x3")
+   field(FRVL,"0x4")
+   field(FVVL,"0x5")
+   field(SXVL,"0x6")
+   info(Q:group, {
+        "$(ADDR):llrfBoard":{"sram_5": {+channel:"VAL",+putorder:0}}
+        }) 
+   
+    
+}
+
+
+
+###################################################################
+#  These records are control of SRAM 1 data type           #
+###################################################################
+record(mbbo, "$(P)$(R)SRAM_6")
+{
+   field(DESC, "SRAM channel 6 source")
+   field(PINI, "1")
+   field(DTYP, "Driver")
+   field(OUT,  "@$(PORT) SRAM_6")
+   field(ZRST,"ADC6 DATA")
+   field(ONST,"TEST1234")
+   field(TWST,"SRAM ADDR")
+   field(THST,"CORDIC REF PH")
+   field(FRST,"SQR3")
+   field(FVST,"_")
+   field(SXST,"RP1 PH")
+  
+   
+   field(ZRVL,"0x0")
+   field(ONVL,"0x1")
+   field(TWVL,"0x2")
+   field(THVL,"0x3")
+   field(FRVL,"0x4")
+   field(FVVL,"0x5")
+   field(SXVL,"0x6")
+   info(Q:group, {
+        "$(ADDR):llrfBoard":{"sram_6": {+channel:"VAL",+putorder:0}}
+        }) 
+  
+    
+}
+
+
+
+###################################################################
+#  These records are control of Pulse Off time           #
+###################################################################
+record(ao, "$(P)$(R)CVTY_FREQ")
+{
+   field(DESC, "Cavity resonance frequency (Hz)")
+   field(PINI, "1")
+   field(DTYP, "Driver")
+   field(OUT,  "@$(PORT) CVTY_FREQ")
+   field(PREC, "3")
+   #info(Q:group, {
+   #     "$(ADDR):llrfBoard":{"cvty_freq": {+channel:"VAL",+putorder:0}}
+   #     }) 
+}
+
+record(ai, "$(P)$(R)CVTY_FREQ_RBV")
+{
+   field(DESC, "Cavity resonance frequency (Hz) readback")
+   field(PINI, "0")
+   field(DTYP, "Driver")
+   field(INP,  "@$(PORT) CVTY_FREQ")
+   field(PREC, "3")
+   field(SCAN, "1 second")
+   #info(Q:group, {
+   #     "$(ADDR):llrfBoard":{"cvty_freq_rbv": {+channel:"VAL",+putorder:0}}
+   #     }) 
+}
+
+
+
+###################################################################
+#  These records are readback of Pulse mode          #
+###################################################################
+
+record(mbbi, "$(P)$(R)FAULT_STATUS")
+{
+   field(DESC, "External fault status")
+   field(DTYP, "Driver")
+   field(INP,  "@$(PORT) FAULT_STATUS")
+   field(ZRST, "EXTERNAL FAULT")
+   field(ZRVL, "0")
+   field(ONST, "NO EXTERNAL FAULT")
+   field(ONVL, "1")
+  
+   field(SCAN, ".1 second")
+   info(Q:group, {
+        "$(ADDR):llrfBoard":{"fault_status": {+channel:"VAL",+putorder:0}}
+        }) 
+}
+
+
+
+###################################################################
+#  These records are readback of Pulse mode          #
+###################################################################
+
+
+record(ai, "$(P)$(R)FREQ_REG_TRACK")
+{
+   field(DESC, "Frequency register (tracking)")
+   field(PINI, "0")
+   field(DTYP, "Driver")
+   field(INP,  "@$(PORT) FREQ_REG_TRACK")
+   field(PREC, "3")
+   field(SCAN, "1 second")
+   info(Q:group, {
+        "$(ADDR):llrfBoard":{"freq_reg_track": {+channel:"VAL",+putorder:0}}
+        }) 
+}
+
+
+
+
+###################################################################
+#  These records are readback of Pulse mode          #
+###################################################################
+
+
+record(ai, "$(P)$(R)PHASE_DIFF_U")
+{
+   field(DESC, "Phase difference U")
+   field(PINI, "0")
+   field(DTYP, "Driver")
+   field(INP,  "@$(PORT) PHASE_DIFF_U")
+   field(PREC, "3")
+   field(SCAN, "1 second")
+   info(Q:group, {
+        "$(ADDR):llrfBoard":{"phase_diff_u": {+channel:"VAL",+putorder:0}}
+        }) 
+}
+
+
+
+###################################################################
+#  These records are readback of Pulse mode          #
+###################################################################
+
+
+record(ai, "$(P)$(R)PKUP_PHA_ERR")
+{
+   field(DESC, "Pickup phase error (deg)")
+   field(PINI, "0")
+   field(DTYP, "Driver")
+   field(INP,  "@$(PORT) PKUP_PHA_ERR")
+   field(PREC, "3")
+   field(SCAN, "1 second")
+   info(Q:group, {
+        "$(ADDR):llrfBoard":{"pkup_pha_err": {+channel:"VAL",+putorder:0}}
+        }) 
+}
+
+
+
+
+###################################################################
+#  These records are readback of Pulse mode          #
+###################################################################
+
+
+record(ai, "$(P)$(R)DECM_PKUP_PHA")
+{
+   field(DESC, "Pickup phase, decimated (deg)")
+   field(PINI, "0")
+   field(DTYP, "Driver")
+   field(INP,  "@$(PORT) DECM_PKUP_PHA")
+   field(PREC, "3")
+   field(SCAN, "1 second")
+   info(Q:group, {
+        "$(ADDR):llrfBoard":{"decm_pkup_pha": {+channel:"VAL",+putorder:0}}
+        }) 
+}
+
+
+
+###################################################################
+#  These records are readback of Pulse mode          #
+###################################################################
+
+
+record(ai, "$(P)$(R)DECM_FP_PHA")
+{
+   field(DESC, "Forward phase, decimated (deg)")
+   field(PINI, "0")
+   field(DTYP, "Driver")
+   field(INP,  "@$(PORT) DECM_FP_PHA")
+   field(PREC, "3")
+   field(SCAN, "1 second")
+   info(Q:group, {
+        "$(ADDR):llrfBoard":{"decm_fp_pha": {+channel:"VAL",+putorder:0}}
+        }) 
+}
+
+
+
+###################################################################
+#  These records are readback of Pulse mode          #
+###################################################################
+
+
+record(ai, "$(P)$(R)DECM_PHA_DIFF")
+{
+   field(DESC, "Phase difference, decimated (deg)")
+   field(PINI, "0")
+   field(DTYP, "Driver")
+   field(INP,  "@$(PORT) DECM_PHA_DIFF")
+   field(PREC, "3")
+   field(SCAN, "1 second")
+   info(Q:group, {
+        "$(ADDR):llrfBoard":{"decm_pha_diff": {+channel:"VAL",+putorder:0}}
+        }) 
+}
+
+
+
+
+
+###################################################################
+#  These records are readback of Pulse mode          #
+###################################################################
+
+
+record(ai, "$(P)$(R)PKUP_PHA")
+{
+   field(DESC, "Pickup phase (deg)")
+   field(PINI, "0")
+   field(DTYP, "Driver")
+   field(INP,  "@$(PORT) PKUP_PHA")
+   field(PREC, "3")
+   field(SCAN, "1 second")
+   info(Q:group, {
+        "$(ADDR):llrfBoard":{"pkup_pha": {+channel:"VAL",+putorder:0}}
+        }) 
+}
+
+
+
+###################################################################
+#  These records are readback of Pulse mode          #
+###################################################################
+
+
+record(ai, "$(P)$(R)FP_PHA")
+{
+   field(DESC, "Forward phase (deg)")
+   field(PINI, "0")
+   field(DTYP, "Driver")
+   field(INP,  "@$(PORT) FP_PHA")
+   field(PREC, "3")
+   field(SCAN, "1 second")
+   info(Q:group, {
+        "$(ADDR):llrfBoard":{"fp_pha": {+channel:"VAL",+putorder:0}}
+        }) 
+}
+
+
+
+###################################################################
+#  These records are readback of Pulse mode          #
+###################################################################
+
+
+record(ai, "$(P)$(R)PHA_DIFF")
+{
+   field(DESC, "Pickup - forward phase (deg)")
+   field(PINI, "0")
+   field(DTYP, "Driver")
+   field(INP,  "@$(PORT) PHA_DIFF")
+   field(PREC, "3")
+   field(SCAN, "1 second")
+   info(Q:group, {
+        "$(ADDR):llrfBoard":{"pha_diff": {+channel:"VAL",+putorder:0}}
+        }) 
+}
+
+
+###################################################################
+#  These records are readback of Pulse mode          #
+###################################################################
+
+
+record(ai, "$(P)$(R)DETUNE")
+{
+   field(DESC, "Cavity detuning")
+   field(PINI, "0")
+   field(DTYP, "Driver")
+   field(INP,  "@$(PORT) DETUNE")
+   field(PREC, "3")
+   field(SCAN, "1 second")
+   info(Q:group, {
+        "$(ADDR):llrfBoard":{"detune": {+channel:"VAL",+putorder:0}}
+        }) 
+}
+
+###################################################################
+#  These records are readback of Pulse mode          #
+###################################################################
+
+
+record(ai, "$(P)$(R)DECM_DETUNE")
+{
+   field(DESC, "Cavity detuning, decimated")
+   field(PINI, "0")
+   field(DTYP, "Driver")
+   field(INP,  "@$(PORT) DECM_DETUNE")
+   field(PREC, "3")
+   field(SCAN, "1 second")
+   info(Q:group, {
+        "$(ADDR):llrfBoard":{"decm_detune": {+channel:"VAL",+putorder:0}}
+        }) 
+}
+
+
+
+
+###################################################################
+#  These records are readback of loop state          #
+###################################################################
+
+record(mbbi, "$(P)$(R)AMP_LOCK")
+{
+   field(DESC, "Amplitude lock status")
+   field(PINI, "0")
+   field(DTYP, "Driver")
+   field(INP,  "@$(PORT) AMP_LOCK")
+   field(ZRST, "AMP NOT LOCKED")
+   field(ZRVL, "0")
+   field(ONST, "AMP LOCKED")
+   field(ONVL, "1")
+
+   field(SCAN, "1 second")
+   info(Q:group, {
+        "$(ADDR):llrfBoard":{"amp_lock": {+channel:"VAL",+putorder:0}}
+        }) 
+}
+
+
+
+###################################################################
+#  These records are readback of loop state          #
+###################################################################
+
+record(mbbi, "$(P)$(R)PHASE_LOCK")
+{
+   field(DESC, "Phase lock status")
+   field(PINI, "0")
+   field(DTYP, "Driver")
+   field(INP,  "@$(PORT) PHASE_LOCK")
+   field(ZRST, "PHASE NOT LOCKED")
+   field(ZRVL, "0")
+   field(ONST, "PHASE LOCKED")
+   field(ONVL, "1")
+   field(SCAN, "1 second")
+   info(Q:group, {
+        "$(ADDR):llrfBoard":{"phase_lock": {+channel:"VAL",+putorder:0}}
+        }) 
+}
+
+
+###################################################################
+#  These records are readback of Pulse mode          #
+###################################################################
+
+
+record(ai, "$(P)$(R)PKP_AMP")
+{
+   field(DESC, "Pickup amplitude")
+   field(PINI, "0")
+   field(DTYP, "Driver")
+   field(INP,  "@$(PORT) PKP_AMP")
+   field(PREC, "3")
+   field(SCAN, "1 second")
+   info(Q:group, {
+        "$(ADDR):llrfBoard":{"pkp_amp": {+channel:"VAL",+putorder:0}}
+        }) 
+}
+
+
+
+###################################################################
+#  These records are readback of Pulse mode          #
+###################################################################
+
+
+record(ai, "$(P)$(R)PKP_AMP_ERR")
+{
+   field(DESC, "Pickup amplitude error")
+   field(PINI, "0")
+   field(DTYP, "Driver")
+   field(INP,  "@$(PORT) PKP_AMP_ERR")
+   field(PREC, "3")
+   field(SCAN, "1 second")
+   info(Q:group, {
+        "$(ADDR):llrfBoard":{"pkp_amp_err": {+channel:"VAL",+putorder:0}}
+        }) 
+}
+
+
+
+###################################################################
+#  These records are readback of Pulse mode          #
+###################################################################
+
+
+record(ai, "$(P)$(R)PKP_DBM")
+{
+   field(DESC, "Pickup power (dBm)")
+   field(PINI, "0")
+   field(DTYP, "Driver")
+   field(INP,  "@$(PORT) PKP_DBM")
+   field(PREC, "3")
+   field(SCAN, "1 second")
+   info(Q:group, {
+        "$(ADDR):llrfBoard":{"pkp_dbm": {+channel:"VAL",+putorder:0}}
+        }) 
+}
+
+
+###################################################################
+#  These records are readback of Pulse mode          #
+###################################################################
+
+
+record(ai, "$(P)$(R)FP_DBM")
+{
+   field(DESC, "Forward power (dBm)")
+   field(PINI, "0")
+   field(DTYP, "Driver")
+   field(INP,  "@$(PORT) FP_DBM")
+   field(PREC, "3")
+   field(SCAN, "1 second")
+   info(Q:group, {
+        "$(ADDR):llrfBoard":{"fp_dbm": {+channel:"VAL",+putorder:0}}
+        }) 
+}
+
+
+###################################################################
+#  These records are readback of Pulse mode          #
+###################################################################
+
+
+record(ai, "$(P)$(R)RP_DBM")
+{
+   field(DESC, "Reflected power (dBm)")
+   field(PINI, "0")
+   field(DTYP, "Driver")
+   field(INP,  "@$(PORT) RP_DBM")
+   field(PREC, "3")
+   field(SCAN, "1 second")
+   info(Q:group, {
+        "$(ADDR):llrfBoard":{"rp_dbm": {+channel:"VAL",+putorder:0}}
+        }) 
+}
+
+
+###################################################################
+#  These records are readback of Pulse mode          #
+###################################################################
+
+
+record(ai, "$(P)$(R)CH5_DBM")
+{
+   field(DESC, "Channel 5 power (dBm)")
+   field(PINI, "0")
+   field(DTYP, "Driver")
+   field(INP,  "@$(PORT) CH5_DBM")
+   field(PREC, "3")
+   field(SCAN, "1 second")
+   info(Q:group, {
+        "$(ADDR):llrfBoard":{"ch5_dbm": {+channel:"VAL",+putorder:0}}
+        }) 
+}
+
+###################################################################
+#  These records are readback of Pulse mode          #
+###################################################################
+
+
+record(ai, "$(P)$(R)CH6_DBM")
+{
+   field(DESC, "Channel 6 power (dBm)")
+   field(PINI, "0")
+   field(DTYP, "Driver")
+   field(INP,  "@$(PORT) CH6_DBM")
+   field(PREC, "3")
+   field(SCAN, "1 second")
+   info(Q:group, {
+        "$(ADDR):llrfBoard":{"ch6_dbm": {+channel:"VAL",+putorder:0}}
+        }) 
+}
+
+###################################################################
+#  These records are readback of Pulse mode          #
+###################################################################
+
+
+record(ai, "$(P)$(R)CH7_DBM")
+{
+   field(DESC, "Channel 7 power (dBm)")
+   field(PINI, "0")
+   field(DTYP, "Driver")
+   field(INP,  "@$(PORT) CH7_DBM")
+   field(PREC, "3")
+   field(SCAN, "1 second")
+   info(Q:group, {
+        "$(ADDR):llrfBoard":{"ch7_dbm": {+channel:"VAL",+putorder:0}}
+        }) 
+}
+
+###################################################################
+#  These records are readback of Pulse mode          #
+###################################################################
+
+
+record(ai, "$(P)$(R)CH8_DBM")
+{
+   field(DESC, "Channel 8 power (dBm)")
+   field(PINI, "0")
+   field(DTYP, "Driver")
+   field(INP,  "@$(PORT) CH8_DBM")
+   field(PREC, "3")
+   field(SCAN, "1 second")
+   info(Q:group, {
+        "$(ADDR):llrfBoard":{"ch8_dbm": {+channel:"VAL",+putorder:0}}
+        }) 
+}
+

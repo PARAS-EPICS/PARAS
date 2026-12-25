@@ -1,0 +1,211 @@
+# PARAS Soft IOC replacement for the Danfysik SYS-9100 sys9100.db
+# Stream/protocol records removed. All records are software-only.
+# Load twice with USER=STEERX and USER=STEERY for two independent axes.
+#
+# The UI jog command PV is $(USER):I_CSET (engineering units: A).
+# I_RD is a simulated measured current that follows I_CSET.
+
+record(bo, $(USER):RST_CMD)
+{
+    field(DESC, "Simulated local/remote command")
+    field(DTYP, "Soft Channel")
+    field(ZNAM, "Local")
+    field(ONAM, "Remote")
+}
+
+record(bi, $(USER):ON_OFF)
+{
+    field(DESC, "On/off status")
+    field(DTYP, "Soft Channel")
+    field(ZNAM, "Off")
+    field(ONAM, "On")
+    field(VAL, "1")
+}
+
+record(bi, $(USER):RDY_STS)
+{
+    field(DESC, "Ready status")
+    field(DTYP, "Soft Channel")
+    field(ZNAM, "NotReady")
+    field(ONAM, "Ready")
+    field(VAL, "1")
+}
+
+record(bi, $(USER):ALL_NLK)
+{
+    field(DESC, "All interlocks status")
+    field(DTYP, "Soft Channel")
+    field(ZNAM, "Okay")
+    field(ONAM, "Interlock")
+    field(VAL, "0")
+}
+
+record(bi, $(USER):ILK_RSTS)
+{
+    field(DESC, "Interlock status")
+    field(DTYP, "Soft Channel")
+    field(ZNAM, "Okay")
+    field(ONAM, "Interlock")
+    field(VAL, "0")
+}
+
+record(bi, $(USER):FLT_DOOR_SW) { field(DESC,"Door switch fault") field(DTYP,"Soft Channel") field(ZNAM,"Okay") field(ONAM,"Interlock") field(VAL,"0") }
+record(bi, $(USER):FLT_MPS_TEMP) { field(DESC,"MPS overtemperature fault") field(DTYP,"Soft Channel") field(ZNAM,"Okay") field(ONAM,"Interlock") field(VAL,"0") }
+record(bi, $(USER):FLT_MAG_TEMP) { field(DESC,"Magnet overtemperature fault") field(DTYP,"Soft Channel") field(ZNAM,"Okay") field(ONAM,"Interlock") field(VAL,"0") }
+record(bi, $(USER):FLT_THERMAL) { field(DESC,"Thermal breaker fault") field(DTYP,"Soft Channel") field(ZNAM,"Okay") field(ONAM,"Interlock") field(VAL,"0") }
+record(bi, $(USER):FLT_EARTH) { field(DESC,"Earth leakage fault") field(DTYP,"Soft Channel") field(ZNAM,"Okay") field(ONAM,"Interlock") field(VAL,"0") }
+record(bi, $(USER):FLT_MPS_WATER) { field(DESC,"MPS water flow fault") field(DTYP,"Soft Channel") field(ZNAM,"Okay") field(ONAM,"Interlock") field(VAL,"0") }
+record(bi, $(USER):FLT_MAGWATER) { field(DESC,"Magnet water flow fault") field(DTYP,"Soft Channel") field(ZNAM,"Okay") field(ONAM,"Interlock") field(VAL,"0") }
+record(bi, $(USER):FLT_PHASE) { field(DESC,"Phase failure fault") field(DTYP,"Soft Channel") field(ZNAM,"Okay") field(ONAM,"Interlock") field(VAL,"0") }
+record(bi, $(USER):FLT_DC_OV_LOAD) { field(DESC,"DC overload fault") field(DTYP,"Soft Channel") field(ZNAM,"Okay") field(ONAM,"Interlock") field(VAL,"0") }
+record(bi, $(USER):FLT_DC_OVCURR) { field(DESC,"DC overcurrent fault") field(DTYP,"Soft Channel") field(ZNAM,"Okay") field(ONAM,"Interlock") field(VAL,"0") }
+record(bi, $(USER):NPOL_RSTS) { field(DESC,"Polarity status") field(DTYP,"Soft Channel") field(ZNAM,"Reversed") field(ONAM,"Normal") field(VAL,"1") }
+
+record(ai, $(USER):statwd1)
+{
+    field(DESC, "Simulated raw status word")
+    field(DTYP, "Soft Channel")
+    field(VAL, "0")
+    field(SCAN, "1 second")
+}
+
+record(ai, $(USER):i_rd_raw)
+{
+    field(DESC, "Simulated raw current")
+    field(DTYP, "Soft Channel")
+    field(EGU, "A")
+    field(PREC, "3")
+    field(VAL, "0")
+    field(SCAN, "1 second")
+}
+
+record(calc, $(USER):I_RD)
+{
+    field(DESC, "Simulated measured current")
+    field(CALC, "A")
+    field(INPA, "$(USER):I_CSET NPP")
+    field(EGU, "A")
+    field(PREC, "3")
+    field(SCAN, "1 second")
+}
+
+record(ai, $(USER):i_rd_Set)
+{
+    field(DESC, "Simulated set-current readback")
+    field(DTYP, "Soft Channel")
+    field(EGU, "A")
+    field(PREC, "3")
+    field(INP, "$(USER):I_CSET NPP")
+    field(VAL, "0")
+}
+
+record(seq, $(USER):SetClosedLP)
+{
+    field(DESC, "Compatibility sequence record")
+}
+
+record(calc, $(USER):I_RSET)
+{
+    field(DESC, "Simulated read setpoint")
+    field(CALC, "A")
+    field(INPA, "$(USER):I_CSET NPP")
+    field(EGU, "A")
+    field(PREC, "3")
+}
+
+record(ao, $(USER):I_CSET)
+{
+    field(DESC, "Current setpoint command")
+    field(DTYP, "Soft Channel")
+    field(EGU, "A")
+    field(PREC, "3")
+    field(DRVL, "0")
+    field(DRVH, "10")
+    field(LOPR, "0")
+    field(HOPR, "10")
+    field(VAL, "0")
+    field(FLNK, "$(USER):i_rd_Set")
+}
+
+record(calcout, $(USER):i_cset_raw)
+{
+    field(DESC, "Compatibility raw setpoint calculation")
+    field(CALC, "A*1000")
+    field(INPA, "$(USER):I_CSET NPP")
+    field(EGU, "mA")
+}
+
+record(ao, $(USER):SetI_con)
+{
+    field(DESC, "Compatibility set-current command")
+    field(DTYP, "Soft Channel")
+    field(EGU, "A")
+    field(PREC, "3")
+    field(DRVL, "0")
+    field(DRVH, "10")
+    field(VAL, "0")
+}
+
+record(ai, $(USER):ReadI_con)
+{
+    field(DESC, "Compatibility set-current readback")
+    field(DTYP, "Soft Channel")
+    field(EGU, "A")
+    field(PREC, "3")
+    field(VAL, "0")
+}
+
+record(seq, $(USER):SendI_con) { field(DESC,"Compatibility sequence") }
+
+record(ao, $(USER):Slider_con)
+{
+    field(DESC, "Slider current command")
+    field(DTYP, "Soft Channel")
+    field(EGU, "A")
+    field(PREC, "3")
+    field(DRVL, "0")
+    field(DRVH, "10")
+}
+
+record(calcout, $(USER):To_SliderCal)
+{
+    field(DESC, "Compatibility slider conversion")
+    field(CALC, "A")
+    field(INPA, "$(USER):I_CSET NPP")
+}
+
+record(calcout, $(USER):To_SetI_cal)
+{
+    field(DESC, "Compatibility setpoint conversion")
+    field(CALC, "A")
+    field(INPA, "$(USER):Slider_con NPP")
+}
+
+record(seq, $(USER):Setdelay) { field(DESC,"Compatibility delay sequence") }
+
+record(bo, $(USER):ON_CMD)
+{
+    field(DESC, "Simulated output enable command")
+    field(DTYP, "Soft Channel")
+    field(ZNAM, "OFF")
+    field(ONAM, "ON")
+    field(VAL, "0")
+}
+
+record(ao, $(USER):RAW_CMD)
+{
+    field(DESC, "Simulated raw command")
+    field(DTYP, "Soft Channel")
+}
+
+record(ao, $(USER):RAW_QUERY)
+{
+    field(DESC, "Simulated raw query")
+    field(DTYP, "Soft Channel")
+}
+
+record(ai, $(USER):RAW_REPLY)
+{
+    field(DESC, "Simulated raw reply")
+    field(DTYP, "Soft Channel")
+}

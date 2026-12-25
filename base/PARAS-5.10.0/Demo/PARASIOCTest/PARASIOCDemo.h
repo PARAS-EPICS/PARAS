@@ -1,0 +1,28 @@
+/* SPDX-License-Identifier: LicenseRef-PARAS */
+#include "PVDatabase.h"
+#include "PVAUDP.h"
+#include "PARASIOC.h"
+#include "IOC/IProcessVariable.h"
+
+class PARASIOCDemo
+{
+public:
+    PARASIOCDemo();
+    ~PARASIOCDemo();
+
+    bool loadDatabase(const char *filename);
+
+    bool start(uint16_t tcpPort = 5075,
+               uint16_t udpPort = 5076);
+
+    void run();
+    void stop();
+
+private:
+    PVDatabase database;
+    PARASIOC ioc;
+    PVAUDP server;
+    bool running;
+
+    bool createRecordsFromDatabase(const char *filename);
+};

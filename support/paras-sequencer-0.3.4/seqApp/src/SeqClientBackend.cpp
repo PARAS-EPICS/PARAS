@@ -1,0 +1,258 @@
+// SPDX-License-Identifier: LicenseRef-PARAS
+/*
+ * SeqClientBackend.cpp: the engine's PVs through the PARAS client
+ * (SeqClientBackend.h).
+ */
+#include "SeqClientBackend.h"
+
+#include "Client/ParasClient.h"
+#include "OSALMutex.h"
+
+#include <cstdlib>
+#include <sstream>
+
+namespace pseq {
+
+using paras::client::Data;
+using paras::client::Value;
+using pva::osal::LockGuard;
+
+namespace {
+
+pva::osal::IMutex& contextMutex()
+{
+    static pva::osal::IMutex* m = pva::osal::createMutex();
+    return *m;
+}
+
+} // namespace
+
+paras::client::Context& clientContext()
+{
+    static paras::client::Context* context = 0;
+    LockGuard lock(contextMutex());
+    if(context == 0)
+        context = new paras::client::Context();     // EPICS_PVA_*, EPICS_PVA_TLS_*, EPICS_CA_*
+    return *context;
+}
+
+std::string defaultProvider()
+{
+    const char* v = std::getenv("PSEQ_PROVIDER");
+    return v != 0 && std::string(v) == "ca" ? "ca" : "pva";
+}
+
+void resolvePv(const PvSpec& spec, std::string& channelName, std::string& field, bool& pva)
+{
+    std::string name = spec.pv;
+    if(name.compare(0, 6, "pva://") == 0)
+    {
+        pva = true;
+        name.erase(0, 6);
+    }
+    else if(name.compare(0, 5, "ca://") == 0)
+    {
+        pva = false;
+        name.erase(0, 5);
+    }
+    else
+        pva = defaultProvider() == "pva";
+    field.clear();
+    if(!spec.field.empty())
+    {
+        if(pva)
+            field = spec.field;                     // a path in the structure
+        else
+            name += "." + spec.field;               // a record field
+    }
+    channelName = (pva ? "pva://" : "ca://") + name;
+}
+
+PvData toPvData(const Data& d, const std::string& field)
+{
+    PvData p;
+    p.connected = true;
+    p.hasValue = true;
+    p.severity = d.alarm.severity < 0 ? 0 : d.alarm.severity > 3 ? 3 : d.alarm.severity;
+    Value v = d.value;
+    if(!field.empty())
+    {
+        if(!d.structure.has(field))
+        {
+            /* The server's structure has no such field: no value (rule 9). */
+            p.hasValue = false;
+            p.text = "no field " + field;
+            return p;
+        }
+        v = d.structure.value(field);
+    }
+    if(v.empty())
+    {
+        p.hasValue = false;
+        return p;
+    }
+    p.text = v.toString();
+    if(v.kind() == Value::STRING)
+    {
+        /* A string PV: guards compare numbers, so a numeric string counts as
+         * its number; other text is 0 and kept in `text` for put actions. */
+        char* end = 0;
+        const double n = std::strtod(p.text.c_str(), &end);
+        p.number = end != p.text.c_str() && *end == '\0' ? n : 0.0;
+    }
+    else
+        p.number = v.toDouble();                    // enum: the state index
+    return p;
+}
+
+/* What the client tasks may touch after close(): nothing but this. */
+struct ClientBackend::Shared
+{
+    pva::osal::IMutex* mutex;
+    IPvSink* sink;
+    Shared() : mutex(pva::osal::createMutex()), sink(0) {}
+    ~Shared() { delete mutex; }
+};
+
+ClientBackend::ClientBackend() : shared_(std::make_shared<Shared>()) {}
+
+ClientBackend::~ClientBackend()
+{
+    close();
+}
+
+bool ClientBackend::open(const Definition& def, unsigned defaultQueue, IPvSink& sink, std::string& error)
+{
+    (void)error;
+    {
+        LockGuard lock(*shared_->mutex);
+        shared_->sink = &sink;
+    }
+    paras::client::Context& context = clientContext();
+    pvs_.assign(def.pvs.size(), Pv());
+    for(std::size_t i = 0; i < def.pvs.size(); ++i)
+    {
+        Pv& p = pvs_[i];
+        resolvePv(def.pvs[i], p.channelName, p.field, p.pva);
+        p.channel = context.channel(p.channelName);
+        const int index = static_cast<int>(i);
+        std::weak_ptr<Shared> weak = shared_;
+        p.channel->onConnection([weak, index](bool up)
+        {
+            std::shared_ptr<Shared> s = weak.lock();
+            if(!s)
+                return;
+            LockGuard lock(*s->mutex);
+            if(s->sink)
+                s->sink->pvConnection(index, up);
+        });
+        if(def.pvs[i].monitor)
+        {
+            paras::client::MonitorOptions options;
+            options.queueSize = def.pvs[i].queue != 0 ? def.pvs[i].queue : defaultQueue;
+            const std::string field = p.field;
+            p.subscription = p.channel->monitor(
+                paras::client::kEventValue | paras::client::kEventAlarm,
+                [weak, index, field](const Data& d)
+                {
+                    std::shared_ptr<Shared> s = weak.lock();
+                    if(!s)
+                        return;
+                    const PvData value = toPvData(d, field);
+                    LockGuard lock(*s->mutex);
+                    if(s->sink)
+                        s->sink->pvValue(index, value);
+                },
+                options);
+        }
+    }
+    return true;
+}
+
+bool ClientBackend::sendPut(int pv, bool isString, double number, const std::string& text, bool wait,
+                            uint64_t token)
+{
+    if(pv < 0 || static_cast<std::size_t>(pv) >= pvs_.size() || !pvs_[pv].channel)
+        return false;
+    Pv& p = pvs_[pv];
+    const Value value = isString ? Value(text) : Value(number);
+    std::weak_ptr<Shared> weak = shared_;
+    paras::client::PutCallback done = [weak, token](const paras::client::Status& status)
+    {
+        std::shared_ptr<Shared> s = weak.lock();
+        if(!s)
+            return;
+        LockGuard lock(*s->mutex);
+        if(s->sink)
+            s->sink->pvPutDone(token, status.ok, status.ok ? std::string() : status.message);
+    };
+    (void)wait;     // the engine waits only with wait; without, a failure is still logged
+    if(!p.field.empty())
+        return p.channel->putFields(std::vector<std::pair<std::string, Value> >(1, std::make_pair(p.field, value)),
+                                    done);
+    return p.channel->put(value, done);
+}
+
+bool ClientBackend::put(int pv, double value, bool wait, uint64_t token)
+{
+    return sendPut(pv, false, value, std::string(), wait, token);
+}
+
+bool ClientBackend::putString(int pv, const std::string& value, bool wait, uint64_t token)
+{
+    return sendPut(pv, true, 0.0, value, wait, token);
+}
+
+bool ClientBackend::get(int pv, uint64_t token)
+{
+    if(pv < 0 || static_cast<std::size_t>(pv) >= pvs_.size() || !pvs_[pv].channel)
+        return false;
+    Pv& p = pvs_[pv];
+    if(!p.channel->connected())
+        return false;
+    std::weak_ptr<Shared> weak = shared_;
+    const std::string field = p.field;
+    p.channel->get([weak, token, field](const paras::client::Status& status, const Data& d)
+    {
+        std::shared_ptr<Shared> s = weak.lock();
+        if(!s)
+            return;
+        const PvData value = status.ok ? toPvData(d, field) : PvData();
+        LockGuard lock(*s->mutex);
+        if(s->sink)
+            s->sink->pvGetDone(token, status.ok, value, status.ok ? std::string() : status.message);
+    });
+    return true;
+}
+
+void ClientBackend::close()
+{
+    {
+        LockGuard lock(*shared_->mutex);
+        shared_->sink = 0;
+    }
+    for(std::size_t i = 0; i < pvs_.size(); ++i)
+    {
+        if(pvs_[i].subscription)
+            pvs_[i].subscription->cancel();
+        if(pvs_[i].channel)
+            pvs_[i].channel->close();
+    }
+    pvs_.clear();
+}
+
+std::vector<std::string> ClientBackend::describe() const
+{
+    std::vector<std::string> out;
+    for(std::size_t i = 0; i < pvs_.size(); ++i)
+    {
+        const Pv& p = pvs_[i];
+        std::ostringstream o;
+        o << p.channelName << (p.field.empty() ? "" : " field " + p.field) << "  "
+          << (p.channel && p.channel->connected() ? "connected" : "NOT connected");
+        out.push_back(o.str());
+    }
+    return out;
+}
+
+} // namespace pseq

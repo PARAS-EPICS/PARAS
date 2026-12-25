@@ -1,0 +1,314 @@
+#!/usr/bin/env python3
+# SPDX-License-Identifier: LicenseRef-PARAS
+"""pseq-draw: draw a paras-sequencer state machine so its developer can check it.
+
+    pseq-draw DEFINITION.json ["MACROS"] [-o OUT.svg|OUT.dot|OUT.png] [--check]
+
+Reads the definition as paras-sequencer does (EPICS macros $(NAME) and
+$(NAME=default); SEQ from the macros, else the environment, else "SEQ:"),
+checks it, and writes a Graphviz drawing:
+
+  * each state is a box with its entry actions and its "doc" text; the start
+    state has a double border and an arrow from a dot;
+  * each transition is an arrow labelled with its trigger: the guard (with its
+    "held" time), "after" time or command, numbered in checking order;
+  * fault paths are dashed: the machine-wide on_disconnect, on_put_failure and
+    on_fault from an "any state" box, a state's own ones from that state;
+  * unreachable states and states with no way out are flagged in red.
+
+The output format follows the extension (.dot needs no Graphviz; .svg and .png
+need the `dot` program). --check only checks and reports. The loader in
+paras-sequencer stays the authority: a file this tool accepts but the loader
+refuses is a bug in this tool.
+
+Exit status: 0 drawn (warnings allowed), 1 the definition is wrong, 2 usage.
+"""
+
+import json
+import os
+import re
+import shutil
+import subprocess
+import sys
+
+CALC_WORDS = {
+    "ABS", "SQR", "SQRT", "EXP", "LN", "LOG", "LOGE", "LOG10", "CEIL", "FLOOR", "NINT", "SIN", "COS", "TAN",
+    "ASIN", "ACOS", "ATAN", "ATAN2", "SINH", "COSH", "TANH", "FMOD", "MIN", "MAX", "ISNAN", "ISINF", "FINITE",
+    "PI", "D2R", "R2D", "RNDM", "NOT", "AND", "OR", "XOR",
+}
+
+
+class DefinitionError(Exception):
+    pass
+
+
+def parse_macros(text):
+    values = {}
+    for item in text.split(","):
+        item = item.strip()
+        if not item:
+            continue
+        if "=" not in item or item.startswith("="):
+            raise DefinitionError("macro '%s' is not NAME=value" % item)
+        name, value = item.split("=", 1)
+        values[name] = value
+    return values
+
+
+def expand(text, values, depth=0):
+    if depth > 10:
+        raise DefinitionError("macros refer to each other more than 10 deep")
+    out = []
+    i = 0
+    line = 1
+    while i < len(text):
+        c = text[i]
+        if c == "\n":
+            line += 1
+        if c != "$" or i + 1 >= len(text) or text[i + 1] not in "({":
+            out.append(c)
+            i += 1
+            continue
+        close = ")" if text[i + 1] == "(" else "}"
+        end = text.find(close, i + 2)
+        newline = text.find("\n", i)
+        if end < 0 or (0 <= newline < end):
+            raise DefinitionError("line %d: unterminated macro reference" % line)
+        name = text[i + 2:end]
+        if "=" in name:
+            name, fallback = name.split("=", 1)
+            value = values.get(name, fallback)
+        elif name in values:
+            value = values[name]
+        else:
+            raise DefinitionError("line %d: macro $(%s) is not defined" % (line, name))
+        out.append(expand(value, values, depth + 1))
+        i = end + 1
+    return "".join(out)
+
+
+def guard_names(text):
+    """PV names an expression uses (numbers and calc words skipped)."""
+    names = []
+    for m in re.finditer(r"0[xX][0-9A-Fa-f]+|\d+\.?\d*(?:[eE][+-]?\d+)?|\.\d+|[A-Za-z_][A-Za-z0-9_]*", text):
+        word = m.group(0)
+        if (word[0].isalpha() or word[0] == "_") and word.upper() not in CALC_WORDS and word not in names:
+            names.append(word)
+    return names
+
+
+def load(path, macros):
+    with open(path, encoding="utf-8") as f:
+        text = f.read()
+    values = parse_macros(macros)
+    if "SEQ" not in values:
+        values["SEQ"] = os.environ.get("SEQ", "SEQ:")
+    try:
+        d = json.loads(expand(text, values))
+    except json.JSONDecodeError as e:
+        raise DefinitionError("not valid JSON: %s" % e)
+    if not isinstance(d, dict):
+        raise DefinitionError("the file must hold one JSON object")
+    for key in ("machine", "start", "states"):
+        if key not in d:
+            raise DefinitionError('"%s" is missing' % key)
+    states = d["states"]
+    if not isinstance(states, dict) or not states:
+        raise DefinitionError('"states" must be an object with at least one state')
+    pvs = d.get("pvs", {})
+    monitored = {n for n, p in pvs.items() if isinstance(p, dict) and p.get("monitor") is True}
+
+    def state_ref(where, name):
+        if name is not None and name not in states:
+            raise DefinitionError("%s names state '%s', which does not exist" % (where, name))
+
+    state_ref('"start"', d["start"])
+    for key in ("on_disconnect", "on_put_failure", "on_fault"):
+        state_ref('"%s"' % key, d.get(key))
+    for sname, s in states.items():
+        for key in ("on_disconnect", "on_put_failure"):
+            state_ref("state %s: \"%s\"" % (sname, key), s.get(key))
+        for k, a in enumerate(s.get("entry", []), 1):
+            for key in ("put", "get"):
+                if key in a and a[key] not in pvs:
+                    raise DefinitionError("state %s, entry action %d: '%s' is not in \"pvs\"" % (sname, k, a[key]))
+            if "calc" in a:
+                for n in guard_names(a["calc"]):
+                    if n not in pvs:
+                        raise DefinitionError("state %s, entry action %d: unknown name '%s'" % (sname, k, n))
+        for k, t in enumerate(s.get("when", []), 1):
+            if "to" not in t:
+                raise DefinitionError('state %s, transition %d: "to" is missing' % (sname, k))
+            state_ref("state %s, transition %d: \"to\"" % (sname, k), t["to"])
+            if "guard" in t:
+                names = guard_names(t["guard"])
+                for n in names:
+                    if n not in pvs:
+                        raise DefinitionError("state %s, transition %d: unknown name '%s'" % (sname, k, n))
+                    if n not in monitored:
+                        raise DefinitionError("state %s, transition %d: '%s' is used in a guard but is not "
+                                              "monitored" % (sname, k, n))
+                if len(set(names)) > 12:
+                    raise DefinitionError("state %s, transition %d: more than 12 PV names" % (sname, k))
+    return d
+
+
+def warnings_for(d):
+    states = d["states"]
+    fault_targets = {d.get(k) for k in ("on_disconnect", "on_put_failure", "on_fault")} - {None}
+    edges = {name: set() for name in states}
+    for name, s in states.items():
+        for t in s.get("when", []):
+            edges[name].add(t["to"])
+        for key in ("on_disconnect", "on_put_failure"):
+            if s.get(key):
+                edges[name].add(s[key])
+    reached = {d["start"]} | fault_targets
+    todo = list(reached)
+    while todo:
+        for nxt in edges[todo.pop()]:
+            if nxt not in reached:
+                reached.add(nxt)
+                todo.append(nxt)
+    unreachable = [n for n in states if n not in reached]
+    dead_ends = [n for n, s in states.items() if not s.get("when")]
+    return unreachable, dead_ends
+
+
+def esc(text):
+    return (str(text).replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
+            .replace('"', "&quot;"))
+
+
+def dot_quote(text):
+    """Text for a double-quoted DOT label."""
+    return str(text).replace("\\", "\\\\").replace('"', '\\"')
+
+
+def describe_action(a):
+    if "put" in a:
+        value = "calc %s" % a["calc"] if "calc" in a else json.dumps(a.get("value"))
+        extra = "" if a.get("wait", True) else ", no wait"
+        return "put %s = %s%s" % (a["put"], value, extra)
+    if "get" in a:
+        return "get %s" % a["get"]
+    if "call" in a:
+        return "call %s(%s)" % (a["call"], ", ".join("%g" % x for x in a.get("args", [])))
+    if "log" in a:
+        return "log \u201c%s\u201d" % a["log"]
+    return "?"
+
+
+def describe_transition(t):
+    if "guard" in t:
+        return t["guard"] + (" held %s" % t["held"] if "held" in t else "")
+    if "after" in t:
+        a = t["after"]
+        return "after %s" % (("%g s" % a) if isinstance(a, (int, float)) else a)
+    return "command %s" % t.get("command")
+
+
+def to_dot(d):
+    unreachable, dead_ends = warnings_for(d)
+    states = d["states"]
+    lines = [
+        'digraph "%s" {' % dot_quote(d["machine"]),
+        '  graph [rankdir=TB, fontname="Helvetica", fontsize=11, labelloc=t, '
+        'label=<<B>%s</B>%s>];' % (esc(d["machine"]), "<BR/>" + esc(d["doc"]) if d.get("doc") else ""),
+        '  node [shape=box, style="rounded", fontname="Helvetica", fontsize=10];',
+        '  edge [fontname="Helvetica", fontsize=9];',
+        '  __start [shape=point, width=0.12, label=""];',
+    ]
+    for name, s in states.items():
+        rows = ['<TR><TD><B>%s</B></TD></TR>' % esc(name)]
+        for a in s.get("entry", []):
+            rows.append('<TR><TD ALIGN="LEFT">%s</TD></TR>' % esc(describe_action(a)))
+        if s.get("doc"):
+            rows.append('<TR><TD ALIGN="LEFT"><I>%s</I></TD></TR>' % esc(s["doc"]))
+        flags = []
+        if name in unreachable:
+            flags.append("unreachable")
+        if name in dead_ends:
+            flags.append("no way out")
+        if flags:
+            rows.append('<TR><TD><FONT COLOR="red">%s</FONT></TD></TR>' % ", ".join(flags))
+        attrs = ['label=<<TABLE BORDER="0" CELLSPACING="0" CELLPADDING="2">%s</TABLE>>' % "".join(rows)]
+        if name == d["start"]:
+            attrs.append("peripheries=2")
+        if name in unreachable:
+            attrs.append('color="red"')
+        lines.append('  "%s" [%s];' % (dot_quote(name), ", ".join(attrs)))
+    lines.append('  __start -> "%s";' % dot_quote(d["start"]))
+    for name, s in states.items():
+        for k, t in enumerate(s.get("when", []), 1):
+            label = dot_quote("%d. %s" % (k, describe_transition(t)))
+            if t.get("doc"):
+                label += "\\n" + dot_quote(t["doc"])
+            lines.append('  "%s" -> "%s" [label="%s"];' % (dot_quote(name), dot_quote(t["to"]), label))
+        for key in ("on_disconnect", "on_put_failure"):
+            if s.get(key):
+                lines.append('  "%s" -> "%s" [style=dashed, color="gray40", fontcolor="gray30", label="%s"];'
+                             % (dot_quote(name), dot_quote(s[key]), key))
+    machine_wide = [(k, d[k]) for k in ("on_disconnect", "on_put_failure", "on_fault") if d.get(k)]
+    if machine_wide:
+        lines.append('  __any [label="any state", shape=box, style="dashed,rounded", color="gray40", '
+                     'fontcolor="gray30"];')
+        for key, target in machine_wide:
+            lines.append('  __any -> "%s" [style=dashed, color="gray40", fontcolor="gray30", label="%s"];'
+                         % (dot_quote(target), key))
+    lines.append("}")
+    return "\n".join(lines) + "\n", unreachable, dead_ends
+
+
+def main(argv):
+    args = [a for a in argv if not a.startswith("-")]
+    out = None
+    check_only = "--check" in argv
+    if "-o" in argv:
+        i = argv.index("-o")
+        if i + 1 >= len(argv):
+            print(__doc__, file=sys.stderr)
+            return 2
+        out = argv[i + 1]
+        args = [a for a in args if a != out]
+    if "-h" in argv or "--help" in argv or not 1 <= len(args) <= 2:
+        print(__doc__, file=sys.stderr)
+        return 2
+    path = args[0]
+    macros = args[1] if len(args) > 1 else ""
+    try:
+        d = load(path, macros)
+    except (DefinitionError, OSError) as e:
+        print("%s: %s" % (path, e), file=sys.stderr)
+        return 1
+    dot, unreachable, dead_ends = to_dot(d)
+    for n in unreachable:
+        print("%s: warning: state %s cannot be reached" % (path, n), file=sys.stderr)
+    for n in dead_ends:
+        print("%s: note: state %s has no transitions (only an override or a fault path leaves it)" % (path, n),
+              file=sys.stderr)
+    if check_only:
+        print("%s: machine %s, %d states: ok" % (path, d["machine"], len(d["states"])))
+        return 0
+    if out is None:
+        out = os.path.splitext(os.path.basename(path))[0] + ".svg"
+    fmt = os.path.splitext(out)[1].lstrip(".").lower() or "svg"
+    if fmt == "dot":
+        with open(out, "w", encoding="utf-8") as f:
+            f.write(dot)
+    else:
+        if not shutil.which("dot"):
+            alt = os.path.splitext(out)[0] + ".dot"
+            with open(alt, "w", encoding="utf-8") as f:
+                f.write(dot)
+            print("Graphviz 'dot' not found: wrote %s instead" % alt, file=sys.stderr)
+            return 0
+        r = subprocess.run(["dot", "-T" + fmt, "-o", out], input=dot.encode("utf-8"))
+        if r.returncode != 0:
+            return 1
+    print("wrote %s" % out)
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))

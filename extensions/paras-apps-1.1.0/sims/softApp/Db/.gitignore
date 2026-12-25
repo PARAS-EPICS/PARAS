@@ -1,0 +1,4 @@
+# generated from ../../Apps (see Makefile)
+tifrlinac_sim.db
+lehipa_sim.db
+*.tmp

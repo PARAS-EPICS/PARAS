@@ -1,0 +1,16 @@
+# Build output: only at the TOP root (a leading / anchors it). Source folders
+# lower down, such as a test's db/ or an App's Db/, stay in version control.
+/bin/
+/lib/
+/db/
+/dbd/
+/dist/
+/include/
+O.*/
+iocBoot/*/envPaths
+# TLS identities of board images: private keys, not for version control
+iocBoot/*/id/
+iocBoot/*/id.pem
+configure/*.local
+configure/*.old
+__pycache__/

@@ -1,0 +1,12 @@
+O.*/
+/bin/
+/lib/
+/db/
+/dbd/
+/dist/
+iocBoot/*/envPaths
+# TLS identities of board images: private keys, not for version control
+iocBoot/*/id/
+iocBoot/*/id.pem
+configure/*.local
+__pycache__/

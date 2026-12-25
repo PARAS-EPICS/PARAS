@@ -1,0 +1,2 @@
+device(ai, CONSTANT, devAiSoft, "Duplicate Channel")
+device(ai, CONSTANT, devAiTest, "Duplicate Channel")

@@ -1,0 +1,8 @@
+# V17 smoke test: DBD resolves Soft Channel and INP supplies the AI value.
+record(ai, "TEST:DBD:AI") {
+    field(DTYP, "Soft Channel")
+    field(DESC, "DBD constant input test")
+    field(VAL, "12.5")
+    field(INP, "10.5")
+    field(SCAN, "Passive")
+}

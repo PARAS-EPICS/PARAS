@@ -1,0 +1,17 @@
+# The same driver on a PC: the HAL sim backend runs a model of the CLK104
+# (switch, bridge, LMK04828, two LMX2594, read-back mux) and of the RF tiles.
+#   paras-ioc -b board-sim.hal -m "P=CAV1:LLRF:,DRV=llrf" db/llrf-clock.db
+# The reference on each CLKin is set here (MHz, 0 = nothing connected).
+
+[clk104]
+i2c             = 1
+gpio            = 0x80080000 0x10000
+settle_us       = 0
+sim.model       = clk104
+sim.clkin1_mhz  = 10                   # the on-board 10 MHz; set 650 to try rf650 on EXT_REF_CLEAN
+driver          = llrf-clock llrf
+plan            = bench
+source          = INTERNAL
+apply_at_start  = yes
+monitor_ms      = 500
+rfdc            = sim

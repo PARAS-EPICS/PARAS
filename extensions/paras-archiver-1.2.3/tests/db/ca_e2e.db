@@ -1,0 +1,356 @@
+# ============================================================
+# ca_e2e.db: limits_test.db plus records for the CA end-to-end test
+#
+# Display (HOPR/LOPR), control (DRVH/DRVL) and alarm limits on
+# analog and long records. Every limit has a different value, so a
+# field that lands in the wrong place is easy to spot.
+#
+# Run the same file in all three servers and compare:
+#   softIoc    -d limits_test.db      (EPICS, CA only)
+#   softIocPVA -d limits_test.db      (EPICS, CA + PVA via QSRV)
+#   PVAServerDemo limits_test.db      (PARAS, PVA)
+# DTYP is given explicitly: PARAS requires it (EPICS defaults to
+# "Soft Channel", so it changes nothing there).
+# ============================================================
+
+# Analog input: display range 0..100, alarm limits around it.
+# DRVH/DRVL do not exist on ai in EPICS (input records have no
+# drive limits); they are left out here on purpose.
+record(ai, LIM:AI) {
+    field(DTYP, "Soft Channel")
+    field(DESC, "ai with display and alarm limits")
+    field(VAL,  42.5)
+    field(PREC, 3)
+    field(EGU,  "mm")
+    field(HOPR, 100)
+    field(LOPR, 0)
+    field(HIHI, 90)
+    field(HIGH, 80)
+    field(LOW,  20)
+    field(LOLO, 10)
+    field(HHSV, "MAJOR")
+    field(HSV,  "MINOR")
+    field(LSV,  "MINOR")
+    field(LLSV, "MAJOR")
+    field(HYST, 0.5)
+}
+
+# Analog output: display range and a narrower drive (control) range.
+record(ao, LIM:AO) {
+    field(DTYP, "Soft Channel")
+    field(DESC, "ao with display, drive and alarm limits")
+    field(VAL,  5.25)
+    field(PREC, 2)
+    field(EGU,  "V")
+    field(HOPR, 10)
+    field(LOPR, -10)
+    field(DRVH, 8)
+    field(DRVL, -8)
+    field(HIHI, 9.5)
+    field(HIGH, 7.5)
+    field(LOW,  -7.5)
+    field(LOLO, -9.5)
+    field(HHSV, "MAJOR")
+    field(HSV,  "MINOR")
+    field(LSV,  "MINOR")
+    field(LLSV, "MAJOR")
+}
+
+# Long input: integer display range.
+record(longin, LIM:LI) {
+    field(DTYP, "Soft Channel")
+    field(DESC, "longin with display limits")
+    field(VAL,  500)
+    field(EGU,  "counts")
+    field(HOPR, 1000)
+    field(LOPR, 0)
+    field(HIHI, 950)
+    field(HIGH, 900)
+    field(LOW,  100)
+    field(LOLO, 50)
+    field(HHSV, "MAJOR")
+    field(HSV,  "MINOR")
+    field(LSV,  "MINOR")
+    field(LLSV, "MAJOR")
+}
+
+# Long output: display and drive ranges.
+record(longout, LIM:LO) {
+    field(DTYP, "Soft Channel")
+    field(DESC, "longout with display and drive limits")
+    field(VAL,  25)
+    field(EGU,  "steps")
+    field(HOPR, 200)
+    field(LOPR, -200)
+    field(DRVH, 150)
+    field(DRVL, -150)
+}
+
+# Control case: no limit fields at all, to see each server's defaults.
+record(ai, LIM:AI_NOLIMITS) {
+    field(DTYP, "Soft Channel")
+    field(DESC, "ai with no limit fields")
+    field(VAL,  1.5)
+    field(PREC, 1)
+    field(EGU,  "A")
+}
+
+# ---- Records used only by the CA end-to-end test (tests/ca_e2e_test.py) ----
+
+record(bo, "CA:BO") {
+    field(DTYP, "Soft Channel")
+    field(DESC, "binary output")
+    field(VAL,  "0")
+    field(ZNAM, "Closed")
+    field(ONAM, "Open")
+}
+
+record(bi, "CA:BI") {
+    field(DTYP, "Soft Channel")
+    field(DESC, "binary input")
+    field(INP,  "0")
+    field(VAL,  "1")
+    field(ZNAM, "Low")
+    field(ONAM, "High")
+}
+
+record(waveform, "CA:WF") {
+    field(DTYP, "Soft Channel")
+    field(DESC, "double waveform")
+    field(FTVL, "DOUBLE")
+    field(NELM, "8")
+}
+
+# ai processed through a put: a value above HIHI raises a MAJOR HIHI alarm.
+record(ai, "CA:ALARM") {
+    field(DTYP, "Soft Channel")
+    field(VAL,  1)
+    field(HIHI, 90)
+    field(HHSV, "MAJOR")
+}
+
+# Scanned every 0.1 s; MDEL -1 posts every processing (EPICS "always"),
+# so its monitor updates come only through MonitorFanout, 10 per second.
+record(ai, "CA:SCANNED") {
+    field(DTYP, "Soft Channel")
+    field(SCAN, ".1 second")
+    field(MDEL, -1)
+    field(VAL,  7)
+}
+
+# Scanned every 0.1 s with a constant value and the default MDEL 0: after
+# the first processing (UDF -> NO_ALARM, an alarm event) it posts nothing,
+# as an EPICS ai does.
+record(ai, "CA:SCAN_CONST") {
+    field(DTYP, "Soft Channel")
+    field(SCAN, ".1 second")
+    field(VAL,  7)
+}
+
+# Monitor deadbands: value events past 5, archive (DBE_LOG) events past 10.
+record(ao, "CA:DEADBAND") {
+    field(DTYP, "Soft Channel")
+    field(VAL,  0)
+    field(MDEL, 5)
+    field(ADEL, 10)
+}
+
+# A put to CA:FL_SRC processes CA:FL_DST through the forward link; that
+# update also arrives only through MonitorFanout.
+record(ao, "CA:FL_SRC") {
+    field(DTYP, "Soft Channel")
+    field(FLNK, "CA:FL_DST")
+}
+record(ao, "CA:FL_DST") {
+    field(DTYP, "Soft Channel")
+    field(VAL,  1)
+}
+
+# Used only by tests/capva_e2e_test.py (CA and PVA in one IOC): puts from one
+# protocol must reach monitors of the other.
+record(ao, "XP:AO") {
+    field(DTYP, "Soft Channel")
+    field(VAL,  1)
+}
+
+# No DTYP: the IOC uses "Soft Channel", as EPICS does.
+record(ao, "CA:NODTYP") {
+    field(VAL,  2.5)
+    field(EGU,  "mA")
+}
+
+# String records (stringin / stringout, Soft Channel).
+record(stringin, "CA:SI") {
+    field(VAL,  "Hello PVA")
+    field(DESC, "String input")
+}
+# A constant INP sets the initial value, as in EPICS.
+record(stringin, "CA:SI_INP") {
+    field(INP,  "\"from INP\"")
+}
+record(stringout, "CA:SO") {
+    field(VAL,  "Hello World")
+    field(DESC, "String output")
+}
+
+
+# ai Raw Soft Channel: VAL = ((RVAL + ROFF) * ASLO + AOFF) * ESLO + EOFF
+record(ai, "CNV:AI_SLOPE") {
+    field(DTYP, "Raw Soft Channel")
+    field(INP,  "2048")
+    field(LINR, "SLOPE")
+    field(ESLO, "0.01")
+    field(EOFF, "-10")
+    field(EGU,  "A")
+    field(PINI, "YES")
+}
+record(ai, "CNV:AI_ASLO") {
+    field(DTYP, "Raw Soft Channel")
+    field(INP,  "100")
+    field(ROFF, "5")
+    field(ASLO, "2")
+    field(AOFF, "1")
+    field(PINI, "YES")
+}
+# ao Raw Soft Channel: RVAL = round(((VAL - EOFF) / ESLO - AOFF) / ASLO) - ROFF,
+# VAL clamped to DRVL..DRVH.
+record(ao, "CNV:AO") {
+    field(DTYP, "Raw Soft Channel")
+    field(LINR, "LINEAR")
+    field(ESLO, "0.01")
+    field(EOFF, "-10")
+    field(DRVH, "5")
+    field(DRVL, "-5")
+}
+record(longout, "CNV:LO") {
+    field(DRVH, "100")
+    field(DRVL, "0")
+}
+
+# mbbi Raw Soft Channel: (RVAL & mask(NOBT << SHFT)) >> SHFT matched to ZRVL..
+record(mbbi, "MBB:MBBI") {
+    field(DTYP, "Raw Soft Channel")
+    field(INP,  "0x30")
+    field(NOBT, "2")
+    field(SHFT, "4")
+    field(ZRST, "Zero")
+    field(ONST, "One")
+    field(TWST, "Two")
+    field(THST, "Three")
+    field(ZRVL, "0")
+    field(ONVL, "1")
+    field(TWVL, "2")
+    field(THVL, "3")
+    field(THSV, "MAJOR")
+    field(PINI, "YES")
+}
+record(mbbi, "MBB:MBBI_SOFT") {
+    field(INP,  "1")
+    field(ZRST, "Closed")
+    field(ONST, "Open")
+    field(TWST, "Moving")
+    field(PINI, "YES")
+}
+record(mbbo, "MBB:MBBO") {
+    field(DTYP, "Raw Soft Channel")
+    field(SHFT, "1")
+    field(ZRST, "Off")
+    field(ONST, "Low")
+    field(TWST, "High")
+    field(ZRVL, "10")
+    field(ONVL, "20")
+    field(TWVL, "30")
+    field(TWSV, "MINOR")
+}
+record(mbbiDirect, "MBB:MBBID") {
+    field(DTYP, "Raw Soft Channel")
+    field(INP,  "0xA5")
+    field(PINI, "YES")
+}
+record(mbboDirect, "MBB:MBBOD") {
+    field(SHFT, "2")
+    field(VAL,  "0")
+}
+
+# ---- Database links and calc/calcout/fanout/dfanout/seq (2.2.0) ----
+record(ao, "LNK:SRC")  { field(VAL, "1") }
+record(ao, "LNK:SRC2") { field(VAL, "10") }
+# CP input: recalculated when LNK:SRC posts; INPB read without processing (NPP)
+record(calc, "LNK:CALC") {
+    field(INPA, "LNK:SRC CP")
+    field(INPB, "LNK:SRC2")
+    field(CALC, "A*2+B")
+}
+# PP input: processing LNK:CALC_PP first processes the passive ai it reads
+record(ai, "LNK:AI")       { field(INP, "LNK:SRC2") }
+record(calc, "LNK:CALC_PP") {
+    field(INPA, "LNK:AI PP")
+    field(CALC, "A+0.5")
+}
+# calcout: When Zero, Use OCAL, OUT with PP (Danfysik POWER_OFF_PROC pattern)
+record(ao, "LNK:DEST") { }
+record(calcout, "LNK:CO") {
+    field(INPA, "LNK:SRC CP")
+    field(CALC, "A")
+    field(OOPT, "When Zero")
+    field(DOPT, "Use OCAL")
+    field(OCAL, "42")
+    field(OUT,  "LNK:DEST PP")
+}
+# signed readback (Danfysik CURRENT_RB pattern)
+record(ao, "LNK:POL") { field(VAL, "1") }
+record(calcout, "LNK:SIGNED") {
+    field(INPA, "LNK:SRC CP")
+    field(INPB, "LNK:POL CP")
+    field(CALC, "B?A:(-A)")
+}
+# fanout, SELM Specified from SELL
+record(longout, "LNK:SEL") { field(VAL, "2") }
+record(calc, "LNK:F1") { field(CALC, "VAL+1") }
+record(calc, "LNK:F2") { field(CALC, "VAL+1") }
+record(fanout, "LNK:FAN") {
+    field(SELM, "Specified")
+    field(SELL, "LNK:SEL")
+    field(LNK1, "LNK:F1")
+    field(LNK2, "LNK:F2")
+}
+# dfanout: VAL from DOL (closed loop) to OUTA, OUTB
+record(ao, "LNK:D1") { }
+record(ao, "LNK:D2") { }
+record(dfanout, "LNK:DFAN") {
+    field(OMSL, "closed_loop")
+    field(DOL,  "LNK:SRC")
+    field(OUTA, "LNK:D1 PP")
+    field(OUTB, "LNK:D2 PP")
+}
+# seq: constant DOL1 at once, DOL2 after 0.3 s
+record(ao, "LNK:S1") { }
+record(ao, "LNK:S2") { }
+record(seq, "LNK:SEQ") {
+    field(DOL1, "5")
+    field(LNK1, "LNK:S1 PP")
+    field(DOL2, "LNK:SRC")
+    field(LNK2, "LNK:S2 PP")
+    field(DLY2, "0.3")
+}
+# MS: alarm severity carried from the source; links to .SEVR
+record(ai, "LNK:ALARMSRC") {
+    field(INP,  "10")
+    field(HIHI, "5")
+    field(HHSV, "MAJOR")
+    field(PINI, "YES")
+}
+record(calc, "LNK:MS")   { field(INPA, "LNK:ALARMSRC MS") field(CALC, "A") }
+record(calc, "LNK:SEVR") { field(INPA, "LNK:ALARMSRC.SEVR") field(CALC, "A") }
+# unresolved link: INVALID LINK alarm
+record(calc, "LNK:BAD")  { field(INPA, "NO:SUCH:PV") field(CALC, "A") }
+# ao with an OUT database link
+record(ao, "LNK:DEST2") { }
+record(ao, "LNK:AOUT")  { field(OUT, "LNK:DEST2 PP") }
+# dfanout, supervisory: a client writes VAL and it goes to OUTA
+record(ao, "LNK:D3") { }
+record(dfanout, "LNK:DFAN_SUP") {
+    field(OUTA, "LNK:D3 PP")
+}
+# calc without input links: a client writes A (process-passive field)
+record(calc, "LNK:CALCA") { field(CALC, "A*3") }

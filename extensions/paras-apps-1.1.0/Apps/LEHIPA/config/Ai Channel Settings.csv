@@ -1,0 +1,17 @@
+# This is comment line. % is the start delimiter. First entry after start delimiter is the number of parameters to be loaded.
+#if major and minor interval values are given -1 , then default will be loaded
+# Process Parameter Name,Process PV,Signal Pv,meter type (0 dial, 1 linear),major interval,minor interval
+%,,
+12,6,
+LEBTSol1,SIM1:Sol1_Current,SIM1:AI0,0,50,10
+LEBTSol2,SIM1:Sol2_Current,SIM1:AI1,0,50,10
+LEBTMSX1,SIM1:MSX1_Current,SIM1:AI2,0,1,0.2
+LEBTMSY1,SIM1:MSY1_Current,SIM1:AI3,0,1,0.2
+LEBTMSX2,SIM1:MSX2_Current,SIM1:AI4,0,1,0.2
+LEBTMSY2,SIM1:MSY2_Current,SIM1:AI5,0,1,0.2
+BendMag,SIM1:BMAG_Current,SIM1:AI6,0,50,10
+ECRCoil1,ecr_coil1-i,ecr_coil1-i,0,200,100
+ECRCoil2,ecr_coil2-i,ecr_coil2-i,0,200,100
+PulseMod,PMOD:HV_RB,PMOD:HV_RB,0,10,2
+ECR Vacuum,ECR_MAGNETRON:ECR_Vacuum_mbar,ECR_MAGNETRON:ECR_Vacuum_Signal_RB,1,-1,-1
+LEBT Vacuum,VACUUM:LEBT_Vacuum_torr,VACUUM:AI0,1,-1,-1

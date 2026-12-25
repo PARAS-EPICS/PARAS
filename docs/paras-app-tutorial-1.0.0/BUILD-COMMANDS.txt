@@ -1,0 +1,8 @@
+paras-app-tutorial-1.0.0 (App development tutorial TOP, linac-tut): build commands
+PARAS: ../../RELEASE.site via configure/RELEASE.local. Made with PARAS 5.6.1:
+refresh its rules once for this PARAS.
+
+  cd docs/paras-app-tutorial-1.0.0
+  python3 ../../base/current/tools/makeApp.py --update-rules .    # once (old rules kept as *.old)
+  make -j"$(nproc)" && make test          # adcDriverTest, LlrfDspTest
+  cd iocBoot/<ioc> && ../../bin/LINUX/<ioc> st.cmd                # one IOC per App (README.md)

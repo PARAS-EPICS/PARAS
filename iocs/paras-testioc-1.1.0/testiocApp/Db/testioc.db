@@ -1,0 +1,30 @@
+# SPDX-License-Identifier: LicenseRef-PARAS
+# testioc records: one of each basic type, for PVA/SPVA/CA checks. Macros: P (prefix).
+record(calc, "$(P)HEARTBEAT") {
+    field(DESC, "testioc alive")
+    field(SCAN, "1 second")
+    field(CALC, "A+1")
+    field(INPA, "$(P)HEARTBEAT")
+}
+record(ao, "$(P)AO") {
+    field(DESC, "analog setpoint")
+    field(EGU,  "V")
+    field(PREC, "3")
+    field(DRVH, "10")
+    field(DRVL, "-10")
+}
+record(ai, "$(P)AI") {
+    field(DESC, "AO read back")
+    field(SCAN, "1 second")
+    field(INP,  "$(P)AO")
+    field(EGU,  "V")
+    field(PREC, "3")
+}
+record(longout, "$(P)LONGOUT") {
+    field(DESC, "integer setpoint")
+}
+record(longin, "$(P)LONGIN") {
+    field(DESC, "LONGOUT read back")
+    field(SCAN, "1 second")
+    field(INP,  "$(P)LONGOUT")
+}

@@ -1,0 +1,64 @@
+// SPDX-License-Identifier: LicenseRef-PARAS
+#include "DeviceSupportRegistry.h"
+
+#include "DeviceSupport.h"
+#include "PARASRegistry.h"
+#include "PARASRegistryTypes.h"
+
+std::string DeviceSupportRegistry::makeKey(
+        const std::string& recordType,
+        const std::string& deviceType)
+{
+    // The separator is not legal in record and DTYP identifiers.
+    return recordType + "\x1f" + deviceType;
+}
+
+bool DeviceSupportRegistry::registerSupport(
+        const std::string& recordType,
+        const std::string& deviceType,
+        DeviceSupport* support)
+{
+    if (recordType.empty() || deviceType.empty() || support == 0)
+        return false;
+
+    return PARASRegistry::instance().add(
+        PARAS_REGISTRY_DEVICE_SUPPORT,
+        makeKey(recordType, deviceType),
+        static_cast<void*>(support));
+}
+
+bool DeviceSupportRegistry::unregisterSupport(
+        const std::string& recordType,
+        const std::string& deviceType)
+{
+    return PARASRegistry::instance().remove(
+        PARAS_REGISTRY_DEVICE_SUPPORT,
+        makeKey(recordType, deviceType));
+}
+
+DeviceSupport* DeviceSupportRegistry::find(
+        const std::string& recordType,
+        const std::string& deviceType)
+{
+    return static_cast<DeviceSupport*>(
+        PARASRegistry::instance().find(
+            PARAS_REGISTRY_DEVICE_SUPPORT,
+            makeKey(recordType, deviceType)));
+}
+
+std::vector<DeviceSupport*> DeviceSupportRegistry::all()
+{
+    std::vector<DeviceSupport*> result;
+    const std::vector<void*> values =
+        PARASRegistry::instance().values(PARAS_REGISTRY_DEVICE_SUPPORT);
+    for(std::size_t i = 0; i < values.size(); ++i)
+    {
+        DeviceSupport* support = static_cast<DeviceSupport*>(values[i]);
+        bool seen = false;
+        for(std::size_t j = 0; j < result.size(); ++j)
+            seen = seen || result[j] == support;
+        if(!seen)
+            result.push_back(support);
+    }
+    return result;
+}

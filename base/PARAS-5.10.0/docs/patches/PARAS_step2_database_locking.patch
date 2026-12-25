@@ -1,0 +1,337 @@
+--- /tmp/PVAProjectV3_orig/PVAProject/PVA/PVRecord.h	2026-09-04 17:02:20.000000000 +0000
++++ /tmp/PVAProjectV3/PVAProject/PVA/PVRecord.h	2026-10-08 07:55:54.277168520 +0000
+@@ -2,10 +2,12 @@
+ #define PVRECORD_H_
+ 
+ #include <string>
++#include <utility>
+ 
+ #include "TypeDef.h"
+ #include "NTScalar.h"
+ #include "PVValue.h"
++#include "OSAL/OSALMutex.h"
+ 
+ enum class PVDataType {
+     NTScalar,
+@@ -26,15 +28,53 @@
+     PVValue value;
+ 
+     PVRecord()
+-        : dataType(PVDataType::NTScalar)
++        : dataType(PVDataType::NTScalar),
++          mutex_(pva::osal::createMutex())
+     {
+     }
+ 
++    ~PVRecord()
++    {
++        delete mutex_;
++        mutex_ = 0;
++    }
++
+     PVRecord(const PVRecord&) = delete;
+     PVRecord& operator=(const PVRecord&) = delete;
+ 
+-    PVRecord(PVRecord&&) = default;
+-    PVRecord& operator=(PVRecord&&) = default;
++    PVRecord(PVRecord&& other)
++        : name(std::move(other.name)),
++          dataType(other.dataType),
++          type(std::move(other.type)),
++          scalar(std::move(other.scalar)),
++          value(std::move(other.value)),
++          mutex_(other.mutex_)
++    {
++        other.mutex_ = 0;
++    }
++
++    PVRecord& operator=(PVRecord&& other)
++    {
++        if(this != &other)
++        {
++            delete mutex_;
++
++            name = std::move(other.name);
++            dataType = other.dataType;
++            type = std::move(other.type);
++            scalar = std::move(other.scalar);
++            value = std::move(other.value);
++            mutex_ = other.mutex_;
++
++            other.mutex_ = 0;
++        }
++
++        return *this;
++    }
++
++private:
++    friend class PVDatabase;
++    mutable pva::osal::IMutex* mutex_;
+ };
+ 
+ #endif
+--- /tmp/PVAProjectV3_orig/PVAProject/PVA/PVDatabase.h	2026-09-15 20:21:02.000000000 +0000
++++ /tmp/PVAProjectV3/PVAProject/PVA/PVDatabase.h	2026-10-08 07:55:17.841573233 +0000
+@@ -39,13 +39,13 @@
+      * exists) and never change afterward. They're safe to read
+      * through find()'s returned pointer with no further locking.
+      *
+-     * `scalar` and `value` are (or, once a Put handler exists,
+-     * definitely will be) live, mutable, per-request-writable
+-     * state shared across every connection thread that opens this
+-     * PV. find()'s pointer must NOT be used to read or write
+-     * either of those -- use withRecord()/the const overload
+-     * below, which holds the database lock for the duration of the
+-     * callback.
++     * `scalar` and `value` are live, mutable state shared across
++     * connection, scan and I/O threads. `find()` returns a raw
++     * pointer after the map lock is released and must therefore
++     * not be used for live state access. Use withRecord() instead.
++     * withRecord() holds the database lock only long enough to find
++     * the stable record object, then releases it and takes the
++     * record-local lock for the callback.
+      * ------------------------------------------------------------
+      */
+     bool withRecord(
+@@ -61,12 +61,10 @@
+     std::map<std::string, PVRecord> records;
+ 
+     /*
+-     * Every TCP connection runs on its own thread (see
+-     * PVAUDP::serviceConnection), and all of them share this one
+-     * PVDatabase. This guards both the map itself (against
+-     * concurrent add()/find()) and, via withRecord(), the mutable
+-     * fields of each record (against concurrent Get/Put on the
+-     * same PV).
++     * The database mutex protects the record map itself. Each
++     * PVRecord has its own mutex for mutable record state. This
++     * keeps one slow record/device operation from blocking access
++     * to every other PV.
+      */
+     mutable pva::osal::IMutex* mutex_;
+ };
+--- /tmp/PVAProjectV3_orig/PVAProject/PVA/PVDatabase.cpp	2026-09-15 20:21:14.000000000 +0000
++++ /tmp/PVAProjectV3/PVAProject/PVA/PVDatabase.cpp	2026-10-08 07:55:17.841529038 +0000
+@@ -73,15 +73,28 @@
+     const std::string& name,
+     const std::function<void(PVRecord&)>& fn)
+ {
+-    pva::osal::LockGuard lock(*mutex_);
++    PVRecord* record = 0;
+ 
+-    std::map<std::string, PVRecord>::iterator it =
+-        records.find(name);
++    {
++        pva::osal::LockGuard lock(*mutex_);
+ 
+-    if(it == records.end())
+-        return false;
++        std::map<std::string, PVRecord>::iterator it =
++            records.find(name);
+ 
+-    fn(it->second);
++        if(it == records.end())
++            return false;
++
++        /*
++         * std::map references remain valid when other records are
++         * inserted. Records are not removed from PVDatabase.
++         * Release the global database lock before touching the
++         * mutable record state.
++         */
++        record = &it->second;
++    }
++
++    pva::osal::LockGuard recordLock(*record->mutex_);
++    fn(*record);
+ 
+     return true;
+ }
+@@ -91,15 +104,22 @@
+     const std::string& name,
+     const std::function<void(const PVRecord&)>& fn) const
+ {
+-    pva::osal::LockGuard lock(*mutex_);
++    const PVRecord* record = 0;
++
++    {
++        pva::osal::LockGuard lock(*mutex_);
++
++        std::map<std::string, PVRecord>::const_iterator it =
++            records.find(name);
+ 
+-    std::map<std::string, PVRecord>::const_iterator it =
+-        records.find(name);
++        if(it == records.end())
++            return false;
+ 
+-    if(it == records.end())
+-        return false;
++        record = &it->second;
++    }
+ 
+-    fn(it->second);
++    pva::osal::LockGuard recordLock(*record->mutex_);
++    fn(*record);
+ 
+     return true;
+ }
+--- /tmp/PVAProjectV3_orig/PVAProject/IOC/PARASIOC.cpp	2026-10-08 17:15:37.000000000 +0000
++++ /tmp/PVAProjectV3/PVAProject/IOC/PARASIOC.cpp	2026-10-08 07:55:17.841695624 +0000
+@@ -215,10 +215,21 @@
+         return false;
+     }
+ 
+-    PVRecord* record =
+-        database_.find(instance.name);
++    long returnValue = -1;
+ 
+-    if(record == 0)
++    bool found =
++        database_.withRecord(
++            instance.name,
++            [&](PVRecord& record)
++            {
++                returnValue =
++                    instance.recordSupport->process(
++                        record,
++                        instance.deviceSupport,
++                        instance.devicePrivate);
++            });
++
++    if(!found)
+     {
+         std::printf(
+             "PV not found in database: %s\n",
+@@ -227,10 +238,7 @@
+         return false;
+     }
+ 
+-    return instance.recordSupport->process(
+-        *record,
+-        instance.deviceSupport,
+-        instance.devicePrivate) == 0;
++    return returnValue == 0;
+ }
+ 
+ bool PARASIOC::addRecord(PARASRecordInstance& instance)
+@@ -326,13 +334,6 @@
+ {
+     std::cout << "PARASIOC::put(" << name << ")" << std::endl;
+ 
+-    /*
+-     * Find the IOC record instance first.
+-     *
+-     * This gives us access to:
+-     *   - recordSupport
+-     *   - devicePrivate
+-     */
+     PARASRecordInstance* instance = findRecord(name);
+ 
+     if(instance == 0)
+@@ -349,45 +350,42 @@
+         return false;
+     }
+ 
+-    bool found = false;
+-    bool writeFailed = false;
+-
+-    /*
+-     * Stage the incoming PVA value into the PVRecord.
+-     *
+-     * Then pass the record through record support -> device support.
+-     */
+-    database_.withRecord(name,
+-        [&](PVRecord& record)
+-        {
+-            found = true;
+-
+-            std::cout << "PARASIOC::put: record found: "
+-                      << record.name << std::endl;
+-
+-            std::cout << "PARASIOC::put: value received"
+-                      << std::endl;
+-
+-            /*
+-             * Stage the value received from PVA.
+-             */
+-            record.value = value;
+-
+-            /*
+-             * IOC write path:
+-             *
+-             * PARASIOC
+-             *   -> RecordSupport::write()
+-             *   -> DeviceSupport::write()
+-             */
+-            if(instance->recordSupport->write(
+-                    record,
+-                    instance->deviceSupport,
+-                    instance->devicePrivate) != 0)
++    bool processed = false;
++    bool found =
++        database_.withRecord(
++            name,
++            [&](PVRecord& record)
+             {
+-                writeFailed = true;
+-            }
+-        });
++                std::cout << "PARASIOC::put: record found: "
++                          << record.name << std::endl;
++
++                std::cout << "PARASIOC::put: value received"
++                          << std::endl;
++
++                /* Stage the incoming value while holding the
++                 * record-local lock, not the global database lock. */
++                record.value = value;
++
++                if(instance->recordSupport->write(
++                        record,
++                        instance->deviceSupport,
++                        instance->devicePrivate) != 0)
++                {
++                    return;
++                }
++
++                /* Keep write + process atomic with respect to
++                 * readers of this record. */
++                if(instance->recordSupport->process(
++                        record,
++                        instance->deviceSupport,
++                        instance->devicePrivate) != 0)
++                {
++                    return;
++                }
++
++                processed = true;
++            });
+ 
+     if(!found)
+     {
+@@ -396,23 +394,7 @@
+         return false;
+     }
+ 
+-    if(writeFailed)
+-    {
+-        std::cout << "PARASIOC::put: device write failed: "
+-                  << name << std::endl;
+-        return false;
+-    }
+-
+-    /*
+-     * Now process the record.
+-     *
+-     * For ai:
+-     *   AiRecordSupport::process()
+-     *       -> DevAiSoft::read()
+-     *
+-     * This updates PVRecord.value from the device-side value.
+-     */
+-    if(!processRecord(*instance))
++    if(!processed)
+     {
+         std::cout << "PARASIOC::put: record processing failed: "
+                   << name << std::endl;

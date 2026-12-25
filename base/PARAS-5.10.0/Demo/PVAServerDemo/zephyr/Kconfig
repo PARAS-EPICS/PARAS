@@ -1,0 +1,34 @@
+# PARAS settings for the Zephyr OSAL (OSAL/Zephyr/OSALZephyr.h).
+# Component selection (records, device support, shell) is not here: it stays
+# in config/components.mk, chosen with -DPARAS_CONFIG=<file>.
+
+mainmenu "PARAS PVAServerDemo"
+
+menu "PARAS"
+
+config PARAS_ZEPHYR_TASK_STACK_SIZE
+	int "Default PARAS task stack (bytes)"
+	default 16384
+	help
+	  Stack of a PARAS task created without a size.
+
+config PARAS_ZEPHYR_TASK_MIN_STACK_SIZE
+	int "Smallest PARAS task stack (bytes)"
+	default 12288
+	help
+	  Every PARAS task gets at least this much, whatever it asks for:
+	  sizes chosen for FreeRTOS+TCP are too small where the network
+	  stack runs on the sending thread.
+
+config PARAS_ZEPHYR_PRIO_HIGHEST
+	int "Zephyr priority of PARAS priority 99"
+	default 2
+	help
+	  PARAS priorities 99 .. 0 map linearly onto this .. the lowest
+	  application priority (CONFIG_NUM_PREEMPT_PRIORITIES - 1). Lower
+	  numbers run first. Keep it >= 0: PARAS tasks are preemptible, and
+	  the network stack's cooperative threads stay above them.
+
+endmenu
+
+source "Kconfig.zephyr"

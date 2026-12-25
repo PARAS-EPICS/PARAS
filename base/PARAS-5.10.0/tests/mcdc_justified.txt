@@ -1,0 +1,43 @@
+# MC/DC justifications (docs/COVERAGE.md).
+#
+# Decisions whose uncovered conditions cannot be given an independence pair
+# by any test, with the reason. tools/generate_coverage.py reports MC/DC both
+# raw and excluding these. Format, one per line (two spaces before the reason):
+#
+#   path:LINE      reason        the decision(s) on that line
+#   path:/regex/   reason        every decision whose source line matches
+#
+# Keep entries narrow: a justification hides a gap, so each must say why no
+# test can close it, and be reviewed like code.
+
+Registry/PARASRegisterRecordDeviceDriver.cpp:/&& ok;/  Start-up registration accumulates success as `ok = registerX(...) && ok;`. Each line runs exactly once per process, before any test can intervene, with `ok` true and the registration succeeding; a pair needs the same line evaluated twice with different outcomes. Registration failure is tested where it can happen (duplicate names, DeviceSupportDBDTest).
+
+DeviceSupport/ModbusProtocol.cpp:/count > \(coils \? kMaxWriteBits : kMaxWriteRegisters\)/  The FC 15/16 quantity limit cannot be the deciding condition: a request with more than 123 registers (or 1968 coils) whose byte count matches is longer than the 260-byte Modbus TCP ADU, and is dropped by the MBAP length check before this line (ModbusProtocolTest checks the drop). Kept as a second line of defence.
+
+# OSAL resource creation and task start. These fail only when the operating
+# system cannot give a mutex, event, timer, task or socket (out of memory or
+# handles). No test can make that happen without fault injection in OSAL, and
+# the conditions are evaluated once per object with the resource available.
+# Each check leaves the object unusable and reports the failure; reviewed
+# 2.18.1.
+CA/CAServer.cpp:171  CA circuit: send/state mutex and wake event creation.
+CA/CAServer.cpp:180  CA circuit: receive and event task creation.
+CA/CAServer.cpp:722  CA server: UDP socket creation and bind of the server port (a port in use is reported the same way at start-up).
+CA/CAServer.cpp:748  CA server: UDP, beacon and accept task creation and start.
+Client/ClientCA.cpp:184  CA client: circuit socket missing when sending (created before any send; a send failure closes the circuit, tested by the server-close tests).
+Client/ClientCA.cpp:541  CA client: search UDP socket creation and bind to an ephemeral port.
+Client/ClientCA.cpp:551  CA client: search task creation and start.
+Client/ClientCA.cpp:690  CA client: circuit task creation and start.
+Client/ClientPVA.cpp:1157  pvAccess client: circuit socket missing when sending (created before any send; send failures are tested by dropped connections).
+Client/ClientPVA.cpp:1520  pvAccess client: retries for a free UDP port; the first port is always free in tests.
+Client/ClientPVA.cpp:1536  pvAccess client: search task creation and start.
+Client/ClientPVA.cpp:1680  pvAccess client: circuit task creation and start.
+DeviceSupport/ModbusClient.cpp:86  Modbus client: connection task creation and start.
+IOC/PARASIOCLinks.cpp:719  CP/CPP link worker: mutex and wake event creation.
+IOC/PARASIOCLinks.cpp:723  CP/CPP link worker: task creation and start.
+PVA/PVAUDP.cpp:140  pvAccess server: beacon task start.
+PVA/PVAUDP.cpp:147  pvAccess server: UDP task start.
+PVA/PVAUDP.cpp:152  pvAccess server: TCP accept task start.
+Scanner/IoScanService.cpp:91  I/O Intr scan: task creation and start.
+Scanner/ScannerService.cpp:53  Periodic scanner: timer and mutex creation.
+Scanner/ScannerService.cpp:71  Periodic scanner: task creation and start.

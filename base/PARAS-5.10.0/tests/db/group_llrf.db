@@ -1,0 +1,59 @@
+# Group PV example: the LLRF cavity tree as one PVA structure (LLRF:CAV1),
+# each leaf its own record with its own EPICS behaviour.
+
+record(ai, "LLRF:CAV1:AMPERR") {
+    field(EGU,  "%")
+    field(MDEL, "0.01")
+    info(Q:group, {
+        "LLRF:CAV1": {
+            "+id": "llrf:cavity",
+            "measurement.AMPERR": {"+channel": "VAL", "+type": "plain"}
+        }
+    })
+}
+record(ai, "LLRF:CAV1:PHAERR") {
+    field(EGU, "deg")
+    info(Q:group, { "LLRF:CAV1": { "measurement.PHAERR": {"+type": "plain"} } })
+}
+record(ai, "LLRF:CAV1:FPWR") {
+    field(EGU, "kW")
+    info(Q:group, {
+        "LLRF:CAV1": { "measurement.FPWR": {"+type": "plain", "+trigger": "*"} }
+    })
+}
+# Reflected power: full NTScalar in the group (value, alarm, timeStamp, display)
+record(ai, "LLRF:CAV1:RPWR") {
+    field(EGU,  "kW")
+    field(HIHI, "5")
+    field(HHSV, "MAJOR")
+    info(Q:group, {
+        "LLRF:CAV1": { "measurement.RPWR": {"+type": "scalar", "+trigger": "measurement.RPWR"} }
+    })
+}
+record(bo, "LLRF:CAV1:PHASEFB") {
+    field(ZNAM, "Off")
+    field(ONAM, "On")
+    info(Q:group, {
+        "LLRF:CAV1": { "feedback.PHASEFB": {"+type": "plain", "+trigger": "feedback.PHASEFB", "+putorder": 1} }
+    })
+}
+record(ao, "LLRF:CAV1:LOOP_PH_SHIFT:SP") {
+    field(EGU,  "deg")
+    field(DRVH, "180")
+    field(DRVL, "-180")
+    field(FLNK, "LLRF:CAV1:LOOP_PH_SHIFT:RB")
+    info(Q:group, {
+        "LLRF:CAV1": { "control.LOOP_PH_SHIFT.setpoint": {"+type": "plain", "+putorder": 0} }
+    })
+}
+record(ai, "LLRF:CAV1:LOOP_PH_SHIFT:RB") {
+    field(INP, "LLRF:CAV1:LOOP_PH_SHIFT:SP")
+    info(Q:group, {
+        "LLRF:CAV1": { "control.LOOP_PH_SHIFT.readback": {"+type": "plain", "+trigger": "*"} }
+    })
+}
+record(bi, "LLRF:CAV1:LOCK") {
+    field(ZNAM, "Unlocked")
+    field(ONAM, "Locked")
+    info(Q:group, { "LLRF:CAV1": { "status.LOCK": {"+type": "plain"} } })
+}

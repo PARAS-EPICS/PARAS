@@ -1,0 +1,87 @@
+name: PARAS Linux CI
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - name: Checkout PARAS
+        uses: actions/checkout@v4
+
+      - name: Install build tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y build-essential python3
+
+      - name: Show compiler version
+        run: g++ --version
+
+      # Plain `make` must build every target (it once only generated
+      # paras_config.h and reported success), and the build must stay
+      # free of compiler warnings.
+      - name: Build (default goal, no warnings)
+        run: |
+          make -j"$(nproc)" OS=LINUX 2>&1 | tee build.log
+          test "${PIPESTATUS[0]}" -eq 0
+          test -x build/LINUX/PVAServerDemo
+          test -x build/LINUX/PARASIOCTest
+          if grep -n "warning:" build.log; then
+            echo "::error::compiler warnings in the Linux build"
+            exit 1
+          fi
+
+      - name: Run PARAS tests
+        run: make -j"$(nproc)" OS=LINUX test
+
+      # Channel Access image: CA server selected, PVA transport left out.
+      - name: Run PARAS tests (CA-only configuration)
+        run: make -j"$(nproc)" OS=LINUX BUILD_DIR=build/ca PARAS_CONFIG=config/ca.config test
+
+      # Secure PVA (TLS): OpenSSL headers, Python cryptography for the test PKI.
+      - name: Run PARAS tests (Secure PVA configuration)
+        run: |
+          sudo apt-get install -y libssl-dev python3-cryptography
+          make -j"$(nproc)" OS=LINUX BUILD_DIR=build/spva PARAS_CONFIG=config/spva.config 2>&1 | tee build-spva.log
+          test "${PIPESTATUS[0]}" -eq 0
+          if grep -n "warning:" build-spva.log; then
+            echo "::error::compiler warnings in the SPVA build"
+            exit 1
+          fi
+          make -j"$(nproc)" OS=LINUX BUILD_DIR=build/spva PARAS_CONFIG=config/spva.config test
+
+  coverage:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - name: Checkout PARAS
+        uses: actions/checkout@v4
+
+      - name: Install coverage dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y build-essential python3
+
+      # Instrumented build + full test suite + report. Fails when line or
+      # branch coverage drops below COVERAGE_MIN_LINE / COVERAGE_MIN_BRANCH
+      # (defaults in the Makefile). The summary table is written to the
+      # job summary by tools/generate_coverage.py.
+      - name: Generate PARAS coverage report
+        run: make -j"$(nproc)" OS=LINUX coverage
+
+      - name: Upload coverage report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: paras-linux-coverage
+          path: coverage/
+          if-no-files-found: warn
+          retention-days: 14

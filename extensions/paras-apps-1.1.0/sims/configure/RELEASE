@@ -1,0 +1,24 @@
+# SPDX-License-Identifier: LicenseRef-PARAS
+# configure/RELEASE: what this TOP is built on, as an EPICS TOP's RELEASE names
+# EPICS_BASE and its support modules. `make` here builds PARAS base for the
+# target when needed (configure/CONFIG_SITE: PARAS_BASE_CONFIG, ...).
+#
+#   PARAS             PARAS base (the core tree)
+#   PARAS_THIRDPARTY  paras-thirdparty: needed for board targets (FreeRTOS on
+#                     ZynqMP: platform, vendor boot files) and for Secure PVA
+#                     with Mbed TLS; leave empty if neither is used
+#
+# Support modules: any other variable naming a PARAS TOP, built for the same
+# target first, e.g.
+#   RF_SUPPORT = $(HOME)/work/rf-support
+# Its libraries are then found by name (site_LIBS = rfampSupport ...), its
+# include/ is on the include path, and st.cmd can load
+# "$(RF_SUPPORT)/dbd/..." and "$(RF_SUPPORT)/db/..." (envPaths sets RF_SUPPORT).
+# PARAS comes from the package's configure/RELEASE.pri (and RELEASE.local.pri),
+# the same file the Qt build reads; RELEASE.local below can still override it.
+-include $(TOP)/../configure/RELEASE.pri
+-include $(TOP)/../configure/RELEASE.local.pri
+# PARAS_THIRDPARTY = <paras-thirdparty>   (board targets only)
+
+# Site overrides (not in version control) may redefine them:
+-include $(TOP)/configure/RELEASE.local

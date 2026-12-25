@@ -1,0 +1,57 @@
+<p align="center"><img src="base/current/docs/images/paras-logo.png" alt="PARAS" width="120"></p>
+
+# PARAS site
+
+Every PARAS package, arranged as an EPICS site is (base, extensions,
+support modules, IOCs), with one file, `RELEASE.site`, that tells every
+package where the others are. `VERSIONS.txt` lists what is in it.
+
+```
+paras/
+├── setup.sh, RELEASE.site       run setup.sh once: writes RELEASE.site (absolute paths)
+├── BUILD-COMMANDS.txt           the order to build everything in
+├── base/                        PARAS core            (≈ EPICS base); base/current -> the version in use
+├── thirdparty/                  paras-thirdparty      (board platforms, Mbed TLS, vendor boot files)
+├── extensions/                  paras-apps (GUIs + sims), paras-gateway, paras-archiver (paras-sim: kept out of git)
+├── support/                     paras-sequencer; your driver / record-support TOPs
+├── iocs/                        paras-testioc; rfq, llrf, timing, vacuum (starter TOPs)
+└── docs/                        tutorials and examples
+```
+
+Every package folder has a `BUILD-COMMANDS.txt` with its own build, run and
+test commands, written for this layout.
+
+## Start
+
+```bash
+git clone https://github.com/PARAS-EPICS/paras-site.git paras   # or: tar xzf paras-site-<version>.tar.gz
+cd paras
+./setup.sh
+cat BUILD-COMMANDS.txt
+```
+
+## CI/CD
+
+Every push and pull request runs `.github/workflows/ci.yml` on Linux:
+`tools/ci.sh build` (setup.sh, every package built as its BUILD-COMMANDS.txt
+says, with its tests) and `tools/ci.sh core-tests` (PARAS base test suite).
+A tag `v<version>` also makes `paras-site-<version>.tar.gz` and a GitHub
+release with it. The same checks by hand: `tools/ci.sh build`.
+
+## Rules of the site
+
+* **One RELEASE.site.** PARAS, paras-thirdparty and the packages are named
+  only there. Change a version: unpack it beside the old one (or move
+  `base/current`), run `./setup.sh`, rebuild.
+* **New IOC or support TOP:** `python3 base/current/tools/makeApp.py -t ioc NAME iocs/NAME`
+  (`-t app`, `-t driver` for support in `support/`). It finds `RELEASE.site` by
+  itself and writes the TOP's `BUILD-COMMANDS.txt`.
+* **Support modules** of a TOP are what its own `configure/RELEASE` names
+  (`SEQ = $(PSEQ)`, `LLRF = /paras/support/llrfSupport`), never the whole site.
+* **Build order** after a PARAS change: base (done by the TOPs themselves),
+  support, iocs, extensions (paras-apps links the PARAS client statically).
+* **Board keys** stay out of the site and out of git: `iocBoot/<ioc>/id/` (ignored
+  by every TOP's `.gitignore`) or only on the SD card.
+* **Site overrides** that are not in a package: `configure/RELEASE.local` of a
+  TOP. setup.sh writes it for TOPs made before PARAS 5.9.0 and never
+  overwrites one it did not write.

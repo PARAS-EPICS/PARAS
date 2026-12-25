@@ -1,0 +1,26 @@
+record(ai, "TEST:AI")
+{
+    field(DESC, "Test Analog Input")
+    field(DTYP, "Soft Channel")
+    field(VAL, "12.5")
+}
+record(ao, "TEST:AO")
+{
+    field(DTYP, "Soft Channel")
+    field(DESC, "Test Analog Output")
+    field(VAL, "5.25")
+}
+
+record(longin, "TEST:LONGIN")
+{
+    field(DTYP, "Soft Channel")
+    field(DESC, "Test Long Input")
+    field(VAL, "12345")
+}
+
+record(longout, "TEST:LONGOUT")
+{
+    field(DTYP, "Soft Channel")
+    field(DESC, "Test Long Output")
+    field(VAL, "54321")
+}

@@ -1,0 +1,57 @@
+{
+  "machine": "linac-op",
+  "status": "$(SEQ)OP:",
+  "start": "OFF",
+  "doc": "Operational state of the linac. Commands move it on; it falls to SAFE when the machine protection permit drops. RF READY needs every resonator locked, counted on the RF side.",
+  "pvs": {
+    "permit": { "pv": "$(MPS)PERMIT", "monitor": true, "doc": "machine protection permit, 1 = beam allowed" },
+    "locked": { "pv": "$(RF)LOCKED_COUNT", "monitor": true, "doc": "resonators phase locked" },
+    "beam":   { "pv": "$(BEAM)ENABLE", "doc": "beam enable request to the source" }
+  },
+  "states": {
+    "OFF": {
+      "doc": "RF off, no beam",
+      "when": [ { "command": "standby", "to": "STANDBY" } ]
+    },
+    "STANDBY": {
+      "doc": "subsystems ready, RF off",
+      "when": [ { "command": "rf_on", "to": "RF TURN-ON" },
+                { "command": "go_safe", "to": "SAFE" },
+                { "command": "off", "to": "OFF" } ]
+    },
+    "RF TURN-ON": {
+      "doc": "the turn-on sequence locks the resonators",
+      "when": [ { "guard": "!permit", "to": "SAFE" },
+                { "guard": "locked >= $(NCAV)", "held": "2 s", "to": "RF READY" },
+                { "command": "go_safe", "to": "SAFE" } ]
+    },
+    "RF READY": {
+      "doc": "every resonator locked",
+      "when": [ { "guard": "!permit", "to": "SAFE" },
+                { "guard": "locked < $(NCAV)", "held": "1 s", "to": "RF TURN-ON" },
+                { "command": "beam_ready", "to": "BEAM READY" },
+                { "command": "go_safe", "to": "SAFE" } ]
+    },
+    "BEAM READY": {
+      "doc": "RF ready and the beam line checked; beam off",
+      "entry": [ { "put": "beam", "value": 0 } ],
+      "when": [ { "guard": "!permit", "to": "SAFE" },
+                { "command": "beam_on", "to": "BEAM ON" },
+                { "command": "go_safe", "to": "SAFE" } ]
+    },
+    "BEAM ON": {
+      "doc": "beam enabled",
+      "entry": [ { "put": "beam", "value": 1 } ],
+      "when": [ { "guard": "!permit", "to": "SAFE" },
+                { "command": "beam_off", "to": "BEAM READY" },
+                { "command": "go_safe", "to": "SAFE" } ]
+    },
+    "SAFE": {
+      "doc": "beam off; an operator resets",
+      "entry": [ { "put": "beam", "value": 0 }, { "log": "operational machine in SAFE" } ],
+      "when": [ { "command": "reset", "to": "OFF" } ]
+    }
+  },
+  "on_disconnect": "SAFE",
+  "on_put_failure": "SAFE"
+}

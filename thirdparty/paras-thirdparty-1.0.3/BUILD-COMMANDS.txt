@@ -1,0 +1,15 @@
+paras-thirdparty-1.0.3: build commands
+Third-party code for board builds: FreeRTOS, FreeRTOS+TCP, Xilinx BSP, Mbed TLS,
+vendor boot files (FSBL, bitstreams) per board. Linux-only work never needs it.
+
+Usually a board TOP runs these itself (make OS=FREERTOS BOARD=... in the TOP).
+By hand:
+  cd thirdparty/paras-thirdparty-1.0.3
+  make fetch                        # once, needs network: embeddedsw, FreeRTOS+TCP, Mbed TLS -> src/
+  make platform BOARD=BZ10V2        # needs aarch64-none-elf-gcc, cmake -> zynqmp/build-bz10v2/
+  make platform BOARD=ZCU216        # -> zynqmp/build-zcu216/
+  make platform BOARD=QEMU          # -> zynqmp/build-qemu/
+  make status                       # what is downloaded and built
+  make bootbin BOARD=BZ10V2 APP=<elf> OUT=BOOT.BIN [BIT=<.bit>]    # SD-card image by hand
+
+Board names: BZ10V2, ZCU216, QEMU, any case (the same as PARAS and the TOPs).

@@ -1,0 +1,46 @@
+# PARAS waveform and nested-structure integration test database
+record(ai, TEST:AI) {
+    field(VAL, 12.5)
+    field(DTYP, "Soft Channel")
+    field(DESC, "Analog input")
+}
+record(ao, TEST:AO) {
+    field(VAL, 5.25)
+    field(DTYP, "Soft Channel")
+    field(DESC, "Analog output")
+}
+record(longin, TEST:LONGIN) {
+    field(VAL, 12345)
+    field(DTYP, "Soft Channel")
+    field(DESC, "Long input")
+}
+record(longout, TEST:LONGOUT) {
+    field(VAL, 54321)
+    field(DTYP, "Soft Channel")
+    field(DESC, "Long output")
+}
+record(waveform, TEST:WAVEFORM) {
+    field(DTYP, "Soft Channel")
+    field(DESC, "Test double waveform")
+    field(FTVL, "DOUBLE")
+    field(NELM, 10)
+    field(VAL, "0.0,1.0,2.0,3.0")
+}
+record(structure, TEST:NESTED) {
+    field(DTYP, "Soft Channel")
+    field(position.x, double, 1.0)
+    field(position.y, double, 2.0)
+    field(position.z, double, 3.0)
+    field(status, int32, 1)
+}
+record(structure, TEST:READING) {
+    field(DTYP, "Soft Channel")
+    field(sensor.label, string, "chamber-3")
+    field(sensor.ready, bool, 1)
+    field(sensor.count, int64, 9000000000)
+    field(samples, double[], "1.0,2.5,3.75")
+    field(status, int32, 1)
+}
+record(structureArray, TEST:ARRAY) {
+    field(DTYP, "Soft Channel")
+}

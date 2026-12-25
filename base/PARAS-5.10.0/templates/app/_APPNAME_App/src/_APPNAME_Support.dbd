@@ -1,0 +1,6 @@
+# _APPNAME_ device support (DTYP "_APPNAME_"); the record types are the core's.
+# (PARAS takes the "@..." link text with link type CONSTANT, as its own .dbd files do.)
+device(ai, CONSTANT, devAi_APPNAME_, "_APPNAME_")
+device(ao, CONSTANT, devAo_APPNAME_, "_APPNAME_")
+device(bi, CONSTANT, devBi_APPNAME_, "_APPNAME_")
+device(bo, CONSTANT, devBo_APPNAME_, "_APPNAME_")

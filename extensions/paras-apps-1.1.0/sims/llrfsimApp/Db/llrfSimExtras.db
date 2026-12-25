@@ -1,0 +1,91 @@
+# SPDX-License-Identifier: LicenseRef-PARAS
+# llrfSimExtras.db: records the soft IOC needs beyond the site files.
+#   SRAM_1_WAV..SRAM_6_WAV  SRAM channels, as on the CSS graphs; each holds what
+#                           its SRAM_n selection says (CORDIC PICKUP AMP, FP1 AMP, ...)
+#   PH_ROT_OP (+_RBV)       output phase rotator: in the site file it is commented out;
+#                           here so the simulated loop has one. Test only.
+#   CVTY_QL, SIM_DETUNE     loaded Q and a static detuning (Hz) for the simulation
+record(waveform, "$(P)$(R)SRAM_1_WAV")
+{
+    field(DTYP, "Driver")
+    field(INP,  "@$(PORT) SRAM_1_WAV")
+    field(SCAN, "I/O Intr")
+    field(FTVL, "DOUBLE")
+    field(NELM, "8192")
+}
+record(waveform, "$(P)$(R)SRAM_2_WAV")
+{
+    field(DTYP, "Driver")
+    field(INP,  "@$(PORT) SRAM_2_WAV")
+    field(SCAN, "I/O Intr")
+    field(FTVL, "DOUBLE")
+    field(NELM, "8192")
+}
+record(waveform, "$(P)$(R)SRAM_3_WAV")
+{
+    field(DTYP, "Driver")
+    field(INP,  "@$(PORT) SRAM_3_WAV")
+    field(SCAN, "I/O Intr")
+    field(FTVL, "DOUBLE")
+    field(NELM, "8192")
+}
+record(waveform, "$(P)$(R)SRAM_4_WAV")
+{
+    field(DTYP, "Driver")
+    field(INP,  "@$(PORT) SRAM_4_WAV")
+    field(SCAN, "I/O Intr")
+    field(FTVL, "DOUBLE")
+    field(NELM, "8192")
+}
+record(waveform, "$(P)$(R)SRAM_5_WAV")
+{
+    field(DTYP, "Driver")
+    field(INP,  "@$(PORT) SRAM_5_WAV")
+    field(SCAN, "I/O Intr")
+    field(FTVL, "DOUBLE")
+    field(NELM, "8192")
+}
+record(waveform, "$(P)$(R)SRAM_6_WAV")
+{
+    field(DTYP, "Driver")
+    field(INP,  "@$(PORT) SRAM_6_WAV")
+    field(SCAN, "I/O Intr")
+    field(FTVL, "DOUBLE")
+    field(NELM, "8192")
+}
+record(ao, "$(P)$(R)PH_ROT_OP")
+{
+    field(DTYP, "Driver")
+    field(OUT,  "@$(PORT) PH_ROT_OP")
+    field(PREC, "3")
+    field(EGU,  "deg")
+    field(DRVL, "-180")
+    field(DRVH, "180")
+    field(LOPR, "-180")
+    field(HOPR, "180")
+}
+record(ai, "$(P)$(R)PH_ROT_OP_RBV")
+{
+    field(DTYP, "Driver")
+    field(INP,  "@$(PORT) PH_ROT_OP")
+    field(SCAN, "1 second")
+    field(PREC, "3")
+    field(EGU,  "deg")
+    field(LOPR, "-180")
+    field(HOPR, "180")
+}
+record(ao, "$(P)$(R)CVTY_QL")
+{
+    field(DTYP, "Driver")
+    field(OUT,  "@$(PORT) CVTY_QL")
+    field(DRVL, "100")
+    field(DRVH, "10000000")
+}
+record(ao, "$(P)$(R)SIM_DETUNE")
+{
+    field(DTYP, "Driver")
+    field(OUT,  "@$(PORT) SIM_DETUNE")
+    field(EGU,  "Hz")
+    field(DRVL, "-100000")
+    field(DRVH, "100000")
+}

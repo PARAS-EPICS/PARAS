@@ -1,0 +1,64 @@
+# SPDX-License-Identifier: LicenseRef-PARAS
+# CI: build and test every package of the site on Linux (tools/ci.sh build),
+# and the PARAS base test suite (tools/ci.sh core-tests).
+# CD: a tag v* makes paras-site-<tag>.tar.gz and a GitHub release with it.
+name: ci
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: build and test the site (Linux)
+    runs-on: ubuntu-22.04
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - name: packages
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends build-essential python3 \
+              libssl-dev qtbase5-dev qt5-qmake qtbase5-dev-tools libgl1-mesa-dev
+      - name: tools/ci.sh build
+        run: QMAKE=/usr/lib/qt5/bin/qmake tools/ci.sh build
+      - name: logs on failure
+        if: failure()
+        run: tail -50 llrfsim.log 2>/dev/null || true
+
+  core-tests:
+    name: PARAS base tests (make OS=LINUX test)
+    runs-on: ubuntu-22.04
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - name: packages
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends build-essential python3 libssl-dev
+      - name: tools/ci.sh core-tests
+        run: tools/ci.sh core-tests
+
+  release:
+    name: release paras-site tarball
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: [build, core-tests]
+    runs-on: ubuntu-22.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - name: tarball
+        run: tools/ci.sh dist "${GITHUB_REF_NAME}"
+      - name: GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "${GITHUB_REF_NAME}" "paras-site-${GITHUB_REF_NAME}.tar.gz" \
+              --title "paras-site ${GITHUB_REF_NAME}" --notes-file VERSIONS.txt

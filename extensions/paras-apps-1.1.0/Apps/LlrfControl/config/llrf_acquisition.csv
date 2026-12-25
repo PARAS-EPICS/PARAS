@@ -1,0 +1,11 @@
+# SPDX-License-Identifier: LicenseRef-PARAS
+# Configure > Acquisition channels: what each SRAM channel acquires (the six
+# boxes of the CSS panel). The choices are the mbbo states of SRAM_1..SRAM_6:
+# ADC data, test patterns (TEST1234), the SRAM ADDR ramp (sawtooth), CORDIC
+# outputs, FP1/RP1 amplitude and phase, ... Same format as llrf_table.csv.
+SRAM channels,SRAM 1,SRAM_1,menu,,
+SRAM channels,SRAM 2,SRAM_2,menu,,
+SRAM channels,SRAM 3,SRAM_3,menu,,
+SRAM channels,SRAM 4,SRAM_4,menu,,
+SRAM channels,SRAM 5,SRAM_5,menu,,
+SRAM channels,SRAM 6,SRAM_6,menu,,

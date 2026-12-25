@@ -1,0 +1,2 @@
+#include "qtstub_all.h"
+typedef QMap<QString,QVariant> QVariantMap;

@@ -1,0 +1,37 @@
+paras site — build everything (Linux host; boards at the end)
+=============================================================
+Mint VM and CentOS 8 alike; CentOS 8: qmake-qt5 for qmake.
+Every package folder has its own BUILD-COMMANDS.txt with the details.
+
+0. Once
+   cd paras && ./setup.sh                 # RELEASE.site; again after moving the folder
+
+1. PARAS base (the TOPs build it for their target when needed; by hand:)
+   make -C base/current OS=LINUX PARAS_CONFIG=config/ca_pva.config -j"$(nproc)"
+
+2. Support modules
+   make -C support/paras-sequencer-0.3.4 -j"$(nproc)" && make -C support/paras-sequencer-0.3.4 test
+
+3. IOCs
+   make -C iocs/paras-testioc-1.1.0 -j"$(nproc)"
+   make -C iocs/rfq      (and llrf, timing, vacuum: starter TOPs, fill them in)
+
+4. Extensions
+   make -C extensions/paras-gateway-1.2.2 -j"$(nproc)"
+   make -C extensions/paras-archiver-1.2.3 -j"$(nproc)"
+   cd extensions/paras-apps-1.1.0 && mkdir -p build && cd build && qmake ../paras-apps.pro && make -j"$(nproc)" && cd ../../..
+   make -C extensions/paras-apps-1.1.0/sims -j"$(nproc)"          # simulators for the GUIs
+   make -C extensions/paras-sim-<v> test        # only if you unpacked paras-sim there (not in git)
+
+5. Docs and examples (optional)
+   make -C docs/paras-tutorials-1.1.0
+   (docs/paras-app-tutorial-1.0.0, docs/examples/*: see their BUILD-COMMANDS.txt)
+
+6. Boards (needs aarch64-none-elf-gcc and cmake; network once for make fetch)
+   make -C thirdparty/paras-thirdparty-1.0.3 fetch
+   make -C iocs/paras-testioc-1.1.0 OS=FREERTOS BOARD=BZ10V2       # platform + base + image + BOOT.BIN
+   #   -> iocs/paras-testioc-1.1.0/bin/FREERTOS_ZYNQMP_BZ10V2/testioc.boot/BOOT.BIN  (SD card)
+   make -C iocs/<your ioc> OS=FREERTOS BOARD=ZCU216
+
+Upgrading a package: unpack the new version beside the old, ./setup.sh,
+then rebuild from the step of that package down (a new PARAS: from 2).

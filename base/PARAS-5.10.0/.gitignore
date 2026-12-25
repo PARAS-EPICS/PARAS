@@ -1,0 +1,23 @@
+.config
+.config.old
+
+# FreeRTOS ZynqMP platform build directories (third-party sources are in
+# paras-thirdparty, docs/THIRD_PARTY.md; CI checks it out here)
+/paras-thirdparty/
+build/
+coverage/
+__pycache__/
+*.log
+*.orig
+plt
+
+# Core build outputs for applications (docs/APPS.md)
+/lib/
+/bin/
+/include/
+/cfg/
+/dbd/
+
+# Old location of downloaded third-party sources (before 5.0.0)
+/third_party/
+/PARAS-*.tar.gz

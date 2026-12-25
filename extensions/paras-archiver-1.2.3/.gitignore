@@ -1,0 +1,9 @@
+O.*/
+/bin/
+/lib/
+/db/
+/dbd/
+/dist/
+iocBoot/*/envPaths
+configure/*.local
+__pycache__/

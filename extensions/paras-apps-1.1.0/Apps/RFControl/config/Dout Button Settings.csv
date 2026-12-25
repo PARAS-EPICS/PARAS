@@ -1,0 +1,8 @@
+# This is comment line. % is the start delimiter. First entry after start delimiter is the number of parameters to be loaded.
+# Burtton Name,Id,NormalReverse Type,Functional Type,Number of Pvs,Pv Ids,LED Color On State,LED Color Off State,Tooltip text
+%,,
+3,,
+LEBTSol1OnOff ,0,0,0,1,SIM1:BO0B,          DarkRed,Gray,No Tooltip
+LEBTSol2OnOff ,1,1,0,1,SIM1:BO1B,          DarkRed,Gray,No Tooltip
+LEBTValveOnOff,0,0,0,2,SIM1:BO0B;SIM1:BO0B,DarkRed,Gray,No Tooltip
+

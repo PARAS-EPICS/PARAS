@@ -1,0 +1,15 @@
+# Scanner integration sample. TEST:AI should process every 100 ms.
+record(ai, "TEST:AI")
+{
+    field(DTYP, "Soft Channel")
+    field(DESC, "Scanner integration test")
+    field(SCAN, "0.1 second")
+    field(VAL, "12.5")
+}
+record(ai, "TEST:PASSIVE")
+{
+    field(DTYP, "Soft Channel")
+    field(DESC, "Passive record; should not be periodically processed")
+    field(SCAN, "Passive")
+    field(VAL, "2.5")
+}

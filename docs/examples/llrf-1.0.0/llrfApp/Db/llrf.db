@@ -1,0 +1,180 @@
+# llrf records: one cavity. Macros: P (prefix, e.g. LLRF:), R (cavity, e.g. CAV1:),
+# DRV (driver instance from the board file, e.g. llrf0).
+
+# ---- settings (outputs: write -> driver writeInt32/writeFloat64) ----
+record(bo, "$(P)$(R)RUN") {
+    field(DESC, "Acquisition on/off")
+    field(DTYP, "Driver")
+    field(OUT,  "@$(DRV) RUN")
+    field(ZNAM, "Stop")
+    field(ONAM, "Run")
+}
+record(longout, "$(P)$(R)SAMPLES") {
+    field(DESC, "Samples per pulse")
+    field(DTYP, "Driver")
+    field(OUT,  "@$(DRV) SAMPLES")
+    field(DRVL, "16")
+    field(DRVH, "4095")
+}
+record(longout, "$(P)$(R)TRIG_PERIOD") {
+    field(DESC, "Internal trigger period")
+    field(DTYP, "Driver")
+    field(OUT,  "@$(DRV) TRIG_PERIOD_US")
+    field(EGU,  "us")
+}
+record(ao, "$(P)$(R)AMP_SP") {
+    field(DESC, "Amplitude setpoint")
+    field(DTYP, "Driver")
+    field(OUT,  "@$(DRV) AMP_SP")
+    field(EGU,  "MV")
+    field(PREC, "3")
+    field(DRVL, "0")
+    field(DRVH, "10")
+}
+record(ao, "$(P)$(R)PHASE_SP") {
+    field(DESC, "Phase setpoint")
+    field(DTYP, "Driver")
+    field(OUT,  "@$(DRV) PHASE_SP")
+    field(EGU,  "deg")
+    field(PREC, "2")
+}
+record(ao, "$(P)$(R)AMP_CAL") {
+    field(DESC, "Amplitude at full scale")
+    field(DTYP, "Driver")
+    field(OUT,  "@$(DRV) AMP_CAL")
+    field(EGU,  "MV")
+    field(PREC, "3")
+}
+record(longout, "$(P)$(R)WIN_START") {
+    field(DESC, "Flat-top window start")
+    field(DTYP, "Driver")
+    field(OUT,  "@$(DRV) WIN_START")
+}
+record(longout, "$(P)$(R)WIN_LEN") {
+    field(DESC, "Flat-top window length")
+    field(DTYP, "Driver")
+    field(OUT,  "@$(DRV) WIN_LEN")
+}
+record(longout, "$(P)$(R)WAVE_PERIOD") {
+    field(DESC, "Min time between waveforms")
+    field(DTYP, "Driver")
+    field(OUT,  "@$(DRV) WAVE_PERIOD_MS")
+    field(EGU,  "ms")
+}
+record(bo, "$(P)$(R)RESET_COUNTERS") {
+    field(DTYP, "Driver")
+    field(OUT,  "@$(DRV) RESET_COUNTERS")
+    field(ZNAM, "Idle")
+    field(ONAM, "Reset")
+}
+
+# ---- results (inputs, SCAN "I/O Intr": processed by the driver's publish()) ----
+record(waveform, "$(P)$(R)AMP") {
+    field(DESC, "Amplitude of the pulse")
+    field(DTYP, "Driver")
+    field(INP,  "@$(DRV) AMP")
+    field(SCAN, "I/O Intr")
+    field(FTVL, "DOUBLE")
+    field(NELM, "4096")
+    field(EGU,  "MV")
+}
+record(waveform, "$(P)$(R)PHASE") {
+    field(DESC, "Phase of the pulse")
+    field(DTYP, "Driver")
+    field(INP,  "@$(DRV) PHASE")
+    field(SCAN, "I/O Intr")
+    field(FTVL, "DOUBLE")
+    field(NELM, "4096")
+    field(EGU,  "deg")
+}
+record(ai, "$(P)$(R)AMP_AVG") {
+    field(DESC, "Flat-top amplitude")
+    field(DTYP, "Driver")
+    field(INP,  "@$(DRV) AMP_AVG")
+    field(SCAN, "I/O Intr")
+    field(PRIO, "HIGH")
+    field(EGU,  "MV")
+    field(PREC, "4")
+}
+record(ai, "$(P)$(R)AMP_RMS") {
+    field(DESC, "Flat-top amplitude jitter")
+    field(DTYP, "Driver")
+    field(INP,  "@$(DRV) AMP_RMS")
+    field(SCAN, "I/O Intr")
+    field(EGU,  "MV")
+    field(PREC, "5")
+}
+record(ai, "$(P)$(R)PHASE_AVG") {
+    field(DESC, "Flat-top phase")
+    field(DTYP, "Driver")
+    field(INP,  "@$(DRV) PHASE_AVG")
+    field(SCAN, "I/O Intr")
+    field(PRIO, "HIGH")
+    field(EGU,  "deg")
+    field(PREC, "3")
+}
+record(ai, "$(P)$(R)PHASE_RMS") {
+    field(DESC, "Flat-top phase jitter")
+    field(DTYP, "Driver")
+    field(INP,  "@$(DRV) PHASE_RMS")
+    field(SCAN, "I/O Intr")
+    field(EGU,  "deg")
+    field(PREC, "4")
+}
+
+# ---- diagnostics ----
+record(longin, "$(P)$(R)PULSES") {
+    field(DTYP, "Driver")
+    field(INP,  "@$(DRV) PULSES")
+    field(SCAN, "I/O Intr")
+}
+record(longin, "$(P)$(R)FPGA_PULSE_CNT") {
+    field(DTYP, "Driver")
+    field(INP,  "@$(DRV) FPGA_PULSE_CNT")
+    field(SCAN, "I/O Intr")
+}
+record(longin, "$(P)$(R)MISSED") {
+    field(DESC, "Pulses not acquired")
+    field(DTYP, "Driver")
+    field(INP,  "@$(DRV) MISSED")
+    field(SCAN, "I/O Intr")
+    field(HIGH, "1")
+    field(HSV,  "MINOR")
+}
+record(longin, "$(P)$(R)DMA_ERRORS") {
+    field(DTYP, "Driver")
+    field(INP,  "@$(DRV) DMA_ERRORS")
+    field(SCAN, "I/O Intr")
+}
+record(longin, "$(P)$(R)TIMEOUTS") {
+    field(DTYP, "Driver")
+    field(INP,  "@$(DRV) TIMEOUTS")
+    field(SCAN, "I/O Intr")
+}
+record(ai, "$(P)$(R)DMA_TIME") {
+    field(DTYP, "Driver")
+    field(INP,  "@$(DRV) DMA_US")
+    field(SCAN, "I/O Intr")
+    field(EGU,  "us")
+}
+record(ai, "$(P)$(R)PROC_TIME") {
+    field(DTYP, "Driver")
+    field(INP,  "@$(DRV) PROC_US")
+    field(SCAN, "I/O Intr")
+    field(EGU,  "us")
+}
+record(longin, "$(P)$(R)IRQ_PULSE") {
+    field(DTYP, "Driver")
+    field(INP,  "@$(DRV) IRQ_PULSE")
+    field(SCAN, "I/O Intr")
+}
+record(longin, "$(P)$(R)IRQ_DMA") {
+    field(DTYP, "Driver")
+    field(INP,  "@$(DRV) IRQ_DMA")
+    field(SCAN, "I/O Intr")
+}
+record(stringin, "$(P)$(R)STATUS") {
+    field(DTYP, "Driver")
+    field(INP,  "@$(DRV) STATUS")
+    field(SCAN, "I/O Intr")
+}

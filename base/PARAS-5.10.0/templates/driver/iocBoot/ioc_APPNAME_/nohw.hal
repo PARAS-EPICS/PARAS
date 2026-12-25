@@ -1,0 +1,13 @@
+# _APPNAME_ without hardware: the same device on a PC, run by the HAL sim
+# backend's model "_APPNAME_-sim" (_APPNAME_App/src/_APPNAME_Sim.cpp), so the
+# driver, the records and the tests run unchanged.
+
+[_APPNAME_dev0]
+compatible    = paras,_APPNAME_
+regs          = 0xA0010000 0x10000
+irq           = 123
+samples       = 256
+timeout-ms    = 1000
+driver        = _APPNAME_ _APPNAME_0
+sim.model     = _APPNAME_-sim
+sim.period-ms = 100           # one block every 100 ms while RUN is set

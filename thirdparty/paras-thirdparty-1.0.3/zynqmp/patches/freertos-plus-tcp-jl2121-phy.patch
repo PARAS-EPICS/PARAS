@@ -1,0 +1,153 @@
+diff --git a/source/portable/NetworkInterface/xilinx_ultrascale/x_emacpsif_physpeed.c b/source/portable/NetworkInterface/xilinx_ultrascale/x_emacpsif_physpeed.c
+index b429260..85b2682 100644
+--- a/source/portable/NetworkInterface/xilinx_ultrascale/x_emacpsif_physpeed.c
++++ b/source/portable/NetworkInterface/xilinx_ultrascale/x_emacpsif_physpeed.c
+@@ -159,6 +159,7 @@ uint32_t phy_detected[ 4 ];
+ #define PHY_REALTEK_IDENTIFIER                 0x001c
+ #define PHY_MICREL_IDENTIFIER                  0x0022
+ #define PHY_AR8035_IDENTIFIER                  0x004D
++#define PHY_JLSEMI_IDENTIFIER                  0x937C /* PARAS: JL2121 (BZ10V2) */
+ #define PHY_XILINX_PCS_PMA_ID1                 0x0174
+ #define PHY_XILINX_PCS_PMA_ID2                 0x0C00
+ 
+@@ -1118,6 +1119,113 @@ static uint32_t ar8035CheckStatus( XEmacPs * xemacpsp,
+ }
+ 
+ 
++/* PARAS: JLSemi JL2121 (used on the BZ10V2 board), ported from the board
++ * vendor's lwIP driver. Speed comes from page 0xA43 reg 0x1A. */
++static uint32_t get_JL2121_phy_speed( XEmacPs * xemacpsp,
++                                      uint32_t phy_addr )
++{
++    uint16_t control;
++    uint16_t status;
++    uint16_t status_speed;
++    uint32_t timeout_counter = 0;
++
++    XEmacPs_PhyRead( xemacpsp, phy_addr, IEEE_CONTROL_REG_OFFSET, &control );
++    control |= IEEE_CTRL_RESET_MASK;
++    XEmacPs_PhyWrite( xemacpsp, phy_addr, IEEE_CONTROL_REG_OFFSET, control );
++    vTaskDelay( pdMS_TO_TICKS( 10U ) );
++
++    XEmacPs_PhyRead( xemacpsp, phy_addr, IEEE_AUTONEGO_ADVERTISE_REG, &control );
++    control |= IEEE_ASYMMETRIC_PAUSE_MASK | IEEE_PAUSE_MASK | ADVERTISE_100 | ADVERTISE_10;
++    XEmacPs_PhyWrite( xemacpsp, phy_addr, IEEE_AUTONEGO_ADVERTISE_REG, control );
++
++    XEmacPs_PhyRead( xemacpsp, phy_addr, IEEE_1000_ADVERTISE_REG_OFFSET, &control );
++    control |= ADVERTISE_1000;
++    XEmacPs_PhyWrite( xemacpsp, phy_addr, IEEE_1000_ADVERTISE_REG_OFFSET, control );
++
++    XEmacPs_PhyRead( xemacpsp, phy_addr, IEEE_CONTROL_REG_OFFSET, &control );
++    control |= IEEE_CTRL_AUTONEGOTIATE_ENABLE | IEEE_STAT_AUTONEGOTIATE_RESTART;
++    XEmacPs_PhyWrite( xemacpsp, phy_addr, IEEE_CONTROL_REG_OFFSET, control );
++
++    do
++    {
++        XEmacPs_PhyRead( xemacpsp, phy_addr, IEEE_CONTROL_REG_OFFSET, &control );
++    } while( ( control & IEEE_CTRL_RESET_MASK ) != 0U );
++
++    FreeRTOS_printf( ( "JL2121: waiting for autonegotiation\n" ) );
++    XEmacPs_PhyRead( xemacpsp, phy_addr, IEEE_STATUS_REG_OFFSET, &status );
++
++    while( ( status & IEEE_STAT_AUTONEGOTIATE_COMPLETE ) == 0U )
++    {
++        vTaskDelay( pdMS_TO_TICKS( 1000U ) );
++
++        if( ++timeout_counter == 30U )
++        {
++            FreeRTOS_printf( ( "JL2121: autonegotiation timeout\n" ) );
++            return XST_FAILURE;
++        }
++
++        XEmacPs_PhyRead( xemacpsp, phy_addr, IEEE_STATUS_REG_OFFSET, &status );
++    }
++
++    XEmacPs_PhyWrite( xemacpsp, phy_addr, 0x1F, 0x0A43 );
++    XEmacPs_PhyRead( xemacpsp, phy_addr, 0x1A, &status_speed );
++    /* LED setup as in the vendor driver */
++    XEmacPs_PhyWrite( xemacpsp, phy_addr, 0x1F, 0x0D04 );
++    XEmacPs_PhyWrite( xemacpsp, phy_addr, 0x10, 0xAE01 );
++    XEmacPs_PhyWrite( xemacpsp, phy_addr, 0x1F, 0x1000 );
++    XEmacPs_PhyWrite( xemacpsp, phy_addr, 0x14, 0x0704 );
++    XEmacPs_PhyWrite( xemacpsp, phy_addr, 0x1F, 0x0000 );
++
++    FreeRTOS_printf( ( "JL2121: autonegotiation complete, status 0x%04X\n", status_speed ) );
++
++    if( ( status_speed & 0x20U ) != 0U )
++    {
++        return 1000;
++    }
++    else if( ( status_speed & 0x10U ) != 0U )
++    {
++        return 100;
++    }
++
++    return 10;
++}
++
++/* PARAS: plain clause-22 fallback for PHYs without a dedicated handler. */
++static uint32_t get_generic_phy_speed( XEmacPs * xemacpsp,
++                                       uint32_t phy_addr )
++{
++    uint16_t control, status, adv, lpa, gstat, gctl;
++    uint32_t timeout_counter = 0;
++
++    XEmacPs_PhyRead( xemacpsp, phy_addr, IEEE_CONTROL_REG_OFFSET, &control );
++    control |= IEEE_CTRL_AUTONEGOTIATE_ENABLE | IEEE_STAT_AUTONEGOTIATE_RESTART;
++    XEmacPs_PhyWrite( xemacpsp, phy_addr, IEEE_CONTROL_REG_OFFSET, control );
++
++    do
++    {
++        vTaskDelay( pdMS_TO_TICKS( 1000U ) );
++        XEmacPs_PhyRead( xemacpsp, phy_addr, IEEE_STATUS_REG_OFFSET, &status );
++
++        if( ++timeout_counter == 30U )
++        {
++            return XST_FAILURE;
++        }
++    } while( ( status & IEEE_STAT_AUTONEGOTIATE_COMPLETE ) == 0U );
++
++    XEmacPs_PhyRead( xemacpsp, phy_addr, IEEE_1000_ADVERTISE_REG_OFFSET, &gctl );
++    XEmacPs_PhyRead( xemacpsp, phy_addr, IEEE_PARTNER_ABILITIES_3_REG_OFFSET, &gstat );
++
++    if( ( ( gctl & ADVERTISE_1000FULL ) != 0U ) && ( ( gstat & LPA_IEEE_1000 ) != 0U ) )
++    {
++        return 1000;
++    }
++
++    XEmacPs_PhyRead( xemacpsp, phy_addr, IEEE_AUTONEGO_ADVERTISE_REG, &adv );
++    XEmacPs_PhyRead( xemacpsp, phy_addr, IEEE_PARTNER_ABILITIES_1_REG_OFFSET, &lpa );
++
++    return ( ( adv & lpa & ADVERTISE_100 ) != 0U ) ? 100 : 10;
++}
++
+ static const char * pcGetPHIName( uint16_t usID )
+ {
+     const char * pcReturn = "";
+@@ -1145,6 +1253,10 @@ static const char * pcGetPHIName( uint16_t usID )
+             pcReturn = "Marvell_88E1512";
+             break;
+ 
++        case PHY_JLSEMI_IDENTIFIER:
++            pcReturn = "JLSemi JL2121";
++            break;
++
+         default:
+             snprintf( pcName, sizeof pcName, "Unknown PHY %04X", usID );
+             pcReturn = pcName;
+@@ -1193,9 +1305,13 @@ static uint32_t get_IEEE_phy_speed_US( XEmacPs * xemacpsp,
+             prvSET_AR803x_TX_Timing( xemacpsp, phy_addr );
+             break;
+ 
++        case PHY_JLSEMI_IDENTIFIER:
++            RetStatus = get_JL2121_phy_speed( xemacpsp, phy_addr );
++            break;
++
+         default:
+-            FreeRTOS_printf( ( "Don't know how to handle PHY ID %04X\n", phy_identity ) );
+-            RetStatus = XST_FAILURE;
++            FreeRTOS_printf( ( "PHY ID %04X: using generic IEEE autonegotiation\n", phy_identity ) );
++            RetStatus = get_generic_phy_speed( xemacpsp, phy_addr );
+             break;
+     }
+ 

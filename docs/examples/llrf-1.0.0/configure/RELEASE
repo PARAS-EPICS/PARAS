@@ -1,0 +1,6 @@
+# configure/RELEASE: where PARAS base and paras-thirdparty are.
+# Edit to match your tree (or put the lines in configure/RELEASE.local).
+PARAS = $(TOP)/../PARAS-5.0.4
+PARAS_THIRDPARTY = $(TOP)/../paras-thirdparty-1.0.2
+
+-include $(TOP)/configure/RELEASE.local

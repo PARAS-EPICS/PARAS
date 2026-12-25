@@ -1,0 +1,607 @@
+# =============================================================================
+# paras_full_check.db - every record type, every DTYP and the supported field
+# groups of PARAS 2.17.3, wired together so that each device support and link
+# type is actually exercised. tests/paras_full_check.py loads it on the IOC and
+# checks the values (CA and PVA).
+#
+#   ./build/LINUX/CAPVAServerDemo tests/paras_full_check.db build/LINUX/parasSupport.dbd
+#   ./build/LINUX/CAServerDemo    tests/paras_full_check.db build/LINUX/parasSupport.dbd   (CA only)
+#   ./build/LINUX/PVAServerDemo   tests/paras_full_check.db build/LINUX/parasSupport.dbd   (PVA only)
+#   python3 tests/paras_full_check.py            # (starts its own IOC; --ca-only for CA images)
+#
+# One database for every image: a CA-only IOC skips the PVA-only records
+# (ndarray, structure, structureArray) with a warning and loads the rest;
+# the group PV (info(Q:group)) is PVA as well.
+#
+# Record types : ai ao longin longout bi bo mbbi mbbo mbbiDirect mbboDirect
+#                stringin stringout waveform calc calcout fanout dfanout seq
+#                ndarray structure structureArray   (+ group PV)
+#                (every ai/ao/longin/... is served as NTScalar over PVA)
+# DTYPs        : Soft Channel, Raw Soft Channel, Test Channel (ai),
+#                Simulation (ndarray)
+# Scanning     : Passive, PINI, periodic (.5/1/2 second), Event (number and
+#                name, posted from the shell), FLNK, CP links
+# Not here     : waveform FTVL other than DOUBLE (PARAS waveform records are
+#                double only; ndarray takes every FTVL), SCAN "I/O Intr"
+#                (needs a driver), ZSV/OSV of bi/bo and Raw Soft Channel for
+#                bi/bo/longin/stringin (not in the DBD), writing to a bi
+#                (read-only in PARAS).
+# =============================================================================
+
+# ---------------------------------------------------------------- ai / ao ----
+# Soft ai: display/control limits, units, precision, all four alarm limits
+# with severities, hysteresis, monitor and archive deadbands.
+record(ai, "PT:AI") {
+    field(DESC, "ai soft, all limits")
+    field(DTYP, "Soft Channel")
+    field(INP,  "12.5")
+    field(PINI, "YES")
+    field(EGU,  "mA")
+    field(PREC, "3")
+    field(HOPR, "100")
+    field(LOPR, "-100")
+    field(HIHI, "90")
+    field(HIGH, "50")
+    field(LOW,  "-50")
+    field(LOLO, "-90")
+    field(HHSV, "MAJOR")
+    field(HSV,  "MINOR")
+    field(LSV,  "MINOR")
+    field(LLSV, "MAJOR")
+    field(HYST, "1")
+    field(MDEL, "0.1")
+    field(ADEL, "1")
+}
+
+# ai already in a HIGH alarm at start (value 60 > HIGH 50): MINOR / HIGH.
+record(ai, "PT:AI:ALARM") {
+    field(DESC, "ai starts in MINOR")
+    field(DTYP, "Soft Channel")
+    field(INP,  "60")
+    field(PINI, "YES")
+    field(HOPR, "100")
+    field(LOPR, "0")
+    field(HIGH, "50")
+    field(HSV,  "MINOR")
+}
+
+# Second ai device support (same semantics, different implementation).
+record(ai, "PT:AI:TESTCH") {
+    field(DESC, "ai Test Channel")
+    field(DTYP, "Test Channel")
+    field(INP,  "7")
+    field(PINI, "YES")
+    field(HOPR, "10")
+    field(LOPR, "0")
+}
+
+# Raw Soft Channel: INP -> RVAL, then VAL = (RVAL+ROFF)*ASLO+AOFF, *ESLO+EOFF.
+# RVAL 100, ROFF 0, ASLO 1, AOFF 0, LINR SLOPE: VAL = 100*0.5 + 2 = 52.
+record(ai, "PT:AI:RAW") {
+    field(DESC, "ai raw with SLOPE conversion")
+    field(DTYP, "Raw Soft Channel")
+    field(INP,  "100")
+    field(PINI, "YES")
+    field(LINR, "SLOPE")
+    field(ESLO, "0.5")
+    field(EOFF, "2")
+    field(EGU,  "V")
+    field(PREC, "2")
+    field(HOPR, "200")
+    field(LOPR, "0")
+}
+
+# Soft ao: drive limits clamp writes (DRVH/DRVL), display limits, alarms.
+# OUT writes PT:AI:CP's source; FLNK processes the calc chain.
+record(ao, "PT:AO") {
+    field(DESC, "ao soft, drive limits")
+    field(DTYP, "Soft Channel")
+    field(VAL,  "5")
+    field(PINI, "YES")
+    field(EGU,  "A")
+    field(PREC, "2")
+    field(DRVH, "20")
+    field(DRVL, "-20")
+    field(HOPR, "25")
+    field(LOPR, "-25")
+    field(HIHI, "18")
+    field(HHSV, "MAJOR")
+    field(OUT,  "PT:LO:SINK PP")
+    field(FLNK, "PT:CALC")
+}
+
+# ai following PT:AO through a CP link, with maximise-severity (MS).
+record(ai, "PT:AI:CP") {
+    field(DESC, "ai, CP MS link to PT:AO")
+    field(DTYP, "Soft Channel")
+    field(INP,  "PT:AO CP MS")
+    field(EGU,  "A")
+    field(HOPR, "25")
+    field(LOPR, "-25")
+}
+
+# Raw ao: VAL -> RVAL (inverse conversion) -> OUT. VAL 52 -> RVAL 100.
+record(ao, "PT:AO:RAW") {
+    field(DESC, "ao raw with SLOPE conversion")
+    field(DTYP, "Raw Soft Channel")
+    field(VAL,  "52")
+    field(PINI, "YES")
+    field(LINR, "SLOPE")
+    field(ESLO, "0.5")
+    field(EOFF, "2")
+    field(OUT,  "PT:LI:RAWSINK PP")
+}
+
+# ao in closed loop: DOL (the calc result) -> VAL on every processing.
+record(ao, "PT:AO:DOL") {
+    field(DESC, "ao closed loop from PT:CALC")
+    field(DTYP, "Soft Channel")
+    field(DOL,  "PT:CALC CP")
+    field(OMSL, "closed_loop")
+}
+
+# ----------------------------------------------------- longin / longout ----
+record(longin, "PT:LI") {
+    field(DESC, "longin soft, limits")
+    field(DTYP, "Soft Channel")
+    field(INP,  "42")
+    field(PINI, "YES")
+    field(EGU,  "counts")
+    field(HOPR, "1000")
+    field(LOPR, "0")
+    field(HIHI, "900")
+    field(HIGH, "800")
+    field(LOW,  "10")
+    field(LOLO, "5")
+    field(HHSV, "MAJOR")
+    field(HSV,  "MINOR")
+    field(LSV,  "MINOR")
+    field(LLSV, "MAJOR")
+    field(MDEL, "0")
+}
+
+record(longin, "PT:LI:RAWSINK") {
+    field(DESC, "receives PT:AO:RAW RVAL")
+    field(DTYP, "Soft Channel")
+}
+
+record(longout, "PT:LO") {
+    field(DESC, "longout soft, drive limits")
+    field(DTYP, "Soft Channel")
+    field(VAL,  "7")
+    field(PINI, "YES")
+    field(DRVH, "100")
+    field(DRVL, "0")
+    field(HOPR, "100")
+    field(LOPR, "0")
+    field(HIGH, "90")
+    field(HSV,  "MINOR")
+    field(OUT,  "PT:LI:COPY PP")
+}
+
+record(longin, "PT:LI:COPY") {
+    field(DESC, "receives PT:LO through OUT")
+    field(DTYP, "Soft Channel")
+}
+
+record(longout, "PT:LO:SINK") {
+    field(DESC, "receives PT:AO through OUT")
+    field(DTYP, "Soft Channel")
+}
+
+# ---------------------------------------------------------------- bi / bo ----
+record(bi, "PT:BI") {
+    field(DESC, "bi soft")
+    field(DTYP, "Soft Channel")
+    field(INP,  "1")
+    field(PINI, "YES")
+    field(ZNAM, "Closed")
+    field(ONAM, "Open")
+}
+
+record(bo, "PT:BO") {
+    field(DESC, "bo soft, OUT to PT:LI:BOCOPY")
+    field(DTYP, "Soft Channel")
+    field(VAL,  "0")
+    field(PINI, "YES")
+    field(ZNAM, "Disabled")
+    field(ONAM, "Enabled")
+    field(OUT,  "PT:LI:BOCOPY PP")
+}
+
+# A bi is read-only in PARAS (client puts and OUT links to it are refused;
+# EPICS allows them), so the bo writes into a longin.
+record(longin, "PT:LI:BOCOPY") {
+    field(DESC, "receives PT:BO (0/1)")
+    field(DTYP, "Soft Channel")
+}
+
+# ------------------------------------------------------------ mbbi / mbbo ----
+# All 16 states with values and severities; UNSV for unknown raw values.
+record(mbbi, "PT:MBBI") {
+    field(DESC, "mbbi soft, 16 states")
+    field(DTYP, "Soft Channel")
+    field(INP,  "2")
+    field(PINI, "YES")
+    field(ZRST, "Zero")      field(ZRVL, "0")
+    field(ONST, "One")       field(ONVL, "1")
+    field(TWST, "Two")       field(TWVL, "2")    field(TWSV, "MINOR")
+    field(THST, "Three")     field(THVL, "3")    field(THSV, "MAJOR")
+    field(FRST, "Four")      field(FRVL, "4")
+    field(FVST, "Five")      field(FVVL, "5")
+    field(SXST, "Six")       field(SXVL, "6")
+    field(SVST, "Seven")     field(SVVL, "7")
+    field(EIST, "Eight")     field(EIVL, "8")
+    field(NIST, "Nine")      field(NIVL, "9")
+    field(TEST, "Ten")       field(TEVL, "10")
+    field(ELST, "Eleven")    field(ELVL, "11")
+    field(TVST, "Twelve")    field(TVVL, "12")
+    field(TTST, "Thirteen")  field(TTVL, "13")
+    field(FTST, "Fourteen")  field(FTVL, "14")
+    field(FFST, "Fifteen")   field(FFVL, "15")
+    field(UNSV, "INVALID")
+}
+
+# Raw: RVAL from INP, masked (NOBT bits) and shifted (SHFT), then matched to
+# the state values. INP 0x50 >> 4 = 5 -> "Five".
+record(mbbi, "PT:MBBI:RAW") {
+    field(DESC, "mbbi raw, NOBT/SHFT")
+    field(DTYP, "Raw Soft Channel")
+    field(INP,  "80")
+    field(PINI, "YES")
+    field(NOBT, "4")
+    field(SHFT, "4")
+    field(ZRST, "Zero")  field(ZRVL, "0")
+    field(ONST, "One")   field(ONVL, "1")
+    field(FVST, "Five")  field(FVVL, "5")
+}
+
+record(mbbo, "PT:MBBO") {
+    field(DESC, "mbbo soft, COSV")
+    field(DTYP, "Soft Channel")
+    field(VAL,  "1")
+    field(PINI, "YES")
+    field(ZRST, "Stop")   field(ZRVL, "0")
+    field(ONST, "Run")    field(ONVL, "1")
+    field(TWST, "Fault")  field(TWVL, "2")  field(TWSV, "MAJOR")
+    field(COSV, "NO_ALARM")
+    field(OUT,  "PT:LI:MBBOCOPY PP")
+}
+
+record(longin, "PT:LI:MBBOCOPY") {
+    field(DESC, "receives PT:MBBO")
+    field(DTYP, "Soft Channel")
+}
+
+record(mbbo, "PT:MBBO:RAW") {
+    field(DESC, "mbbo raw: RVAL = state value << SHFT")
+    field(DTYP, "Raw Soft Channel")
+    field(VAL,  "1")
+    field(PINI, "YES")
+    field(NOBT, "4")
+    field(SHFT, "2")
+    field(ZRST, "A")  field(ZRVL, "1")
+    field(ONST, "B")  field(ONVL, "3")
+    field(OUT,  "PT:LI:MBBORAWCOPY PP")
+}
+
+record(longin, "PT:LI:MBBORAWCOPY") {
+    field(DESC, "receives PT:MBBO:RAW RVAL (3<<2 = 12)")
+    field(DTYP, "Soft Channel")
+}
+
+# ------------------------------------------------ mbbiDirect / mbboDirect ----
+record(mbbiDirect, "PT:MBBID") {
+    field(DESC, "mbbiDirect soft, bits B0..")
+    field(DTYP, "Soft Channel")
+    field(INP,  "5")
+    field(PINI, "YES")
+    field(NOBT, "8")
+}
+
+record(mbbiDirect, "PT:MBBID:RAW") {
+    field(DESC, "mbbiDirect raw, SHFT 2: 0x14 -> 5")
+    field(DTYP, "Raw Soft Channel")
+    field(INP,  "20")
+    field(PINI, "YES")
+    field(NOBT, "8")
+    field(SHFT, "2")
+}
+
+record(mbboDirect, "PT:MBBOD") {
+    field(DESC, "mbboDirect soft")
+    field(DTYP, "Soft Channel")
+    field(VAL,  "9")
+    field(PINI, "YES")
+    field(NOBT, "8")
+    field(OUT,  "PT:LI:MBBODCOPY PP")
+}
+
+record(longin, "PT:LI:MBBODCOPY") {
+    field(DESC, "receives PT:MBBOD")
+    field(DTYP, "Soft Channel")
+}
+
+record(mbboDirect, "PT:MBBOD:RAW") {
+    field(DESC, "mbboDirect raw, SHFT 1: 9 -> 18")
+    field(DTYP, "Raw Soft Channel")
+    field(VAL,  "9")
+    field(PINI, "YES")
+    field(NOBT, "8")
+    field(SHFT, "1")
+    field(OUT,  "PT:LI:MBBODRAWCOPY PP")
+}
+
+record(longin, "PT:LI:MBBODRAWCOPY") {
+    field(DESC, "receives PT:MBBOD:RAW RVAL")
+    field(DTYP, "Soft Channel")
+}
+
+# --------------------------------------------------- stringin / stringout ----
+record(stringin, "PT:SI") {
+    field(DESC, "stringin soft (text in VAL: INP text is a link)")
+    field(DTYP, "Soft Channel")
+    field(VAL,  "hello PARAS")
+}
+
+record(stringout, "PT:SO") {
+    field(DESC, "stringout soft, OUT to PT:SI:COPY")
+    field(DTYP, "Soft Channel")
+    field(VAL,  "linac30")
+    field(PINI, "YES")
+    field(OUT,  "PT:SI:COPY PP")
+}
+
+record(stringin, "PT:SI:COPY") {
+    field(DESC, "receives PT:SO")
+    field(DTYP, "Soft Channel")
+}
+
+# --------------------------------------------------------------- waveform ----
+record(waveform, "PT:WF") {
+    field(DESC, "waveform double")
+    field(DTYP, "Soft Channel")
+    field(FTVL, "DOUBLE")
+    field(NELM, "16")
+    field(EGU,  "mm")
+    field(PREC, "2")
+    field(HOPR, "10")
+    field(LOPR, "-10")
+}
+
+record(waveform, "PT:WF:BIG") {
+    field(DESC, "waveform double, 2048 points")
+    field(DTYP, "Soft Channel")
+    field(FTVL, "DOUBLE")
+    field(NELM, "2048")
+}
+
+# ------------------------------------------------------------ calc family ----
+# Runs when PT:AO processes (FLNK). PT:AO 5 -> 2*5+1 = 11.
+record(calc, "PT:CALC") {
+    field(DESC, "calc A*B+C")
+    field(INPA, "PT:AO")
+    field(B,    "2")
+    field(C,    "1")
+    field(CALC, "A*B+C")
+    field(EGU,  "A")
+    field(PREC, "1")
+    field(HOPR, "100")
+    field(LOPR, "0")
+}
+
+# Periodic counter with wrap: VAL = (VAL+1)%100, every second.
+record(calc, "PT:CALC:COUNT") {
+    field(DESC, "1 Hz counter")
+    field(SCAN, "1 second")
+    field(INPA, "PT:CALC:COUNT")
+    field(CALC, "(A+1)%100")
+}
+
+# Math functions and constants: PI, SQRT, MAX, ABS, NINT.
+record(calc, "PT:CALC:MATH") {
+    field(DESC, "functions")
+    field(PINI, "YES")
+    field(A,    "-2.6")
+    field(CALC, "NINT(ABS(A))+MAX(SQRT(16),PI)")
+}
+
+# calcout: OUT only when the value changes (OOPT), output computed by OCAL
+# (DOPT). VAL = A>3; OVAL = A*10 when written.
+record(calcout, "PT:CALCOUT") {
+    field(DESC, "calcout OOPT/DOPT/OCAL")
+    field(INPA, "PT:LO CP")
+    field(CALC, "A>3")
+    field(OCAL, "A*10")
+    field(DOPT, "Use OCAL")
+    field(OOPT, "On Change")
+    field(OUT,  "PT:LI:CALCOUTSINK PP")
+}
+
+record(longin, "PT:LI:CALCOUTSINK") {
+    field(DESC, "receives PT:CALCOUT OVAL")
+    field(DTYP, "Soft Channel")
+}
+
+# SCAN "Event": processed when the event is posted (shell `postEvent 10`,
+# or PARASIOC::postEvent). Two records listen to event 10, one to the named
+# event BEAM_ON (EPICS 7 named events). PARAS has no `event` record type:
+# events come from the shell or the IOC API.
+record(calc, "PT:EVT:COUNT") {
+    field(DESC, "counts event 10")
+    field(SCAN, "Event")
+    field(EVNT, "10")
+    field(INPA, "PT:EVT:COUNT")
+    field(CALC, "A+1")
+}
+
+record(ai, "PT:EVT:SAMPLE") {
+    field(DESC, "samples PT:AO on event 10")
+    field(DTYP, "Soft Channel")
+    field(SCAN, "Event")
+    field(EVNT, "10")
+    field(INP,  "PT:AO")
+    field(EGU,  "A")
+}
+
+record(calc, "PT:EVT:BEAM_ON") {
+    field(DESC, "counts named event BEAM_ON")
+    field(SCAN, "Event")
+    field(EVNT, "BEAM_ON")
+    field(INPA, "PT:EVT:BEAM_ON")
+    field(CALC, "A+1")
+}
+
+# fanout: processes LNK0..LNK2 (SELM All).
+record(fanout, "PT:FANOUT") {
+    field(DESC, "fanout All")
+    field(SELM, "All")
+    field(LNK0, "PT:FO:C0")
+    field(LNK1, "PT:FO:C1")
+}
+
+record(calc, "PT:FO:C0") {
+    field(DESC, "counts fanout LNK0")
+    field(INPA, "PT:FO:C0")
+    field(CALC, "A+1")
+}
+
+record(calc, "PT:FO:C1") {
+    field(DESC, "counts fanout LNK1")
+    field(INPA, "PT:FO:C1")
+    field(CALC, "A+1")
+}
+
+# dfanout: VAL written to OUTA and OUTB.
+record(dfanout, "PT:DFANOUT") {
+    field(DESC, "dfanout to two outputs")
+    field(SELM, "All")
+    field(OUTA, "PT:DF:A PP")
+    field(OUTB, "PT:DF:B PP")
+}
+
+record(ai, "PT:DF:A") {
+    field(DESC, "dfanout OUTA")
+    field(DTYP, "Soft Channel")
+}
+
+record(ai, "PT:DF:B") {
+    field(DESC, "dfanout OUTB")
+    field(DTYP, "Soft Channel")
+}
+
+# seq: DO0/DO1 written to LNK0/LNK1, the second after DLY1 s.
+record(seq, "PT:SEQ") {
+    field(DESC, "seq with delay")
+    field(SELM, "All")
+    field(DO0,  "3")
+    field(LNK0, "PT:SEQ:A PP")
+    field(DO1,  "4")
+    field(DLY1, "0.2")
+    field(LNK1, "PT:SEQ:B PP")
+}
+
+record(ai, "PT:SEQ:A") {
+    field(DESC, "seq LNK0")
+    field(DTYP, "Soft Channel")
+}
+
+record(ai, "PT:SEQ:B") {
+    field(DESC, "seq LNK1")
+    field(DTYP, "Soft Channel")
+}
+
+# ---------------------------------------------------- ndarray (NTNDArray) ----
+# Simulation: a moving gradient each processing, uniqueId counts up.
+record(ndarray, "PT:CAM:SIM:U16") {
+    field(DESC, "NTNDArray sim USHORT 64x48")
+    field(DTYP, "Simulation")
+    field(FTVL, "USHORT")
+    field(DIMS, "64 48")
+    field(SCAN, "1 second")
+    field(EGU,  "counts")
+}
+
+record(ndarray, "PT:CAM:SIM:U8") {
+    field(DESC, "NTNDArray sim UCHAR 32x32")
+    field(DTYP, "Simulation")
+    field(FTVL, "UCHAR")
+    field(DIMS, "32 32")
+    field(SCAN, ".5 second")
+}
+
+record(ndarray, "PT:CAM:SIM:F64") {
+    field(DESC, "NTNDArray sim DOUBLE profile 256")
+    field(DTYP, "Simulation")
+    field(FTVL, "DOUBLE")
+    field(DIMS, "256")
+    field(SCAN, "1 second")
+}
+
+record(ndarray, "PT:CAM:SIM:I32") {
+    field(DESC, "NTNDArray sim LONG 16x16x3")
+    field(DTYP, "Simulation")
+    field(FTVL, "LONG")
+    field(DIMS, "16 16 3")
+    field(SCAN, "2 second")
+}
+
+# Soft Channel: frames written by clients (PVA put); starts as zeros.
+record(ndarray, "PT:CAM:SOFT") {
+    field(DESC, "NTNDArray soft UCHAR 8x4")
+    field(DTYP, "Soft Channel")
+    field(FTVL, "UCHAR")
+    field(DIMS, "8 4")
+    field(NELM, "64")
+}
+
+# ------------------------------------------------------ structure records ----
+record(structure, "PT:STRUCT") {
+    field(DTYP, "Soft Channel")
+    field(measurement.power,  double,   1.5)
+    field(measurement.phase,  double,   -12.25)
+    field(measurement.count,  int32,    7)
+    field(measurement.total,  int64,    12345678901)
+    field(status.locked,      bool,     true)
+    field(status.mode,        string,   "auto")
+    field(trace,              double[], "1, 2, 3")
+    field(labels,             string[], "\"a,b\", c")
+    field(bpm[0].x,           double,   0.1)
+    field(bpm[0].y,           double,   -0.2)
+    field(bpm[1].x,           double,   0.3)
+    field(bpm[1].y,           double,   -0.4)
+}
+
+record(structureArray, "PT:STRUCTARRAY") {
+    field(DTYP, "Soft Channel")
+}
+
+# -------------------------------------------------------------- group PV ----
+# PVA group "PT:GROUP" = {setpoint: PT:AO, readback: PT:AI:CP, state: PT:BI}.
+record(ai, "PT:GRP:RB") {
+    field(DESC, "group member, readback")
+    field(DTYP, "Soft Channel")
+    field(INP,  "PT:AO CP")
+    field(EGU,  "A")
+    info(Q:group, {
+        "PT:GROUP": {
+            "+id": "paras:check",
+            "+atomic": true,
+            "readback": {"+channel": "VAL", "+type": "scalar", "+trigger": "*"}
+        }
+    })
+}
+
+record(bo, "PT:GRP:ENABLE") {
+    field(DESC, "group member, enable")
+    field(DTYP, "Soft Channel")
+    field(VAL,  "1")
+    field(PINI, "YES")
+    field(ZNAM, "Off")
+    field(ONAM, "On")
+    info(Q:group, {
+        "PT:GROUP": {
+            "enable": {"+channel": "VAL", "+type": "plain", "+trigger": "*", "+putorder": 1}
+        }
+    })
+}

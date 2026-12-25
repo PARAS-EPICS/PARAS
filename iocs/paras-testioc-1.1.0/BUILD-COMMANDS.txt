@@ -1,0 +1,19 @@
+paras-testioc-1.1.0 (board bring-up / test IOC): build commands
+PARAS, paras-thirdparty: ../../RELEASE.site via configure/RELEASE.local.
+
+Host (Linux)
+  cd iocs/paras-testioc-1.1.0
+  make -j"$(nproc)" && make test
+  cd iocBoot/ioctestioc && ../../bin/LINUX/testioc st.cmd
+  paras-pvput TEST:AO 2.5 ; paras-pvget TEST:AI          # $PARAS/bin/LINUX on PATH
+
+QEMU
+  make OS=FREERTOS BOARD=QEMU
+  EPICS=1 HOST_PVA_UDP=15076 HOST_CA_UDP=15064 make run-qemu OS=FREERTOS BOARD=QEMU IOC=testioc
+
+Board
+  make OS=FREERTOS BOARD=BZ10V2                          # or BOARD=ZCU216
+  -> bin/FREERTOS_ZYNQMP_BZ10V2/testioc.boot/BOOT.BIN    (copy to the SD card, FAT32)
+     bin/FREERTOS_ZYNQMP_BZ10V2/testioc.boot/notices/    (give it with the image)
+  entropy: add ZYNQMP_ENTROPY=trng ZYNQMP_TRNG_BASE=0x... (README.md)
+  SPVA identity: iocBoot/ioctestioc/id/ (never in git or in a tarball)

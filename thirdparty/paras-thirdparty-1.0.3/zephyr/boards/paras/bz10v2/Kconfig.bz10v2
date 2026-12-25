@@ -1,0 +1,2 @@
+config BOARD_BZ10V2
+	select SOC_XILINX_ZYNQMP_APU

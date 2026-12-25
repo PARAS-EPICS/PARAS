@@ -1,0 +1,72 @@
+# One power supply. Macros:
+#   P     record name prefix, e.g. LINAC:PS1:
+#   PORT  PSU port name given to the IOC (--port PS1=host:port)
+#   IMAX  setpoint limit in A (default 100)
+record(ao, "$(P)CURR:SP") {
+    field(DESC, "Current setpoint")
+    field(DTYP, "PSU")
+    field(OUT,  "@$(PORT) CURR")
+    field(DRVL, "0")
+    field(DRVH, "$(IMAX=100)")
+    field(LOPR, "0")
+    field(HOPR, "$(IMAX=100)")
+    field(EGU,  "A")
+    field(PREC, "3")
+}
+record(ai, "$(P)CURR:SP:RB") {
+    field(DESC, "Setpoint read back")
+    field(DTYP, "PSU")
+    field(INP,  "@$(PORT) SETP")
+    field(SCAN, "I/O Intr")
+    field(EGU,  "A")
+    field(PREC, "3")
+}
+record(ai, "$(P)CURR:RB") {
+    field(DESC, "Measured current")
+    field(DTYP, "PSU")
+    field(INP,  "@$(PORT) CURR")
+    field(SCAN, "I/O Intr")
+    field(EGU,  "A")
+    field(PREC, "3")
+    field(LOPR, "0")
+    field(HOPR, "$(IMAX=100)")
+    field(HIGH, "$(IMAX=100)")
+    field(HSV,  "MINOR")
+}
+record(ai, "$(P)VOLT:RB") {
+    field(DESC, "Measured voltage")
+    field(DTYP, "PSU")
+    field(INP,  "@$(PORT) VOLT")
+    field(SCAN, "I/O Intr")
+    field(EGU,  "V")
+    field(PREC, "3")
+}
+record(calc, "$(P)POWER") {
+    field(DESC, "Output power (built-in calc)")
+    field(INPA, "$(P)CURR:RB CP")
+    field(INPB, "$(P)VOLT:RB CP")
+    field(CALC, "A*B")
+    field(EGU,  "W")
+    field(PREC, "2")
+}
+record(bo, "$(P)OUT:SP") {
+    field(DESC, "Output on/off")
+    field(DTYP, "PSU")
+    field(OUT,  "@$(PORT) OUTP")
+    field(ZNAM, "Off")
+    field(ONAM, "On")
+}
+record(bi, "$(P)OUT:RB") {
+    field(DESC, "Output state")
+    field(DTYP, "PSU")
+    field(INP,  "@$(PORT) OUTP")
+    field(SCAN, "I/O Intr")
+    field(ZNAM, "Off")
+    field(ONAM, "On")
+}
+record(stringin, "$(P)IDN") {
+    field(DESC, "Identification")
+    field(DTYP, "PSU")
+    field(INP,  "@$(PORT) IDN")
+    field(SCAN, "I/O Intr")
+}

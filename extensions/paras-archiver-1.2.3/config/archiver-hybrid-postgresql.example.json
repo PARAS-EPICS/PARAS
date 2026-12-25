@@ -1,0 +1,16 @@
+{
+  "name": "linac-archiver",
+  "default_protocol": "pva",
+  "storage": {
+    "type": "hybrid",
+    "metadata": "postgresql",
+    "uri": "postgresql://paras@archive-db:5432/paras_archive",
+    "table": "samples",
+    "waveform_file": "/var/lib/paras-archiver/waveforms.h5",
+    "spool_directory": "/var/lib/paras-archiver/spool"
+  },
+  "pvs": [
+    "RFQ:LLRF:AMP",
+    {"name": "BPM:01:WAVEFORM", "mode": "both", "period": 0.1}
+  ]
+}

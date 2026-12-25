@@ -1,0 +1,17 @@
+# PARAS Soft Channel binary input/output examples.
+record(bi, "TEST:BI:CONSTANT") {
+    field(DTYP, "Soft Channel")
+    field(DESC, "Binary input from constant link")
+    field(VAL, "0")
+    field(INP, "1")
+    field(ZNAM, "OFF")
+    field(ONAM, "ON")
+}
+
+record(bo, "TEST:BO:SOFT") {
+    field(DTYP, "Soft Channel")
+    field(DESC, "Writable binary output")
+    field(VAL, "0")
+    field(ZNAM, "OFF")
+    field(ONAM, "ON")
+}

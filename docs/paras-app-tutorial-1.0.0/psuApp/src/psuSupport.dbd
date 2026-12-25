@@ -1,0 +1,7 @@
+# psu device support (DTYP "psu"); the record types are the core's.
+# (PARAS takes the "@..." link text with link type CONSTANT, as its own .dbd files do.)
+device(ai, CONSTANT, devAipsu, "psu")
+device(ao, CONSTANT, devAopsu, "psu")
+device(bi, CONSTANT, devBipsu, "psu")
+device(bo, CONSTANT, devBopsu, "psu")
+device(avgin, CONSTANT, devAvginPsu, "psu")

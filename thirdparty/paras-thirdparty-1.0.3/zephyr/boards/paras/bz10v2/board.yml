@@ -1,0 +1,12 @@
+# PARAS Zephyr boards for the BZ10V2 (ZynqMP, Cortex-A53 APU core 0).
+# Out of tree: Demo/PVAServerDemo/zephyr adds paras-thirdparty/zephyr to
+# BOARD_ROOT, so `west build -b bz10v2 ...` finds them.
+boards:
+  - name: bz10v2
+    full_name: BZ10V2 ZynqMP APU (PARAS, FSBL at EL3, no TF-A)
+    socs:
+      - name: zynqmp_apu
+  - name: bz10v2_qemu
+    full_name: BZ10V2 in QEMU xlnx-zcu102 (PARAS)
+    socs:
+      - name: zynqmp_apu

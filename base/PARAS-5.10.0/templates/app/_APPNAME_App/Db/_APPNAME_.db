@@ -1,0 +1,33 @@
+# _APPNAME_ example records (DTYP "_APPNAME_"); macros P (prefix), DEV (device).
+record(ao, "$(P)CURR:SP") {
+    field(DESC, "Current setpoint")
+    field(DTYP, "_APPNAME_")
+    field(OUT,  "@$(DEV) CURR")
+    field(EGU,  "A")
+    field(PREC, "3")
+    field(DRVL, "0")
+    field(DRVH, "100")
+}
+record(ai, "$(P)CURR") {
+    field(DESC, "Current readback")
+    field(DTYP, "_APPNAME_")
+    field(INP,  "@$(DEV) CURR_RB")
+    field(SCAN, "1 second")
+    field(EGU,  "A")
+    field(PREC, "3")
+}
+record(bo, "$(P)ON:SP") {
+    field(DESC, "Output on/off")
+    field(DTYP, "_APPNAME_")
+    field(OUT,  "@$(DEV) ON")
+    field(ZNAM, "Off")
+    field(ONAM, "On")
+}
+record(bi, "$(P)ON") {
+    field(DESC, "Output state")
+    field(DTYP, "_APPNAME_")
+    field(INP,  "@$(DEV) ON_RB")
+    field(SCAN, "1 second")
+    field(ZNAM, "Off")
+    field(ONAM, "On")
+}

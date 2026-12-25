@@ -1,0 +1,9 @@
+paras-asyn-port-demo-1.0.0 (asyn's testAsynPortDriver ported to PARAS): build commands
+An App, not a TOP: put it into a TOP and build that.
+
+  cd paras                                            # the site folder
+  python3 base/current/tools/makeApp.py -t top iocs/scope
+  cp -r docs/examples/paras-asyn-port-demo-1.0.0/scopeApp iocs/scope/
+  cp -r docs/examples/paras-asyn-port-demo-1.0.0/iocBoot/iocscope iocs/scope/iocBoot/
+  make -C iocs/scope -j"$(nproc)"
+  cd iocs/scope/iocBoot/iocscope && ../../bin/LINUX/scope st.cmd

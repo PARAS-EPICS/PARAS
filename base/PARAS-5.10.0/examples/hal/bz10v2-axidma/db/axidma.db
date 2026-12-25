@@ -1,0 +1,196 @@
+# AXI DMA loopback test (driver "axidma-loopback", docs/HAL.md).
+# Macros: P  PV prefix (e.g. BZ10:DMA:)   DRV  driver instance (dma0)
+
+# ---- control -------------------------------------------------------------
+record(longout, "$(P)LENGTH") {
+    field(DESC, "Words per transfer")
+    field(DTYP, "Driver")
+    field(OUT,  "@$(DRV) LENGTH")
+    field(DRVL, "1")
+    field(DRVH, "4095")
+}
+record(mbbo, "$(P)PATTERN") {
+    field(DESC, "Test pattern")
+    field(DTYP, "Driver")
+    field(OUT,  "@$(DRV) PATTERN")
+    field(ZRST, "Ramp")       field(ZRVL, "0")
+    field(ONST, "Sequence")   field(ONVL, "1")
+    field(TWST, "PRBS")       field(TWVL, "2")
+}
+record(bo, "$(P)START") {
+    field(DESC, "One transfer")
+    field(DTYP, "Driver")
+    field(OUT,  "@$(DRV) START")
+    field(ZNAM, "Idle")
+    field(ONAM, "Start")
+}
+record(bo, "$(P)CONTINUOUS") {
+    field(DESC, "Repeat transfers")
+    field(DTYP, "Driver")
+    field(OUT,  "@$(DRV) CONTINUOUS")
+    field(ZNAM, "Off")
+    field(ONAM, "On")
+}
+record(longout, "$(P)PERIOD_MS") {
+    field(DESC, "Continuous period (0: back to back)")
+    field(DTYP, "Driver")
+    field(OUT,  "@$(DRV) PERIOD_MS")
+    field(EGU,  "ms")
+}
+record(longout, "$(P)BURST") {
+    field(DESC, "Continuous: transfers per period")
+    field(DTYP, "Driver")
+    field(OUT,  "@$(DRV) BURST")
+    field(DRVL, "1")
+    field(DRVH, "64")
+}
+record(longout, "$(P)TIMEOUT_MS") {
+    field(DTYP, "Driver")
+    field(OUT,  "@$(DRV) TIMEOUT_MS")
+    field(EGU,  "ms")
+}
+record(longout, "$(P)WAVE_PERIOD_MS") {
+    field(DESC, "TX/RX waveform update period")
+    field(DTYP, "Driver")
+    field(OUT,  "@$(DRV) WAVE_PERIOD_MS")
+    field(EGU,  "ms")
+}
+record(bo, "$(P)RESET") {
+    field(DESC, "Reset the DMA and the counters")
+    field(DTYP, "Driver")
+    field(OUT,  "@$(DRV) RESET")
+    field(ZNAM, "Idle")
+    field(ONAM, "Reset")
+}
+
+# ---- status (each processes when the driver publishes a change) ----------
+record(longin, "$(P)LENGTH_RBV") {
+    field(DTYP, "Driver")
+    field(INP,  "@$(DRV) LENGTH")
+    field(SCAN, "I/O Intr")
+}
+record(mbbi, "$(P)PATTERN_RBV") {
+    field(DTYP, "Driver")
+    field(INP,  "@$(DRV) PATTERN")
+    field(SCAN, "I/O Intr")
+    field(ZRST, "Ramp")       field(ZRVL, "0")
+    field(ONST, "Sequence")   field(ONVL, "1")
+    field(TWST, "PRBS")       field(TWVL, "2")
+}
+record(bi, "$(P)CONTINUOUS_RBV") {
+    field(DTYP, "Driver")
+    field(INP,  "@$(DRV) CONTINUOUS")
+    field(SCAN, "I/O Intr")
+    field(ZNAM, "Off")
+    field(ONAM, "On")
+}
+record(bi, "$(P)BUSY") {
+    field(DTYP, "Driver")
+    field(INP,  "@$(DRV) BUSY")
+    field(SCAN, "I/O Intr")
+    field(ZNAM, "Idle")
+    field(ONAM, "Busy")
+}
+record(stringin, "$(P)STATUS") {
+    field(DTYP, "Driver")
+    field(INP,  "@$(DRV) STATUS")
+    field(SCAN, "I/O Intr")
+}
+record(stringin, "$(P)MODE") {
+    field(DESC, "interrupt or polling")
+    field(DTYP, "Driver")
+    field(INP,  "@$(DRV) MODE")
+    field(SCAN, "I/O Intr")
+}
+record(longin, "$(P)MAX_LENGTH") {
+    field(DTYP, "Driver")
+    field(INP,  "@$(DRV) MAX_LENGTH")
+    field(SCAN, "I/O Intr")
+}
+record(longin, "$(P)TRANSFERS") {
+    field(DTYP, "Driver")
+    field(INP,  "@$(DRV) TRANSFERS")
+    field(SCAN, "I/O Intr")
+}
+record(longin, "$(P)DATA_ERRORS") {
+    field(DESC, "Mismatched words, last transfer")
+    field(DTYP, "Driver")
+    field(INP,  "@$(DRV) DATA_ERRORS")
+    field(SCAN, "I/O Intr")
+}
+record(longin, "$(P)TOTAL_DATA_ERRORS") {
+    field(DTYP, "Driver")
+    field(INP,  "@$(DRV) TOTAL_DATA_ERRORS")
+    field(SCAN, "I/O Intr")
+}
+record(longin, "$(P)DMA_ERRORS") {
+    field(DESC, "DMAIntErr/SlvErr/DecErr")
+    field(DTYP, "Driver")
+    field(INP,  "@$(DRV) DMA_ERRORS")
+    field(SCAN, "I/O Intr")
+}
+record(longin, "$(P)TIMEOUTS") {
+    field(DTYP, "Driver")
+    field(INP,  "@$(DRV) TIMEOUTS")
+    field(SCAN, "I/O Intr")
+}
+record(longin, "$(P)RX_BYTES") {
+    field(DTYP, "Driver")
+    field(INP,  "@$(DRV) RX_BYTES")
+    field(SCAN, "I/O Intr")
+    field(EGU,  "bytes")
+}
+record(ai, "$(P)LAST_TIME") {
+    field(DESC, "Last transfer, submit to done")
+    field(DTYP, "Driver")
+    field(INP,  "@$(DRV) LAST_TIME_US")
+    field(SCAN, "I/O Intr")
+    field(EGU,  "us")
+    field(PREC, "1")
+}
+record(ai, "$(P)MBPS") {
+    field(DESC, "Throughput, both directions")
+    field(DTYP, "Driver")
+    field(INP,  "@$(DRV) MBPS")
+    field(SCAN, "I/O Intr")
+    field(EGU,  "MB/s")
+    field(PREC, "1")
+}
+record(longin, "$(P)IRQ_MM2S") {
+    field(DESC, "mm2s_introut count")
+    field(DTYP, "Driver")
+    field(INP,  "@$(DRV) IRQ_MM2S")
+    field(SCAN, "I/O Intr")
+}
+record(longin, "$(P)IRQ_S2MM") {
+    field(DESC, "s2mm_introut count")
+    field(DTYP, "Driver")
+    field(INP,  "@$(DRV) IRQ_S2MM")
+    field(SCAN, "I/O Intr")
+}
+record(longin, "$(P)MM2S_SR") {
+    field(DESC, "MM2S DMASR, last transfer")
+    field(DTYP, "Driver")
+    field(INP,  "@$(DRV) MM2S_SR")
+    field(SCAN, "I/O Intr")
+}
+record(longin, "$(P)S2MM_SR") {
+    field(DESC, "S2MM DMASR, last transfer")
+    field(DTYP, "Driver")
+    field(INP,  "@$(DRV) S2MM_SR")
+    field(SCAN, "I/O Intr")
+}
+record(waveform, "$(P)TX") {
+    field(DTYP, "Driver")
+    field(INP,  "@$(DRV) TX")
+    field(SCAN, "I/O Intr")
+    field(FTVL, "DOUBLE")
+    field(NELM, "4095")
+}
+record(waveform, "$(P)RX") {
+    field(DTYP, "Driver")
+    field(INP,  "@$(DRV) RX")
+    field(SCAN, "I/O Intr")
+    field(FTVL, "DOUBLE")
+    field(NELM, "4095")
+}

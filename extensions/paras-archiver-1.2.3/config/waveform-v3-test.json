@@ -1,0 +1,22 @@
+{
+  "name": "paras-bpm-2048-test",
+  "default_protocol": "pva",
+  "storage": {
+    "type": "hybrid",
+    "uri": "mongodb://localhost:27017",
+    "database": "paras_archive",
+    "collection": "waveforms_2048",
+    "spool_directory": "/var/lib/paras-archiver/spool",
+    "waveform_file": "/var/lib/paras-archiver/waveforms_v3_test.h5",
+    "batch_size": 100,
+    "flush_seconds": 1.0
+  },
+  "pvs": [
+    {
+      "name": "TEST:WAVEFORM",
+      "protocol": "pva",
+      "mode": "both",
+      "period": 0.1
+    }
+  ]
+}

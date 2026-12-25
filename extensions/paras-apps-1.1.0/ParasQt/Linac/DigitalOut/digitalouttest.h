@@ -1,0 +1,31 @@
+/* SPDX-License-Identifier: LicenseRef-PARAS */
+#ifndef DIGITALOUTTEST_H
+#define DIGITALOUTTEST_H
+
+#include <QWidget>
+#include <DigitalOut/digitalout.h>
+class DigitalOutTest : public QWidget
+{
+    Q_OBJECT
+public:
+    explicit DigitalOutTest(QWidget *parent = 0);
+
+    void setPv(QString);
+
+
+    void setNormal();
+
+
+    void setReverse();
+
+
+signals:
+
+public slots:
+    void onStateChange(bool);
+   private:
+    DigitalOut *dout;
+
+};
+
+#endif // DIGITALOUTTEST_H

@@ -1,0 +1,16 @@
+{
+  "name": "linac-archiver",
+  "default_protocol": "pva",
+  "storage": {
+    "type": "redis",
+    "uri": "redis://archive-db:6379/0",
+    "prefix": "paras",
+    "max_length": 0,
+    "spool_directory": "/var/lib/paras-archiver/spool"
+  },
+  "pvs": [
+    {"name": "RFQ:LLRF:AMP", "deadband": 0.01},
+    {"name": "RFQ:LLRF:PICKUP_WF", "mode": "monitor"},
+    {"name": "LEBT:SOL1:I", "protocol": "ca"}
+  ]
+}

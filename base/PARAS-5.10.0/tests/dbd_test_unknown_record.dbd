@@ -1,0 +1,2 @@
+# A genuinely unsupported record type; bi is now implemented.
+device(notARecord, CONSTANT, devAiSoft, "Unknown Record")

@@ -1,0 +1,30 @@
+# One generator channel; load once per channel with macros:
+#   P  record name prefix (e.g. LINAC:CAV1:)   G  generator name   AMP  start amplitude
+record(ai, "$(P)SIG") {
+    field(DESC, "Simulated field signal")
+    field(DTYP, "Sine Generator")
+    field(INP,  "@$(G) amp=$(AMP=10) period=$(PERIOD=5)")
+    field(SCAN, ".5 second")
+    field(EGU,  "MV")
+    field(PREC, "3")
+}
+record(ao, "$(P)AMP") {
+    field(DESC, "Generator amplitude")
+    field(DTYP, "Sine Generator")
+    field(OUT,  "@$(G) amp")
+    field(VAL,  "$(AMP=10)")
+    field(EGU,  "MV")
+    field(PREC, "2")
+}
+record(ao, "$(P)OFS") {
+    field(DESC, "Generator offset")
+    field(DTYP, "Sine Generator")
+    field(OUT,  "@$(G) offset")
+    field(EGU,  "MV")
+}
+record(calc, "$(P)SIG2") {
+    field(DESC, "Signal squared (built-in record)")
+    field(INPA, "$(P)SIG CP")
+    field(CALC, "A*A")
+    field(PREC, "3")
+}

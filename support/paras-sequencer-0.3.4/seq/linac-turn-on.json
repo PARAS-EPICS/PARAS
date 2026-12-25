@@ -1,0 +1,24 @@
+{
+  "sequence": "linac-turn-on",
+  "doc": "Turn the linac RF on: operational machine to RF TURN-ON, then each resonator in beam order: RF on, wait for the field, lock. Ends when the operational machine reports RF READY.",
+  "steps": [
+    { "group": "Init", "steps": [
+      { "name": "Check MPS permit", "check": "permit == 1", "pvs": { "permit": "$(MPS=MPS:)PERMIT" } },
+      { "name": "Operational to STANDBY", "machine": "linac-op", "command": "standby", "expect": "STANDBY",
+        "on_error": "skip", "doc": "refused when it is in STANDBY already: logged as a warning" },
+      { "name": "Operational to RF TURN-ON", "machine": "linac-op", "command": "rf_on", "expect": "RF TURN-ON" },
+      { "name": "Timing system on", "put": "$(TIMING=TIM:)RUN", "value": 1 }
+    ]},
+    { "group": "Resonators", "for": "R", "in": "$(RESONATORS=SB M1R1 M1R2)", "steps": [
+      { "name": "rfon", "machine": "cav-{R}:", "command": "rfon", "expect": "SEL" },
+      { "name": "wait AMPER", "wait": "amp > 0.18", "pvs": { "amp": "{R}:LLRF:AMPER" },
+        "held": "2 s", "timeout": "20 s", "warn_after": "4 s" },
+      { "name": "lock", "machine": "cav-{R}:", "command": "lock", "expect": "LOCKED" }
+    ]},
+    { "group": "End", "steps": [
+      { "name": "RF READY", "machine": "linac-op", "expect": "RF READY", "timeout": "10 s",
+        "doc": "the operational machine sees every resonator locked for 2 s" },
+      { "name": "Done", "log": "RF ready" }
+    ]}
+  ]
+}

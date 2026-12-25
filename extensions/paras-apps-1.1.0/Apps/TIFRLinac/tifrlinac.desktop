@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=TIFRLinac
+Comment=LINAC master control station (PARAS)
+Exec=TIFRLinac
+Icon=tifrlinac
+Terminal=false
+Categories=Science;Engineering;

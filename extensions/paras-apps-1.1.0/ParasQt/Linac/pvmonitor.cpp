@@ -1,0 +1,118 @@
+// SPDX-License-Identifier: LicenseRef-PARAS
+#include "pvmonitor.h"
+#include "ParasPVManager.h"
+
+#include <QTimer>
+#include <QVariantMap>
+#include <cmath>
+
+PvMonitor::PvMonitor(QString pvName,QObject *parent)
+    : QObject(parent),
+      manager(ParasPVManager::shared()),
+      pv(pvName.trimmed()),
+      floatValue(0.0),
+      integerValue(0),
+      connected(false),
+      decimalAfterPoint(3)
+{
+    connect(manager, &ParasPVManager::pvValueChanged, this, &PvMonitor::onValue);
+    connect(manager, &ParasPVManager::pvConnectionChanged, this, &PvMonitor::onConnection);
+    manager->registerPV(pv);
+
+    // Another widget may have registered this PV already: its state will not
+    // be signalled again, so pass it on once the caller has connected to us.
+    QTimer::singleShot(0, this, [this]() { replayCurrentState(); });
+}
+
+void PvMonitor::replayCurrentState()
+{
+    if (manager->isConnected(pv) && !connected) onConnection(pv, true);
+    const QVariant v = manager->lastValue(pv);
+    if (v.isValid() && currentState.isEmpty()) onValue(pv, v);
+}
+
+void PvMonitor::onValue(const QString &pvName, const QVariant &value)
+{
+    if (pvName != pv) return;
+
+    if (value.type() == QVariant::Map) {                 // enum: {index, text}
+        integerValue = value.toMap().value(QStringLiteral("index")).toLongLong();
+        floatValue = double(integerValue);
+    } else {
+        bool ok = false;
+        const double d = value.toDouble(&ok);
+        floatValue = ok ? d : 0.0;
+        integerValue = ok ? long(std::llround(d)) : 0;
+    }
+    currentState = manager->valueText(pv, true);
+
+    // Kept from the QE version: a display low limit below 0.001 (which
+    // includes LOPR 0) switches to 10 decimals.
+    if(getDisplayLimitLower()<0.001)
+    {
+        decimalAfterPoint=10;
+    }
+
+    emit dataAvailable(currentState, pv);
+    emit floatDataAvailable(round(floatValue, decimalAfterPoint));
+}
+
+void PvMonitor::onConnection(const QString &pvName, bool state)
+{
+    if (pvName != pv) return;
+    connected = state;
+    emit connectionChanged(pv, state);
+}
+
+const QString & PvMonitor::getName()
+{
+    return pv;
+}
+
+QString & PvMonitor::getCurrentState()
+{
+    return currentState;
+}
+
+long PvMonitor::getIntegerValue()
+{
+    return integerValue;
+}
+
+QString PvMonitor::getUnit()
+{
+    return manager->units(pv);
+}
+
+double PvMonitor::getFloatingValue()
+{
+    return round(floatValue, decimalAfterPoint);
+}
+
+double PvMonitor::getDisplayLimitUpper()
+{
+    return manager->displayHigh(pv);
+}
+
+double PvMonitor::getDisplayLimitLower()
+{
+    return manager->displayLow(pv);
+}
+
+double PvMonitor::getControlLimitUpper()
+{
+    return manager->controlHigh(pv);
+}
+
+double PvMonitor::getControlLimitLower()
+{
+    return manager->controlLow(pv);
+}
+
+void PvMonitor::setDecimalAfterPoint(int num)
+{
+    if(num>0)
+    {
+       decimalAfterPoint=num;
+    }
+}

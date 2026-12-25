@@ -1,0 +1,23 @@
+<RCC>
+    <qresource prefix="/">
+        <file alias="IMAGES/Yellow.png">../RFControl/IMAGES/Yellow.png</file>
+        <file alias="IMAGES/SmallRed.png">../RFControl/IMAGES/SmallRed.png</file>
+        <file alias="IMAGES/Red.png">../RFControl/IMAGES/Red.png</file>
+        <file alias="IMAGES/Pulse On.png">../RFControl/IMAGES/Pulse On.png</file>
+        <file alias="IMAGES/Pulse Off.png">../RFControl/IMAGES/Pulse Off.png</file>
+        <file alias="IMAGES/Orange.png">../RFControl/IMAGES/Orange.png</file>
+        <file alias="IMAGES/Green.png">../RFControl/IMAGES/Green.png</file>
+        <file alias="IMAGES/Gray.png">../RFControl/IMAGES/Gray.png</file>
+        <file alias="IMAGES/DarkRed.png">../RFControl/IMAGES/DarkRed.png</file>
+        <file alias="IMAGES/Dark Red.png">../RFControl/IMAGES/Dark Red.png</file>
+        <file alias="IMAGES/Brown.png">../RFControl/IMAGES/Brown.png</file>
+        <file alias="IMAGES/Blue.png">../RFControl/IMAGES/Blue.png</file>
+        <file alias="IMAGES/Res.jpg">../RFControl/IMAGES/Res.jpg</file>
+        <file alias="IMAGES/paras-icon-16.png">../TIFRLinac/IMAGES/paras-icon-16.png</file>
+        <file alias="IMAGES/paras-icon-32.png">../TIFRLinac/IMAGES/paras-icon-32.png</file>
+        <file alias="IMAGES/paras-icon-48.png">../TIFRLinac/IMAGES/paras-icon-48.png</file>
+        <file alias="IMAGES/paras-icon-64.png">../TIFRLinac/IMAGES/paras-icon-64.png</file>
+        <file alias="IMAGES/paras-icon-128.png">../TIFRLinac/IMAGES/paras-icon-128.png</file>
+        <file alias="IMAGES/paras-icon-256.png">../TIFRLinac/IMAGES/paras-icon-256.png</file>
+    </qresource>
+</RCC>

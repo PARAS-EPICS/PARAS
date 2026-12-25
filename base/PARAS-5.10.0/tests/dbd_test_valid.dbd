@@ -1,0 +1,3 @@
+# Two implementations may be associated with one record type.
+device(ai, CONSTANT, devAiSoft, "Soft Channel")
+device(ai, CONSTANT, devAiTest, "Test Channel")

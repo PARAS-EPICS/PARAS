@@ -1,0 +1,171 @@
+# PARAS consolidated record test database
+# Save as paras_all_records.db
+# Uses record types known in the PARAS test setup. Verify device DTYP names
+# and generic structure field syntax against your local parasSupport.dbd.
+
+record(ai, "TEST:AI") {
+    field(DESC, "Analog input")
+    field(DTYP, "Soft Channel")
+    field(PINI, "YES")
+    field(INP, "12.5")
+    field(VAL, "12.5")
+
+    field(LOLO, "0.0")
+    field(LOW, "2.0")
+    field(HIGH, "8.0")
+    field(HIHI, "10.0")
+
+    field(LLSV, "MAJOR")
+    field(LSV, "MINOR")
+    field(HSV, "MINOR")
+    field(HHSV, "MAJOR")
+    field(HYST, "0.2")
+}
+
+record(ai, "TEST:AI2") {
+    field(DESC, "Analog input 2")
+    field(DTYP, "Soft Channel")
+    field(INP, "25.5")
+    field(VAL, "25.5")
+}
+
+record(ai, "TEST:AI3") {
+    field(DESC, "Analog input 3")
+    field(DTYP, "Soft Channel")
+    field(INP, "3.14159")
+    field(VAL, "3.14159")
+}
+
+record(ao, "TEST:AO") {
+    field(DESC, "Analog output")
+    field(DTYP, "Soft Channel")
+    field(VAL, "1.0")
+}
+
+record(longin, "TEST:LONGIN") {
+    field(DESC, "Long integer input")
+    field(DTYP, "Soft Channel")
+    field(VAL, "123")
+}
+
+record(longout, "TEST:LONGOUT") {
+    field(DESC, "Long integer output")
+    field(DTYP, "Soft Channel")
+    field(VAL, "456")
+}
+
+record(bi, "TEST:BI") {
+    field(DESC, "Binary input")
+    field(DTYP, "Soft Channel")
+    field(INP, "0")
+    field(VAL, "0")
+    field(ZNAM, "OFF")
+    field(ONAM, "ON")
+}
+
+record(bo, "TEST:BO") {
+    field(DESC, "Binary output")
+    field(DTYP, "Soft Channel")
+    field(VAL, "0")
+    field(ZNAM, "OFF")
+    field(ONAM, "ON")
+}
+
+record(waveform, "TEST:WAVEFORM") {
+    field(DESC, "Waveform test")
+    field(DTYP, "Soft Channel")
+    field(FTVL, "DOUBLE")
+    field(NELM, "8")
+}
+
+record(waveform, "TEST:ARRAY") {
+    field(DESC, "Waveform array test")
+    field(DTYP, "Soft Channel")
+    field(FTVL, "DOUBLE")
+    field(NELM, "4")
+}
+
+record(waveform, "TEST:ARRAYGEN") {
+    field(DESC, "Generated waveform test")
+    field(DTYP, "Soft Channel")
+    field(FTVL, "DOUBLE")
+    field(NELM, "16")
+}
+
+record(structure, "TEST:STRUCT") {
+    field(PINI, "YES")
+    field(DTYP, "Soft Channel")
+    field(DESC, string, "Structure test")
+    field(value, double, 1.25)
+    field(status, int32, 0)
+    field(message, string, "ready")
+}
+
+record(structure, "TEST:NESTED") {
+    field(PINI, "YES")
+    field(DESC, string, "Nested structure test")
+    field(reading.value, "double", "2.5")
+    field(reading.status, "int32", "0")
+    field(DTYP, "Soft Channel")
+}
+
+record(structureArray, "TEST:READING") {
+    field(PINI, "YES")
+    field(DESC, "Structure array test")
+    field(positions[0].x, "double", "1.0")
+    field(positions[0].y, "double", "2.0")
+    field(positions[1].x, "double", "3.0")
+    field(positions[1].y, "double", "4.0")
+    field(DTYP, "Soft Channel")
+}
+
+# ---- NTNDArray records -----------------------------------------------------
+# Small simulated frame for quick GET/MONITOR testing.
+record(ndarray, "CAM1:TEST:SIM") {
+    field(DESC, "Small simulated image")
+    field(DTYP, "Simulation")
+    field(FTVL, "USHORT")
+    field(DIMS, "64 48")
+    field(NELM, "3072")
+    field(SCAN, ".1 second")
+}
+
+# Requested 640x480 beam-profile image: simulated moving gradient.
+record(ndarray, "CAM1:IMAGE") {
+    field(DESC, "Beam profile")
+    field(DTYP, "Simulation")
+    field(FTVL, "USHORT")
+    field(DIMS, "640 480")
+    field(NELM, "307200")
+    field(SCAN, ".1 second")
+    field(EGU, "counts")
+}
+
+# Soft-channel image: clients can PUT NTNDArray frames to this PV.
+record(ndarray, "CAM1:IMAGE:SOFT") {
+    field(DESC, "Client-writable beam profile")
+    field(DTYP, "Soft Channel")
+    field(FTVL, "USHORT")
+    field(DIMS, "640 480")
+    field(NELM, "307200")
+    field(EGU, "counts")
+}
+
+# Alternate element-type examples for checking union selection.
+record(ndarray, "CAM1:IMAGE:U8") {
+    field(DESC, "8-bit simulated image")
+    field(DTYP, "Simulation")
+    field(FTVL, "UCHAR")
+    field(DIMS, "320 240")
+    field(NELM, "76800")
+    field(SCAN, ".1 second")
+}
+
+record(ndarray, "CAM1:PROFILE:DOUBLE") {
+    field(DESC, "Double precision 1-D profile")
+    field(DTYP, "Simulation")
+    field(FTVL, "DOUBLE")
+    field(DIMS, "1024")
+    field(NELM, "1024")
+    field(SCAN, ".1 second")
+}

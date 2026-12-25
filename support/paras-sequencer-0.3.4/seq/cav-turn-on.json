@@ -1,0 +1,37 @@
+{
+  "machine": "$(NAME)-turn-on",
+  "status": "$(SEQ)$(NAME):",
+  "start": "idle",
+  "doc": "RF turn-on for one cavity (design note example)",
+  "pvs": {
+    "ready": { "pv": "$(P)READY",   "monitor": true, "doc": "LLRF ready to run" },
+    "amp":   { "pv": "$(P)AMP_AVG", "monitor": true, "doc": "flat-top amplitude, MV" },
+    "sp":    { "pv": "$(P)AMP_SP" },
+    "run":   { "pv": "$(P)RUN" },
+    "vac":   { "pv": "ca://$(VAC=VAC:CAV1:)OK", "monitor": true, "doc": "vacuum interlock" }
+  },
+  "states": {
+    "idle": {
+      "doc": "RF off, waiting for LLRF and vacuum",
+      "when": [ { "guard": "ready && vac", "to": "ramp" } ]
+    },
+    "ramp": {
+      "doc": "switch the loop on at a low setpoint",
+      "entry": [ { "put": "run", "value": 1 },
+                 { "put": "sp",  "value": 0.2 } ],
+      "when": [ { "guard": "!vac", "to": "fault", "doc": "vacuum lost" },
+                { "guard": "amp > 0.9*0.2", "held": "2 s", "to": "on" },
+                { "after": "30 s", "to": "fault", "doc": "never reached the setpoint" } ]
+    },
+    "on": {
+      "when": [ { "guard": "!vac || !ready", "to": "fault" } ]
+    },
+    "fault": {
+      "doc": "RF off; an operator resets",
+      "entry": [ { "put": "run", "value": 0 } ],
+      "when": [ { "command": "reset", "to": "idle" } ]
+    }
+  },
+  "on_disconnect": "fault",
+  "on_put_failure": "fault"
+}

@@ -1,0 +1,15 @@
+# PARAS tutorial part 2: a CAM (ndarray) record fed by the parasdma DMA ring.
+# Each DMA-complete interrupt delivers one 640x480 16-bit frame.
+#   cd iocBoot/iocDmaTutorial && ../../bin/LINUX/DmaTutorial st.cmd
+# Without the kernel module: dbLoadRecords(..., "INP=sim") (or sim:20 for 50 frames/s).
+
+record(ndarray, "TUT:DMA:IMAGE") {
+    field(DESC, "Frames from the DMA ring")
+    field(DTYP, "Kernel DMA")
+    field(INP,  "@$(INP=/dev/parasdma)")
+    field(SCAN, "I/O Intr")
+    field(FTVL, "USHORT")
+    field(DIMS, "640 480")
+    field(NELM, "307200")
+    field(EGU,  "counts")
+}

@@ -1,0 +1,28 @@
+# Danfysik System 8000 magnet power supply: StreamDevice protocol file.
+# RS-232 (9600 8N1) or through a terminal server (TCP). Values are ppm of
+# full scale, 6 digits; the records scale them (ai/ao LINR SLOPE, ESLO).
+# Commands end with CR, the supply answers with LF CR.
+
+Terminator   = CR;
+InTerminator = LF CR;
+ReplyTimeout = 1000;
+ReadTimeout  = 100;
+
+# Readbacks
+getCurrent   { out "AD 8"; in "%d"; }
+getVoltage   { out "AD 2"; in "%d"; }
+getSetpoint  { out "RA";   in "%d"; }
+getVersion   { out "VER";  in "%[^\r]"; }
+getStatus    { out "S1";   in "%24c"; }
+# One character of the status string: $1 characters before it, '!' = active.
+getStatusBit { out "S1";   in "%*$1c%{.|!}%*s"; }
+
+# Setpoint: starts from the supply's value (bumpless).
+setCurrent   { out "WA %06d"; @init { out "RA"; in "%d"; } }
+
+# Power: status character 0 is '!' while main power is OFF.
+setPower     { out "%{F|N}"; @init { out "S1"; in "%{!|.}%*23c"; } }
+getPower     { out "S1"; in "%{!|.}%*23c"; }
+
+setPolarity  { out "PO %{+|-}"; @init { out "PO"; in "%{+|-}"; } }
+reset        { out "RS"; wait 100; }

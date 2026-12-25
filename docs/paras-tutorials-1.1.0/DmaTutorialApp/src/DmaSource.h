@@ -1,0 +1,43 @@
+/* SPDX-License-Identifier: LicenseRef-PARAS */
+#ifndef PARAS_DMA_SOURCE_H
+#define PARAS_DMA_SOURCE_H
+
+#include "../kernel/parasdma.h"
+
+#include <stdint.h>
+#include <string>
+
+/*
+ * What the "Kernel DMA" device support needs from a DMA ring (tutorial).
+ *
+ * KernelDmaSource talks to /dev/parasdma: ioctl for geometry, mmap for the
+ * ring, poll/read for completed frames, ioctl to release a slot.
+ * SimDmaSource ("@sim" in INP) runs the same ring rules inside the IOC, for
+ * machines where the module cannot be loaded; it behaves like the module,
+ * including overruns when every slot is in use.
+ */
+class DmaSource
+{
+public:
+    virtual ~DmaSource() {}
+
+    /* Open the ring; on failure return false with a message. */
+    virtual bool open(std::string& error) = 0;
+    virtual const parasdma_info& info() const = 0;
+
+    /* Wait up to timeoutMs for a completed frame: 1 = got one (the slot is
+     * now owned by the caller), 0 = timeout, -1 = error. */
+    virtual int waitFrame(parasdma_frame& frame, int timeoutMs) = 0;
+
+    /* Pixel bytes of an owned slot, valid until release(slot). */
+    virtual const uint8_t* slotData(uint32_t slot) const = 0;
+
+    /* Hand a slot back to the DMA engine. */
+    virtual void release(uint32_t slot) = 0;
+
+    /* "@/dev/parasdma" -> kernel module; "@sim", "@sim:<ms>" or
+     * "@sim:<ms>:<bits>" (bits 16 or 8) -> in-process. */
+    static DmaSource* create(const std::string& inp);
+};
+
+#endif

@@ -1,0 +1,27 @@
+{
+  "name": "linac-archiver",
+  "default_protocol": "pva",
+  "storage": {
+    "type": "postgresql",
+    "uri": "postgresql://paras@archive-db:5432/paras_archive",
+    "table": "samples",
+    "timescale": false,
+    "spool_directory": "/var/lib/paras-archiver/spool",
+    "batch_size": 500,
+    "flush_seconds": 1.0
+  },
+  "masar": {
+    "service": "PARAS:ARCHIVE",
+    "groups": {
+      "RFQ": ["RFQ:LLRF:AMP", "RFQ:LLRF:PHASE", "RFQ:LLRF:PICKUP_WF"],
+      "LEBT": ["LEBT:SOL1:I", "LEBT:SOL2:I"]
+    }
+  },
+  "pvs": [
+    {"name": "RFQ:LLRF:AMP", "deadband": 0.01},
+    {"name": "RFQ:LLRF:PHASE", "deadband": 0.05},
+    {"name": "RFQ:LLRF:PICKUP_WF", "mode": "both", "period": 1.0},
+    {"name": "LEBT:SOL1:I", "protocol": "ca", "deadband": 0.1},
+    {"name": "LEBT:SOL2:I", "protocol": "ca", "deadband": 0.1}
+  ]
+}

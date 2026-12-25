@@ -1,0 +1,61 @@
+# SPDX-License-Identifier: LicenseRef-PARAS
+# configure/CONFIG_SITE: build choices of this TOP.
+
+# Target: LINUX (default), or a board (docs/APPS.md "Board targets" in PARAS).
+# On the command line, as for PARAS base and paras-thirdparty:
+#   make OS=LINUX                    the host
+#   make OS=FREERTOS BOARD=QEMU      FreeRTOS on ZynqMP in QEMU (xlnx-zcu102)
+#   make OS=FREERTOS BOARD=BZ10V2    the BZ10V2 board: an IOC image and its BOOT.BIN
+#   make OS=FREERTOS BOARD=ZCU216    the ZCU216 board
+# Here, by the folder names in lib/ and bin/: LINUX, FREERTOS_ZYNQMP (QEMU),
+# FREERTOS_ZYNQMP_BZ10V2, FREERTOS_ZYNQMP_ZCU216. TARGETS lists what plain
+# `make` builds, e.g. TARGETS = LINUX FREERTOS_ZYNQMP_BZ10V2.
+TARGET ?= LINUX
+TARGETS ?= $(TARGET)
+
+# PARAS base for the target. Two ways, chosen by PARAS_BASE_BUILD:
+#   YES  build base from its sources (make -C $(PARAS) ... libs), then the Apps.
+#        The default when PARAS (configure/RELEASE) is a PARAS source tree.
+#   NO   link against the libraries already in PARAS, never compile base. The
+#        default when PARAS is an installed PARAS (make install-base
+#        INSTALL_LOCATION=..., as EPICS base's INSTALL_LOCATION); also usable
+#        with a source tree that is already built (read-only, shared base).
+# When base is built here:
+#   PARAS_BASE_CONFIG   component preset, relative to PARAS (config/*.config).
+#                       Empty: base as it is already built for the target (TOPs
+#                       sharing one base then don't rebuild it each other's way);
+#                       config/paras.config when it is not built yet.
+#   PARAS_BASE_OPTIONS  more NAME=VALUE for it, e.g. PARAS_PROTO_SPVA=y
+PARAS_BASE_CONFIG ?= config/ca_pva.config
+PARAS_BASE_OPTIONS ?= PARAS_PROTO_SPVA=y
+PARAS_BASE_BUILD ?=
+
+# How applications link the core libraries (Linux):
+#   shared  development (default): bin/<target>/<prog> uses <core>/lib/<target>/*.so,
+#           so a core rebuild reaches every application without relinking
+#   static  `make dist` sets this: self-contained programs for deployment
+# Board targets always link statically (one image).
+PARAS_LINK ?= shared
+
+# Board images (FreeRTOS on ZynqMP), with Secure PVA in PARAS base: where TLS
+# gets its random numbers (none: TLS does not start; jitter-test: QEMU and
+# bring-up only; trng: TRNG core in the PL at ZYNQMP_TRNG_BASE; adc: RF-ADC
+# noise from paras_adc_noise_word()). Default: jitter-test in QEMU, none on boards.
+ZYNQMP_ENTROPY ?=
+ZYNQMP_TRNG_BASE ?=
+
+# Compiler (Linux; board targets take the cross compiler from PARAS base)
+CXX      ?= g++
+OPT_CXXFLAGS ?= -O2 -g -Wall
+
+-include $(TOP)/configure/CONFIG_SITE.local
+
+# Board targets: the Vivado design in BOOT.BIN (paths relative to the TOP, or
+# absolute; per IOC: <ioc>_BIT, <ioc>_FSBL, <ioc>_PMUFW in its App Makefile).
+# Empty: the board's files in paras-thirdparty zynqmp/vendor/<board>.
+#   ZYNQMP_BIT    bitstream (.bit), or none to leave the PL unconfigured
+#   ZYNQMP_FSBL   FSBL built for that design (paras-thirdparty zynqmp/scripts/build-fsbl.sh)
+#   ZYNQMP_PMUFW  PMU firmware, or none
+ZYNQMP_BIT ?=                 # e.g. hw/design_2_wrapper.bit for the AXI DMA example
+ZYNQMP_FSBL ?=
+ZYNQMP_PMUFW ?=

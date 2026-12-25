@@ -1,0 +1,30 @@
+{
+  "name": "llrf-waveforms",
+  "default_protocol": "pva",
+  "default_queue_size": 8,
+  "storage": {
+    "type": "chunks",
+    "stages": [
+      {"name": "sts", "directory": "/data/nvme/paras-sts", "partition": "hour"},
+      {"name": "mts", "directory": "/data/archive/paras-mts", "partition": "day", "retention_days": 7}
+    ],
+    "runs_directory": "/nas/paras/runs",
+    "move_grace_seconds": 120,
+    "spool_directory": "/data/archive/paras-spool",
+    "batch_size": 200,
+    "flush_seconds": 0.2,
+    "max_queue": 20000
+  },
+  "masar": {
+    "service": "PARAS:ARCHIVE",
+    "groups": {
+      "RFQ-LLRF": {"system": "LEHIPA", "description": "RFQ cavity LLRF waveforms and set points",
+                   "pvs": ["RFQ:LLRF:PICKUP_WF", "RFQ:LLRF:FWD_WF", "RFQ:LLRF:REFL_WF", "RFQ:LLRF:DRIVE_WF",
+                           "RFQ:LLRF:AMP_SP", "RFQ:LLRF:PHASE_SP"]}
+    }
+  },
+  "pvs": [
+    "RFQ:LLRF:PICKUP_WF", "RFQ:LLRF:FWD_WF", "RFQ:LLRF:REFL_WF", "RFQ:LLRF:DRIVE_WF",
+    "RFQ:LLRF:AMP_SP", "RFQ:LLRF:PHASE_SP"
+  ]
+}

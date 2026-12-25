@@ -1,0 +1,8 @@
+llrf-1.0.0 (example LLRF acquisition IOC; code of the llrfApp tutorial): build commands
+PARAS: ../../../RELEASE.site via configure/RELEASE.local. Refresh its rules once.
+
+  cd docs/examples/llrf-1.0.0
+  python3 ../../../base/current/tools/makeApp.py --update-rules .
+  make -j"$(nproc)" && make test
+  cd iocBoot/iocllrf && ../../bin/LINUX/llrf st.cmd
+  make OS=FREERTOS BOARD=BZ10V2          # board image + BOOT.BIN

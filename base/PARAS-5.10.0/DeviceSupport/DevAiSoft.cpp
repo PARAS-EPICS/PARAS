@@ -1,0 +1,200 @@
+// SPDX-License-Identifier: LicenseRef-PARAS
+#include "DevAiSoft.h"
+#include "PVRecord.h"
+
+#include <cstdio>
+#include <cstdarg>
+#include "ConstantLink.h"
+#include "../PVA/PVALog.h"
+
+
+
+struct DevAiSoftPrivate
+{
+    double value;
+
+    DevAiSoftPrivate()
+        : value(0.0)
+    {
+    }
+};
+
+
+DevAiSoft::DevAiSoft()
+{
+}
+
+
+long DevAiSoft::initRecord(PVRecord& record,
+                           void* data)
+{
+    DevAiSoftPrivate* privateData =
+        static_cast<DevAiSoftPrivate*>(data);
+
+    if(privateData == 0)
+    {
+        PVA_LOG(LogLevel::ERROR,
+            "DevAiSoft::initRecord(%s): "
+            "private data is null",
+            record.name.c_str());
+
+        return -1;
+    }
+
+    PVValue::Node* value =
+        record.value.find("value");
+
+    if(value == 0)
+    {
+        PVA_LOG(LogLevel::ERROR,
+            "DevAiSoft::initRecord(%s): "
+            "value field not found",
+            record.name.c_str());
+
+        return -1;
+    }
+
+    if(value->kind != PVValue::Kind::Float64)
+    {
+        PVA_LOG(LogLevel::ERROR,
+            "DevAiSoft::initRecord(%s): "
+            "value is not Float64",
+            record.name.c_str());
+
+        return -1;
+    }
+
+    privateData->value = value->float64Value;
+
+    /* A CONSTANT input link (numeric INP) supplies the initial source value.
+     * Without INP the record keeps its VAL, as in earlier PARAS databases. */
+    if(!record.deviceInput.empty())
+    {
+        double parsed = 0.0;
+        if(!paras::parseConstantDouble(record.deviceInput, parsed))
+        {
+            PVA_LOG(LogLevel::ERROR,"DevAiSoft::initRecord(%s): INP '%s' is not a numeric "
+                           "constant; only CONSTANT input links are supported "
+                           "(PV and hardware links are not implemented)",
+                           record.name.c_str(), record.deviceInput.c_str());
+            return -1;
+        }
+        privateData->value = parsed;
+        record.value.setFloat64("value", parsed);
+    }
+
+    PVA_LOG(LogLevel::DEBUG,
+        "DevAiSoft::initRecord(%s): "
+        "source value=%f",
+        record.name.c_str(),
+        privateData->value);
+
+    return 0;
+}
+
+
+long DevAiSoft::read(PVRecord& record,
+                     void* data)
+{
+    DevAiSoftPrivate* privateData =
+        static_cast<DevAiSoftPrivate*>(data);
+
+    if(privateData == 0)
+    {
+        PVA_LOG(LogLevel::ERROR,
+            "DevAiSoft::read(%s): "
+            "private data is null",
+            record.name.c_str());
+
+        return -1;
+    }
+
+    if(!record.value.setFloat64(
+           "value",
+           privateData->value))
+    {
+        PVA_LOG(LogLevel::ERROR,
+            "DevAiSoft::read(%s): "
+            "failed to set value",
+            record.name.c_str());
+
+        return -1;
+    }
+
+    PVA_LOG(LogLevel::DEBUG,
+        "DevAiSoft::read(%s): value=%f",
+        record.name.c_str(),
+        privateData->value);
+
+    return 0;
+}
+
+long DevAiSoft::write(PVRecord& record,
+                      void* data)
+{
+    DevAiSoftPrivate* privateData =
+        static_cast<DevAiSoftPrivate*>(data);
+
+    if(privateData == 0)
+    {
+        PVA_LOG(LogLevel::ERROR,
+            "DevAiSoft::write(%s): "
+            "private data is null",
+            record.name.c_str());
+
+        return -1;
+    }
+
+    PVValue::Node* value =
+        record.value.find("value");
+
+    if(value == 0)
+    {
+        PVA_LOG(LogLevel::ERROR,
+            "DevAiSoft::write(%s): "
+            "value field not found",
+            record.name.c_str());
+
+        return -1;
+    }
+
+    if(value->kind != PVValue::Kind::Float64)
+    {
+        PVA_LOG(LogLevel::ERROR,
+            "DevAiSoft::write(%s): "
+            "value is not Float64",
+            record.name.c_str());
+
+        return -1;
+    }
+
+    privateData->value = value->float64Value;
+
+
+    PVA_LOG(LogLevel::DEBUG,
+        "DevAiSoft::write(%s): value=%f",
+        record.name.c_str(),
+        privateData->value);
+
+    return 0;
+}
+
+
+void* DevAiSoft::createPrivateData(PVRecord& record)
+{
+    (void)record;
+
+    DevAiSoftPrivate* privateData =
+        new DevAiSoftPrivate();
+
+    return static_cast<void*>(privateData);
+}
+
+
+void DevAiSoft::destroyPrivateData(void* data)
+{
+    DevAiSoftPrivate* privateData =
+        static_cast<DevAiSoftPrivate*>(data);
+
+    delete privateData;
+}

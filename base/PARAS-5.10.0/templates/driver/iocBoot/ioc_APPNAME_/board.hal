@@ -1,0 +1,17 @@
+# _APPNAME_ on the board (docs/HAL.md in the PARAS core). Replace the address and
+# the interrupt with your Vivado design's (Vitis export, pl.dtsi):
+#   reg <0x0 0xA0010000 0x0 0x10000>  ->  regs = 0xA0010000 0x10000
+#   interrupts <0 91 4>               ->  irq  = 123   (GIC ID = SPI + 32;
+#                                          pl_ps_irq0[0..7] = 121..128, pl_ps_irq1[0..7] = 136..143)
+# The design must be in BOOT.BIN (ZYNQMP_BIT in configure/CONFIG_SITE): registers
+# of PL hardware that is not there hang or fault the board.
+# Without "irq" the driver polls STATUS every poll-ms.
+
+[_APPNAME_dev0]
+compatible   = paras,_APPNAME_
+regs         = 0xA0010000 0x10000
+irq          = 123
+irq.priority = 20             # GIC priority, 18 (most urgent allowed) .. 30
+samples      = 256            # block length (NELM in st.cmd)
+timeout-ms   = 1000
+driver       = _APPNAME_ _APPNAME_0

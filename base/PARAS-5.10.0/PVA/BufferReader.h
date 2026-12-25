@@ -1,0 +1,86 @@
+/* SPDX-License-Identifier: LicenseRef-PARAS */
+/*
+ * BufferReader.h
+ *
+ *  Created on: Aug 7, 2026
+ *      Author: radhika
+ */
+
+#ifndef BUFFERREADER_H_
+#define BUFFERREADER_H_
+
+
+#include <stdint.h>
+#include <stddef.h>
+#include "PVAStructures.h"
+
+class BufferReader
+{
+public:
+
+    BufferReader(const uint8_t* buffer,
+                 size_t length);
+
+
+
+    	bool readU8(uint8_t&);
+        bool readU16(uint16_t&);
+        bool readU32(uint32_t&);
+        bool readU64(uint64_t&);
+        uint16_t getLE16();
+
+        bool readBytes(void* dst,
+                       size_t len);
+
+    void getBytes(void* dst,
+                  size_t len);
+
+    void skip(size_t len);
+
+    size_t position() const;
+    bool good() const;
+    size_t remaining() const;
+
+    /*
+     * Byte order of the message being decoded. The "LE" readers of
+     * Serialization and pvawire decode multi-byte values in this order, so
+     * a handler marks its reader with the order declared in the message
+     * header (flags bit 7) and every value is read correctly. Default:
+     * little-endian.
+     */
+    void setByteOrder(Endian order) { order_ = order; }
+    Endian byteOrder() const { return order_; }
+
+           uint8_t  get8();
+
+           uint16_t get16();
+
+           uint32_t get32();
+
+           uint64_t get64();
+
+           uint16_t get16(Endian endian);
+           uint32_t get32(Endian endian);
+
+
+private:
+
+    const uint8_t* data;
+
+    size_t size;
+    Endian order_ = Endian::Little;
+
+    size_t pos;
+
+    bool valid;
+
+
+
+
+};
+
+
+
+
+
+#endif /* BUFFERREADER_H_ */

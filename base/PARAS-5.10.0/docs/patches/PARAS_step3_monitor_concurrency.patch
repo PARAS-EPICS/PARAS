@@ -1,0 +1,63 @@
+--- PVA/PVAConnection.h	2026-10-06 20:26:43.000000000 +0000
++++ PVA/PVAConnection.h	2026-10-08 12:24:22.302860996 +0000
+@@ -218,6 +218,7 @@
+ 
+ private:
+     pva::osal::ITcpSocket* socket_;
++    pva::osal::IMutex* sendMutex_;
+     PVDatabase& database;
+     IProcessVariable& pvService;
+     uint32_t clientChannelID;
+--- PVA/PVAConnection.cpp	2026-10-07 19:38:54.000000000 +0000
++++ PVA/PVAConnection.cpp	2026-10-08 12:24:22.303681848 +0000
+@@ -22,6 +22,7 @@
+     pva::osal::ITcpSocket* socket,
+     PVDatabase& db_,IProcessVariable& service_)
+     : socket_(socket),
++      sendMutex_(nullptr),
+       database(db_),
+ 	  pvService(service_),
+       clientChannelID(0),
+@@ -36,6 +37,8 @@
+     if(socket_ != nullptr)
+         socket_->setReceiveTimeoutSeconds(ECHO_TIMEOUT_SECONDS);
+ 
++    sendMutex_ = pva::osal::createMutex();
++
+     if(monitorRegistryMutex == nullptr)
+         monitorRegistryMutex = pva::osal::createMutex();
+ 
+@@ -170,6 +173,8 @@
+ bool PVAConnection::sendAll(const uint8_t* data,
+                             size_t len)
+ {
++    pva::osal::LockGuard lock(*sendMutex_);
++
+     size_t sent = 0;
+ 
+     while(sent < len)
+@@ -5331,9 +5336,22 @@
+         const PVValue& value,
+         const BitSet& changed)
+ {
+-	pva::osal::LockGuard lock(*monitorRegistryMutex);
++    std::vector<MonitorRegistration> registrations;
++
++    {
++        pva::osal::LockGuard lock(*monitorRegistryMutex);
++
++        for(const auto& registration : monitorRegistry)
++        {
++            if(registration.channelName == channelName &&
++               registration.connection != nullptr)
++            {
++                registrations.push_back(registration);
++            }
++        }
++    }
+ 
+-    for(const auto& registration : monitorRegistry)
++    for(const auto& registration : registrations)
+     {
+         if(registration.channelName != channelName)
+             continue;

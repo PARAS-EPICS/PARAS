@@ -1,0 +1,136 @@
+name: PARAS FreeRTOS ZynqMP CI
+
+# Cross-builds the FreeRTOS ZynqMP platform (paras-thirdparty zynqmp/) and PARAS
+# for the Cortex-A53, then boots the images in QEMU (xlnx-zcu102):
+#   - smoke_test.elf: FreeRTOS + FreeRTOS+TCP up, TCP echo answers
+#   - PVAServerDemo:  PARAS IOC answers a PVA GET (TCP name-server search)
+#   - an App TOP made with tools/makeApp.py, built with make TARGET=FREERTOS_ZYNQMP
+#     (platform + base + IOC image from the App folder), answers a PVA GET
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  XPACK_GCC: "15.2.1-1.1"
+  XPACK_QEMU: "9.2.4-1"
+
+jobs:
+  zynqmp-qemu:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - name: Checkout PARAS
+        uses: actions/checkout@v4
+
+      # Third-party code (vendor boot files, embeddedsw, FreeRTOS+TCP, Mbed TLS)
+      # is a separate repository (docs/THIRD_PARTY.md).
+      - name: Checkout paras-thirdparty
+        uses: actions/checkout@v4
+        with:
+          repository: ${{ github.repository_owner }}/paras-thirdparty
+          path: paras-thirdparty
+
+      - name: Platform folder for base's own builds
+        run: |
+          echo "TP=$GITHUB_WORKSPACE/paras-thirdparty" >> "$GITHUB_ENV"
+          echo "ZYNQMP_PLATFORM=$GITHUB_WORKSPACE/paras-thirdparty/zynqmp/build-qemu" >> "$GITHUB_ENV"
+
+      - name: Install host tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y build-essential cmake ninja-build python3 python3-pip netcat-openbsd
+          python3 -m pip install --break-system-packages p4p
+
+      - name: Cache toolchain and third-party sources
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/xpack
+            paras-thirdparty/src
+          key: zynqmp-${{ env.XPACK_GCC }}-${{ env.XPACK_QEMU }}-${{ hashFiles('paras-thirdparty/scripts/fetch.sh') }}
+
+      - name: Install aarch64-none-elf-gcc and QEMU (xPack)
+        run: |
+          mkdir -p ~/xpack && cd ~/xpack
+          if [ ! -d "xpack-aarch64-none-elf-gcc-${XPACK_GCC}" ]; then
+            curl -fsSL -O "https://github.com/xpack-dev-tools/aarch64-none-elf-gcc-xpack/releases/download/v${XPACK_GCC}/xpack-aarch64-none-elf-gcc-${XPACK_GCC}-linux-x64.tar.gz"
+            tar xzf "xpack-aarch64-none-elf-gcc-${XPACK_GCC}-linux-x64.tar.gz"
+          fi
+          if [ ! -d "xpack-qemu-arm-${XPACK_QEMU}" ]; then
+            curl -fsSL -O "https://github.com/xpack-dev-tools/qemu-arm-xpack/releases/download/v${XPACK_QEMU}/xpack-qemu-arm-${XPACK_QEMU}-linux-x64.tar.gz"
+            tar xzf "xpack-qemu-arm-${XPACK_QEMU}-linux-x64.tar.gz"
+          fi
+          echo "$HOME/xpack/xpack-aarch64-none-elf-gcc-${XPACK_GCC}/bin" >> "$GITHUB_PATH"
+          echo "$HOME/xpack/xpack-qemu-arm-${XPACK_QEMU}/bin" >> "$GITHUB_PATH"
+
+      - name: Show tool versions
+        run: |
+          aarch64-none-elf-gcc --version | head -1
+          qemu-system-aarch64 --version | head -1
+          qemu-system-aarch64 -M help | grep xlnx-zcu102
+
+      - name: Build platform
+        run: make -C "$TP" fetch platform BOARD=qemu-zcu102
+
+      - name: Build PARAS (PVA, then CA+PVA)
+        run: |
+          make -j"$(nproc)" OS=FREERTOS FREERTOS_PORT=ZYNQMP 2>&1 | tee build.log
+          test "${PIPESTATUS[0]}" -eq 0
+          test -f build/FREERTOS_ZYNQMP/PVAServerDemo
+          make -j"$(nproc)" OS=FREERTOS FREERTOS_PORT=ZYNQMP \
+               BUILD_DIR=build/FREERTOS_ZYNQMP_CAPVA PARAS_CONFIG=config/ca_pva.config
+          test -f build/FREERTOS_ZYNQMP_CAPVA/CAPVAServerDemo
+          # PARAS sources must build without warnings, as on Linux
+          if grep -n "warning:" build.log | grep -v "LOAD segment with RWX"; then
+            echo "::error::compiler warnings in the FreeRTOS ZynqMP build"
+            exit 1
+          fi
+
+      - name: QEMU smoke test (FreeRTOS + TCP echo)
+        run: |
+          Q=$TP/zynqmp/scripts/run-qemu.sh
+          timeout 120 "$Q" "$ZYNQMP_PLATFORM/smoke_test.elf" > smoke.log 2>&1 &
+          for i in $(seq 1 60); do grep -q "listening on port 7" smoke.log && break; sleep 1; done
+          cat smoke.log
+          grep -q "network up" smoke.log
+          reply=$(printf 'PARAS-CI\n' | timeout 10 nc -q 2 localhost 7007 || true)
+          echo "echo reply: $reply"
+          pkill -f qemu-system-aarch64 || true
+          test "$reply" = "PARAS-CI"
+
+      - name: QEMU PARAS test (PVA GET)
+        run: |
+          Q=$TP/zynqmp/scripts/run-qemu.sh
+          EPICS=1 HOST_PVA_UDP=15076 HOST_CA_UDP=15064 \
+            timeout 180 "$Q" build/FREERTOS_ZYNQMP/PVAServerDemo > paras.log 2>&1 &
+          for i in $(seq 1 90); do grep -q "PVA Server started\|network up" paras.log && break; sleep 1; done
+          sleep 3
+          EPICS_PVA_NAME_SERVERS=127.0.0.1:5075 EPICS_PVA_AUTO_ADDR_LIST=NO \
+            timeout 20 python3 -m p4p.client.cli get TEST:AI | tee get.log || true
+          pkill -f qemu-system-aarch64 || true
+          cat paras.log
+          grep -q "TEST:AI" get.log
+
+      - name: App TOP image (built from the App folder)
+        run: |
+          python3 tools/makeApp.py -t ioc --thirdparty "$TP" ciioc ../ciioc
+          make -C ../ciioc TARGET=FREERTOS_ZYNQMP PARAS_BASE_CONFIG=config/ca_pva.config
+          test -f ../ciioc/bin/FREERTOS_ZYNQMP/ciioc
+
+      - name: QEMU App IOC test (PVA GET)
+        run: |
+          EPICS=1 HOST_PVA_UDP=15076 HOST_CA_UDP=15064 \
+            timeout 180 make -C ../ciioc run-qemu TARGET=FREERTOS_ZYNQMP IOC=ciioc > app.log 2>&1 &
+          for i in $(seq 1 90); do grep -q "PVA Server started\|iocInit" app.log && break; sleep 1; done
+          sleep 3
+          EPICS_PVA_NAME_SERVERS=127.0.0.1:5075 EPICS_PVA_AUTO_ADDR_LIST=NO \
+            timeout 20 python3 -m p4p.client.cli get ciioc:HEARTBEAT | tee appget.log || true
+          pkill -f qemu-system-aarch64 || true
+          cat app.log
+          grep -q "ciioc:HEARTBEAT" appget.log

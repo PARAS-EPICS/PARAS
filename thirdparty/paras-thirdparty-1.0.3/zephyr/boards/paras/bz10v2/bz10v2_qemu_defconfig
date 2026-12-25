@@ -1,0 +1,26 @@
+# BZ10V2 in QEMU xlnx-zcu102 (secure=on: starts at EL3, as after the FSBL).
+# Zephyr initialises EL3 and runs at secure
+# EL1; no PSCI, single core.
+
+CONFIG_ARM64_VA_BITS_40=y
+CONFIG_ARM64_PA_BITS_40=y
+
+# ARM generic timer. No firmware sets CNTFRQ_EL0, so Zephyr writes it at
+# EL3: QEMU's counter runs at 62.5 MHz (PARAS_CNTFRQ_HZ in the FreeRTOS build).
+CONFIG_TIMER_READS_ITS_FREQUENCY_AT_RUNTIME=n
+CONFIG_SYS_CLOCK_HW_CYCLES_PER_SEC=62500000
+
+# GEM DMA is not cache coherent: data buffers are flushed/invalidated by the
+# driver, its descriptor rings live in non-cacheable memory (__nocache).
+CONFIG_CACHE_MANAGEMENT=y
+CONFIG_DCACHE=y
+CONFIG_DCACHE_LINE_SIZE=64
+CONFIG_NOCACHE_MEMORY=y
+
+# PARAS records use floating point in several threads.
+CONFIG_FPU=y
+CONFIG_FPU_SHARING=y
+
+CONFIG_SERIAL=y
+CONFIG_CONSOLE=y
+CONFIG_UART_CONSOLE=y

@@ -1,0 +1,77 @@
+/*
+ * BZ10V2 board: Zephyr on ZynqMP A53-0, started by the FSBL at EL3.
+ *
+ * Ethernet: GEM3 (0xFF0E0000, IRQ 95 = SPI 63), RGMII-ID, PHY JLSemi JL2121
+ * or Micrel KSZ9031 on GEM3's MDIO bus. The PHY is driven by Zephyr's
+ * generic IEEE PHY driver ("ethernet-phy"): reset, auto-negotiation, link
+ * speed. That is all the JL2121 needs (its vendor sequence adds only LED
+ * settings; see paras-thirdparty zynqmp/patches).
+ *
+ * PHY address: the FreeRTOS build detects it; Zephyr needs it here. The
+ * PARAS image scans the MDIO bus at boot and prints where the PHY answers:
+ *   PARAS: MDIO: PHY 937c:xxxx at address N (devicetree: 0)
+ * If N is not 0, rebuild with
+ *   west build ... -- -DDTS_EXTRA_CPPFLAGS="-DBZ10V2_PHY_ADDR=N"
+ */
+
+/dts-v1/;
+
+#ifndef BZ10V2_PHY_ADDR
+#define BZ10V2_PHY_ADDR 0
+#endif
+
+#include "bz10v2-common.dtsi"
+
+/ {
+	model = "BZ10V2 ZynqMP APU (PARAS)";
+	compatible = "xlnx,zynqmp";
+};
+
+&soc {
+	gem3: ethernet@ff0e0000 {
+		compatible = "xlnx,gem";
+		/* MAC registers, CRL_APB GEM3_REF_CTRL (TX clock divisors) */
+		reg = <0x0 0xff0e0000 0x0 0x1000>,
+		      <0x0 0xff5e005c 0x0 0x4>;
+		reg-names = "mac", "clkc";
+		interrupts = <GIC_SPI 63 IRQ_TYPE_LEVEL IRQ_DEFAULT_PRIORITY>,
+			     <GIC_SPI 64 IRQ_TYPE_LEVEL IRQ_DEFAULT_PRIORITY>;
+		interrupt-names = "irq_0", "irq_1";
+
+		/* IO PLL feeding GEM3: 124.998749 MHz x 12 (psu_init). The driver
+		 * picks the divisors per link speed: 12/1 (1G), 60/1 (100M),
+		 * 60/10 (10M), the vendor's values. */
+		clock-frequency = <1500000000>;
+
+		amba-ahb-burst-length = <XLNX_GEM_AMBA_AHB_BURST_INCR16>;
+		hw-rx-buffer-size = <XLNX_GEM_HW_RX_BUFFER_SIZE_8KB>;
+		hw-rx-buffer-offset = <0>;
+		hw-tx-buffer-size-full;
+		rx-buffer-descriptors = <32>;
+		tx-buffer-descriptors = <32>;
+		rx-buffer-size = <1536>;
+		tx-buffer-size = <1536>;
+		discard-rx-fcs;
+		unicast-hash;
+
+		/* Same default as the PARAS FreeRTOS build; give each board its
+		 * own (an overlay, or zephyr,random-mac-address). */
+		local-mac-address = [00 0a 35 00 01 02];
+
+		phy-handle = <&phy0>;
+		status = "okay";
+
+		gem3_mdio: mdio {
+			compatible = "xlnx,gem-mdio";
+			#address-cells = <1>;
+			#size-cells = <0>;
+			status = "okay";
+
+			phy0: ethernet-phy@BZ10V2_PHY_ADDR {
+				compatible = "ethernet-phy";
+				reg = <BZ10V2_PHY_ADDR>;
+				status = "okay";
+			};
+		};
+	};
+};

@@ -1,0 +1,13 @@
+/build*/
+/bin/*
+/lib/*
+!/bin/README.md
+!/lib/README.md
+/deploy/
+configure/RELEASE.local.pri
+*.o
+moc_*
+qrc_*
+ui_*
+.qmake.stash
+/Tests/bin/

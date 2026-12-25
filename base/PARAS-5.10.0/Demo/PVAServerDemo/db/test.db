@@ -1,0 +1,150 @@
+# ============================================================
+# Test EPICS database
+# Supported record types:
+#   ai, ao, longin, longout
+#   bi, bo
+#   stringin, stringout
+# ============================================================
+
+record(ai, TEST:AI) {
+    field(VAL, 12.5)
+    field(PREC, 2)
+    field(EGU, V)
+    field(DESC, "Analog input")
+}
+
+record(ao, TEST:AO) {
+    field(VAL, 5.25)
+    field(PREC, 2)
+    field(EGU, V)
+    field(DESC, "Analog output")
+}
+
+record(longin, TEST:LONGIN) {
+    field(VAL, 12345)
+    field(DESC, "Long input")
+}
+
+record(longout, TEST:LONGOUT) {
+    field(VAL, 54321)
+    field(DESC, "Long output")
+}
+
+record(bi, TEST:BI) {
+    field(VAL, 1)
+    field(ZNAM, OFF)
+    field(ONAM, ON)
+    field(DESC, "Binary input")
+}
+
+record(bo, TEST:BO) {
+    field(VAL, 0)
+    field(ZNAM, OFF)
+    field(ONAM, ON)
+    field(DESC, "Binary output")
+}
+
+record(stringin, TEST:STRINGIN) {
+    field(VAL, "Hello PVA")
+    field(DESC, "String input")
+}
+
+record(stringout, TEST:STRINGOUT) {
+    field(VAL, "Hello World")
+    field(DESC, "String output")
+}
+record(structureArray, TEST:ARRAY)
+{
+}
+
+record(waveform, "TEST:WAVEFORM")
+{
+    field(DESC, "Test waveform")
+    field(FTVL, "DOUBLE")
+    field(NELM, "10")
+}
+
+# ------------------------------------------------------------
+# Records below used to be built programmatically in
+# PVAProject.cpp (main()). They are now defined here and built
+# by PVRecordFactory from DBRecordDef, same as everything above.
+# ------------------------------------------------------------
+
+record(ntscalar, TEST:PV) {
+    field(VAL, 10.0)
+    field(DESC, "Test process variable")
+    field(EGU, "units")
+    field(PREC, 2)
+    field(DISPLAY, 1)
+    field(FORM, 1)
+    field(CTRL, 1)
+    field(VALARM, 1)
+}
+
+record(ntscalar, TEST:PV1) {
+    field(VAL, 12.0)
+    field(DESC, "Test process variable")
+    field(EGU, "units")
+    field(PREC, 2)
+    field(DISPLAY, 1)
+    field(FORM, 1)
+    field(CTRL, 1)
+    field(VALARM, 1)
+}
+
+# ------------------------------------------------------------
+# Generic "structure" record type: schema AND values come
+# entirely from the typed field(path, type, value) entries
+# below - no dedicated create*() function in PVRecordFactory.cpp
+# is needed for these three, unlike testStructure/nestedStructure
+# above (which are kept only for backward compatibility).
+# ------------------------------------------------------------
+
+# Flat structure - equivalent to the old "testStructure" type.
+record(structure, TEST:STRUCT) {
+    field(temperature, double, 25.5)
+    field(pressure, double, 1.2)
+    field(status, int32, 1)
+    field(message, string, "OK")
+}
+
+# Nested structure - equivalent to the old "nestedStructure" type.
+record(structure, TEST:NESTED) {
+    field(position.x, double, 1.0)
+    field(position.y, double, 2.0)
+    field(position.z, double, 3.0)
+    field(status, int32, 1)
+}
+
+# Structure array, inferred purely from the bracketed paths -
+# equivalent to the old "structureArray" type, but with whatever
+# fields/values you want instead of a fixed x/y/z/status layout.
+record(structure, TEST:ARRAYGEN) {
+    field(positions[0].x, double, 1.0)
+    field(positions[0].y, double, 2.0)
+    field(positions[0].z, double, 3.0)
+    field(positions[1].x, double, 10.0)
+    field(positions[1].y, double, 20.0)
+    field(positions[1].z, double, 30.0)
+    field(status, int32, 1)
+}
+
+# A field type not exercised by any built-in record type, to
+# show the generic engine isn't limited to what already existed.
+record(structure, TEST:READING) {
+    field(label, string, "chamber-3")
+    field(ready, bool, 1)
+    field(count, int64, 9000000000)
+    field(samples, double[], "1.0, 2.5, 3.75")
+    field(tags, string[], "east, high-bay")
+}
+
+record(structure, MOTOR:AXIS1) {
+    field(encoder.rawCounts, int64, 1048576)
+    field(motion.velocity, double, 2.5)
+    field(motion.moving, bool, 0)
+    field(limits.posLimitActive, bool, 0)
+    field(errorCode, int32, 0)
+    field(errorMessage, string, "")
+}
+

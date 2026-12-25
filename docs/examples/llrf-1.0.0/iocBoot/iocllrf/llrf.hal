@@ -1,0 +1,19 @@
+# BZ10V2: LLRF core + AXI DMA (S2MM only). Addresses and interrupt numbers
+# come from YOUR Vivado design (Address Editor; pl_ps_irq0[n] -> GIC ID 121 + n).
+# The values below are the tutorial's example design.
+
+[llrf0]
+compatible = example,llrf-acq-1.0
+regs       = 0xA0000000 0x10000
+irq.pulse  = 123              # llrf core irq on pl_ps_irq0[2]
+irq.priority = 20
+dma        = llrfdma
+driver     = llrf-acq llrf0
+
+[llrfdma]
+compatible       = xlnx,axi-dma-7.1
+regs             = 0x80000000 0x10000
+irq.s2mm         = 122        # s2mm_introut on pl_ps_irq0[1]
+irq.priority     = 20
+dma.length-width = 14         # up to 16383 bytes = 4095 samples
+dma.data-width   = 32

@@ -1,0 +1,8 @@
+paras-tutorials-1.1.0 (IRQ and kernel-DMA tutorials): build commands
+PARAS: ../../RELEASE.site via configure/RELEASE.local.
+
+  cd docs/paras-tutorials-1.1.0
+  make -j"$(nproc)"                 # bin/LINUX/IrqTutorial, DmaTutorial
+  make test
+  make -C IrqTutorialApp/kernel && sudo insmod IrqTutorialApp/kernel/parasirq.ko   # optional, real IRQ
+  cd iocBoot/iocIrqTutorial && ../../bin/LINUX/IrqTutorial st.cmd

@@ -1,0 +1,487 @@
+# Site record file llrf_lehipa_pv.db (LLRF board records), with llrf_lehipa-db.patch (DESC on
+# every record, rotator limits/units, CM_G_H_RBV, SP_Q_RBV group field), converted from asyn
+# to DTYP "Driver" for the llrfsim soft IOC by ../../asyn2paras.py. Record names unchanged.
+###################################################################
+#  These records control RF run/stop                                 # 
+###################################################################
+record(bo, "$(P)$(R)RF_ON")
+{
+   field(DESC, "RF on/off")
+    field(PINI,  "0")
+    field(DTYP, "Driver")
+    field(OUT,  "@$(PORT) RF_ON")
+    field(ZNAM, "Stop")
+    field(ONAM, "Run")
+    info(Q:group, {
+        "$(ADDR):llrfBoard":{"rf_on": {+channel:"VAL",+putorder:0}}
+        })
+}
+
+record(bi, "$(P)$(R)RF_ON_RBV")
+{
+   field(DESC, "RF on/off readback")
+    field(PINI, "0")
+    field(DTYP, "Driver")
+    field(INP,  "@$(PORT) RF_ON")
+    field(ZNAM, "Done")
+    field(ZSV,  "NO_ALARM")
+    field(ONAM, "Running")
+    field(OSV,  "MINOR")
+    field(SCAN, "I/O Intr")
+    info(Q:group, {
+        "$(ADDR):llrfBoard":{"rf_on_rbv": {+channel:"VAL", +putorder:0}}
+        })
+}
+
+
+
+###################################################################
+#  These records control RF output run/stop                                 # 
+###################################################################
+record(bo, "$(P)$(R)RF_ON_OP")
+{
+   field(DESC, "RF output on/off")
+    field(PINI,  "0")
+    field(DTYP, "Driver")
+    field(OUT,  "@$(PORT) RF_ON_OP")
+    field(ZNAM, "Stop")
+    field(ONAM, "Run")
+    info(Q:group, {
+        "$(ADDR):llrfBoard":{"rf_on_op": {+channel:"VAL",+putorder:0}}
+        })
+}
+
+record(bi, "$(P)$(R)RF_ON_OP_RBV")
+{
+   field(DESC, "RF output on/off readback")
+    field(PINI, "0")
+    field(DTYP, "Driver")
+    field(INP,  "@$(PORT) RF_ON_OP")
+    field(ZNAM, "Done")
+    field(ZSV,  "NO_ALARM")
+    field(ONAM, "Running")
+    field(OSV,  "MINOR")
+    field(SCAN, "I/O Intr")
+    info(Q:group, {
+        "$(ADDR):llrfBoard":{"rf_on_op_rbv": {+channel:"VAL", +putorder:0}}
+        })
+}
+
+
+###################################################################
+#  These records control PI or DDS                                 # 
+###################################################################
+record(bo, "$(P)$(R)PI_DDS")
+{
+   field(DESC, "PI DDS enable")
+    field(PINI,  "0")
+    field(DTYP, "Driver")
+    field(OUT,  "@$(PORT) PI_DDS")
+    field(ZNAM, "Stop")
+    field(ONAM, "Run")
+    info(Q:group, {
+        "$(ADDR):llrfBoard":{"pi_dds": {+channel:"VAL",+putorder:0}}
+        })
+}
+
+record(bi, "$(P)$(R)PI_DDS_RBV")
+{
+   field(DESC, "PI DDS enable readback")
+    field(PINI, "0")
+    field(DTYP, "Driver")
+    field(INP,  "@$(PORT) PI_DDS")
+    field(ZNAM, "Done")
+    field(ZSV,  "NO_ALARM")
+    field(ONAM, "Running")
+    field(OSV,  "MINOR")
+    field(SCAN, "I/O Intr")
+    info(Q:group, {
+        "$(ADDR):llrfBoard":{"pi_dds_rbv": {+channel:"VAL", +putorder:0}}
+        })
+}
+
+###################################################################
+#  These records control Feedback ON/OFF                                 # 
+###################################################################
+record(bo, "$(P)$(R)FB")
+{
+   field(DESC, "Feedback loop on/off")
+    field(PINI,  "0")
+    field(DTYP, "Driver")
+    field(OUT,  "@$(PORT) FB")
+    field(ZNAM, "Stop")
+    field(ONAM, "Run")
+    info(Q:group, {
+        "$(ADDR):llrfBoard":{"fb": {+channel:"VAL",+putorder:0}}
+        })
+}
+
+record(bi, "$(P)$(R)FB_RBV")
+{
+   field(DESC, "Feedback loop on/off readback")
+    field(PINI, "0")
+    field(DTYP, "Driver")
+    field(INP,  "@$(PORT) FB")
+    field(ZNAM, "Done")
+    field(ZSV,  "NO_ALARM")
+    field(ONAM, "Running")
+    field(OSV,  "MINOR")
+    field(SCAN, "I/O Intr")
+    info(Q:group, {
+        "$(ADDR):llrfBoard":{"fb_rbv": {+channel:"VAL", +putorder:0}}
+        })
+}
+
+
+
+###################################################################
+#  These records control Pulse mode PL/CW                            # 
+###################################################################
+record(bo, "$(P)$(R)PL_CW")
+{
+   field(DESC, "Pulsed / CW mode")
+    field(PINI,  "0")
+    field(DTYP, "Driver")
+    field(OUT,  "@$(PORT) PL_CW")
+    field(ZNAM, "Stop")
+    field(ONAM, "Run")
+    info(Q:group, {
+        "$(ADDR):llrfBoard":{"pl_cw": {+channel:"VAL",+putorder:0}}
+        })
+}
+
+record(bi, "$(P)$(R)PL_CW_RBV")
+{
+   field(DESC, "Pulsed / CW mode readback")
+    field(PINI, "0")
+    field(DTYP, "Driver")
+    field(INP,  "@$(PORT) PL_CW")
+    field(ZNAM, "Done")
+    field(ZSV,  "NO_ALARM")
+    field(ONAM, "Running")
+    field(OSV,  "MINOR")
+    field(SCAN, "I/O Intr")
+    info(Q:group, {
+        "$(ADDR):llrfBoard":{"pl_cw_rbv": {+channel:"VAL", +putorder:0}}
+        })
+}
+
+
+
+
+###################################################################
+#  These records control Pulse source int/ext                           # 
+###################################################################
+record(bo, "$(P)$(R)PL_SRC")
+{
+   field(DESC, "Pulse source internal/external")
+    field(PINI,  "0")
+    field(DTYP, "Driver")
+    field(OUT,  "@$(PORT) PL_SRC")
+    field(ZNAM, "Stop")
+    field(ONAM, "Run")
+    info(Q:group, {
+        "$(ADDR):llrfBoard":{"pl_src": {+channel:"VAL",+putorder:0}}
+        })
+}
+
+record(bi, "$(P)$(R)PL_SRC_RBV")
+{
+   field(DESC, "Pulse source internal/external readback")
+    field(PINI, "0")
+    field(DTYP, "Driver")
+    field(INP,  "@$(PORT) PL_SRC")
+    field(ZNAM, "Done")
+    field(ZSV,  "NO_ALARM")
+    field(ONAM, "Running")
+    field(OSV,  "MINOR")
+    field(SCAN, "I/O Intr")
+    info(Q:group, {
+        "$(ADDR):llrfBoard":{"pl_src_rbv": {+channel:"VAL", +putorder:0}}
+        })
+}
+
+
+
+###################################################################
+#  These records control ASDT FB                          # 
+###################################################################
+record(bo, "$(P)$(R)ASDT_FB")
+{
+   field(DESC, "ASDT feedback on/off")
+    field(PINI,  "0")
+    field(DTYP, "Driver")
+    field(OUT,  "@$(PORT) ASDT_FB")
+    field(ZNAM, "Stop")
+    field(ONAM, "Run")
+    info(Q:group, {
+        "$(ADDR):llrfBoard":{"asdt_fb": {+channel:"VAL",+putorder:0}}
+        })
+}
+
+record(bi, "$(P)$(R)ASDT_FB_RBV")
+{
+   field(DESC, "ASDT feedback on/off readback")
+    field(PINI, "0")
+    field(DTYP, "Driver")
+    field(INP,  "@$(PORT) ASDT_FB")
+    field(ZNAM, "Done")
+    field(ZSV,  "NO_ALARM")
+    field(ONAM, "Running")
+    field(OSV,  "MINOR")
+    field(SCAN, "I/O Intr")
+    info(Q:group, {
+        "$(ADDR):llrfBoard":{"asdt_fb_rbv": {+channel:"VAL", +putorder:0}}
+        })
+}
+
+
+
+###################################################################
+#  These records control Loading of setpoint table                        # 
+###################################################################
+record(bo, "$(P)$(R)LD_SP")
+{
+   field(DESC, "Load setpoint table")
+    field(PINI,  "0")
+    field(DTYP, "Driver")
+    field(OUT,  "@$(PORT) LD_SP")
+    field(ZNAM, "Stop")
+    field(ONAM, "Run")
+    info(Q:group, {
+        "$(ADDR):llrfBoard":{"ld_sp": {+channel:"VAL",+putorder:0}}
+        })
+}
+
+record(bi, "$(P)$(R)LD_SP_RBV")
+{
+   field(DESC, "Load setpoint table readback")
+    field(PINI, "0")
+    field(DTYP, "Driver")
+    field(INP,  "@$(PORT) LD_SP")
+    field(ZNAM, "Done")
+    field(ZSV,  "NO_ALARM")
+    field(ONAM, "Running")
+    field(OSV,  "MINOR")
+    field(SCAN, "I/O Intr")
+    info(Q:group, {
+        "$(ADDR):llrfBoard":{"ld_sp_rbv": {+channel:"VAL", +putorder:0}}
+        })
+}
+
+
+
+
+
+###################################################################
+#  These records control Loading of setpoint table                        # 
+###################################################################
+record(bo, "$(P)$(R)QUIT")
+{
+   field(DESC, "Quit command")
+    field(PINI,  "0")
+    field(DTYP, "Driver")
+    field(OUT,  "@$(PORT) QUIT")
+    field(ZNAM, "Stop")
+    field(ONAM, "Run")
+    info(Q:group, {
+        "$(ADDR):llrfBoard":{"quit": {+channel:"VAL",+putorder:0}}
+        })
+}
+
+record(bi, "$(P)$(R)QUIT_RBV")
+{
+   field(DESC, "Quit command readback")
+    field(PINI, "0")
+    field(DTYP, "Driver")
+    field(INP,  "@$(PORT) QUIT")
+    field(ZNAM, "Done")
+    field(ZSV,  "NO_ALARM")
+    field(ONAM, "Running")
+    field(OSV,  "MINOR")
+    field(SCAN, "I/O Intr")
+    info(Q:group, {
+        "$(ADDR):llrfBoard":{"quit_rbv": {+channel:"VAL", +putorder:0}}
+        })
+}
+
+
+
+
+
+###################################################################
+#  These records control acquisition ON button                        # 
+###################################################################
+record(bo, "$(P)$(R)ACQ_ON")
+{
+   field(DESC, "Acquisition on/off")
+    field(PINI,  "0")
+    field(DTYP, "Driver")
+    field(OUT,  "@$(PORT) ACQ_ON")
+    field(ZNAM, "Stop")
+    field(ONAM, "Run")
+    info(Q:group, {
+        "$(ADDR):llrfBoard":{"acq_on": {+channel:"VAL",+putorder:0}}
+        })
+}
+
+record(bi, "$(P)$(R)ACQ_ON_RBV")
+{
+   field(DESC, "Acquisition on/off readback")
+    field(PINI, "0")
+    field(DTYP, "Driver")
+    field(INP,  "@$(PORT) ACQ_ON")
+    field(ZNAM, "Done")
+    field(ZSV,  "NO_ALARM")
+    field(ONAM, "Running")
+    field(OSV,  "MINOR")
+    field(SCAN, "I/O Intr")
+    info(Q:group, {
+        "$(ADDR):llrfBoard":{"acq_on_rbv": {+channel:"VAL", +putorder:0}}
+        })
+}
+
+
+
+
+
+
+###################################################################
+#  These records control manual acquisition ON button                        # 
+###################################################################
+record(bo, "$(P)$(R)MAN_ACQ_ON")
+{
+   field(DESC, "Manual acquisition on/off")
+    field(PINI,  "0")
+    field(DTYP, "Driver")
+    field(OUT,  "@$(PORT) MAN_ACQ_ON")
+    field(ZNAM, "Stop")
+    field(ONAM, "Run")
+    info(Q:group, {
+        "$(ADDR):llrfBoard":{"man_acq_on": {+channel:"VAL",+putorder:0}}
+        })
+}
+
+record(bi, "$(P)$(R)MAN_ACQ_ON_RBV")
+{
+   field(DESC, "Manual acquisition on/off readback")
+    field(PINI, "0")
+    field(DTYP, "Driver")
+    field(INP,  "@$(PORT) MAN_ACQ_ON")
+    field(ZNAM, "Done")
+    field(ZSV,  "NO_ALARM")
+    field(ONAM, "Running")
+    field(OSV,  "MINOR")
+    field(SCAN, "I/O Intr")
+    info(Q:group, {
+        "$(ADDR):llrfBoard":{"man_acq_on_rbv": {+channel:"VAL", +putorder:0}}
+        })
+}
+
+
+
+
+
+
+###################################################################
+#  These records control manual acquisition ON button                        # 
+###################################################################
+record(bo, "$(P)$(R)ACQ_ALL_MEM")
+{
+   field(DESC, "Acquire all memory")
+    field(PINI,  "0")
+    field(DTYP, "Driver")
+    field(OUT,  "@$(PORT) ACQ_ALL_MEM")
+    field(ZNAM, "Stop")
+    field(ONAM, "Run")
+    info(Q:group, {
+        "$(ADDR):llrfBoard":{"acq_all_mem": {+channel:"VAL",+putorder:0}}
+        })
+}
+
+record(bi, "$(P)$(R)ACQ_ALL_MEM_RBV")
+{
+   field(DESC, "Acquire all memory readback")
+    field(PINI, "0")
+    field(DTYP, "Driver")
+    field(INP,  "@$(PORT) ACQ_ALL_MEM")
+    field(ZNAM, "Done")
+    field(ZSV,  "NO_ALARM")
+    field(ONAM, "Running")
+    field(OSV,  "MINOR")
+    field(SCAN, "I/O Intr")
+    info(Q:group, {
+        "$(ADDR):llrfBoard":{"acq_all_mem_rbv": {+channel:"VAL", +putorder:0}}
+        })
+}
+
+
+
+
+###################################################################
+#  These records control manual acquisition ON button                        # 
+###################################################################
+record(bo, "$(P)$(R)READ_ALL_SRAM")
+{
+   field(DESC, "Read all SRAM")
+    field(PINI,  "0")
+    field(DTYP, "Driver")
+    field(OUT,  "@$(PORT) READ_ALL_SRAM")
+    field(ZNAM, "Stop")
+    field(ONAM, "Run")
+    info(Q:group, {
+        "$(ADDR):llrfBoard":{"read_all_sram": {+channel:"VAL",+putorder:0}}
+        })
+}
+
+record(bi, "$(P)$(R)READ_ALL_SRAM_RBV")
+{
+   field(DESC, "Read all SRAM readback")
+    field(PINI, "0")
+    field(DTYP, "Driver")
+    field(INP,  "@$(PORT) READ_ALL_SRAM")
+    field(ZNAM, "Done")
+    field(ZSV,  "NO_ALARM")
+    field(ONAM, "Running")
+    field(OSV,  "MINOR")
+    field(SCAN, "I/O Intr")
+    info(Q:group, {
+        "$(ADDR):llrfBoard":{"read_all_sram_rbv": {+channel:"VAL", +putorder:0}}
+        })
+}
+
+
+
+
+
+###################################################################
+#  These records control manual acquisition ON button                        # 
+###################################################################
+record(bo, "$(P)$(R)DDS_TRACKING")
+{
+   field(DESC, "DDS frequency tracking on/off")
+    field(PINI,  "0")
+    field(DTYP, "Driver")
+    field(OUT,  "@$(PORT) DDS_TRACKING")
+    field(ZNAM, "Stop")
+    field(ONAM, "Run")
+    info(Q:group, {
+        "$(ADDR):llrfBoard":{"dds_tracking": {+channel:"VAL",+putorder:0}}
+        })
+}
+
+record(bi, "$(P)$(R)DDS_TRACKING_RBV")
+{
+   field(DESC, "DDS frequency tracking on/off readback")
+    field(PINI, "0")
+    field(DTYP, "Driver")
+    field(INP,  "@$(PORT) DDS_TRACKING")
+    field(ZNAM, "Done")
+    field(ZSV,  "NO_ALARM")
+    field(ONAM, "Running")
+    field(OSV,  "MINOR")
+    field(SCAN, "I/O Intr")
+    info(Q:group, {
+        "$(ADDR):llrfBoard":{"dds_tracking_rbv": {+channel:"VAL", +putorder:0}}
+        })
+}

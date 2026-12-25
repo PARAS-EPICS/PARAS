@@ -1,0 +1,15 @@
+# Written by setup.sh (absolute paths of one machine)
+/RELEASE.site
+**/configure/RELEASE.local
+extensions/paras-apps-*/configure/RELEASE.local.pri
+# paras-apps Qt builds and deploys
+extensions/paras-apps-*/build*/
+extensions/paras-apps-*/deploy/
+# makeApp --update-rules backups
+**/configure/*.old
+# release artefacts
+/paras-site*.tar.gz
+
+# paras-sim (simulation twin) is kept out of this repository: unpack
+# paras-sim-<version>.tar.gz into extensions/ to use it here (setup.sh finds it)
+extensions/paras-sim-*/

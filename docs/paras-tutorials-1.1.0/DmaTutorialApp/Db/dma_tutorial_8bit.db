@@ -1,0 +1,17 @@
+# PARAS tutorial part 2, 8-bit variant: for viewers that only display 8-bit
+# NTNDArray images, such as QEFramework (EPICS Qt) 3.7.x.
+# Load the module with 8-bit pixels first:
+#   sudo insmod DmaTutorialApp/kernel/parasdma.ko bpp=1
+#   cd iocBoot/iocDmaTutorial && ../../bin/LINUX/DmaTutorial st.cmd
+# Without the module: dbLoadRecords(..., "INP=sim:100:8").
+
+record(ndarray, "TUT:DMA:IMAGE") {
+    field(DESC, "8-bit frames from the DMA ring")
+    field(DTYP, "Kernel DMA")
+    field(INP,  "@$(INP=/dev/parasdma)")
+    field(SCAN, "I/O Intr")
+    field(FTVL, "UCHAR")
+    field(DIMS, "640 480")
+    field(NELM, "307200")
+    field(EGU,  "counts")
+}

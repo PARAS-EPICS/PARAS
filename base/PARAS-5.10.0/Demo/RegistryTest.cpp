@@ -1,0 +1,56 @@
+// SPDX-License-Identifier: LicenseRef-PARAS
+#include <cstdio>
+
+#include "PARASRegistry.h"
+#include "RecordSupportRegistry.h"
+#include "DeviceSupportRegistry.h"
+
+class TestRecordSupport
+{
+};
+
+class TestDeviceSupport
+{
+};
+
+int main()
+{
+    TestRecordSupport recordSupport;
+    TestDeviceSupport deviceSupport;
+
+    bool r1 =
+        PARASRegistry::instance().add(
+            "TestRecord",
+            "ai",
+            &recordSupport);
+
+    bool r2 =
+        PARASRegistry::instance().add(
+            "TestDevice",
+            "devAiSoft",
+            &deviceSupport);
+
+    std::printf("Record registration : %s\n",
+                r1 ? "OK" : "FAILED");
+
+    std::printf("Device registration : %s\n",
+                r2 ? "OK" : "FAILED");
+
+    void* r =
+        PARASRegistry::instance().find(
+            "TestRecord",
+            "ai");
+
+    void* d =
+        PARASRegistry::instance().find(
+            "TestDevice",
+            "devAiSoft");
+
+    std::printf("Record lookup : %s\n",
+                r == &recordSupport ? "OK" : "FAILED");
+
+    std::printf("Device lookup : %s\n",
+                d == &deviceSupport ? "OK" : "FAILED");
+
+    return 0;
+}

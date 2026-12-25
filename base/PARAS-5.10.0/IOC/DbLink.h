@@ -1,0 +1,47 @@
+/* SPDX-License-Identifier: LicenseRef-PARAS */
+#ifndef PARAS_DB_LINK_H
+#define PARAS_DB_LINK_H
+
+/*
+ * EPICS database link text, as in INP, OUT, DOL, INPA, LNK1, ...:
+ *
+ *   ""                      no link
+ *   "1.5", "0x30", "\"text\""   CONSTANT
+ *   "@..."                  hardware address (for device support)
+ *   "REC[.FIELD] [PP|NPP|CA|CP|CPP] [MS|NMS|MSS|MSI]"   database link
+ *
+ * Database links default to NPP NMS and to the VAL field. CA links are
+ * treated as database links to a record in this IOC.
+ */
+
+#include <string>
+
+namespace paras {
+
+struct DbLink
+{
+    enum Type { NONE, CONSTANT, HARDWARE, DATABASE };
+    Type        type;
+    std::string text;      // as written
+    std::string record;    // DATABASE: target record
+    std::string field;     // DATABASE: target field (VAL by default)
+    bool        pp;        // process passive (PP)
+    bool        cp;        // process this record when the target posts (CP)
+    bool        cpp;       // CP, but only if this record is passive (CPP)
+    bool        ms;        // maximize severity (MS, MSS, MSI)
+    double      number;    // CONSTANT: numeric value (if numeric)
+    bool        isNumber;  // CONSTANT: parsed as a number
+
+    DbLink()
+        : type(NONE), text(), record(), field("VAL"), pp(false), cp(false),
+          cpp(false), ms(false), number(0.0), isNumber(false)
+    {
+    }
+};
+
+/* Parse link text. False (with `error` set) for malformed database links. */
+bool parseDbLink(const std::string& text, DbLink& out, std::string& error);
+
+} // namespace paras
+
+#endif

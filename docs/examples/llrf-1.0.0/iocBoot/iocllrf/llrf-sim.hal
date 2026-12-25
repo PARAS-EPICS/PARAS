@@ -1,0 +1,20 @@
+# The same devices on the PC (HAL sim backend): sim.model selects the
+# software model of each device; the driver code is unchanged.
+
+[llrf0]
+compatible = example,llrf-acq-1.0
+regs       = 0xA0000000 0x10000
+irq.pulse  = 123
+dma        = llrfdma
+driver     = llrf-acq llrf0
+sim.model  = llrf-core
+sim.noise  = 30               # counts rms on I and Q
+
+[llrfdma]
+compatible       = xlnx,axi-dma-7.1
+regs             = 0x80000000 0x10000
+irq.s2mm         = 122
+dma.length-width = 14
+dma.data-width   = 32
+sim.model        = llrf-dma
+sim.source       = llrf0      # the core whose FIFO feeds S2MM

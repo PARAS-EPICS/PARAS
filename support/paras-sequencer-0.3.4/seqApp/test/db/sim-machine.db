@@ -1,0 +1,7 @@
+# Machine-wide signals (demo and tests only), for resonators SB, M1R1, M1R2.
+record(bo, "MPS:PERMIT")           { field(ZNAM, "Trip") field(ONAM, "Permit") field(VAL, "1") field(PINI, "YES") }
+record(bo, "TIM:RUN")              { field(ZNAM, "Off") field(ONAM, "On") }
+record(bo, "BEAM:ENABLE")          { field(ZNAM, "Off") field(ONAM, "On") }
+record(calc, "RF:LOCKED_COUNT")    { field(DESC, "resonators phase locked") field(CALC, "A+B+C")
+                                     field(INPA, "SB:LLRF:LOCKED CP") field(INPB, "M1R1:LLRF:LOCKED CP")
+                                     field(INPC, "M1R2:LLRF:LOCKED CP") }

@@ -1,0 +1,7 @@
+# timing records. Macros: P (prefix).
+record(calc, "$(P)HEARTBEAT") {
+    field(DESC, "timing alive")
+    field(SCAN, "1 second")
+    field(CALC, "A+1")
+    field(INPA, "$(P)HEARTBEAT")
+}

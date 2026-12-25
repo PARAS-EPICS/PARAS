@@ -1,0 +1,28 @@
+
+# 0 is normal and 1 is reverse. 
+# For normal button Logical zero is physical Low , and logical one is physical high.
+# For reverse button Logical zero is physical high , and logical one is physical low.
+# If button is reverse , enter in this file. By default all butons are normal.
+# 
+
+
+# This is comment line. % is the start delimiter,,
+# Process Parameter Name,PV Name,Button Type,Functional Type,High Text Color,Low Text Color ,High Image,Low Image,
+%,,
+16,8,
+LSOL1On,SIM1:BO0B,0,0,red,gray,Dark Red.png,Gray.png
+LSOL2On,SIM1:BO1B,0,0,red,gray,Dark Red.png,Gray.png
+LSOL3On,SIM1:BO2B,1,0,red,gray,Dark Red.png,Gray.png
+LSOL4On,SIM1:BO3B,0,0,red,gray,Dark Red.png,Gray.png
+LTSOnOff,LTS:LTS_On_Off,0,0,red,gray,Dark Red.png,Gray.png
+FG_Switch1,SMA100A-RFState,0,0,red,gray,Dark Red.png,Gray.png
+FG_PWM_Switch,SMA100A-PMState,0,0,red,gray,Dark Red.png,Gray.png
+ECR_6kv,ECR:HV_On_Off_6kv,1,0,gray,red,Gray.png,Dark Red.png
+ECR_6kv_LR,ECR:LR_6kv_HVPS,1,0,gray,red,Gray.png,Dark Red.png
+ECR_60kv,ECR:HV_On_Off_60kv,1,0,gray,red,Gray.png,Dark Red.png
+ECR_60kv_LR,ECR:LR_60kv_HVPS,1,0,gray,red,Gray.png,Dark Red.png
+ECR_MTRON_Fil,ECR_MAGNETRON:MTRON_Fil_On_Off,1,0,gray,red,Gray.png,Dark Red.png
+ECR_MTRON_HV,ECR_MAGNETRON:MTRON_On_Off,1,0,gray,red,Gray.png,Dark Red.png
+ECR_MTRON_RESET,ECR_MAGNETRON:MTRON_Fault_Reset,1,0,gray,red,Gray.png,Dark Red.png
+Valve1,VacRio:BO0B,1,0,gray,red,Gray.png,Dark Red.png
+Test,TEST:M1R1,1,1,red,gray,red,Gray.png,Dark Red.png

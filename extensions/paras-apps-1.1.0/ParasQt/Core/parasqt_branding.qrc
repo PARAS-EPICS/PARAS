@@ -1,0 +1,20 @@
+<RCC>
+    <!-- PARAS branding, built into libParasQtCore. Prefix /parasqt so an
+         application's own resources can never shadow these files. -->
+    <qresource prefix="/parasqt">
+        <file alias="paras-icon-16.png">images/paras-icon-16.png</file>
+        <file alias="paras-icon-32.png">images/paras-icon-32.png</file>
+        <file alias="paras-icon-48.png">images/paras-icon-48.png</file>
+        <file alias="paras-icon-64.png">images/paras-icon-64.png</file>
+        <file alias="paras-icon-128.png">images/paras-icon-128.png</file>
+        <file alias="paras-icon-256.png">images/paras-icon-256.png</file>
+        <file alias="paras-logo.png">images/paras-logo.png</file>
+    </qresource>
+    <!-- PARAS's licence, shown by ParasBranding::showLicences() (click the
+         PARAS badge). The third-party notices and Qt's licence texts are read
+         at run time from paras-thirdparty (ParasBranding.cpp). -->
+    <qresource prefix="/parasqt/licences">
+        <file alias="LICENSE">../../LICENSE</file>
+        <file alias="COPYRIGHT">../../COPYRIGHT</file>
+    </qresource>
+</RCC>

@@ -1,0 +1,65 @@
+# Modbus TCP example: a power supply on Modbus TCP (docs/MODBUS.md).
+#
+# Against the simulator (two terminals):
+#   ./build/LINUX/paras-modbus-server --port 5020 \
+#       --set IR:0=42.5:FLOAT32:CDAB --set IR:2=24.1:FLOAT32:CDAB --set HR:10=40:FLOAT32:CDAB \
+#       --set HR:40=1 --ramp IR:20:500
+#   ./build/LINUX/CAPVAServerDemo Demo/ModbusExample/modbus_example.db build/LINUX/parasSupport.dbd
+# For a real device, replace 127.0.0.1:5020 by its address (port 502) and the
+# addresses, types and word order by those of its manual (addresses 0-based).
+
+record(ai, "PS1:I:RB") {
+    field(DESC, "Output current readback")
+    field(DTYP, "Modbus TCP")
+    field(INP,  "@127.0.0.1:5020 unit=1 table=IR addr=0 type=FLOAT32 order=CDAB poll=200")
+    field(SCAN, "I/O Intr")
+    field(EGU,  "A")
+    field(PREC, "2")
+    field(HOPR, "100") field(LOPR, "0")
+    field(HIGH, "90")  field(HSV,  "MINOR")
+    field(HIHI, "98")  field(HHSV, "MAJOR")
+}
+record(ai, "PS1:V:RB") {
+    field(DESC, "Output voltage readback")
+    field(DTYP, "Modbus TCP")
+    field(INP,  "@127.0.0.1:5020 unit=1 table=IR addr=2 type=FLOAT32 order=CDAB poll=200")
+    field(SCAN, "I/O Intr")
+    field(EGU,  "V")
+    field(PREC, "2")
+}
+record(ao, "PS1:I:SP") {
+    field(DESC, "Current setpoint")
+    field(DTYP, "Modbus TCP")
+    field(OUT,  "@127.0.0.1:5020 unit=1 table=HR addr=10 type=FLOAT32 order=CDAB")
+    field(EGU,  "A")
+    field(PREC, "2")
+    field(DRVL, "0") field(DRVH, "100")
+}
+record(bo, "PS1:ON") {
+    field(DESC, "Output on/off")
+    field(DTYP, "Modbus TCP")
+    field(OUT,  "@127.0.0.1:5020 unit=1 table=COIL addr=0")
+    field(ZNAM, "Off") field(ONAM, "On")
+}
+record(mbbi, "PS1:STATE") {
+    field(DESC, "Supply state")
+    field(DTYP, "Modbus TCP")
+    field(INP,  "@127.0.0.1:5020 unit=1 table=HR addr=40")
+    field(SCAN, "I/O Intr")
+    field(ZRVL, "0") field(ZRST, "Off")     field(ZRSV, "NO_ALARM")
+    field(ONVL, "1") field(ONST, "On")      field(ONSV, "NO_ALARM")
+    field(TWVL, "2") field(TWST, "Fault")   field(TWSV, "MAJOR")
+}
+record(bi, "PS1:INTLK") {
+    field(DESC, "Interlock (status word bit 3)")
+    field(DTYP, "Modbus TCP")
+    field(INP,  "@127.0.0.1:5020 unit=1 table=HR addr=41 bit=3")
+    field(SCAN, "I/O Intr")
+    field(ZNAM, "OK") field(ONAM, "Tripped") field(OSV, "MAJOR")
+}
+record(longin, "PS1:HEARTBEAT") {
+    field(DESC, "Controller heartbeat counter")
+    field(DTYP, "Modbus TCP")
+    field(INP,  "@127.0.0.1:5020 unit=1 table=IR addr=20")
+    field(SCAN, "I/O Intr")
+}

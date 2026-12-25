@@ -1,0 +1,12 @@
+// SPDX-License-Identifier: LicenseRef-PARAS
+/*
+ * paras-ioc: the standard PARAS-FRAMEWORK IOC (as EPICS softIoc).
+ *
+ *   paras-ioc [-d module.dbd]... [-m "P=..,R=.."] [--no-shell] db-file...
+ */
+#include "ParasIoc.h"
+
+int main(int argc, char** argv)
+{
+    return paras::iocMain(argc, argv);
+}

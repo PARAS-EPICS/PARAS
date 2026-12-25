@@ -1,0 +1,54 @@
+/* SPDX-License-Identifier: LicenseRef-PARAS */
+/*
+ * DBLayer internal: a small Redis client (RESP2) on the OSAL socket API, so
+ * the archiver needs no hiredis. Commands are sent as arrays of binary-safe
+ * bulk strings and may be pipelined. No TLS (use a trusted network or a
+ * tunnel), no Sentinel or Cluster redirection.
+ */
+#ifndef PARAS_RESPCLIENT_H
+#define PARAS_RESPCLIENT_H
+
+#include "../Common/DBNet.h"
+
+#include <string>
+#include <vector>
+
+namespace paras {
+namespace db {
+
+struct RespReply
+{
+    enum Type { NIL, STATUS, ERROR, INTEGER, BULK, ARRAY };
+    Type type;
+    std::string text;              // STATUS, ERROR, BULK
+    long long integer;             // INTEGER
+    std::vector<RespReply> items;  // ARRAY
+    RespReply() : type(NIL), text(), integer(0), items() {}
+    bool isError() const { return type == ERROR; }
+};
+
+typedef std::vector<std::string> RespCommand;
+
+class RespClient
+{
+public:
+    bool connect(const std::string& host, uint16_t port, int timeoutMs, std::string& error);
+    void close() { net_.close(); }
+    bool isOpen() const { return net_.isOpen(); }
+
+    /* One command; false on a connection failure (a Redis error reply is a
+     * successful call with reply.isError()). */
+    bool call(const RespCommand& command, RespReply& reply, std::string& error);
+    /* Several commands in one round trip; one reply per command. */
+    bool pipeline(const std::vector<RespCommand>& commands, std::vector<RespReply>& replies, std::string& error);
+
+private:
+    static void encode(std::string& out, const RespCommand& command);
+    bool readReply(RespReply& reply, std::string& error, int depth = 0);
+    NetConnection net_;
+};
+
+} // namespace db
+} // namespace paras
+
+#endif

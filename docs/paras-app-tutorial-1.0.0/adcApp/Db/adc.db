@@ -1,0 +1,67 @@
+# adc driver records (DTYP "Driver", docs/HAL.md in the PARAS core).
+# Macros: P (prefix), DRV (driver instance, from the board file), NELM (block length = samples).
+record(bo, "$(P)RUN") {
+    field(DESC, "Acquire")
+    field(DTYP, "Driver")
+    field(OUT,  "@$(DRV) RUN")
+    field(ZNAM, "Stop")
+    field(ONAM, "Run")
+}
+record(longout, "$(P)GAIN") {
+    field(DESC, "Gain 1..64")
+    field(DTYP, "Driver")
+    field(OUT,  "@$(DRV) GAIN")
+    field(DRVL, "1")
+    field(DRVH, "64")
+}
+record(ai, "$(P)VALUE") {
+    field(DESC, "Block mean")
+    field(DTYP, "Driver")
+    field(INP,  "@$(DRV) VALUE")
+    field(SCAN, "I/O Intr")
+    field(PREC, "1")
+}
+record(waveform, "$(P)WAVE") {
+    field(DESC, "Last block")
+    field(DTYP, "Driver")
+    field(INP,  "@$(DRV) WAVE")
+    field(SCAN, "I/O Intr")
+    field(FTVL, "DOUBLE")
+    field(NELM, "$(NELM)")
+}
+record(longin, "$(P)COUNT") {
+    field(DESC, "Blocks acquired")
+    field(DTYP, "Driver")
+    field(INP,  "@$(DRV) COUNT")
+    field(SCAN, "I/O Intr")
+}
+record(longin, "$(P)IRQS") {
+    field(DESC, "Interrupts handled")
+    field(DTYP, "Driver")
+    field(INP,  "@$(DRV) IRQS")
+    field(SCAN, "I/O Intr")
+}
+record(longin, "$(P)MISSED") {
+    field(DESC, "Timeouts while running")
+    field(DTYP, "Driver")
+    field(INP,  "@$(DRV) MISSED")
+    field(SCAN, "I/O Intr")
+}
+record(longin, "$(P)ID") {
+    field(DESC, "Device ID")
+    field(DTYP, "Driver")
+    field(INP,  "@$(DRV) ID")
+    field(SCAN, "I/O Intr")
+}
+record(stringin, "$(P)MODE") {
+    field(DESC, "interrupt or polling")
+    field(DTYP, "Driver")
+    field(INP,  "@$(DRV) MODE")
+    field(SCAN, "I/O Intr")
+}
+record(stringin, "$(P)STATUS") {
+    field(DESC, "Driver state")
+    field(DTYP, "Driver")
+    field(INP,  "@$(DRV) STATUS")
+    field(SCAN, "I/O Intr")
+}

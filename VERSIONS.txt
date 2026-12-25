@@ -1,0 +1,19 @@
+paras site, assembled 2026-12-25 — what is in it
+
+base/        PARAS-5.10.0          (base/current -> PARAS-5.10.0)
+thirdparty/  paras-thirdparty-1.0.3
+extensions/  paras-apps-1.1.0           Qt GUIs, ParasQt libraries, sims/
+             paras-gateway-1.2.2        PVA/CA gateway
+             paras-archiver-1.2.3       archiver, retrieval, MASAR
+             (paras-sim: not in the repository; unpack paras-sim-<v>.tar.gz here, .gitignore)
+support/     paras-sequencer-0.3.4            state machines (seqApp)
+iocs/        paras-testioc-1.1.0        board bring-up / test IOC
+             rfq llrf timing vacuum   starter IOC TOPs (makeApp.py -t ioc), to fill in
+docs/        paras-tutorials-1.1.0      IRQ and DMA tutorials
+             paras-app-tutorial-1.0.0         App development tutorial TOP (linac-tut)
+             examples/llrf-1.0.0  example LLRF acquisition IOC (tutorial code)
+             examples/paras-asyn-port-demo-1.0.0  asyn testAsynPortDriver ported to PARAS (an App)
+
+Each package is its own release (tarball + CHANGELOG.md inside); this folder
+only arranges them. To update one package: unpack its new version next to
+the old one, run ./setup.sh (it takes the newest), rebuild as BUILD-COMMANDS.txt says.

@@ -1,0 +1,452 @@
+# LLRF controller IOC driven by the Python cavity model (README_NET.md).
+#
+#   python3 tools/llrf_cavity_sim.py --serve              # the "FPGA", port 29900
+#   ./build/LINUX/PVAServerDemo Demo/LLRFController/llrf_controller_net.db build/LINUX/parasSupport.dbd
+#   FreeRTOS POSIX: PARAS_LLRF_NET=172.19.192.1:29900 ./build/FREERTOS/PVAServerDemo ...
+#
+# Same records as llrf_controller.db; differences: device "net" instead of
+# "sim", powers in kW (model scale: 400 kW nominal, 600 kW klystron),
+# tuner range +/-50 kHz, detuning alarms +/-5/10 kHz, WAVE_DIVIDER 1
+# (the model sends 10 pulses/s; every pulse's waveforms are published).
+
+
+record(bo, "LLRF:CAV01:CTRL:ENABLE") {
+    field(DESC, "RF feedback loop")
+    field(DTYP, "LLRF")
+    field(OUT , "@net reg=CTRL_ENABLE")
+    field(ZNAM, "Open loop")
+    field(ONAM, "Closed loop")
+}
+
+record(bo, "LLRF:CAV01:CTRL:RF_ON") {
+    field(DESC, "RF drive")
+    field(DTYP, "LLRF")
+    field(OUT , "@net reg=RF_ON")
+    field(ZNAM, "Off")
+    field(ONAM, "On")
+}
+
+record(bo, "LLRF:CAV01:CTRL:RESET") {
+    field(DESC, "Clear latched faults")
+    field(DTYP, "LLRF")
+    field(OUT , "@net reg=FAULT_RESET")
+    field(ZNAM, "Idle")
+    field(ONAM, "Reset")
+    field(HIGH, "0.1")
+}
+
+record(ao, "LLRF:CAV01:SP:AMPL") {
+    field(DESC, "Field amplitude setpoint")
+    field(DTYP, "LLRF")
+    field(OUT , "@net reg=AMPL_SP")
+    field(LINR, "SLOPE")
+    field(ESLO, "0.001")
+    field(EGU , "%")
+    field(PREC, "3")
+    field(DRVL, "0")
+    field(DRVH, "100")
+    field(LOPR, "0")
+    field(HOPR, "100")
+}
+
+record(ao, "LLRF:CAV01:SP:PHASE") {
+    field(DESC, "Field phase setpoint")
+    field(DTYP, "LLRF")
+    field(OUT , "@net reg=PHASE_SP")
+    field(LINR, "SLOPE")
+    field(ESLO, "0.001")
+    field(EGU , "deg")
+    field(PREC, "3")
+    field(DRVL, "-180")
+    field(DRVH, "180")
+    field(LOPR, "-180")
+    field(HOPR, "180")
+}
+
+record(ao, "LLRF:CAV01:SP:PHASE_ROT") {
+    field(DESC, "Measurement phase rotation")
+    field(DTYP, "LLRF")
+    field(OUT , "@net reg=PHASE_ROTATION")
+    field(LINR, "SLOPE")
+    field(ESLO, "0.001")
+    field(EGU , "deg")
+    field(PREC, "3")
+    field(DRVL, "-180")
+    field(DRVH, "180")
+    field(LOPR, "-180")
+    field(HOPR, "180")
+}
+
+record(ao, "LLRF:CAV01:SP:DETUNE") {
+    field(DESC, "Tuner detuning correction")
+    field(DTYP, "LLRF")
+    field(OUT , "@net reg=DETUNE_SP")
+    field(LINR, "SLOPE")
+    field(ESLO, "1")
+    field(EGU , "Hz")
+    field(PREC, "0")
+    field(DRVL, "-50000")
+    field(DRVH, "50000")
+    field(LOPR, "-50000")
+    field(HOPR, "50000")
+}
+
+
+# ---- Readbacks of every frame (100 Hz, PRIO HIGH) ----
+
+record(ai, "LLRF:CAV01:RB:AMPL") {
+    field(DESC, "Field amplitude")
+    field(DTYP, "LLRF")
+    field(INP , "@net reg=AMPL_RB group=acq")
+    field(SCAN, "I/O Intr")
+    field(PRIO, "HIGH")
+    field(LINR, "SLOPE")
+    field(ESLO, "0.001")
+    field(EGU , "%")
+    field(PREC, "3")
+}
+
+record(ai, "LLRF:CAV01:RB:PHASE") {
+    field(DESC, "Field phase")
+    field(DTYP, "LLRF")
+    field(INP , "@net reg=PHASE_RB group=acq")
+    field(SCAN, "I/O Intr")
+    field(PRIO, "HIGH")
+    field(LINR, "SLOPE")
+    field(ESLO, "0.001")
+    field(EGU , "deg")
+    field(PREC, "3")
+}
+
+record(ai, "LLRF:CAV01:RB:FWD_PWR") {
+    field(DESC, "Forward power")
+    field(DTYP, "LLRF")
+    field(INP , "@net reg=FWD_POWER group=acq")
+    field(SCAN, "I/O Intr")
+    field(PRIO, "HIGH")
+    field(LINR, "SLOPE")
+    field(ESLO, "0.000001")
+    field(EGU, "kW")
+    field(PREC, "1")
+    field(HIGH, "590")
+    field(HIHI, "600")
+    field(HSV , "MINOR")
+    field(HHSV, "MAJOR")
+}
+
+record(ai, "LLRF:CAV01:RB:REFL_PWR") {
+    field(DESC, "Reflected power")
+    field(DTYP, "LLRF")
+    field(INP , "@net reg=REFL_POWER group=acq")
+    field(SCAN, "I/O Intr")
+    field(PRIO, "HIGH")
+    field(LINR, "SLOPE")
+    field(ESLO, "0.000001")
+    field(EGU, "kW")
+    field(PREC, "1")
+    field(HIGH, "50")
+    field(HIHI, "150")
+    field(HSV , "MINOR")
+    field(HHSV, "MAJOR")
+}
+
+record(ai, "LLRF:CAV01:RB:PICKUP_PWR") {
+    field(DESC, "Pickup (cavity) power")
+    field(DTYP, "LLRF")
+    field(INP , "@net reg=PICKUP_POWER group=acq")
+    field(SCAN, "I/O Intr")
+    field(PRIO, "HIGH")
+    field(LINR, "SLOPE")
+    field(ESLO, "0.001")
+    field(EGU , "W")
+    field(PREC, "3")
+}
+
+record(ai, "LLRF:CAV01:RB:DETUNE") {
+    field(DESC, "Residual detuning")
+    field(DTYP, "LLRF")
+    field(INP , "@net reg=DETUNE_RB group=acq")
+    field(SCAN, "I/O Intr")
+    field(PRIO, "HIGH")
+    field(LINR, "SLOPE")
+    field(ESLO, "1")
+    field(EGU , "Hz")
+    field(PREC, "0")
+    field(HIGH, "5000")
+    field(HIHI, "10000")
+    field(LOW, "-5000")
+    field(LOLO, "-10000")
+    field(HSV , "MINOR")
+    field(HHSV, "MAJOR")
+    field(LSV , "MINOR")
+    field(LLSV, "MAJOR")
+}
+
+record(bi, "LLRF:CAV01:STAT:LOCKED") {
+    field(DESC, "Field within tolerance")
+    field(DTYP, "LLRF")
+    field(INP , "@net reg=LOCKED group=acq")
+    field(SCAN, "I/O Intr")
+    field(PRIO, "HIGH")
+    field(ZNAM, "Unlocked")
+    field(ONAM, "Locked")
+    field(ZSV , "MINOR")
+}
+
+record(bi, "LLRF:CAV01:STAT:INTERLOCK") {
+    field(DESC, "Latched interlock")
+    field(DTYP, "LLRF")
+    field(INP , "@net reg=INTERLOCK group=acq")
+    field(SCAN, "I/O Intr")
+    field(PRIO, "HIGH")
+    field(ZNAM, "OK")
+    field(ONAM, "Tripped")
+    field(OSV , "MAJOR")
+}
+
+
+# ---- Slow status (10 Hz, PRIO LOW) ----
+
+record(longin, "LLRF:CAV01:STAT:HEARTBEAT") {
+    field(DESC, "FPGA heartbeat")
+    field(DTYP, "LLRF")
+    field(INP , "@net reg=HEARTBEAT group=status")
+    field(SCAN, "I/O Intr")
+    field(PRIO, "LOW")
+}
+
+record(longin, "LLRF:CAV01:STAT:SEQUENCE") {
+    field(DESC, "Newest frame sequence")
+    field(DTYP, "LLRF")
+    field(INP , "@net reg=ACQ_SEQUENCE group=status")
+    field(SCAN, "I/O Intr")
+    field(PRIO, "LOW")
+}
+
+record(longin, "LLRF:CAV01:STAT:IRQ_COUNT") {
+    field(DESC, "Frame interrupts")
+    field(DTYP, "LLRF")
+    field(INP , "@net reg=IRQ_COUNT group=status")
+    field(SCAN, "I/O Intr")
+    field(PRIO, "LOW")
+}
+
+record(longin, "LLRF:CAV01:STAT:OVERRUNS") {
+    field(DESC, "Frames lost by the driver")
+    field(DTYP, "LLRF")
+    field(INP , "@net reg=BUFFER_OVERRUNS group=status")
+    field(SCAN, "I/O Intr")
+    field(PRIO, "LOW")
+}
+
+record(longin, "LLRF:CAV01:STAT:FPGA_VERSION") {
+    field(DESC, "FPGA firmware version")
+    field(DTYP, "LLRF")
+    field(INP , "@net reg=FPGA_VERSION group=status")
+    field(SCAN, "I/O Intr")
+    field(PRIO, "LOW")
+}
+
+
+# ---- Waveforms: CA and PVA (waveform), PVA NTNDArray (ndarray) ----
+
+record(waveform, "LLRF:CAV01:WF:PICKUP") {
+    field(DESC, "pickup waveform")
+    field(DTYP, "LLRF")
+    field(INP , "@net wave=pickup group=wave")
+    field(SCAN, "I/O Intr")
+    field(PRIO, "HIGH")
+    field(FTVL, "DOUBLE")
+    field(NELM, "4096")
+    field(EGU , "counts")
+}
+
+record(ndarray, "LLRF:CAV01:ND:PICKUP") {
+    field(DESC, "pickup NTNDArray")
+    field(DTYP, "LLRF")
+    field(INP , "@net wave=pickup group=wave")
+    field(SCAN, "I/O Intr")
+    field(PRIO, "HIGH")
+    field(FTVL, "SHORT")
+    field(DIMS, "4096")
+    field(NELM, "4096")
+    field(EGU , "counts")
+}
+
+record(waveform, "LLRF:CAV01:WF:FWD") {
+    field(DESC, "forward waveform")
+    field(DTYP, "LLRF")
+    field(INP , "@net wave=forward group=wave")
+    field(SCAN, "I/O Intr")
+    field(PRIO, "HIGH")
+    field(FTVL, "DOUBLE")
+    field(NELM, "4096")
+    field(EGU , "counts")
+}
+
+record(ndarray, "LLRF:CAV01:ND:FWD") {
+    field(DESC, "forward NTNDArray")
+    field(DTYP, "LLRF")
+    field(INP , "@net wave=forward group=wave")
+    field(SCAN, "I/O Intr")
+    field(PRIO, "HIGH")
+    field(FTVL, "SHORT")
+    field(DIMS, "4096")
+    field(NELM, "4096")
+    field(EGU , "counts")
+}
+
+record(waveform, "LLRF:CAV01:WF:REFL") {
+    field(DESC, "reflected waveform")
+    field(DTYP, "LLRF")
+    field(INP , "@net wave=reflected group=wave")
+    field(SCAN, "I/O Intr")
+    field(PRIO, "HIGH")
+    field(FTVL, "DOUBLE")
+    field(NELM, "4096")
+    field(EGU , "counts")
+}
+
+record(ndarray, "LLRF:CAV01:ND:REFL") {
+    field(DESC, "reflected NTNDArray")
+    field(DTYP, "LLRF")
+    field(INP , "@net wave=reflected group=wave")
+    field(SCAN, "I/O Intr")
+    field(PRIO, "HIGH")
+    field(FTVL, "SHORT")
+    field(DIMS, "4096")
+    field(NELM, "4096")
+    field(EGU , "counts")
+}
+
+record(waveform, "LLRF:CAV01:WF:REF") {
+    field(DESC, "reference waveform")
+    field(DTYP, "LLRF")
+    field(INP , "@net wave=reference group=wave")
+    field(SCAN, "I/O Intr")
+    field(PRIO, "HIGH")
+    field(FTVL, "DOUBLE")
+    field(NELM, "4096")
+    field(EGU , "counts")
+}
+
+record(ndarray, "LLRF:CAV01:ND:REF") {
+    field(DESC, "reference NTNDArray")
+    field(DTYP, "LLRF")
+    field(INP , "@net wave=reference group=wave")
+    field(SCAN, "I/O Intr")
+    field(PRIO, "HIGH")
+    field(FTVL, "SHORT")
+    field(DIMS, "4096")
+    field(NELM, "4096")
+    field(EGU , "counts")
+}
+
+
+# ---- IOC diagnostics: latency from the frame interrupt, in us ----
+
+record(longin, "LLRF:CAV01:LAT:IRQ_TASK") {
+    field(DESC, "irq task")
+    field(DTYP, "LLRF")
+    field(INP , "@net diag=LAT_IRQ_TASK group=status")
+    field(SCAN, "I/O Intr")
+    field(PRIO, "LOW")
+    field(EGU , "us")
+}
+
+record(longin, "LLRF:CAV01:LAT:IRQ_TASK_MAX") {
+    field(DESC, "irq task max")
+    field(DTYP, "LLRF")
+    field(INP , "@net diag=LAT_IRQ_TASK_MAX group=status")
+    field(SCAN, "I/O Intr")
+    field(PRIO, "LOW")
+    field(EGU , "us")
+}
+
+record(longin, "LLRF:CAV01:LAT:SCAN") {
+    field(DESC, "scan")
+    field(DTYP, "LLRF")
+    field(INP , "@net diag=LAT_SCAN group=status")
+    field(SCAN, "I/O Intr")
+    field(PRIO, "LOW")
+    field(EGU , "us")
+}
+
+record(longin, "LLRF:CAV01:LAT:SCAN_MAX") {
+    field(DESC, "scan max")
+    field(DTYP, "LLRF")
+    field(INP , "@net diag=LAT_SCAN_MAX group=status")
+    field(SCAN, "I/O Intr")
+    field(PRIO, "LOW")
+    field(EGU , "us")
+}
+
+record(longin, "LLRF:CAV01:LAT:WAVE") {
+    field(DESC, "wave")
+    field(DTYP, "LLRF")
+    field(INP , "@net diag=LAT_WAVE group=status")
+    field(SCAN, "I/O Intr")
+    field(PRIO, "LOW")
+    field(EGU , "us")
+}
+
+record(longin, "LLRF:CAV01:LAT:WAVE_MAX") {
+    field(DESC, "wave max")
+    field(DTYP, "LLRF")
+    field(INP , "@net diag=LAT_WAVE_MAX group=status")
+    field(SCAN, "I/O Intr")
+    field(PRIO, "LOW")
+    field(EGU , "us")
+}
+
+record(longin, "LLRF:CAV01:DIAG:FRAMES") {
+    field(DESC, "frames")
+    field(DTYP, "LLRF")
+    field(INP , "@net diag=FRAMES group=status")
+    field(SCAN, "I/O Intr")
+    field(PRIO, "LOW")
+}
+
+record(longin, "LLRF:CAV01:DIAG:MISSED_IRQ") {
+    field(DESC, "missed irq")
+    field(DTYP, "LLRF")
+    field(INP , "@net diag=MISSED_IRQ group=status")
+    field(SCAN, "I/O Intr")
+    field(PRIO, "LOW")
+}
+
+record(longin, "LLRF:CAV01:DIAG:WAVE_DIVIDER_RB") {
+    field(DESC, "wave divider rb")
+    field(DTYP, "LLRF")
+    field(INP , "@net diag=WAVE_DIVIDER group=status")
+    field(SCAN, "I/O Intr")
+    field(PRIO, "LOW")
+}
+
+record(waveform, "LLRF:CAV01:LAT:HIST") {
+    field(DESC, "irq->records, frames per 100 us")
+    field(DTYP, "LLRF")
+    field(INP , "@net diag=LAT_HIST group=status")
+    field(SCAN, "I/O Intr")
+    field(PRIO, "LOW")
+    field(FTVL, "DOUBLE")
+    field(NELM, "50")
+}
+
+record(bo, "LLRF:CAV01:LAT:RESET") {
+    field(DESC, "Clear latency maxima")
+    field(DTYP, "LLRF")
+    field(OUT , "@net diag=LAT_RESET")
+    field(ZNAM, "Idle")
+    field(ONAM, "Reset")
+    field(HIGH, "0.1")
+}
+
+record(longout, "LLRF:CAV01:DIAG:WAVE_DIVIDER") {
+    field(DESC, "Waveforms every N frames")
+    field(DTYP, "LLRF")
+    field(OUT , "@net diag=WAVE_DIVIDER")
+    field(VAL, "1")
+    field(DRVL, "1")
+    field(DRVH, "100")
+}

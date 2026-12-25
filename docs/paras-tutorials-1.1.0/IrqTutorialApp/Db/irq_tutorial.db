@@ -1,0 +1,16 @@
+# PARAS get-started tutorial: one record updated by every interrupt of the
+# parasirq kernel module. Load with:
+#   cd iocBoot/iocIrqTutorial && ../../bin/LINUX/IrqTutorial st.cmd
+
+record(irqin, "TUT:IRQ:VALUE") {
+    field(DESC, "Sample captured at each interrupt")
+    field(DTYP, "Kernel IRQ")
+    field(INP,  "@$(INP=/dev/parasirq)")
+    field(SCAN, "I/O Intr")
+    field(EGU,  "counts")
+    field(HIGH, "800")
+    field(HSV,  "MINOR")
+    field(HIHI, "950")
+    field(HHSV, "MAJOR")
+    field(HYST, "10")
+}

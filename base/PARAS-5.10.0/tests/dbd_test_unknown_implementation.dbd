@@ -1,0 +1,2 @@
+device(ai, CONSTANT, devAiSoft, "Atomic Should Not Register")
+device(ai, CONSTANT, devAiNotBuilt, "Unknown Channel")

@@ -1,0 +1,44 @@
+# Vacuum PLC over Modbus TCP: gauge pressure, gate valve, interlock.
+# Macros: P (prefix), PLC (host:port of the PLC or gateway).
+record(ai, "$(P)PRESSURE") {
+    field(DESC, "Gauge 1 pressure")
+    field(DTYP, "Modbus TCP")
+    field(INP,  "@$(PLC) unit=1 table=IR addr=0 type=FLOAT32 order=CDAB poll=200")
+    field(SCAN, "I/O Intr")
+    field(EGU,  "mbar")
+    field(PREC, "2")
+    field(HIGH, "1e-5")
+    field(HSV,  "MINOR")
+    field(HIHI, "1e-4")
+    field(HHSV, "MAJOR")
+}
+record(bo, "$(P)VALVE:SP") {
+    field(DESC, "Gate valve open")
+    field(DTYP, "Modbus TCP")
+    field(OUT,  "@$(PLC) table=COIL addr=0")
+    field(ZNAM, "Close")
+    field(ONAM, "Open")
+}
+record(bi, "$(P)VALVE") {
+    field(DESC, "Gate valve state")
+    field(DTYP, "Modbus TCP")
+    field(INP,  "@$(PLC) table=COIL addr=0")
+    field(SCAN, "I/O Intr")
+    field(ZNAM, "Closed")
+    field(ONAM, "Open")
+}
+record(bi, "$(P)INTERLOCK") {
+    field(DESC, "Vacuum interlock")
+    field(DTYP, "Modbus TCP")
+    field(INP,  "@$(PLC) table=HR addr=40 bit=3")
+    field(SCAN, "I/O Intr")
+    field(ZNAM, "OK")
+    field(ONAM, "Tripped")
+    field(OSV,  "MAJOR")
+}
+record(longin, "$(P)HEARTBEAT") {
+    field(DESC, "PLC heartbeat")
+    field(DTYP, "Modbus TCP")
+    field(INP,  "@$(PLC) table=IR addr=10")
+    field(SCAN, "I/O Intr")
+}

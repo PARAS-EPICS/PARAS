@@ -1,0 +1,16 @@
+# The same board on a PC: the HAL sim backend runs an AXI DMA model with
+# the design's loopback FIFO, so axidma.db works unchanged.
+#   st.cmd: halLoadBoard("$(IOCBOOT)/axidma-sim.hal")
+
+[axidma0]
+compatible       = xlnx,axi-dma-7.1
+regs             = 0x80000000 0x10000
+irq.mm2s         = 121
+irq.s2mm         = 122
+dma.length-width = 14
+dma.data-width   = 32
+driver           = axidma-loopback dma0
+sim.model        = axi-dma-loopback
+sim.fifo         = 1024       # axis_data_fifo_0 depth (words)
+sim.mbps         = 380        # 32 bit at the 97 MHz fabric clock
+# sim.fault      = corrupt:3  # decerr, corrupt, stall, noirq [:count]

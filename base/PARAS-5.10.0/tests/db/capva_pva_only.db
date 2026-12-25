@@ -1,0 +1,7 @@
+# PVA-only records, added to tests/ca_e2e.db by tests/capva_e2e_test.py.
+# Structure and NTNDArray records have no Channel Access form: in an image
+# with both protocols PVA serves them and CA does not (searches get no answer).
+
+record(structure, "XP:STRUCT") {
+    field(DTYP, "Soft Channel")
+}

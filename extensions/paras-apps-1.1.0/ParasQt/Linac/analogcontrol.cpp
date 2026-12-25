@@ -1,0 +1,34 @@
+// SPDX-License-Identifier: LicenseRef-PARAS
+#include "analogcontrol.h"
+#include <QPaintEvent>   // came in through the QE headers before the port
+#include<QHBoxLayout>
+#include<QVBoxLayout>
+#include<QSettings>
+#include<QDebug>
+
+AnalogControl::AnalogControl(QWidget *parent) : QWidget(parent)
+{
+
+
+
+
+
+  
+
+}
+/*void AnalogControl::setSignalValue(double val)
+{
+  
+}*/
+
+
+//qDebug()<<parameterNameList<<parameterVariableNamePropertyList;
+
+/*void AnalogControl::paintEvent(QPaintEvent *) //aPaintEvent
+{
+/// This draws the boundary rectangle
+
+
+
+        
+}*/

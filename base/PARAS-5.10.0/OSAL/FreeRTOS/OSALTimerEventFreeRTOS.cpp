@@ -1,0 +1,118 @@
+// SPDX-License-Identifier: LicenseRef-PARAS
+#include "OSALTimerEvent.h"
+#include "OSALConfig.h"
+
+#if OSAL_IS_FREERTOS
+
+extern "C" {
+#include "FreeRTOS.h"
+#include "task.h"
+#include "timers.h"
+#include "semphr.h"
+}
+
+namespace pva {
+namespace osal {
+
+class FreeRTOSTimerEvent : public ITimerEvent
+{
+public:
+    FreeRTOSTimerEvent()
+        : timer_(0), event_(xSemaphoreCreateBinary()), running_(false), cancelled_(true),
+          periodic_(false)
+    {
+        timer_ = xTimerCreate("PARASTimer", 1, pdTRUE,
+                              this, &FreeRTOSTimerEvent::timerCallback);
+    }
+
+    ~FreeRTOSTimerEvent() override
+    {
+        stop();
+        if(timer_ != 0)
+        {
+            xTimerDelete(timer_, portMAX_DELAY);
+            timer_ = 0;
+        }
+        if(event_ != 0)
+        {
+            vSemaphoreDelete(event_);
+            event_ = 0;
+        }
+    }
+
+    bool start(unsigned int periodMs, bool periodic) override
+    {
+        if(timer_ == 0 || event_ == 0 || periodMs == 0)
+            return false;
+
+        TickType_t ticks = pdMS_TO_TICKS(periodMs);
+        if(ticks == 0)
+            ticks = 1;
+
+        /* Drain a pending event from a previous run before rearming. */
+        while(xSemaphoreTake(event_, 0) == pdTRUE) {}
+
+        running_ = true;
+        cancelled_ = false;
+        periodic_ = periodic;
+        if(xTimerChangePeriod(timer_, ticks, portMAX_DELAY) != pdPASS)
+        {
+            running_ = false;
+            cancelled_ = true;
+            return false;
+        }
+        return true;
+    }
+
+    void stop() override
+    {
+        running_ = false;
+        cancelled_ = true;
+        if(timer_ != 0)
+            xTimerStop(timer_, portMAX_DELAY);
+        if(event_ != 0)
+        {
+            while(xSemaphoreTake(event_, 0) == pdTRUE) {}
+            xSemaphoreGive(event_); /* release a blocked wait() */
+        }
+    }
+
+    bool wait() override
+    {
+        if(event_ == 0)
+            return false;
+
+        if(xSemaphoreTake(event_, portMAX_DELAY) != pdTRUE)
+            return false;
+        return !cancelled_;
+    }
+
+private:
+    static void timerCallback(TimerHandle_t timer)
+    {
+        FreeRTOSTimerEvent* self = static_cast<FreeRTOSTimerEvent*>(
+            pvTimerGetTimerID(timer));
+        if(self != 0 && self->event_ != 0)
+        {
+            if(!self->periodic_)
+                xTimerStop(timer, 0);
+            xSemaphoreGive(self->event_);
+        }
+    }
+
+    TimerHandle_t timer_;
+    SemaphoreHandle_t event_;
+    volatile bool running_;
+    volatile bool cancelled_;
+    bool periodic_;
+};
+
+ITimerEvent* createTimerEvent()
+{
+    return new FreeRTOSTimerEvent();
+}
+
+} // namespace osal
+} // namespace pva
+
+#endif /* OSAL_IS_FREERTOS */

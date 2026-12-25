@@ -1,0 +1,100 @@
+# One Danfysik System 8000 supply on stream port PS1, 100 A full scale.
+#   export PARAS_STREAM_PORT_PS1=10.0.0.5:4001            (terminal server)
+
+#   export STREAM_PROTOCOL_PATH=Demo/StreamExample
+# ESLO = full scale / 1e6 ppm.
+
+record(ai, "$(P)CURRENT") {
+    field(DESC, "Output current")
+    field(DTYP, "stream")
+    field(INP,  "@danfysik.proto getCurrent $(PORT)")
+    field(SCAN, "1 second")
+    field(LINR, "SLOPE")
+    field(ESLO, "0.0001")
+    field(EGU,  "A")
+    field(PREC, "4")
+    field(HOPR, "100")
+    field(HIGH, "95")
+    field(HSV,  "MINOR")
+}
+record(ai, "$(P)VOLTAGE") {
+    field(DTYP, "stream")
+    field(INP,  "@danfysik.proto getVoltage $(PORT)")
+    field(SCAN, "1 second")
+    field(LINR, "SLOPE")
+    field(ESLO, "0.00005")
+    field(EGU,  "V")
+    field(PREC, "3")
+}
+record(ai, "$(P)CURRENT:SP:RBV") {
+    field(DTYP, "stream")
+    field(INP,  "@danfysik.proto getSetpoint $(PORT)")
+    field(SCAN, "2 second")
+    field(LINR, "SLOPE")
+    field(ESLO, "0.0001")
+    field(EGU,  "A")
+    field(PREC, "4")
+}
+record(ao, "$(P)CURRENT:SP") {
+    field(DESC, "Current setpoint")
+    field(DTYP, "stream")
+    field(OUT,  "@danfysik.proto setCurrent $(PORT)")
+    field(LINR, "SLOPE")
+    field(ESLO, "0.0001")
+    field(EGU,  "A")
+    field(PREC, "4")
+    field(DRVL, "0")
+    field(DRVH, "100")
+}
+record(bo, "$(P)POWER") {
+    field(DTYP, "stream")
+    field(OUT,  "@danfysik.proto setPower $(PORT)")
+    field(ZNAM, "Off")
+    field(ONAM, "On")
+}
+record(bi, "$(P)POWER:RBV") {
+    field(DTYP, "stream")
+    field(INP,  "@danfysik.proto getPower $(PORT)")
+    field(SCAN, "1 second")
+    field(ZNAM, "Off")
+    field(ONAM, "On")
+}
+record(bi, "$(P)INTERLOCK") {
+    field(DTYP, "stream")
+    field(INP,  "@danfysik.proto getStatusBit(3) $(PORT)")
+    field(SCAN, "1 second")
+    field(ZNAM, "OK")
+    field(ONAM, "Interlock")
+    field(OSV,  "MAJOR")
+}
+record(bi, "$(P)RAMPING") {
+    field(DTYP, "stream")
+    field(INP,  "@danfysik.proto getStatusBit(22) $(PORT)")
+    field(SCAN, "1 second")
+    field(ZNAM, "Stable")
+    field(ONAM, "Ramping")
+}
+record(stringin, "$(P)STATUS") {
+    field(DESC, "Raw status, ! = active")
+    field(DTYP, "stream")
+    field(INP,  "@danfysik.proto getStatus $(PORT)")
+    field(SCAN, "2 second")
+}
+record(stringin, "$(P)VERSION") {
+    field(DTYP, "stream")
+    field(INP,  "@danfysik.proto getVersion $(PORT)")
+    field(PINI, "YES")
+}
+record(bo, "$(P)POLARITY") {
+    field(DTYP, "stream")
+    field(OUT,  "@danfysik.proto setPolarity $(PORT)")
+    field(ZNAM, "Positive")
+    field(ONAM, "Negative")
+}
+record(bo, "$(P)RESET") {
+    field(DESC, "Reset interlocks")
+    field(DTYP, "stream")
+    field(OUT,  "@danfysik.proto reset $(PORT)")
+    field(ZNAM, "Reset")
+    field(ONAM, "Reset")
+}

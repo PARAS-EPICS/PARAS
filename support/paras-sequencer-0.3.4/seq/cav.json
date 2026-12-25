@@ -1,0 +1,43 @@
+{
+  "machine": "cav-$(R)",
+  "status": "$(SEQ)CAV:$(R)",
+  "start": "OFF",
+  "doc": "One resonator: RF on, phase lock, trip handling",
+  "pvs": {
+    "run":    { "pv": "$(R)LLRF:RUN" },
+    "lock":   { "pv": "$(R)LLRF:LOCK" },
+    "locked": { "pv": "$(R)LLRF:LOCKED", "monitor": true },
+    "trip":   { "pv": "$(R)LLRF:TRIP",   "monitor": true },
+    "mode":   { "pv": "$(R)LLRF:MODE",   "monitor": true },
+    "sp":     { "pv": "$(R)LLRF:AMP_SP" }
+  },
+  "states": {
+    "OFF": {
+      "doc": "RF off",
+      "entry": [ { "put": "run", "value": 0 } ],
+      "when":  [ { "command": "rfon", "to": "SEL" } ]
+    },
+    "SEL": {
+      "doc": "RF on, self-excited loop",
+      "entry": [ { "put": "sp", "calc": "mode == 1 ? 0.2 : 0.1" },
+                 { "put": "run", "value": 1 } ],
+      "when":  [ { "guard": "trip", "to": "FAULT" },
+                 { "command": "lock", "to": "LOCKED" },
+                 { "command": "rfoff", "to": "OFF" } ]
+    },
+    "LOCKED": {
+      "doc": "phase locked to the reference",
+      "entry": [ { "put": "lock", "value": 1 } ],
+      "when":  [ { "guard": "trip || !locked", "held": "500 ms", "to": "FAULT" },
+                 { "command": "unlock", "to": "SEL" },
+                 { "command": "rfoff", "to": "OFF" } ]
+    },
+    "FAULT": {
+      "doc": "RF off; an operator resets",
+      "entry": [ { "put": "run", "value": 0 } ],
+      "when":  [ { "command": "reset", "to": "OFF" } ]
+    }
+  },
+  "on_disconnect": "FAULT",
+  "on_put_failure": "FAULT"
+}

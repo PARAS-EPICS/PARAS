@@ -1,0 +1,399 @@
+# PARAS Soft IOC replacement for the Delta PSC232 test.db
+# Protocol/stream records removed. This is a software-only test database.
+# Load twice with USER=STEERX and USER=STEERY for independent X/Y axes.
+#
+# IMPORTANT:
+# SetI_con is retained as the command PV name used by the Paras MultiKey widget.
+# In this test DB, its value is in Amperes (not the original hardware DB's
+# scaled BIT/RVAL representation). i_rd_Set follows SetI_con for simulation.
+
+record(ao, STEERX:SetI_con)
+{
+    field(DESC, "Soft IOC set current command")
+    field(DTYP, "Soft Channel")
+    field(EGU, "A")
+    field(PREC, "3")
+    field(DRVL, "0")
+    field(DRVH, "10")
+    field(LOPR, "0")
+    field(HOPR, "10")
+    field(VAL, "0")
+    field(FLNK, "STEERX:i_rd_Set")
+}
+
+record(ai, STEERX:i_rd_Set)
+{
+    field(DESC, "Simulated set-current readback")
+    field(DTYP, "Soft Channel")
+    field(EGU, "A")
+    field(PREC, "3")
+    field(SCAN, "Passive")
+    field(INP, "STEERX:SetI_con NPP")
+    field(FLNK, "STEERX:ReadI_con")
+}
+
+record(ai, STEERX:ReadI_con)
+{
+    field(DESC, "Simulated read-current initial value")
+    field(DTYP, "Soft Channel")
+    field(EGU, "A")
+    field(PREC, "3")
+    field(SCAN, "Passive")
+}
+
+record(ai, STEERX:Measure_I)
+{
+    field(DESC, "Simulated measured current")
+    field(DTYP, "Soft Channel")
+    field(EGU, "A")
+    field(PREC, "3")
+    field(SCAN, "1 second")
+    field(INP, "STEERX:SetI_con NPP")
+}
+
+record(ao, STEERX:Set_I)
+{
+    field(DESC, "Legacy set-current command")
+    field(DTYP, "Soft Channel")
+    field(EGU, "A")
+    field(PREC, "3")
+    field(DRVL, "0")
+    field(DRVH, "10")
+}
+
+record(ai, STEERX:Measure_V)
+{
+    field(DESC, "Simulated measured voltage")
+    field(DTYP, "Soft Channel")
+    field(EGU, "V")
+    field(PREC, "2")
+    field(VAL, "0")
+    field(SCAN, "1 second")
+}
+
+record(ao, STEERX:Set_V)
+{
+    field(DESC, "Soft voltage command")
+    field(DTYP, "Soft Channel")
+    field(EGU, "V")
+    field(PREC, "2")
+    field(DRVL, "0")
+    field(DRVH, "30")
+    field(VAL, "0")
+}
+
+record(bo, STEERX:SetPS_ONOFF)
+{
+    field(DESC, "Simulated power supply on/off command")
+    field(DTYP, "Soft Channel")
+    field(ZNAM, "OFF")
+    field(ONAM, "ON")
+    field(VAL, "0")
+    field(FLNK, "STEERX:GetPS_ONOFF")
+}
+
+record(bi, STEERX:GetPS_ONOFF)
+{
+    field(DESC, "Simulated power supply on/off status")
+    field(DTYP, "Soft Channel")
+    field(ZNAM, "OFF")
+    field(ONAM, "ON")
+    field(VAL, "0")
+}
+
+record(bo, STEERX:SetDO_REVFWD)
+{
+    field(DESC, "Simulated direction command")
+    field(DTYP, "Soft Channel")
+    field(ZNAM, "REV")
+    field(ONAM, "FWD")
+}
+
+record(mbbo, STEERX:Set_Ranges)
+{
+    field(DESC, "Current increment selection")
+    field(DTYP, "Soft Channel")
+    field(ZRVL, "10")
+    field(ONVL, "200")
+    field(TWVL, "1000")
+    field(ZRST, "10 mA")
+    field(ONST, "200 mA")
+    field(TWST, "1 A")
+    field(VAL, "0")
+}
+
+record(bi, STEERX:Get_Incr)
+{
+    field(DESC, "Increment key state")
+    field(DTYP, "Soft Channel")
+    field(ZNAM, "OFF")
+    field(ONAM, "ON")
+}
+
+record(bi, STEERX:Get_Decr)
+{
+    field(DESC, "Decrement key state")
+    field(DTYP, "Soft Channel")
+    field(ZNAM, "OFF")
+    field(ONAM, "ON")
+}
+
+record(calc, STEERX:Decr_SetI)
+{
+    field(DESC, "Decrement command calculation")
+    field(CALC, "A-B")
+    field(INPA, "STEERX:SetI_con.VAL NPP")
+    field(INPB, "STEERX:Set_Ranges.RVAL NPP")
+    field(LOW, "0")
+    field(HIGH, "10")
+    field(FLNK, "STEERX:SetI_con")
+}
+
+record(calc, STEERX:Incr_SetI)
+{
+    field(DESC, "Increment command calculation")
+    field(CALC, "A+B")
+    field(INPA, "STEERX:SetI_con.VAL NPP")
+    field(INPB, "STEERX:Set_Ranges.RVAL NPP")
+    field(LOW, "0")
+    field(HIGH, "10")
+    field(FLNK, "STEERX:SetI_con")
+}
+
+record(mbbiDirect, STEERX:GetDI__NUM_REVFWD)
+{
+    field(DESC, "Simulated direction status bits")
+    field(DTYP, "Soft Channel")
+    field(NOBT, "8")
+    field(VAL, "0")
+}
+
+record(bo, STEERX:SetREVFWD_ONOFF)
+{
+    field(DESC, "Simulated direction enable")
+    field(DTYP, "Soft Channel")
+    field(ZNAM, "OFF")
+    field(ONAM, "ON")
+}
+
+record(ao, STEERX:SetIMax)
+{
+    field(DESC, "Software current upper limit")
+    field(DTYP, "Soft Channel")
+    field(EGU, "A")
+    field(PREC, "3")
+    field(VAL, "10")
+    field(DRVL, "0")
+    field(DRVH, "10")
+}
+
+record(ao, STEERX:SetVMax)
+{
+    field(DESC, "Software voltage upper limit")
+    field(DTYP, "Soft Channel")
+    field(EGU, "V")
+    field(PREC, "2")
+    field(VAL, "30")
+    field(DRVL, "0")
+    field(DRVH, "30")
+}
+
+# PARAS Soft IOC replacement for the Delta PSC232 test.db
+# Protocol/stream records removed. This is a software-only test database.
+# Load twice with USER=STEERX and USER=STEERY for independent X/Y axes.
+#
+# IMPORTANT:
+# SetI_con is retained as the command PV name used by the Paras MultiKey widget.
+# In this test DB, its value is in Amperes (not the original hardware DB's
+# scaled BIT/RVAL representation). i_rd_Set follows SetI_con for simulation.
+
+record(ao, STEERY:SetI_con)
+{
+    field(DESC, "Soft IOC set current command")
+    field(DTYP, "Soft Channel")
+    field(EGU, "A")
+    field(PREC, "3")
+    field(DRVL, "0")
+    field(DRVH, "10")
+    field(LOPR, "0")
+    field(HOPR, "10")
+    field(VAL, "0")
+    field(FLNK, "STEERY:i_rd_Set")
+}
+
+record(ai, STEERY:i_rd_Set)
+{
+    field(DESC, "Simulated set-current readback")
+    field(DTYP, "Soft Channel")
+    field(EGU, "A")
+    field(PREC, "3")
+    field(SCAN, "Passive")
+    field(INP, "STEERY:SetI_con NPP")
+    field(FLNK, "STEERY:ReadI_con")
+}
+
+record(ai, STEERY:ReadI_con)
+{
+    field(DESC, "Simulated read-current initial value")
+    field(DTYP, "Soft Channel")
+    field(EGU, "A")
+    field(PREC, "3")
+    field(SCAN, "Passive")
+}
+
+record(ai, STEERY:Measure_I)
+{
+    field(DESC, "Simulated measured current")
+    field(DTYP, "Soft Channel")
+    field(EGU, "A")
+    field(PREC, "3")
+    field(SCAN, "1 second")
+    field(INP, "STEERY:SetI_con NPP")
+}
+
+record(ao, STEERY:Set_I)
+{
+    field(DESC, "Legacy set-current command")
+    field(DTYP, "Soft Channel")
+    field(EGU, "A")
+    field(PREC, "3")
+    field(DRVL, "0")
+    field(DRVH, "10")
+}
+
+record(ai, STEERY:Measure_V)
+{
+    field(DESC, "Simulated measured voltage")
+    field(DTYP, "Soft Channel")
+    field(EGU, "V")
+    field(PREC, "2")
+    field(VAL, "0")
+    field(SCAN, "1 second")
+}
+
+record(ao, STEERY:Set_V)
+{
+    field(DESC, "Soft voltage command")
+    field(DTYP, "Soft Channel")
+    field(EGU, "V")
+    field(PREC, "2")
+    field(DRVL, "0")
+    field(DRVH, "30")
+    field(VAL, "0")
+}
+
+record(bo, STEERY:SetPS_ONOFF)
+{
+    field(DESC, "Simulated power supply on/off command")
+    field(DTYP, "Soft Channel")
+    field(ZNAM, "OFF")
+    field(ONAM, "ON")
+    field(VAL, "0")
+    field(FLNK, "STEERY:GetPS_ONOFF")
+}
+
+record(bi, STEERY:GetPS_ONOFF)
+{
+    field(DESC, "Simulated power supply on/off status")
+    field(DTYP, "Soft Channel")
+    field(ZNAM, "OFF")
+    field(ONAM, "ON")
+    field(VAL, "0")
+}
+
+record(bo, STEERY:SetDO_REVFWD)
+{
+    field(DESC, "Simulated direction command")
+    field(DTYP, "Soft Channel")
+    field(ZNAM, "REV")
+    field(ONAM, "FWD")
+}
+
+record(mbbo, STEERY:Set_Ranges)
+{
+    field(DESC, "Current increment selection")
+    field(DTYP, "Soft Channel")
+    field(ZRVL, "10")
+    field(ONVL, "200")
+    field(TWVL, "1000")
+    field(ZRST, "10 mA")
+    field(ONST, "200 mA")
+    field(TWST, "1 A")
+    field(VAL, "0")
+}
+
+record(bi, STEERY:Get_Incr)
+{
+    field(DESC, "Increment key state")
+    field(DTYP, "Soft Channel")
+    field(ZNAM, "OFF")
+    field(ONAM, "ON")
+}
+
+record(bi, STEERY:Get_Decr)
+{
+    field(DESC, "Decrement key state")
+    field(DTYP, "Soft Channel")
+    field(ZNAM, "OFF")
+    field(ONAM, "ON")
+}
+
+record(calc, STEERY:Decr_SetI)
+{
+    field(DESC, "Decrement command calculation")
+    field(CALC, "A-B")
+    field(INPA, "STEERY:SetI_con.VAL NPP")
+    field(INPB, "STEERY:Set_Ranges.RVAL NPP")
+    field(LOW, "0")
+    field(HIGH, "10")
+    field(FLNK, "STEERY:SetI_con")
+}
+
+record(calc, STEERY:Incr_SetI)
+{
+    field(DESC, "Increment command calculation")
+    field(CALC, "A+B")
+    field(INPA, "STEERY:SetI_con.VAL NPP")
+    field(INPB, "STEERY:Set_Ranges.RVAL NPP")
+    field(LOW, "0")
+    field(HIGH, "10")
+    field(FLNK, "STEERY:SetI_con")
+}
+
+record(mbbiDirect, STEERY:GetDI__NUM_REVFWD)
+{
+    field(DESC, "Simulated direction status bits")
+    field(DTYP, "Soft Channel")
+    field(NOBT, "8")
+    field(VAL, "0")
+}
+
+record(bo, STEERY:SetREVFWD_ONOFF)
+{
+    field(DESC, "Simulated direction enable")
+    field(DTYP, "Soft Channel")
+    field(ZNAM, "OFF")
+    field(ONAM, "ON")
+}
+
+record(ao, STEERY:SetIMax)
+{
+    field(DESC, "Software current upper limit")
+    field(DTYP, "Soft Channel")
+    field(EGU, "A")
+    field(PREC, "3")
+    field(VAL, "10")
+    field(DRVL, "0")
+    field(DRVH, "10")
+}
+
+record(ao, STEERY:SetVMax)
+{
+    field(DESC, "Software voltage upper limit")
+    field(DTYP, "Soft Channel")
+    field(EGU, "V")
+    field(PREC, "2")
+    field(VAL, "30")
+    field(DRVL, "0")
+    field(DRVH, "30")
+}

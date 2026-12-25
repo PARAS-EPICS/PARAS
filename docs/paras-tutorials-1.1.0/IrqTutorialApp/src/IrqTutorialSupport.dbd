@@ -1,0 +1,3 @@
+# IrqTutorial support: device support for the irqin record type, which the
+# IrqTutorial module adds (IrqTutorialModule.cpp).
+device(irqin, CONSTANT, devIrqKernel, "Kernel IRQ")

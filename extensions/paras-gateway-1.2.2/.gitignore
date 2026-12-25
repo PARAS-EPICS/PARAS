@@ -1,0 +1,9 @@
+O.*/
+/bin/
+/db/
+/dbd/
+/dist/
+iocBoot/*/envPaths
+GatewayApp/Db/tifr_gateway.db
+configure/*.local
+__pycache__/

@@ -1,0 +1,320 @@
+# LLRF controller PVs driven by the Python cavity model as a PVA client.
+#
+#   sims/iocBoot/iocrfcontrol/st.cmd
+#   python3 tools/llrf_pv_sim.py            # reads SP:*/CTRL:*, puts RB:*/STAT:*/WF:*
+#
+# Same PV names as llrf_controller.db, but every record is "Soft Channel":
+# no LLRF device support and no driver. The model writes the readbacks, so
+# input-like PVs are records a client may put to: ai/longin/waveform, and bo
+# for the two status bits (PARAS refuses puts to bi). Value alarms (ai
+# HIGH/HIHI, bo ZSV/OSV) and time stamps are applied by the IOC on each put.
+# Not included: the ND:* NTNDArray PVs (an ndarray cannot be written by a
+# client); the WF:* waveforms carry the same samples. LAT:* are placeholders
+# (0): latency is a property of the device-support path, not measured here.
+# Powers in kW, tuner range +/-50 kHz: the Python model's scale.
+
+# ---- Commands and setpoints (written by clients, read by the model) ----
+
+record(bo, "LLRF:CAV01:CTRL:ENABLE") {
+    field(DTYP, "Soft Channel")
+    field(DESC, "RF feedback loop")
+    field(ZNAM, "Open loop")
+    field(ONAM, "Closed loop")
+}
+
+record(bo, "LLRF:CAV01:CTRL:RF_ON") {
+    field(DTYP, "Soft Channel")
+    field(DESC, "RF drive")
+    field(ZNAM, "Off")
+    field(ONAM, "On")
+}
+
+record(bo, "LLRF:CAV01:CTRL:RESET") {
+    field(DTYP, "Soft Channel")
+    field(DESC, "Clear latched faults")
+    field(ZNAM, "Idle")
+    field(ONAM, "Reset")
+}
+
+record(ao, "LLRF:CAV01:SP:AMPL") {
+    field(DTYP, "Soft Channel")
+    field(DESC, "Field amplitude setpoint")
+    field(EGU , "%")
+    field(PREC, "3")
+    field(DRVL, "0")
+    field(DRVH, "100")
+    field(LOPR, "0")
+    field(HOPR, "100")
+    field(VAL , "100")
+    field(PINI, "YES")
+}
+
+record(ao, "LLRF:CAV01:SP:PHASE") {
+    field(DTYP, "Soft Channel")
+    field(DESC, "Field phase setpoint")
+    field(EGU , "deg")
+    field(PREC, "3")
+    field(DRVL, "-180")
+    field(DRVH, "180")
+    field(LOPR, "-180")
+    field(HOPR, "180")
+    field(VAL , "0")
+    field(PINI, "YES")
+}
+
+record(ao, "LLRF:CAV01:SP:PHASE_ROT") {
+    field(DTYP, "Soft Channel")
+    field(DESC, "Measurement phase rotation")
+    field(EGU , "deg")
+    field(PREC, "3")
+    field(DRVL, "-180")
+    field(DRVH, "180")
+    field(LOPR, "-180")
+    field(HOPR, "180")
+    field(VAL , "37")
+    field(PINI, "YES")
+}
+
+record(ao, "LLRF:CAV01:SP:DETUNE") {
+    field(DTYP, "Soft Channel")
+    field(DESC, "Tuner detuning correction")
+    field(EGU , "Hz")
+    field(PREC, "0")
+    field(DRVL, "-50000")
+    field(DRVH, "50000")
+    field(LOPR, "-50000")
+    field(HOPR, "50000")
+    field(VAL , "0")
+    field(PINI, "YES")
+}
+
+record(longout, "LLRF:CAV01:DIAG:WAVE_DIVIDER") {
+    field(DTYP, "Soft Channel")
+    field(DESC, "Waveforms every N pulses")
+    field(VAL , "1")
+    field(DRVL, "1")
+    field(DRVH, "100")
+    field(PINI, "YES")
+}
+
+
+# ---- Readbacks (written by the model every pulse) ----
+
+record(ai, "LLRF:CAV01:RB:AMPL") {
+    field(DTYP, "Soft Channel")
+    field(DESC, "Field amplitude")
+    field(EGU , "%")
+    field(PREC, "3")
+}
+
+record(ai, "LLRF:CAV01:RB:PHASE") {
+    field(DTYP, "Soft Channel")
+    field(DESC, "Field phase")
+    field(EGU , "deg")
+    field(PREC, "3")
+}
+
+record(ai, "LLRF:CAV01:RB:FWD_PWR") {
+    field(DTYP, "Soft Channel")
+    field(DESC, "Forward power")
+    field(EGU , "kW")
+    field(PREC, "1")
+    field(HIGH, "590")
+    field(HIHI, "600")
+    field(HSV , "MINOR")
+    field(HHSV, "MAJOR")
+}
+
+record(ai, "LLRF:CAV01:RB:REFL_PWR") {
+    field(DTYP, "Soft Channel")
+    field(DESC, "Reflected power")
+    field(EGU , "kW")
+    field(PREC, "1")
+    field(HIGH, "50")
+    field(HIHI, "150")
+    field(HSV , "MINOR")
+    field(HHSV, "MAJOR")
+}
+
+record(ai, "LLRF:CAV01:RB:PICKUP_PWR") {
+    field(DTYP, "Soft Channel")
+    field(DESC, "Pickup (cavity) power")
+    field(EGU , "W")
+    field(PREC, "3")
+}
+
+record(ai, "LLRF:CAV01:RB:DETUNE") {
+    field(DTYP, "Soft Channel")
+    field(DESC, "Residual detuning")
+    field(EGU , "Hz")
+    field(PREC, "0")
+    field(HIGH, "5000")
+    field(HIHI, "10000")
+    field(LOW , "-5000")
+    field(LOLO, "-10000")
+    field(HSV , "MINOR")
+    field(HHSV, "MAJOR")
+    field(LSV , "MINOR")
+    field(LLSV, "MAJOR")
+}
+
+record(bo, "LLRF:CAV01:STAT:LOCKED") {
+    field(DTYP, "Soft Channel")
+    field(DESC, "Field within tolerance")
+    field(ZNAM, "Unlocked")
+    field(ONAM, "Locked")
+    field(ZSV , "MINOR")
+}
+
+record(bo, "LLRF:CAV01:STAT:INTERLOCK") {
+    field(DTYP, "Soft Channel")
+    field(DESC, "Latched interlock")
+    field(ZNAM, "OK")
+    field(ONAM, "Tripped")
+    field(OSV , "MAJOR")
+}
+
+
+# ---- Status counters (written by the model) ----
+
+record(longin, "LLRF:CAV01:STAT:HEARTBEAT") {
+    field(DTYP, "Soft Channel")
+    field(DESC, "Model heartbeat")
+}
+
+record(longin, "LLRF:CAV01:STAT:SEQUENCE") {
+    field(DTYP, "Soft Channel")
+    field(DESC, "Pulse sequence")
+}
+
+record(longin, "LLRF:CAV01:STAT:IRQ_COUNT") {
+    field(DTYP, "Soft Channel")
+    field(DESC, "Pulses")
+}
+
+record(longin, "LLRF:CAV01:STAT:OVERRUNS") {
+    field(DTYP, "Soft Channel")
+    field(DESC, "Pulses the model ran late")
+}
+
+record(longin, "LLRF:CAV01:STAT:FPGA_VERSION") {
+    field(DTYP, "Soft Channel")
+    field(DESC, "Model version")
+}
+
+record(longin, "LLRF:CAV01:DIAG:FRAMES") {
+    field(DTYP, "Soft Channel")
+    field(DESC, "Pulses published")
+}
+
+record(longin, "LLRF:CAV01:DIAG:WAVE_DIVIDER_RB") {
+    field(DTYP, "Soft Channel")
+    field(DESC, "Wave divider in use")
+}
+
+
+# ---- Waveforms (written by the model every WAVE_DIVIDER pulses), ADC counts ----
+
+record(waveform, "LLRF:CAV01:WF:PICKUP") {
+    field(DTYP, "Soft Channel")
+    field(DESC, "pickup waveform")
+    field(FTVL, "DOUBLE")
+    field(NELM, "4096")
+    field(EGU , "counts")
+}
+
+record(waveform, "LLRF:CAV01:WF:FWD") {
+    field(DTYP, "Soft Channel")
+    field(DESC, "forward waveform")
+    field(FTVL, "DOUBLE")
+    field(NELM, "4096")
+    field(EGU , "counts")
+}
+
+record(waveform, "LLRF:CAV01:WF:REFL") {
+    field(DTYP, "Soft Channel")
+    field(DESC, "reflected waveform")
+    field(FTVL, "DOUBLE")
+    field(NELM, "4096")
+    field(EGU , "counts")
+}
+
+record(waveform, "LLRF:CAV01:WF:REF") {
+    field(DTYP, "Soft Channel")
+    field(DESC, "reference waveform")
+    field(FTVL, "DOUBLE")
+    field(NELM, "4096")
+    field(EGU , "counts")
+}
+
+
+# ---- Placeholders so clients written for llrf_controller.db find them (not measured) ----
+
+record(longin, "LLRF:CAV01:LAT:IRQ_TASK") {
+    field(DTYP, "Soft Channel")
+    field(DESC, "not measured (soft)")
+    field(EGU , "us")
+    field(VAL , "0")
+    field(PINI, "YES")
+}
+
+record(longin, "LLRF:CAV01:LAT:IRQ_TASK_MAX") {
+    field(DTYP, "Soft Channel")
+    field(DESC, "not measured (soft)")
+    field(EGU , "us")
+    field(VAL , "0")
+    field(PINI, "YES")
+}
+
+record(longin, "LLRF:CAV01:LAT:SCAN") {
+    field(DTYP, "Soft Channel")
+    field(DESC, "not measured (soft)")
+    field(EGU , "us")
+    field(VAL , "0")
+    field(PINI, "YES")
+}
+
+record(longin, "LLRF:CAV01:LAT:SCAN_MAX") {
+    field(DTYP, "Soft Channel")
+    field(DESC, "not measured (soft)")
+    field(EGU , "us")
+    field(VAL , "0")
+    field(PINI, "YES")
+}
+
+record(longin, "LLRF:CAV01:LAT:WAVE") {
+    field(DTYP, "Soft Channel")
+    field(DESC, "not measured (soft)")
+    field(EGU , "us")
+    field(VAL , "0")
+    field(PINI, "YES")
+}
+
+record(longin, "LLRF:CAV01:LAT:WAVE_MAX") {
+    field(DTYP, "Soft Channel")
+    field(DESC, "not measured (soft)")
+    field(EGU , "us")
+    field(VAL , "0")
+    field(PINI, "YES")
+}
+
+record(longin, "LLRF:CAV01:DIAG:MISSED_IRQ") {
+    field(DTYP, "Soft Channel")
+    field(DESC, "not measured (soft)")
+    field(VAL , "0")
+    field(PINI, "YES")
+}
+
+record(waveform, "LLRF:CAV01:LAT:HIST") {
+    field(DTYP, "Soft Channel")
+    field(DESC, "not measured (soft)")
+    field(FTVL, "DOUBLE")
+    field(NELM, "50")
+}
+
+record(bo, "LLRF:CAV01:LAT:RESET") {
+    field(DTYP, "Soft Channel")
+    field(DESC, "no effect (soft)")
+    field(ZNAM, "Idle")
+    field(ONAM, "Reset")
+}

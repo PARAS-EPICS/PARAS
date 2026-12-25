@@ -1,0 +1,11 @@
+# Soft records only (no driver): for running the IOC without the LLRF bitstream.
+record(calc, "$(P)TEST:COUNT") {
+    field(DESC, "Counts up once a second")
+    field(SCAN, "1 second")
+    field(CALC, "A+1")
+    field(INPA, "$(P)TEST:COUNT")
+}
+record(ao, "$(P)TEST:SP") {
+    field(DESC, "A setpoint to put to")
+    field(PREC, "3")
+}

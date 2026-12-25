@@ -1,0 +1,29 @@
+# The pulser records. With asyn they read DTYP "asynFloat64", OUT "@asyn($(PORT),0)FREQ";
+# with PARAS: DTYP "Driver", OUT "@$(PORT) FREQ". Nothing else changes.
+record(ao, "$(P)FREQ") {
+    field(DTYP, "Driver")
+    field(OUT,  "@$(PORT) FREQ")
+    field(EGU,  "Hz")
+    field(PINI, "NO")
+}
+record(ao, "$(P)WIDTH") {
+    field(DTYP, "Driver")
+    field(OUT,  "@$(PORT) WIDTH")
+    field(EGU,  "us")
+}
+record(bo, "$(P)ENABLE") {
+    field(DTYP, "Driver")
+    field(OUT,  "@$(PORT) ENABLE")
+    field(ZNAM, "Off")
+    field(ONAM, "On")
+}
+record(longin, "$(P)COUNT") {
+    field(DTYP, "Driver")
+    field(INP,  "@$(PORT) COUNT")
+    field(SCAN, "I/O Intr")
+}
+record(stringin, "$(P)STATUS") {
+    field(DTYP, "Driver")
+    field(INP,  "@$(PORT) STATUS")
+    field(SCAN, "I/O Intr")
+}

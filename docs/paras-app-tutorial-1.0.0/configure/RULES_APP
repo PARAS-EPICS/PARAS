@@ -1,0 +1,303 @@
+# SPDX-License-Identifier: LicenseRef-PARAS
+# configure/RULES_APP: the rules of an xxxApp/Makefile (docs/APPS.md in the core).
+# The App Makefile sets
+#
+#   PROD_IOC = gateway                    an IOC (paras::Ioc, PVA/SPVA/CA servers)
+#   PROD     = paras-archiver             any other program (client tools, services)
+#   <prod>_SRCS = a.cpp sub/b.cpp         in src/ (or relative to the App: test/x.cpp)
+#   <prod>_LIBS = paras-client paras-core default: server+client+core for PROD_IOC,
+#                                         client+core for PROD. Names starting paras- are
+#                                         the core's; any other name is a LIBRARY of this
+#                                         TOP, also one another App builds ($(TOP)/lib), e.g.
+#                                         llrf_LIBS = adcSupport paras-server paras-client paras-core
+#                                         (the TOP builds all Apps' libraries before any program)
+#                                         A name found in no App of this TOP is looked
+#                                         up in the support modules of configure/RELEASE
+#                                         (their lib/<target>), in RELEASE order.
+#   <prod>_SYS_LIBS = -lpq                other libraries
+#   LIBRARY  = ParasArchiveClient         static libraries -> $(TOP)/lib/<target>/lib<name>.a
+#   <lib>_SRCS = ...                      (for other projects, e.g. Qt applications)
+#   TESTPROD = ArchiverTest               programs for `make test` only (in O.<target>/)
+#   INC = x.h                             src/ headers installed to $(TOP)/include, for
+#                                         other Apps and TOPs ($(TOP)/include and each
+#                                         support module's include/ are on the path)
+#   DBD = x.dbd                           src/ files installed to $(TOP)/dbd
+#   DB  = x.db                            Db/ files installed to $(TOP)/db
+#   USR_CPPFLAGS, USR_CXXFLAGS, USR_LDFLAGS
+#   TESTS = test_x.py                     run by `make test` (TOP, BIN, O, PARAS in the environment)
+#   TEST_TARGETS = test-foo               App targets `make test` runs as well
+#
+# Board targets (FreeRTOS on ZynqMP; TARGET=FREERTOS_ZYNQMP[_<BOARD>]): each
+# PROD_IOC becomes an image, bin/<target>/<ioc>, with a read-only file system
+# linked in that holds, under /paras:
+#   st.cmd, envPaths      iocBoot/<ioc dir>/st.cmd (its `< envPaths` reads
+#                         /paras/envPaths: TOP=/paras)
+#   db/, dbd/             $(TOP)/db, $(TOP)/dbd
+#   env                   iocBoot/<ioc dir>/env: NAME=VALUE lines set before start
+#   *.hal                 iocBoot/<ioc dir>/*.hal board files (docs/HAL.md); st.cmd loads one:
+#                         halLoadBoard("$(IOCBOOT)/board.hal")
+#   id/ or id.pem         the IOC's TLS identity (Secure PVA): <ioc>_ID, or
+#                         iocBoot/<ioc dir>/id (key.pem, cert.pem, ca.pem) or id.pem
+# <ioc dir> is <ioc>_IOCBOOT, default ioc<ioc>. On a real board, also
+# bin/<target>/<ioc>.boot/BOOT.BIN (SD card) with its notices/ folder; its
+# bitstream: <ioc>_BIT or ZYNQMP_BIT (and _FSBL, _PMUFW), else the board's default.
+#
+# Objects go to O.<target>[-static]/, programs to $(TOP)/bin/<target>[-static]/.
+ifeq ($(wildcard $(PARAS_CFG_FILE)),)
+ifeq ($(PARAS_BASE_BUILD),YES)
+$(error PARAS base is not built for $(TARGET) at $(PARAS): run make in the TOP ($(TOP)), which builds it, or make -C $(TOP) paras-base TARGET=$(TARGET))
+else
+$(error PARAS at $(PARAS) has no libraries for $(TARGET) (it has: $(or $(PARAS_BUILT_TARGETS),none)))
+endif
+endif
+ifneq ($(PARAS_CORE_IMAGE),)
+ifeq ($(strip $(ZYNQMP_LDSCRIPT)),)
+$(error $(TARGET): no paras-thirdparty platform at $(PARAS_CORE_ZYNQMP_PLATFORM): set PARAS_THIRDPARTY in configure/RELEASE and run make in the TOP (it builds the platform), or make -C <paras-thirdparty> platform BOARD=$(PARAS_CORE_ZYNQMP_BOARD))
+endif
+endif
+
+ifneq ($(PARAS_CORE_IMAGE),)
+PARAS_LINK := static
+VARIANT := $(TARGET)
+else ifeq ($(PARAS_LINK),static)
+VARIANT := $(TARGET)-static
+else ifeq ($(PARAS_LINK),shared)
+VARIANT := $(TARGET)
+ifneq ($(PARAS_CORE_SHARED),YES)
+$(error the PARAS core for $(TARGET) has no shared libraries: PARAS_LINK=static)
+endif
+else
+$(error PARAS_LINK must be shared or static)
+endif
+
+O       := O.$(VARIANT)
+BIN_DIR := $(TOP)/bin/$(VARIANT)
+LIB_DIR := $(TOP)/lib/$(TARGET)
+PARAS_INC := $(PARAS)/include/paras
+CPPFLAGS += $(PARAS_CORE_CPPFLAGS) -I$(PARAS)/include/os/$(TARGET) -I$(PARAS)/include -I$(PARAS_INC) \
+            $(addprefix -I$(PARAS_INC)/,$(PARAS_CORE_INCLUDE_SUBDIRS)) -Isrc -I$(O) $(USR_CPPFLAGS) \
+            -I$(TOP)/include $(addprefix -I,$(addsuffix /include,$(PARAS_MODULE_DIRS)))
+CXXFLAGS += $(PARAS_CORE_CXXFLAGS) $(OPT_CXXFLAGS) -MMD -MP $(USR_CXXFLAGS)
+LDFLAGS  += $(PARAS_CORE_LDFLAGS) $(USR_LDFLAGS)
+
+# Board target: the cross compiler and the platform from PARAS base's cfg file.
+ifneq ($(PARAS_CORE_IMAGE),)
+CC       := $(PARAS_CORE_CC)
+CXX      := $(PARAS_CORE_CXX)
+AR       := $(PARAS_CORE_AR)
+CPPFLAGS += $(PARAS_CORE_PLATFORM_INCLUDES) $(PARAS_CORE_APP_CPPFLAGS)
+LDFLAGS  := $(PARAS_CORE_IMAGE_LDFLAGS) $(USR_LDFLAGS)
+endif
+
+PRODS := $(PROD_IOC) $(PROD)
+paras_libs = $(or $($(1)_LIBS),$(if $(filter $(1),$(PROD_IOC)),paras-server paras-client paras-core,paras-client paras-core))
+# This TOP's own libraries first (static, from LIBRARY of this App or another
+# App of the TOP: every name not starting paras-), then the core's. A name
+# this TOP does not build is taken from the first support module that has it.
+lib_file   = $(firstword $(wildcard $(LIB_DIR)/lib$(1).a $(foreach m,$(PARAS_MODULE_DIRS),$(m)/lib/$(TARGET)/lib$(1).a)) \
+                         $(LIB_DIR)/lib$(1).a)
+own_libs   = $(foreach l,$(call paras_libs,$(1)),$(if $(filter paras-%,$(l)),,$(call lib_file,$(l))))
+core_libs  = $(filter paras-%,$(call paras_libs,$(1)))
+core_archives = $(foreach l,$(call core_libs,$(1)),$(PARAS)/lib/$(TARGET)/lib$(l).a)
+ifneq ($(PARAS_CORE_IMAGE),)
+# Image: core, start-up and platform in one group (they refer to each other).
+paras_link = $(call own_libs,$(1)) -Wl,--start-group $(call core_archives,$(1)) $(PARAS_CORE_IMAGE_LIBS) \
+             $($(1)_SYS_LIBS) $(PARAS_CORE_IMAGE_SYSLIBS) -Wl,--end-group
+else ifeq ($(PARAS_LINK),static)
+# Static: the core's .a files, and libstdc++/libgcc, so the program runs on a
+# host without the core or a matching compiler (OpenSSL and libc stay shared).
+paras_link = $(call own_libs,$(1)) $(call core_archives,$(1)) -static-libstdc++ -static-libgcc \
+             $($(1)_SYS_LIBS) $(PARAS_CORE_LDLIBS)
+else
+paras_link = $(call own_libs,$(1)) -L$(PARAS)/lib/$(TARGET) -Wl,-rpath,$(PARAS)/lib/$(TARGET) \
+             $(addprefix -l,$(call core_libs,$(1))) $($(1)_SYS_LIBS) $(PARAS_CORE_LDLIBS)
+endif
+
+.DEFAULT_GOAL := all
+all: install-inc $(addprefix $(LIB_DIR)/lib,$(addsuffix .a,$(LIBRARY))) $(addprefix $(BIN_DIR)/,$(PRODS)) install-db install-dbd
+
+objs_of = $(addprefix $(O)/,$(patsubst %.cpp,%.o,$($(1)_SRCS)))
+
+define LIB_RULES
+$(LIB_DIR)/lib$(1).a: $$(call objs_of,$(1))
+	@mkdir -p $$(dir $$@)
+	@rm -f $$@
+	$$(AR) rcs $$@ $$^
+	@echo " $$@"
+-include $$(patsubst %.o,%.d,$$(call objs_of,$(1)))
+endef
+$(foreach l,$(LIBRARY),$(eval $(call LIB_RULES,$(l))))
+
+# The TOP builds every App's libraries first (make libs in each App), then the
+# programs, so a program may link a library of any App whatever the names.
+# A library that no App of this TOP builds and no support module has.
+$(LIB_DIR)/lib%.a:
+	@echo "lib$*.a: not built by an App of this TOP, and no support module in configure/RELEASE has lib/$(TARGET)/lib$*.a$(if $(PARAS_MODULES), (searched: $(PARAS_MODULES)))"; exit 1
+
+.PHONY: libs
+libs: install-inc $(addprefix $(LIB_DIR)/lib,$(addsuffix .a,$(LIBRARY)))
+	@:
+
+# Programs (and, on a board target, programs that are not IOCs: PROD).
+define PROD_RULES
+$(2)/$(1): $$(call objs_of,$(1)) $$(call own_libs,$(1)) $(wildcard $(PARAS)/lib/$(TARGET)/libparas-*.a)
+	@mkdir -p $$(dir $$@)
+	$$(CXX) $$(LDFLAGS) -o $$@ $$(call objs_of,$(1)) $$(call paras_link,$(1))
+	@echo " $$@ ($(PARAS_LINK), PARAS $(PARAS_CORE_VERSION): $(PARAS_CORE_PROTOCOLS))"
+-include $$(patsubst %.o,%.d,$$(call objs_of,$(1)))
+endef
+
+ifeq ($(PARAS_CORE_IMAGE),zynqmp)
+# ---- Board image of each PROD_IOC -------------------------------------------
+iocboot_of = $(TOP)/iocBoot/$(or $($(1)_IOCBOOT),ioc$(1))
+id_of      = $(or $($(1)_ID),$(firstword $(wildcard $(call iocboot_of,$(1))/id/key.pem $(call iocboot_of,$(1))/id.pem)))
+comma := ,
+ZYNQMP_ENTROPY := $(or $(strip $(ZYNQMP_ENTROPY)),$(if $(filter qemu-zcu102,$(PARAS_CORE_ZYNQMP_BOARD)),jitter-test,none))
+ifeq ($(filter jitter-test trng adc none,$(ZYNQMP_ENTROPY)),)
+$(error ZYNQMP_ENTROPY=$(ZYNQMP_ENTROPY): use jitter-test, trng, adc or none)
+endif
+ifeq ($(ZYNQMP_ENTROPY)$(ZYNQMP_TRNG_BASE),trng)
+$(error ZYNQMP_ENTROPY=trng needs ZYNQMP_TRNG_BASE=<AXI address of the TRNG core>)
+endif
+PARAS_HAS_SPVA := $(filter SPVA,$(PARAS_CORE_PROTOCOLS))
+ENTROPY_OBJ := $(if $(and $(PARAS_HAS_SPVA),$(filter-out none,$(ZYNQMP_ENTROPY))),$(O)/paras_entropy_$(ZYNQMP_ENTROPY).o)
+ZYNQMP_TRNG_DATA   ?=
+ZYNQMP_TRNG_READY  ?=
+ZYNQMP_TRNG_ENABLE ?=
+ZYNQMP_TRNG_GAP_US ?=
+ZYNQMP_TRNG_DEFINES = -DPARAS_TRNG_BASE=$(ZYNQMP_TRNG_BASE) \
+    $(if $(ZYNQMP_TRNG_DATA),-DPARAS_TRNG_DATA=$(ZYNQMP_TRNG_DATA)) \
+    $(if $(filter none,$(ZYNQMP_TRNG_READY)),-DPARAS_TRNG_NO_READY,$(if $(ZYNQMP_TRNG_READY),-DPARAS_TRNG_READY=$(ZYNQMP_TRNG_READY))) \
+    $(if $(ZYNQMP_TRNG_ENABLE),-DPARAS_TRNG_ENABLE_OFFSET=$(word 1,$(subst :, ,$(ZYNQMP_TRNG_ENABLE))) -DPARAS_TRNG_ENABLE_VALUE=$(word 2,$(subst :, ,$(ZYNQMP_TRNG_ENABLE)))) \
+    $(if $(ZYNQMP_TRNG_GAP_US),-DPARAS_TRNG_GAP_US=$(ZYNQMP_TRNG_GAP_US))
+ifneq ($(ZYNQMP_TRNG_ENABLE),)
+ifneq ($(words $(subst :, ,$(ZYNQMP_TRNG_ENABLE))),2)
+$(error ZYNQMP_TRNG_ENABLE=$(ZYNQMP_TRNG_ENABLE): use <offset>:<value>, e.g. 0x4:0x1)
+endif
+endif
+ENTROPY_DEFINE := $(strip $(if $(filter jitter-test,$(ZYNQMP_ENTROPY)),-DPARAS_ENTROPY_SOURCE_JITTER) \
+    $(if $(filter trng,$(ZYNQMP_ENTROPY)),-DPARAS_ENTROPY_SOURCE_TRNG $(ZYNQMP_TRNG_DEFINES)) \
+    $(if $(filter adc,$(ZYNQMP_ENTROPY)),-DPARAS_ENTROPY_SOURCE_ADC))
+# Rebuild the entropy object when its settings change (the .flags file is
+# rewritten only when they differ from the last build's).
+ifneq ($(ENTROPY_OBJ),)
+ENTROPY_FLAGS := $(O)/paras_entropy_$(ZYNQMP_ENTROPY).flags
+$(shell mkdir -p $(O) && { echo '$(ENTROPY_DEFINE)' | cmp -s - $(ENTROPY_FLAGS) || echo '$(ENTROPY_DEFINE)' > $(ENTROPY_FLAGS); })
+endif
+$(O)/paras_entropy_$(ZYNQMP_ENTROPY).o: $(PARAS_CORE_ENTROPY_SRC) $(ENTROPY_FLAGS)
+	@mkdir -p $(dir $@)
+	$(CC) $(PARAS_CORE_CPU_FLAGS) -O2 $(ENTROPY_DEFINE) -c $< -o $@
+
+# The ROM file system of an IOC: staged, archived (ustar), linked as a C array.
+define IMAGE_RULES
+$(O)/$(1).rootfs.tar: $(filter-out %/envPaths,$(wildcard $(call iocboot_of,$(1))/*)) $(call id_of,$(1)) $(wildcard $(TOP)/db/* $(TOP)/dbd/*) \
+                      $(foreach m,$(PARAS_MODULE_DIRS),$(wildcard $(m)/db/* $(m)/dbd/*)) \
+                      $(addprefix $(TOP)/db/,$(DB)) $(addprefix $(TOP)/dbd/,$(DBD))
+	@test -f $(call iocboot_of,$(1))/st.cmd || { echo "$(1): no $(call iocboot_of,$(1))/st.cmd (or set $(1)_IOCBOOT)"; exit 1; }
+	@rm -rf $(O)/$(1).stage && mkdir -p $(O)/$(1).stage/paras
+	@sed -e 's|^\([[:space:]]*<[[:space:]]*\)envPaths[[:space:]]*$$$$|\1/paras/envPaths|' \
+	     $(call iocboot_of,$(1))/st.cmd > $(O)/$(1).stage/paras/st.cmd
+	@{ echo '# Generated by make for the image. Do not edit.'; \
+	   echo 'epicsEnvSet("TOP","/paras")'; \
+	   echo 'epicsEnvSet("IOCBOOT","/paras")'; \
+	   echo 'epicsEnvSet("ARCH","$(TARGET)")'; \
+	   $(foreach v,$(PARAS_MODULES),echo 'epicsEnvSet("$(v)","/paras/modules/$(v)")';) } > $(O)/$(1).stage/paras/envPaths
+	@for d in db dbd; do [ ! -d $(TOP)/$$$$d ] || cp -a $(TOP)/$$$$d $(O)/$(1).stage/paras/; done
+	@$(foreach v,$(PARAS_MODULES),for d in db dbd; do [ ! -d $($(v))/$$$$d ] || { mkdir -p $(O)/$(1).stage/paras/modules/$(v) && \
+	   cp -a $($(v))/$$$$d $(O)/$(1).stage/paras/modules/$(v)/; }; done;) true
+	@for f in env $(notdir $(wildcard $(call iocboot_of,$(1))/*.hal)); do [ ! -f $(call iocboot_of,$(1))/$$$$f ] || cp $(call iocboot_of,$(1))/$$$$f $(O)/$(1).stage/paras/; done
+	@id="$(call id_of,$(1))"; \
+	 if [ -n "$$$$id" ]; then \
+	   case "$$$$id" in */key.pem) d=$$$$(dirname $$$$id); mkdir -p $(O)/$(1).stage/paras/id && \
+	     cp $$$$d/key.pem $$$$d/cert.pem $$$$d/ca.pem $(O)/$(1).stage/paras/id/ ;; \
+	   *) cp $$$$id $(O)/$(1).stage/paras/id.pem ;; esac; \
+	   if grep -q ENCRYPTED $(O)/$(1).stage/paras/id/key.pem $(O)/$(1).stage/paras/id.pem 2>/dev/null; then \
+	     echo "$(1): the TLS key is encrypted; the board has no password file (openssl pkey -in key.pem -out key.pem)"; exit 1; fi; \
+	   echo " $(1): TLS identity $$$$id in the image (/paras/id): keep the image private"; \
+	 elif [ -n "$(PARAS_HAS_SPVA)" ]; then \
+	   echo " $(1): no TLS identity (iocBoot/.../id or $(1)_ID): Secure PVA stays off"; fi
+	@tar --format=ustar --owner=0 --group=0 -cf $$@ -C $(O)/$(1).stage paras
+	@echo " $$@"
+
+$(O)/$(1).rootfs.c: $(O)/$(1).rootfs.tar
+	@{ echo '/* Generated from $(1).rootfs.tar. Do not edit. */'; \
+	   echo 'const unsigned char paras_rootfs_tar[] = {'; \
+	   od -An -v -tx1 $$< | sed -e 's/\([0-9a-f][0-9a-f]\)/0x\1,/g'; \
+	   echo '};'; \
+	   echo 'const unsigned long paras_rootfs_tar_size = sizeof(paras_rootfs_tar);'; } > $$@
+
+$(O)/$(1).rootfs.o: $(O)/$(1).rootfs.c
+	$$(CC) $(PARAS_CORE_CPU_FLAGS) -c $$< -o $$@
+
+$(BIN_DIR)/$(1): $$(call objs_of,$(1)) $$(call own_libs,$(1)) $(O)/$(1).rootfs.o $(ENTROPY_OBJ) \
+                 $(wildcard $(PARAS)/lib/$(TARGET)/libparas-*.a)
+	@mkdir -p $$(dir $$@)
+	$$(CXX) $$(LDFLAGS) -Wl,-Map=$$@.map -o $$@ $$(call objs_of,$(1)) $(O)/$(1).rootfs.o $(ENTROPY_OBJ) $$(call paras_link,$(1))
+	@echo " $$@ (image for $(PARAS_CORE_ZYNQMP_BOARD), PARAS $(PARAS_CORE_VERSION): $(PARAS_CORE_PROTOCOLS); entropy $(ZYNQMP_ENTROPY))"
+-include $$(patsubst %.o,%.d,$$(call objs_of,$(1)))
+endef
+$(foreach p,$(PROD_IOC),$(eval $(call IMAGE_RULES,$(p))))
+$(foreach p,$(PROD),$(eval $(call PROD_RULES,$(p),$(BIN_DIR))))
+
+# A real board: BOOT.BIN (FSBL + bitstream + the image) with its notices.
+ifneq ($(PARAS_CORE_ZYNQMP_BOARD),qemu-zcu102)
+ZYNQMP_THIRDPARTY := $(or $(PARAS_THIRDPARTY),$(PARAS_CORE_ZYNQMP_THIRDPARTY))
+# The Vivado design in BOOT.BIN: <ioc>_BIT, else ZYNQMP_BIT (configure/CONFIG_SITE);
+# a path (relative to the TOP, or absolute) or none. The same for _FSBL and
+# _PMUFW (a design with another PS configuration needs its own FSBL).
+# Empty: the board's files in paras-thirdparty zynqmp/vendor/<board>.
+top_file  = $(if $(filter /% none,$(1)),$(1),$(if $(1),$(TOP)/$(1)))
+boot_file = $(call top_file,$(strip $(or $($(1)_$(2)),$(ZYNQMP_$(2)))))
+define BOOTBIN_RULES
+$(BIN_DIR)/$(1).boot/BOOT.BIN: $(BIN_DIR)/$(1) $(filter-out none,$(call boot_file,$(1),BIT) $(call boot_file,$(1),FSBL) $(call boot_file,$(1),PMUFW))
+	@mkdir -p $$(dir $$@)
+	@$$(MAKE) --no-print-directory -C $(ZYNQMP_THIRDPARTY) bootbin BOARD=$(PARAS_CORE_ZYNQMP_BOARD) APP=$$< OUT=$$@ \
+	    BIT=$(call boot_file,$(1),BIT) FSBL=$(call boot_file,$(1),FSBL) PMUFW=$(call boot_file,$(1),PMUFW)
+	@echo " $$@: bitstream $(or $(call boot_file,$(1),BIT),the board's default in paras-thirdparty zynqmp/vendor/$(PARAS_CORE_ZYNQMP_BOARD))"
+	@rm -rf $$(dir $$@)notices && mkdir -p $$(dir $$@)notices/paras
+	@cp $(PARAS)/LICENSE $(PARAS)/COPYRIGHT $$(dir $$@)notices/paras/
+	@for f in LICENSE COPYRIGHT THIRD_PARTY_NOTICES.md; do [ ! -f $(TOP)/$$$$f ] || cp $(TOP)/$$$$f $$(dir $$@)notices/; done
+	@$$(MAKE) --no-print-directory -C $(ZYNQMP_THIRDPARTY) notices OUT=$$(dir $$@)notices/thirdparty CC=$(CC) >/dev/null
+	@echo " $$@ (SD card; give $$(dir $$@)notices/ with it)"
+all: $(BIN_DIR)/$(1).boot/BOOT.BIN
+endef
+$(foreach p,$(PROD_IOC),$(eval $(call BOOTBIN_RULES,$(p))))
+endif
+
+else
+$(foreach p,$(PRODS),$(eval $(call PROD_RULES,$(p),$(BIN_DIR))))
+endif
+$(foreach p,$(TESTPROD),$(eval $(call PROD_RULES,$(p),$(O))))
+
+# Sources in src/ first, else relative to the App folder (test/x.cpp).
+$(O)/%.o: src/%.cpp
+	@mkdir -p $(dir $@)
+	$(CXX) $(CPPFLAGS) $(CXXFLAGS) -DAPP_VERSION='"$(VERSION)"' -c $< -o $@
+$(O)/%.o: %.cpp
+	@mkdir -p $(dir $@)
+	$(CXX) $(CPPFLAGS) $(CXXFLAGS) -DAPP_VERSION='"$(VERSION)"' -c $< -o $@
+
+.PHONY: install-inc install-db install-dbd
+install-inc: $(addprefix $(TOP)/include/,$(INC))
+$(TOP)/include/%: src/%
+	@install -D -m 644 $< $@
+install-db: $(addprefix $(TOP)/db/,$(DB))
+install-dbd: $(addprefix $(TOP)/dbd/,$(DBD))
+$(TOP)/db/%: Db/%
+	@install -D -m 644 $< $@
+$(TOP)/dbd/%: src/%
+	@install -D -m 644 $< $@
+
+.PHONY: all test testprod clean
+testprod: $(addprefix $(O)/,$(TESTPROD))
+ifneq ($(PARAS_CORE_IMAGE),)
+test:
+	@echo " $(TARGET): App tests run on the host (make test TARGET=LINUX); board images are tested on the board or in QEMU"
+else
+test: all testprod $(TEST_TARGETS)
+	@for t in $(TESTS); do echo " TEST $$t"; TOP=$(TOP) BIN=$(BIN_DIR) O=$(abspath $(O)) PARAS=$(PARAS) python3 $$t || exit 1; done
+endif
+clean:
+	rm -rf O.* $(foreach p,$(PRODS),$(TOP)/bin/*/$(p) $(TOP)/bin/*/$(p).map $(TOP)/bin/*/$(p).boot) \
+	    $(addprefix $(TOP)/lib/*/lib,$(addsuffix .a,$(LIBRARY))) $(addprefix $(TOP)/db/,$(DB)) $(addprefix $(TOP)/dbd/,$(DBD)) \
+	    $(addprefix $(TOP)/include/,$(INC))

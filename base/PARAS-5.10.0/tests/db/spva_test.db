@@ -1,0 +1,29 @@
+# ============================================================
+# spva_test.db: records for the Secure PVA test (tests/spva_test.py)
+# ============================================================
+
+# Read and written over TLS.
+record(ao, "SPVA:AO") {
+    field(DTYP, "Soft Channel")
+    field(DESC, "setpoint over TLS")
+    field(VAL,  1.5)
+    field(PREC, 3)
+    field(EGU,  "A")
+}
+
+# Large array: 480 kB per GET, many TLS records per PVA message.
+record(waveform, "SPVA:BIG") {
+    field(DTYP, "Soft Channel")
+    field(FTVL, "DOUBLE")
+    field(NELM, "60000")
+}
+
+# Scanned every 0.1 s, every processing posted: monitor updates written by
+# the monitor sender while the receive thread answers GETs on the same TLS
+# connection.
+record(ai, "SPVA:SCANNED") {
+    field(DTYP, "Soft Channel")
+    field(SCAN, ".1 second")
+    field(MDEL, -1)
+    field(VAL,  7)
+}

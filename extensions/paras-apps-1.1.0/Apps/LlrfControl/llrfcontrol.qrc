@@ -1,0 +1,11 @@
+<!DOCTYPE RCC><RCC version="1.0">
+<!-- RFControl's images, used by the Linac slider windows (Assign/Release, rate lamps) -->
+<qresource prefix="/">
+    <file alias="IMAGES/Blue.png">../RFControl/IMAGES/Blue.png</file>
+    <file alias="IMAGES/Brown.png">../RFControl/IMAGES/Brown.png</file>
+    <file alias="IMAGES/Gray.png">../RFControl/IMAGES/Gray.png</file>
+    <file alias="IMAGES/Green.png">../RFControl/IMAGES/Green.png</file>
+    <file alias="IMAGES/Orange.png">../RFControl/IMAGES/Orange.png</file>
+    <file alias="IMAGES/Red.png">../RFControl/IMAGES/Red.png</file>
+</qresource>
+</RCC>

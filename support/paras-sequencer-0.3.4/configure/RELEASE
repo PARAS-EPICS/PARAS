@@ -1,0 +1,14 @@
+# SPDX-License-Identifier: LicenseRef-PARAS
+# configure/RELEASE: what this TOP is built on, as an EPICS TOP's RELEASE names
+# EPICS_BASE and its support modules. `make` here builds PARAS base for the
+# target when needed (configure/CONFIG_SITE: PARAS_BASE_CONFIG, ...).
+#
+#   PARAS             PARAS base (the core tree)
+#   PARAS_THIRDPARTY  paras-thirdparty: needed for board targets (FreeRTOS on
+#                     ZynqMP: platform, vendor boot files) and for Secure PVA
+#                     with Mbed TLS; leave empty if neither is used
+PARAS = $(HOME)/paras/PARAS_5/PARAS-5.5.3
+PARAS_THIRDPARTY =
+
+# Site overrides (not in version control) may redefine them:
+-include $(TOP)/configure/RELEASE.local

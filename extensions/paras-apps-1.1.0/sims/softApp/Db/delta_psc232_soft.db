@@ -1,0 +1,199 @@
+# PARAS Soft IOC replacement for the Delta PSC232 test.db
+# Protocol/stream records removed. This is a software-only test database.
+# Load twice with USER=STEERX and USER=STEERY for independent X/Y axes.
+#
+# IMPORTANT:
+# SetI_con is retained as the command PV name used by the Paras MultiKey widget.
+# In this test DB, its value is in Amperes (not the original hardware DB's
+# scaled BIT/RVAL representation). i_rd_Set follows SetI_con for simulation.
+
+record(ao, $(USER):SetI_con)
+{
+    field(DESC, "Soft IOC set current command")
+    field(DTYP, "Soft Channel")
+    field(EGU, "A")
+    field(PREC, "3")
+    field(DRVL, "0")
+    field(DRVH, "10")
+    field(LOPR, "0")
+    field(HOPR, "10")
+    field(VAL, "0")
+    field(FLNK, "$(USER):i_rd_Set")
+}
+
+record(ai, $(USER):i_rd_Set)
+{
+    field(DESC, "Simulated set-current readback")
+    field(DTYP, "Soft Channel")
+    field(EGU, "A")
+    field(PREC, "3")
+    field(SCAN, "Passive")
+    field(INP, "$(USER):SetI_con NPP")
+    field(FLNK, "$(USER):ReadI_con")
+}
+
+record(ai, $(USER):ReadI_con)
+{
+    field(DESC, "Simulated read-current initial value")
+    field(DTYP, "Soft Channel")
+    field(EGU, "A")
+    field(PREC, "3")
+    field(SCAN, "Passive")
+}
+
+record(ai, $(USER):Measure_I)
+{
+    field(DESC, "Simulated measured current")
+    field(DTYP, "Soft Channel")
+    field(EGU, "A")
+    field(PREC, "3")
+    field(SCAN, "1 second")
+    field(INP, "$(USER):SetI_con NPP")
+}
+
+record(ao, $(USER):Set_I)
+{
+    field(DESC, "Legacy set-current command")
+    field(DTYP, "Soft Channel")
+    field(EGU, "A")
+    field(PREC, "3")
+    field(DRVL, "0")
+    field(DRVH, "10")
+}
+
+record(ai, $(USER):Measure_V)
+{
+    field(DESC, "Simulated measured voltage")
+    field(DTYP, "Soft Channel")
+    field(EGU, "V")
+    field(PREC, "2")
+    field(VAL, "0")
+    field(SCAN, "1 second")
+}
+
+record(ao, $(USER):Set_V)
+{
+    field(DESC, "Soft voltage command")
+    field(DTYP, "Soft Channel")
+    field(EGU, "V")
+    field(PREC, "2")
+    field(DRVL, "0")
+    field(DRVH, "30")
+    field(VAL, "0")
+}
+
+record(bo, $(USER):SetPS_ONOFF)
+{
+    field(DESC, "Simulated power supply on/off command")
+    field(DTYP, "Soft Channel")
+    field(ZNAM, "OFF")
+    field(ONAM, "ON")
+    field(VAL, "0")
+    field(FLNK, "$(USER):GetPS_ONOFF")
+}
+
+record(bi, $(USER):GetPS_ONOFF)
+{
+    field(DESC, "Simulated power supply on/off status")
+    field(DTYP, "Soft Channel")
+    field(ZNAM, "OFF")
+    field(ONAM, "ON")
+    field(VAL, "0")
+}
+
+record(bo, $(USER):SetDO_REVFWD)
+{
+    field(DESC, "Simulated direction command")
+    field(DTYP, "Soft Channel")
+    field(ZNAM, "REV")
+    field(ONAM, "FWD")
+}
+
+record(mbbo, $(USER):Set_Ranges)
+{
+    field(DESC, "Current increment selection")
+    field(DTYP, "Soft Channel")
+    field(ZRVL, "10")
+    field(ONVL, "200")
+    field(TWVL, "1000")
+    field(ZRST, "10 mA")
+    field(ONST, "200 mA")
+    field(TWST, "1 A")
+    field(VAL, "0")
+}
+
+record(bi, $(USER):Get_Incr)
+{
+    field(DESC, "Increment key state")
+    field(DTYP, "Soft Channel")
+    field(ZNAM, "OFF")
+    field(ONAM, "ON")
+}
+
+record(bi, $(USER):Get_Decr)
+{
+    field(DESC, "Decrement key state")
+    field(DTYP, "Soft Channel")
+    field(ZNAM, "OFF")
+    field(ONAM, "ON")
+}
+
+record(calc, $(USER):Decr_SetI)
+{
+    field(DESC, "Decrement command calculation")
+    field(CALC, "A-B")
+    field(INPA, "$(USER):SetI_con.VAL NPP")
+    field(INPB, "$(USER):Set_Ranges.RVAL NPP")
+    field(LOW, "0")
+    field(HIGH, "10")
+    field(FLNK, "$(USER):SetI_con")
+}
+
+record(calc, $(USER):Incr_SetI)
+{
+    field(DESC, "Increment command calculation")
+    field(CALC, "A+B")
+    field(INPA, "$(USER):SetI_con.VAL NPP")
+    field(INPB, "$(USER):Set_Ranges.RVAL NPP")
+    field(LOW, "0")
+    field(HIGH, "10")
+    field(FLNK, "$(USER):SetI_con")
+}
+
+record(mbbiDirect, $(USER):GetDI__NUM_REVFWD)
+{
+    field(DESC, "Simulated direction status bits")
+    field(DTYP, "Soft Channel")
+    field(NOBT, "8")
+    field(VAL, "0")
+}
+
+record(bo, $(USER):SetREVFWD_ONOFF)
+{
+    field(DESC, "Simulated direction enable")
+    field(DTYP, "Soft Channel")
+    field(ZNAM, "OFF")
+    field(ONAM, "ON")
+}
+
+record(ao, $(USER):SetIMax)
+{
+    field(DESC, "Software current upper limit")
+    field(DTYP, "Soft Channel")
+    field(EGU, "A")
+    field(PREC, "3")
+    field(VAL, "10")
+    field(DRVL, "0")
+    field(DRVH, "10")
+}
+
+record(ao, $(USER):SetVMax)
+{
+    field(DESC, "Software voltage upper limit")
+    field(DTYP, "Soft Channel")
+    field(EGU, "V")
+    field(PREC, "2")
+    field(VAL, "30")
+    field(DRVL, "0")
+    field(DRVH, "30")
+}

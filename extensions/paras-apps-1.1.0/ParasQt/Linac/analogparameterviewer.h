@@ -1,0 +1,56 @@
+/* SPDX-License-Identifier: LicenseRef-PARAS */
+#ifndef ANALOGPARAMETERVIEWER_H
+#define ANALOGPARAMETERVIEWER_H
+
+#include <QWidget>
+#include<QLabel>
+#include<QDebug>
+#include<QStringList>
+#include <QPaintEvent>
+class AnalogParameterViewer : public QWidget
+{
+    Q_OBJECT
+public:
+    explicit AnalogParameterViewer(QWidget *parent = 0);
+
+signals:
+
+public slots:
+    void setParameterName(QString str) { parameterLabel->setText(str);}
+    void setUnit(QString str) { unitLabel->setText(str);}
+    void setValue(long val)
+    {
+        //double sig=str.toDouble();
+        double processVal=val*convFactor;
+        valueLabel->setText(QString("%1").arg(processVal));
+    }
+
+    void setValue(QString str)
+    {
+        QStringList sl;
+        sl=str.split(" ");
+       // qDebug()<<sl.at(1)<<sl.size();
+
+        if(sl.size()>=2)
+        {
+         unitLabel->setText(sl.at(sl.size()-1));
+        }
+
+
+        double sig=sl.at(0).toDouble();//str.toDouble();
+        double processVal=sig*convFactor;
+        valueLabel->setText(QString("%1").arg(processVal));
+    }
+    void setConversionFactor(double factor)
+    {
+        convFactor=factor;
+        setToolTip(QString("Conversion Factor=%1").arg(convFactor));
+    }
+private:
+QLabel *parameterLabel,*valueLabel,*unitLabel;
+double convFactor;
+
+void paintEvent(QPaintEvent *);
+};
+
+#endif // ANALOGPARAMETERVIEWER_H

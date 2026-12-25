@@ -1,0 +1,63 @@
+// SPDX-License-Identifier: LicenseRef-PARAS
+#include "OSALMutex.h"
+#include "OSALConfig.h"
+
+#if OSAL_IS_LINUX
+
+#include <mutex>
+
+namespace pva {
+namespace osal {
+
+class LinuxMutex : public IMutex
+{
+public:
+
+    LinuxMutex() = default;
+
+    ~LinuxMutex() override = default;
+
+
+    void lock() override
+    {
+        mutex_.lock();
+    }
+
+
+    void unlock() override
+    {
+        mutex_.unlock();
+    }
+
+    bool tryLock() override { return mutex_.try_lock(); }
+
+
+private:
+
+    std::mutex mutex_;
+};
+
+
+class LinuxRecursiveMutex : public IMutex
+{
+public:
+    void lock() override { mutex_.lock(); }
+    void unlock() override { mutex_.unlock(); }
+    bool tryLock() override { return mutex_.try_lock(); }
+private:
+    std::recursive_mutex mutex_;
+};
+
+IMutex* createMutex()
+{
+    return new LinuxMutex();
+}
+IMutex* createRecursiveMutex()
+{
+    return new LinuxRecursiveMutex();
+}
+
+} // namespace osal
+} // namespace pva
+
+#endif

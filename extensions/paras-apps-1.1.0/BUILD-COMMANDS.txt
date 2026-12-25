@@ -1,0 +1,37 @@
+paras-apps-1.1.0 (Qt GUIs, ParasQt libraries, simulators): build commands
+PARAS: configure/RELEASE.local.pri, written by ../../setup.sh. CentOS 8: qmake-qt5.
+
+Build (Qt 5 with qmake on this machine)
+  cd extensions/paras-apps-1.1.0
+  mkdir -p build && cd build && qmake ../paras-apps.pro && make -j"$(nproc)" && cd ..
+  ls lib bin                         # libParasQt*.a; LlrfControl RFControl RunManager ...
+  (MasarViewer only if paras-archiver is built: make -C ../paras-archiver-1.2.3 first)
+
+Simulators (sims/: one PARAS TOP, one IOC per GUI)
+  make -C sims -j"$(nproc)"
+  export EPICS_PVA_ADDR_LIST=127.0.0.1 EPICS_PVA_AUTO_ADDR_LIST=NO
+  GUI                 terminal 1: cd sims/iocBoot/<ioc>          terminal 2 (in this folder)
+  LlrfControl         iocllrfsim:    ../../bin/LINUX/llrfsim st.cmd    bin/LlrfControl
+  TIFRLinac           ioctifrlinac:  ../../bin/LINUX/simioc st.cmd     bin/TIFRLinac --config Apps/TIFRLinac/tifrlinac.ini
+  LEHIPA              ioclehipa:     ../../bin/LINUX/simioc st.cmd     (not built: Apps/LEHIPA/README.md)
+  RFControlOperator   iocrfcontrol:  ../../bin/LINUX/simioc st.cmd     bin/RFControlOperator
+  SteererPanel        iocsteerer:    ../../bin/LINUX/simioc st.cmd     bin/SteererPanel --config Apps/SteererPanel/steerer-soft.ini
+  MultiKeyDemo        iocsys9100:    ../../bin/LINUX/simioc st.cmd     bin/MultiKeyDemo
+  RunManager          iocrunmanager: three steps with ports, see sims/iocBoot/iocrunmanager/st.cmd
+  One simulator at a time (same PVA port), except RunManager's pair.
+
+Tests
+  sh Tests/check_llrfcontrol.sh; sh Tests/check_llrfpanel.sh; sh Tests/check_runmanager.sh   # no Qt needed
+  python3 Tests/check_llrfcontrol_pvs.py --sim                    # with iocllrfsim running
+  python3 Tests/check_runmanager_pvs.py $PARAS ../../support/paras-sequencer-0.3.4
+  cd build && qmake ../paras-apps.pro CONFIG+=tests && make && cd .. && Tests/bin/llrfcontrol_guitest "" /tmp
+
+Deploy to PCs without Qt (on the oldest Linux they run, e.g. CentOS 8)
+  tools/deploy.sh --tar -o ~/paras-apps-deploy                    # every program + Qt libs/plugins
+  tools/deploy.sh --tar -o ~/llrf-deploy LlrfControl RunManager   # only some
+
+LlrfControl for operators (binary config only)
+  bin/LlrfControl --pack Apps/LlrfControl/config
+  mkdir -p build-operator && cd build-operator && qmake CONFIG+=llrf_binary_only ../paras-apps.pro && make && cd ..
+  tools/deploy.sh --operator --tar -o ~/llrf-operator LlrfControl
+  rm bin/LlrfControl && make -C build          # back to the engineers' build

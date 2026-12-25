@@ -1,0 +1,10 @@
+{
+  "sequence": "go-safe",
+  "doc": "Operational machine to SAFE, then RF off on each resonator.",
+  "steps": [
+    { "name": "Operational to SAFE", "machine": "linac-op", "command": "go_safe", "expect": "SAFE", "on_error": "skip" },
+    { "group": "Resonators", "for": "R", "in": "$(RESONATORS=SB M1R1 M1R2)", "steps": [
+      { "name": "rfoff", "machine": "cav-{R}:", "command": "rfoff", "expect": "OFF", "on_error": "skip" }
+    ]}
+  ]
+}

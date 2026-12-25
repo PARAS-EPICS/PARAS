@@ -1,0 +1,33 @@
+// SPDX-License-Identifier: LicenseRef-PARAS
+#include "PVA/Serialization.h"
+#include <cassert>
+#include <cstdint>
+#include <cstdio>
+
+static bool rejectsCount(PVATypeCode arrayType, uint32_t count)
+{
+    TypeDef type(PVATypeCode::Struct, "hostile_test");
+    type.addField(type.root(), arrayType, "value");
+    type.assignOffsets();
+    BitSet changed;
+    changed.set(type.find("value")->offset);
+
+    uint8_t wire[10] = {0};
+    BufferWriter out(wire, sizeof(wire));
+    if(!Serialization::writeSize(out, count)) return false;
+    /* Remaining bytes deliberately do not contain the declared array. */
+    while(out.position() < sizeof(wire)) out.writeU8(0);
+    BufferReader in(wire, sizeof(wire));
+    PVValue value;
+    return !Serialization::readGenericPVValue(in, type, changed, value);
+}
+
+int main()
+{
+    const uint32_t hostileCount = 4200000u;
+    assert(rejectsCount(PVATypeCode::StructureArray, hostileCount));
+    assert(rejectsCount(PVATypeCode::DoubleArray, hostileCount));
+    assert(rejectsCount(PVATypeCode::StringArray, hostileCount));
+    std::puts("HostileInputTest: PASS");
+    return 0;
+}

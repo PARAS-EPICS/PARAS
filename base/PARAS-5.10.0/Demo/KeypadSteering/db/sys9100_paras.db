@@ -1,0 +1,607 @@
+#==============================================================================
+# sys9100_paras.db: the site's sys9100.db (Danfysik SYS-9100), adapted to run
+# on PARAS, plus the two-key steering group PV. Macros:
+#   USER    record prefix (MAG01:X)        HWUNIT  stream port (PSX)
+#   GROUP   steering group PV (MAG01:XY)   AXIS    leaf in the group (x | y)
+#   ORDER   +putorder in the group (0 for x, 1 for y)
+#
+# Changes from sys9100.db, and why:
+#  1. RST_CMD was defined twice (Local/Remote and Reset). EPICS merges the
+#     two silently, so the Local/Remote command was lost; PARAS refuses the
+#     duplicate. The Local/Remote one is now RMT_CMD.
+#  2. i_cset_raw (calcout) had DTYP stream; PARAS has no calcout stream
+#     support. It is now a soft calcout writing SetI_con (which sends DA 0).
+#  3. stat_trf (transform) is replaced by one calc per status bit, fanned out
+#     from statwd1; each status bi reads its calc (INP ... CP), because PARAS
+#     has no transform record and its bi records refuse puts.
+#  4. stat_trf wrote FLT_MAG_WATER, but the record is FLT_MAGWATER: the
+#     magnet water flow fault never reached its PV. Fixed.
+#  5. SetClosedLP wrote "closed_loop"/"supervisory" as DOL constants; they
+#     were taken as (missing) record names. Now 1 / 0 (OMSL menu indexes).
+#  6. RAW_QUERY is left out: sendRawQuery uses %(record) redirection, which
+#     PARAS stream support does not have yet.
+#  7. I_RSET still reads i_rset_raw, which does not exist (LINK alarm). Left
+#     as in the original: decide whether it should read ReadI_con.
+#  8. SetI_con has info(Q:group): leaf $(AXIS) of $(GROUP) for steering.
+#==============================================================================
+#Added -On initializing, load the setvalue of magnet 1 July 2025 
+#Added ReadI_con on 13May 2025 to be tested for initial function
+# Danfysik SYS-9100 power supply
+# record(bi, $(USER):RMT_RSTS)
+# {
+#   field(DESC, "Local/Remote state")
+#   field(DTYP, "stream")
+#   field(SCAN, ".5 second")
+#   field(INP,  "@SYS9100.proto getRemoteMode() $(HWUNIT)")
+#   field(ONAM, "Remote")
+#   field(ZNAM, "Local")
+# }
+
+#------------------------------------------------------------------------------
+# RESET command
+#------------------------------------------------------------------------------
+
+record(bo, $(USER):RMT_CMD)
+{
+  field(DESC, "Local/Remote command")
+  field(DTYP, "stream")
+  field(SCAN, "Passive")
+  field(OUT,  "@SYS9100.proto setRemoteMode() $(HWUNIT)")
+  field(ONAM, "Remote")
+  field(ZNAM, "Local")
+}
+
+#------------------------------------------------------------------------------
+# on status
+# (filled in by status word transform record)
+#------------------------------------------------------------------------------
+record(bi, $(USER):ON_OFF)
+{
+  field(DESC, "On/Off status")
+  field(DTYP, "Soft Channel")
+  field(INP,  "$(USER):stat_B CP MS")
+  field(ONAM, "On")
+  field(ZNAM, "Off")
+}
+
+#------------------------------------------------------------------------------
+# ready status
+# (filled in by status word transform record)
+#------------------------------------------------------------------------------
+record(bi, $(USER):RDY_STS)
+{
+  field(DESC, "Ready status")
+  field(DTYP, "Soft Channel")
+  field(INP,  "$(USER):stat_N CP MS")
+  field(ONAM, "Ready")
+  field(ZNAM, "NotReady")
+}
+#------------------------------------------------------------------------------
+# interlock status
+# (filled in by status word transform record)
+#------------------------------------------------------------------------------
+record(bi, $(USER):ALL_NLK)
+{
+  field(DESC, "ALL Interlock status")
+  field(DTYP, "Soft Channel")
+  field(INP,  "$(USER):stat_C CP MS")
+  field(ONAM, "Interlock")
+  field(ZNAM, "Okay")
+}
+#------------------------------------------------------------------------------
+# interlock status
+# (filled in by status word transform record)
+#------------------------------------------------------------------------------
+record(bi, $(USER):ILK_RSTS)
+{
+  field(DESC, "Interlock status")
+  field(DTYP, "Soft Channel")
+  field(SCAN, "Passive")
+  field(ONAM, "Interlock")
+  field(ZNAM, "Okay")
+}
+#------------------------------------------------------------------------------
+# interlock status
+# (filled in by status word transform record)
+#------------------------------------------------------------------------------
+record(bi, $(USER):FLT_DOOR_SW)
+{
+  field(DESC, "Fault Panic Door status")
+  field(DTYP, "Soft Channel")
+  field(INP,  "$(USER):stat_K CP MS")
+  field(ONAM, "Interlock")
+  field(ZNAM, "Okay")
+}
+#------------------------------------------------------------------------------
+# interlock status
+# (filled in by status word transform record)
+#------------------------------------------------------------------------------
+record(bi, $(USER):FLT_MPS_TEMP)
+{
+  field(DESC, "Fault MPS OverTemperature status")
+  field(DTYP, "Soft Channel")
+  field(INP,  "$(USER):stat_J CP MS")
+  field(ONAM, "Interlock")
+  field(ZNAM, "Okay")
+}
+#------------------------------------------------------------------------------
+# interlock status
+# (filled in by status word transform record)
+#------------------------------------------------------------------------------
+record(bi, $(USER):FLT_MAG_TEMP)
+{
+  field(DESC, "Fault Magnet OverTemperature status")
+  field(DTYP, "Soft Channel")
+  field(INP,  "$(USER):stat_M CP MS")
+  field(ONAM, "Interlock")
+  field(ZNAM, "Okay")
+}
+#------------------------------------------------------------------------------
+# interlock status
+# (filled in by status word transform record)
+#------------------------------------------------------------------------------
+record(bi, $(USER):FLT_THERMAL)
+{
+  field(DESC, "Fault Thermal Breaker status")
+  field(DTYP, "Soft Channel")
+  field(INP,  "$(USER):stat_I CP MS")
+  field(ONAM, "Interlock")
+  field(ZNAM, "Okay")
+}
+#------------------------------------------------------------------------------
+# interlock status
+# (filled in by status word transform record)
+#------------------------------------------------------------------------------
+record(bi, $(USER):FLT_EARTH)
+{
+  field(DESC, "Fault Earth Leakage status")
+  field(DTYP, "Soft Channel")
+  field(INP,  "$(USER):stat_H CP MS")
+  field(ONAM, "Interlock")
+  field(ZNAM, "Okay")
+}
+#------------------------------------------------------------------------------
+# interlock status
+# (filled in by status word transform record)
+#------------------------------------------------------------------------------
+record(bi, $(USER):FLT_MPS_WATER)
+{
+  field(DESC, "Fault MPS WaterFlow status")
+  field(DTYP, "Soft Channel")
+  field(INP,  "$(USER):stat_G CP MS")
+  field(ONAM, "Interlock")
+  field(ZNAM, "Okay")
+}
+#------------------------------------------------------------------------------
+# interlock status
+# (filled in by status word transform record)
+#------------------------------------------------------------------------------
+record(bi, $(USER):FLT_MAGWATER)
+{
+  field(DESC, "Fault Magnet WaterFlow status")
+  field(DTYP, "Soft Channel")
+  field(INP,  "$(USER):stat_L CP MS")
+  field(ONAM, "Interlock")
+  field(ZNAM, "Okay")
+}
+#------------------------------------------------------------------------------
+# interlock status
+# (filled in by status word transform record)
+#------------------------------------------------------------------------------
+record(bi, $(USER):FLT_PHASE)
+{
+  field(DESC, "Fault Phase failure Status")
+  field(DTYP, "Soft Channel")
+  field(INP,  "$(USER):stat_F CP MS")
+  field(ONAM, "Interlock")
+  field(ZNAM, "Okay")
+}
+#------------------------------------------------------------------------------
+# interlock status
+# (filled in by status word transform record)
+#------------------------------------------------------------------------------
+record(bi, $(USER):FLT_DC_OV_LOAD)
+{
+  field(DESC, "Fault DC Overload status")
+  field(DTYP, "Soft Channel")
+  field(INP,  "$(USER):stat_E CP MS")
+  field(ONAM, "Interlock")
+  field(ZNAM, "Okay")
+}
+#------------------------------------------------------------------------------
+# interlock status
+# (filled in by status word transform record)
+#------------------------------------------------------------------------------
+record(bi, $(USER):FLT_DC_OVCURR)
+{
+  field(DESC, "Fault DC OverCurrent status")
+  field(DTYP, "Soft Channel")
+  field(INP,  "$(USER):stat_D CP MS")
+  field(ONAM, "Interlock")
+  field(ZNAM, "Okay")
+}
+#------------------------------------------------------------------------------
+# polarity status
+# (filled in by status word transform record)
+#------------------------------------------------------------------------------
+
+record(bi, $(USER):NPOL_RSTS)
+{
+  field(DESC, "Output voltage reading")
+  field(DTYP, "Soft Channel")
+  field(SCAN, "Passive")
+  field(ONAM, "Normal")
+  field(ZNAM, "Reversed")
+}
+
+#------------------------------------------------------------------------------
+# status word
+#------------------------------------------------------------------------------
+
+record(ai, $(USER):statwd1)
+{
+  field(DESC, "raw status word 1")
+  field(DTYP, "stream")
+  field(SCAN, "1 second")
+  field(EGU,  "")
+  field(INP,  "@SYS9100.proto getStatusWord1() $(HWUNIT)")
+  field(ADEL, "1")
+  field(PINI,"YES")
+  field(FLNK, "$(USER):stat_fan0")
+}
+
+
+record(ai, $(USER):i_rd_raw)
+{
+  field(DESC, "Output current reading")
+  field(DTYP, "stream")
+  field(SCAN, "1 second")
+  field(EGU,  "A")
+  field(INP,  "@SYS9100.proto getAD(0) $(HWUNIT)")
+  field(ADEL, "1")
+  field(FLNK, "$(USER):I_RD  PP NMS")
+  field(PINI, "YES")
+}
+
+record(calc, $(USER):I_RD)
+{
+  field(DESC, "Output current reading")
+  field(SCAN, "Passive")
+  field(PREC, "3")
+  field(EGU,  "A")
+  field(CALC, "A/100")
+  field(INPA, "$(USER):i_rd_raw  NPP MS")
+  field(ADEL, "0.1")
+}
+
+#------------------------------------------------------------------------------
+# voltage reading
+#------------------------------------------------------------------------------
+
+# record(ai, $(USER):v_rd_raw)
+# {
+#   field(DESC, "Output voltage reading raw")
+#   field(DTYP, "stream")
+#   field(SCAN, ".2 second")
+#   field(EGU,  "")
+#   field(INP,  "@SYS9100.proto getAD(12) $(HWUNIT)")
+#   field(ADEL, "1")
+#   field(FLNK, "$(USER):V_RD  PP NMS")
+# }
+
+# record(calc, $(USER):V_RD)
+# {
+#   field(DESC, "Output voltage reading")
+#   field(SCAN, "Passive")
+#   field(PREC, "2")
+#   field(EGU,  "V")
+#   field(CALC, "A/10")
+#   field(INPA, "$(USER):v_rd_raw  NPP MS")
+#   field(ADEL, "0.1")
+# }
+
+#------------------------------------------------------------------------------
+# current setting readback
+#------------------------------------------------------------------------------
+
+record(ai, $(USER):i_rd_Set)
+{
+  field(DESC, "Current set readb")
+  field(DTYP, "stream")
+  field(PINI, "YES")
+  field(INP,  "@SYS9100.proto getDA(0) $(HWUNIT)")
+  field(FLNK, "$(USER):SetClosedLP")
+}
+record(seq,$(USER):SetClosedLP)
+{
+field(DESC, "sset delay")
+field(DOL0,"1")    # closed_loop (OMSL menu index)
+field(LNK0,"$(USER):SetI_con.OMSL PP MS")
+field(DLY0, "1")
+field(DOL1,"0")    # supervisory
+field(LNK1,"$(USER):SetI_con.OMSL PP MS")
+field(DLY1, "1")
+}
+
+record(calc, $(USER):I_RSET)
+{
+  field(DESC, "Current set readback")
+  field(SCAN, "Passive")
+  field(EGU,  "A")
+  field(PREC, "3")
+  field(CALC, "A/1000.0")
+  field(INPA, "$(USER):i_rset_raw  CP MS")
+  field(ADEL, "0.01")
+}
+
+#------------------------------------------------------------------------------
+# current setting
+#------------------------------------------------------------------------------
+
+record(ao, $(USER):I_CSET)
+{
+  field(DESC, "Current setting")
+  field(SCAN, "Passive")
+  field(EGU,  "A")
+  field(PREC, "3")
+  field(DRVL, "0")
+  field(DRVH, "100")
+  field(ADEL, "0.01")
+  field(FLNK, "$(USER):i_cset_raw")
+}
+
+record(calcout, $(USER):i_cset_raw)
+{
+  field(DESC, "Current setting, raw")
+  field(SCAN, "Passive")
+  field(EGU,  "")
+  field(PREC, "3")
+  field(CALC, "A*1000")
+  field(INPA, "$(USER):I_CSET NPP NMS")
+  field(OUT,  "$(USER):SetI_con PP")
+  field(OOPT, "Every Time")
+  field(ADEL, "0.01")
+}
+record (ao, $(USER):SetI_con)
+{
+  field (DESC, "SetCurrent in A")
+  field (DTYP, "stream")
+  field (EGU, "BIT")
+  field (OUT,  "@SYS9100.proto setDA(0) $(HWUNIT)")
+  field (DRVL, "0")
+  field (DRVH, "999999")
+  field (DOL, "$(USER):i_rd_Set.RVAL NPP ")
+  field (OMSL, "supervisory") #control from user
+  field (ADEL, "1")
+  field (FLNK,"$(USER):To_SliderCal")
+  # Two-key steering: this setpoint is leaf $(AXIS) of the group PV
+  # $(GROUP), so one PVA put of {x, y} writes both supplies (in +putorder).
+  # SetI_con is used, not I_CSET: SetI_con starts from the supply's own
+  # setpoint (SendI_con), I_CSET starts at 0.
+  info(Q:group, {"$(GROUP)": {"$(AXIS)": {"+channel": "VAL", "+type": "plain", "+putorder": $(ORDER), "+trigger": "$(AXIS)"}}})
+ }  
+
+record(ai,$(USER):ReadI_con)
+{
+  field(DESC, "Current set readback, raw")
+  field(DTYP, "stream")
+  field(EGU,  "")
+  field(INP,  "@SYS9100.proto getDA(0) $(HWUNIT)")
+  field(PINI, "1")
+  field(FLNK, "$(USER):SendI_con")
+}
+record(seq,$(USER):SendI_con)
+{
+field(DESC, "initial  time set the value")
+field(DOL0,"$(USER):ReadI_con.VAL NPP")
+field(LNK0,"$(USER):SetI_con PP MS")
+}
+
+record (ao, $(USER):Slider_con)
+{
+  field (DESC, "SetCurrent using slider")
+  field (DRVL, "0")
+  field (DRVH, "999999")
+  field (PREC, "1")
+  field (EGU, "BIT")
+  field (FLNK,"$(USER):To_SetI_cal")
+ } 
+record(calcout, $(USER):To_SliderCal)
+{
+  field(CALC, "A")
+  field(INPA, "$(USER):SetI_con")
+  field(OUT,  "$(USER):Slider_con NPP")
+}
+
+record(calcout, $(USER):To_SetI_cal)
+{
+  field(CALC, "A")
+  field(INPA, "$(USER):Slider_con")
+  field(FLNK, "$(USER):Setdelay")
+}
+
+record(seq,$(USER):Setdelay)
+{
+field(DESC, "sset delay")
+field(DOL0,"$(USER):To_SetI_cal.VAL PP")
+field(LNK0,"$(USER):SetI_con PP MS")
+field(DLY0, "1")
+}
+
+# #------------------------------------------------------------------------------
+# device on command
+#------------------------------------------------------------------------------
+
+record(bo, $(USER):ON_CMD)
+{
+  field(DESC, "Device on/off cmd")
+  field(DTYP, "stream")
+  field(SCAN, "Passive")
+  field(OUT,  "@SYS9100.proto setOnOff() $(HWUNIT)")
+  field(ONAM, "On")
+  field(ZNAM, "Off")
+}
+
+#------------------------------------------------------------------------------
+# device reset command
+#------------------------------------------------------------------------------
+
+record(bo, $(USER):RST_CMD)
+{
+  field(DESC, "Device reset cmd")
+  field(DTYP, "stream")
+  field(SCAN, "Passive")
+  field(OUT,  "@SYS9100.proto reset() $(HWUNIT)")
+  field(ONAM, "Reset")
+  field(ZNAM, "0")
+  field(FLNK,"$(USER):ON_CMD")
+}
+
+#------------------------------------------------------------------------------
+# test command/query interface
+#------------------------------------------------------------------------------
+
+record(ao, $(USER):RAW_CMD)
+{
+  field(DESC, "raw command")
+  field(SCAN, "Passive")
+  field(DTYP, "stream")
+  field(OUT,  "@SYS9100.proto sendRawCommand() $(HWUNIT)")
+}
+
+record(ai, $(USER):RAW_REPLY)
+{
+  field(DESC, "raw query reply")
+  field(SCAN, "Passive")
+  field(DTYP, "Soft Channel")
+}
+
+
+
+#------------------------------------------------------------------------------
+# Status word decoding. EPICS used one transform record (stat_trf); PARAS
+# has no transform record, so each bit is its own calc, triggered by
+# statwd1 through a fanout; each status bi reads its calc (INP ... CP),
+# because PARAS bi records refuse puts. Same expressions as stat_trf.
+#------------------------------------------------------------------------------
+
+record(calc, $(USER):stat_B)
+{
+  field(DESC, "ON off STATUS")
+  field(CALC, "(A & 8388608)?0:1")
+  field(INPA, "$(USER):statwd1 NPP MS")
+}
+
+record(calc, $(USER):stat_C)
+{
+  field(DESC, "Summary interlock bit")
+  field(CALC, "(A & 16384)?1:0")
+  field(INPA, "$(USER):statwd1 NPP MS")
+}
+
+record(calc, $(USER):stat_D)
+{
+  field(DESC, "DC OverCurrent")
+  field(CALC, "(A & 8192)?1:0")
+  field(INPA, "$(USER):statwd1 NPP MS")
+}
+
+record(calc, $(USER):stat_E)
+{
+  field(DESC, "DC Overload")
+  field(CALC, "(A & 4096)?1:0")
+  field(INPA, "$(USER):statwd1 NPP MS")
+}
+
+record(calc, $(USER):stat_F)
+{
+  field(DESC, "Phase Failure")
+  field(CALC, "(A & 512)?1:0")
+  field(INPA, "$(USER):statwd1 NPP MS")
+}
+
+record(calc, $(USER):stat_G)
+{
+  field(DESC, "MPS WaterFlow Failure")
+  field(CALC, "(A & 256)?1:0")
+  field(INPA, "$(USER):statwd1 NPP MS")
+}
+
+record(calc, $(USER):stat_H)
+{
+  field(DESC, "Earth Leakage fault")
+  field(CALC, "(A & 128)?1:0")
+  field(INPA, "$(USER):statwd1 NPP MS")
+}
+
+record(calc, $(USER):stat_I)
+{
+  field(DESC, "Thermal Breaker")
+  field(CALC, "(A & 64)?1:0")
+  field(INPA, "$(USER):statwd1 NPP MS")
+}
+
+record(calc, $(USER):stat_J)
+{
+  field(DESC, "MPS OverTemperature")
+  field(CALC, "(A & 32)?1:0")
+  field(INPA, "$(USER):statwd1 NPP MS")
+}
+
+record(calc, $(USER):stat_K)
+{
+  field(DESC, "PANIC DOOR SWITCH")
+  field(CALC, "(A & 16)?1:0")
+  field(INPA, "$(USER):statwd1 NPP MS")
+}
+
+record(calc, $(USER):stat_L)
+{
+  field(DESC, "Magnet Waterflow Failure")
+  field(CALC, "(A & 8)?1:0")
+  field(INPA, "$(USER):statwd1 NPP MS")
+}
+
+record(calc, $(USER):stat_M)
+{
+  field(DESC, "Magnet OverTemperature")
+  field(CALC, "(A & 4)?1:0")
+  field(INPA, "$(USER):statwd1 NPP MS")
+}
+
+record(calc, $(USER):stat_N)
+{
+  field(DESC, "Ready")
+  field(CALC, "(A & 2)?0:1")
+  field(INPA, "$(USER):statwd1 NPP MS")
+}
+
+record(fanout, $(USER):stat_fan0)
+{
+  field(SELM, "All")
+  field(LNK1, "$(USER):stat_B")
+  field(LNK2, "$(USER):stat_C")
+  field(LNK3, "$(USER):stat_D")
+  field(LNK4, "$(USER):stat_E")
+  field(LNK5, "$(USER):stat_F")
+  field(LNK6, "$(USER):stat_G")
+  field(FLNK, "$(USER):stat_fan1")
+}
+
+record(fanout, $(USER):stat_fan1)
+{
+  field(SELM, "All")
+  field(LNK1, "$(USER):stat_H")
+  field(LNK2, "$(USER):stat_I")
+  field(LNK3, "$(USER):stat_J")
+  field(LNK4, "$(USER):stat_K")
+  field(LNK5, "$(USER):stat_L")
+  field(LNK6, "$(USER):stat_M")
+  field(FLNK, "$(USER):stat_fan2")
+}
+
+record(fanout, $(USER):stat_fan2)
+{
+  field(SELM, "All")
+  field(LNK1, "$(USER):stat_N")
+}

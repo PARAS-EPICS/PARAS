@@ -1,0 +1,80 @@
+# SPDX-License-Identifier: _LICENSE_
+# configure/CONFIG: included first by every Makefile of this TOP.
+TOP := $(abspath $(TOP))
+include $(TOP)/configure/RELEASE
+include $(TOP)/configure/CONFIG_SITE
+PARAS := $(abspath $(PARAS))
+PARAS_THIRDPARTY := $(if $(strip $(PARAS_THIRDPARTY)),$(abspath $(PARAS_THIRDPARTY)))
+
+# Support modules (as in EPICS): every other variable of configure/RELEASE or
+# RELEASE.local that names a TOP (a folder with configure/) is a support
+# module, searched in RELEASE order: its lib/<target> for <prod>_LIBS, its
+# include/ for headers, its db/ and dbd/ for st.cmd (envPaths sets the
+# variable), and they go into `make dist` and board images.
+paras_uniq = $(if $(1),$(firstword $(1)) $(call paras_uniq,$(filter-out $(firstword $(1)),$(1))))
+PARAS_RELEASE_VARS := $(call paras_uniq,$(shell sed -n 's/^[[:space:]]*\([A-Za-z_][A-Za-z0-9_]*\)[[:space:]]*[:?]\{0,1\}=.*/\1/p' \
+                        $(wildcard $(TOP)/configure/RELEASE $(TOP)/configure/RELEASE.local)))
+PARAS_MODULES := $(strip $(foreach v,$(filter-out PARAS PARAS_THIRDPARTY PARAS_RELEASE_SITE TOP,$(PARAS_RELEASE_VARS)),\
+                   $(if $(and $(strip $($(v))),$(wildcard $($(v))/configure)),$(v))))
+$(foreach v,$(PARAS_MODULES),$(eval $(v) := $(abspath $($(v)))))
+PARAS_MODULE_DIRS := $(foreach v,$(PARAS_MODULES),$($(v)))
+
+# The target, as for PARAS base and paras-thirdparty (5.8.0):
+#   make                          TARGETS of configure/CONFIG_SITE
+#   make OS=LINUX                 the host
+#   make OS=FREERTOS BOARD=BZ10V2 a board (BOARD=BZ10V2, ZCU216 or QEMU, any case)
+#   make TARGET=FREERTOS_ZYNQMP_BZ10V2   the same, by its folder name (lib/, bin/)
+# BOARD from the environment is ignored (Zephyr's west uses it).
+ifneq ($(origin TARGET),command line)
+ifneq ($(filter command line file override,$(origin BOARD)),)
+ifneq ($(strip $(BOARD)),)
+PARAS_BOARD := $(shell echo '$(strip $(BOARD))' | tr A-Z_ a-z-)
+override PARAS_BOARD := $(if $(filter qemu,$(PARAS_BOARD)),qemu-zcu102,$(PARAS_BOARD))
+ifeq ($(filter qemu-zcu102 bz10v2 zcu216 $(notdir $(wildcard $(PARAS_THIRDPARTY)/zynqmp/bsp/*)),$(PARAS_BOARD)),)
+    $(error BOARD=$(BOARD): unknown board. Use BOARD=BZ10V2, BOARD=ZCU216 or BOARD=QEMU)
+endif
+ifneq ($(filter command line environment,$(origin OS)),)
+ifneq ($(OS),FREERTOS)
+    $(error BOARD=$(BOARD) is a FreeRTOS ZynqMP board: make OS=FREERTOS BOARD=$(BOARD))
+endif
+endif
+TARGET := FREERTOS_ZYNQMP$(if $(filter qemu-zcu102,$(PARAS_BOARD)),,_$(shell echo $(PARAS_BOARD) | tr a-z- A-Z_))
+ifeq ($(origin BOARD),command line)
+TARGETS := $(TARGET)
+endif
+endif
+endif
+endif
+# OS=LINUX (as before 5.0.0) still works for the host target.
+ifeq ($(PARAS_BOARD),)
+ifneq ($(filter command line environment,$(origin OS)),)
+ifeq ($(origin TARGET),file)
+TARGET := $(OS)
+TARGETS := $(TARGET)
+endif
+endif
+endif
+
+# Board targets: FREERTOS_ZYNQMP[_<BOARD>] -> board, platform in paras-thirdparty.
+PARAS_TARGET_IS_ZYNQMP := $(filter FREERTOS_ZYNQMP FREERTOS_ZYNQMP_%,$(TARGET))
+ZYNQMP_TARGET_BOARD := $(if $(PARAS_TARGET_IS_ZYNQMP),$(if $(filter FREERTOS_ZYNQMP,$(TARGET)),qemu-zcu102,$(shell echo $(patsubst FREERTOS_ZYNQMP_%,%,$(TARGET)) | tr A-Z_ a-z-)))
+ZYNQMP_TARGET_PLATFORM := $(if $(PARAS_TARGET_IS_ZYNQMP),$(PARAS_THIRDPARTY)/zynqmp/build-$(if $(filter qemu-zcu102,$(ZYNQMP_TARGET_BOARD)),qemu,$(ZYNQMP_TARGET_BOARD)))
+
+# The make command that builds PARAS base for this target (RULES_TOP: paras-base).
+PARAS_BASE_MAKE = $(MAKE) --no-print-directory -C $(PARAS) PARAS_CONFIG=$(PARAS_BASE_CONFIG) $(PARAS_BASE_OPTIONS) \
+    $(if $(PARAS_TARGET_IS_ZYNQMP),OS=FREERTOS FREERTOS_PORT=ZYNQMP ZYNQMP_PLATFORM=$(ZYNQMP_TARGET_PLATFORM),\
+         OS=$(TARGET) $(if $(PARAS_THIRDPARTY),MBEDTLS_DIR=$(PARAS_THIRDPARTY)/src/mbedtls)) BOARD=
+
+# Source tree (has its Makefile) or installed PARAS (make install-base): build
+# base here, or only link against its libraries (configure/CONFIG_SITE).
+PARAS_IS_SOURCE := $(wildcard $(PARAS)/Makefile)
+override PARAS_BASE_BUILD := $(or $(strip $(PARAS_BASE_BUILD)),$(if $(PARAS_IS_SOURCE),YES,NO))
+PARAS_BUILT_TARGETS := $(notdir $(basename $(wildcard $(PARAS)/cfg/*.mk)))
+
+# PARAS base's description of the target: compiler, flags, libraries. A board
+# target reads its platform from this TOP's paras-thirdparty.
+$(if $(and $(PARAS_TARGET_IS_ZYNQMP),$(PARAS_THIRDPARTY)),$(eval PARAS_CORE_ZYNQMP_PLATFORM := $(ZYNQMP_TARGET_PLATFORM)))
+PARAS_CFG_FILE := $(PARAS)/cfg/$(TARGET).mk
+-include $(PARAS_CFG_FILE)
+
+VERSION := $(strip $(shell cat $(TOP)/VERSION 2>/dev/null || echo 0.0.0))

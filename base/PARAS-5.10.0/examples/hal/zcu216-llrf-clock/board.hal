@@ -1,0 +1,23 @@
+# ZCU216 + CLK104 (stock): the LLRF clock driver.
+#   paras-ioc -b board.hal -m "P=CAV1:LLRF:,DRV=llrf" db/llrf-clock.db
+# The bitstream must be loaded first: the SDO read-back mux is an AXI GPIO
+# in the fabric (0x80080000 in the bench design).
+
+[clk104]
+i2c             = 1                    # PS I2C1 -> switch 0x74 ch5 -> SC18IS602 0x2F
+gpio            = 0x80080000 0x10000   # AXI GPIO of the SDO mux
+mux.shift       = 0                    # bench: GPIO bits 0..1 select the mux input
+switch          = 0x74 5
+bridge          = 0x2F
+settle_us       = 1000                 # as the bench program
+lmk.readback    = yes                  # "no" if the LMK SDO does not reach the mux
+driver          = llrf-clock llrf
+plan            = bench                # bench | rf150 | rf325 | rf650 (Driver/llrf_plans.h)
+source          = INTERNAL             # INTERNAL | EXT_REF_CLEAN (RF into the LMK CLKin)
+internal_ref_mhz = 10
+internal_clkin  = 1
+external_clkin  = 1                    # CHECK on the board: which CLKin the RF SMA reaches
+apply_at_start  = yes
+lock_timeout_ms = 1000
+monitor_ms      = 1000
+rfdc            = none                 # no RFDC backend on FreeRTOS yet: clocks only

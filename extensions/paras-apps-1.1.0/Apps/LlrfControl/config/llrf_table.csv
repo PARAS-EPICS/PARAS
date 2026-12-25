@@ -1,0 +1,94 @@
+# SPDX-License-Identifier: LicenseRef-PARAS
+# LlrfControl table rows, top to bottom. One cell per cavity column.
+# Signals are the record names of llrf_lehipa_pv.db / llrf_lehipa_float.db.
+# section, label, signal, kind, units, options
+#   kind: value   readback (ai, mbbi)
+#         set     number written on Enter (ao); option rbv: shows <signal>_RBV
+#         toggle  button with a lamp (bo); options: confirm (ask before ON),
+#                 rbv (state from <signal>_RBV), labels=OFF|ON (texts for 0|1:
+#                 the site bo records all say Stop/Run), nolamp
+#         led     lamp (bi, mbbi): green when 1
+#         menu    choice list (mbbo)
+#         button  momentary command (bo): writes 1; option text=Load
+#   units: shown when the PV reports no EGU
+Status,RF,RF_ON,toggle,,confirm rbv labels=OFF|ON
+Status,RF output,RF_ON_OP,toggle,,confirm rbv labels=OFF|ON
+Status,Feedback,FB,toggle,,rbv labels=OFF|ON
+Status,Loop,LOOP_RBV,led,,
+Status,Amplitude lock,AMP_LOCK,led,,
+Status,Phase lock,PHASE_LOCK,led,,
+Status,External fault,FAULT_STATUS,led,,
+Status,Lock threshold,LCK_THR,set,%,rbv
+Status,Mode,PL_CW,toggle,,rbv labels=PULSE|CW nolamp
+Status,Mode (board),PL_MODE_RBV,value,,
+Status,Pulse source,PL_SRC,toggle,,rbv labels=INT|EXT nolamp
+Status,On time,PL_ON,set,us,rbv
+Status,Off time,PL_OFF,set,us,rbv
+Status,Cavity mode,CVTY_MODE,menu,,
+Readbacks,Pickup power,PKP_DBM,value,dBm,
+Readbacks,Forward power,FP_DBM,value,dBm,
+Readbacks,Reflected power,RP_DBM,value,dBm,
+Readbacks,Pickup amplitude,PKP_AMP,value,,
+Readbacks,Pickup amplitude error,PKP_AMP_ERR,value,,
+Readbacks,Pickup phase,PKUP_PHA,value,deg,
+Readbacks,Pickup phase error,PKUP_PHA_ERR,value,deg,
+Readbacks,Forward phase,FP_PHA,value,deg,
+Readbacks,Phase difference,PHA_DIFF,value,deg,
+Readbacks,Detuning,DETUNE,value,,
+Readbacks,Frequency tracking,FREQ_REG_TRACK,value,,
+Setpoint,Amplitude,SP_AMP,set,,rbv
+Setpoint,Phase,SP_PH,set,deg,rbv
+Setpoint,Setpoint I,SP_I_RBV,value,,
+Setpoint,Setpoint Q,SP_Q_RBV,value,,
+Setpoint,Setpoint table length,SP_TB_LEN,set,,rbv
+Setpoint,Load setpoint table,LD_SP,button,,text=Load
+Error,Error I,ERR_I_RBV,value,,
+Error,Error Q,ERR_Q_RBV,value,,
+Controller,P gain,P_GAIN,set,,rbv
+Controller,I gain,I_GAIN,set,,rbv
+Controller,Assisted feedback,ASDT_FB,toggle,,rbv labels=OFF|ON
+Controller,Assisted P gain,ASDT_P_GAIN,set,,rbv
+Controller,Assisted I gain,ASDT_I_GAIN,set,,rbv
+Controller,Conditioning gain low,CM_G_L,set,,rbv
+Controller,Conditioning gain high,CM_G_H,set,,rbv
+Feedforward,Amplitude,FF_AMP,set,,rbv
+Feedforward,Phase,FF_PH,set,deg,rbv
+Feedforward,FF I,FF_I_RBV,value,,
+Feedforward,FF Q,FF_Q_RBV,value,,
+Phase rotator (pickup),Rotator phase,PH_ROT_IP,set,deg,rbv
+Phase rotator (pickup),Pickup I,PH_ROT_IP_I_RBV,value,,
+Phase rotator (pickup),Pickup Q,PH_ROT_IP_Q_RBV,value,,
+Phase rotator (pickup),Pickup phase,PH_ROT_IP_PH_RBV,value,deg,
+Forward power,Rotator phase,FP_PH_ROT,set,deg,rbv
+Forward power,Forward phase (rotated),PH_ROT_FP_PH_RBV,value,deg,
+Forward power,LP filter,FP_LP_FL,set,kHz,rbv
+Forward power,LP2 I out,FP_LP_FL_I_RBV,value,,
+Forward power,LP2 Q out,FP_LP_FL_Q_RBV,value,,
+Reflected power,Rotator phase,RP_PH_ROT,set,deg,rbv
+Reflected power,LP filter,RP_LP_FL,set,kHz,rbv
+Reflected power,LP3 I out,RP_LP_FL_I_RBV,value,,
+Reflected power,LP3 Q out,RP_LP_FL_Q_RBV,value,,
+Filters,LPF reference pole,REF_LP_FL,set,kHz,rbv
+Filters,Reference phase,REF_PHA,set,deg,rbv
+Filters,Pickup power pole,PK_LP_FL,set,kHz,rbv
+Filters,Phase detector LPF,PHD_LP_FL,set,kHz,rbv
+Channels,CH5,CH5_DBM,value,dBm,
+Channels,CH6,CH6_DBM,value,dBm,
+Channels,CH7,CH7_DBM,value,dBm,
+Channels,CH8,CH8_DBM,value,dBm,
+Leakage,Leakage amplitude,LEAKAGE_AMP,set,,rbv
+Leakage,Leakage phase,LEAKAGE_PH,set,deg,rbv
+Leakage,Leakage I,LEAKAGE_I_RBV,value,,
+Leakage,Leakage Q,LEAKAGE_Q_RBV,value,,
+DDS,PI DDS,PI_DDS,toggle,,rbv labels=OFF|ON
+DDS,DDS tracking,DDS_TRACKING,toggle,,rbv labels=OFF|ON
+Acquisition,Acquisition,ACQ_ON,toggle,,rbv labels=OFF|ON
+Acquisition,Manual acquisition,MAN_ACQ_ON,toggle,,rbv labels=OFF|ON
+Acquisition,Acquire all memory,ACQ_ALL_MEM,toggle,,rbv labels=OFF|ON
+Acquisition,Read all SRAM,READ_ALL_SRAM,toggle,,rbv labels=OFF|ON
+Acquisition,SRAM clock,SRAM_CLK,menu,,
+Acquisition,Trigger type,TRIG_TYPE,menu,,
+Acquisition,Record length,REC_LENGTH,menu,,
+Acquisition,Low-speed DAC 1,LSDAC_1,menu,,
+Acquisition,Low-speed DAC 2,LSDAC_2,menu,,
+Cavity,Resonance frequency,CVTY_FREQ,set,Hz,rbv

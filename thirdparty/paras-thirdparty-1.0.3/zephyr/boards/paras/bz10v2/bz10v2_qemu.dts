@@ -1,0 +1,59 @@
+/*
+ * BZ10V2 image for QEMU's xlnx-zcu102 machine (secure=on: the CPU starts at
+ * EL3, as after the FSBL on the board). Same as bz10v2 except:
+ *  - Ethernet on GEM0 (0xFF0B0000, IRQ 89 = SPI 57): QEMU attaches its
+ *    network back-end to GEM0 (see paras-thirdparty zynqmp/scripts/run-qemu.sh);
+ *  - QEMU's emulated PHY answers at MDIO address 0;
+ *  - the system counter runs at 62.5 MHz (bz10v2_qemu_defconfig).
+ * Run with paras-thirdparty zephyr/scripts/run-qemu.sh.
+ */
+
+/dts-v1/;
+
+#include "bz10v2-common.dtsi"
+
+/ {
+	model = "BZ10V2 in QEMU xlnx-zcu102 (PARAS)";
+	compatible = "xlnx,zynqmp";
+};
+
+&soc {
+	gem0: ethernet@ff0b0000 {
+		compatible = "xlnx,gem";
+		reg = <0x0 0xff0b0000 0x0 0x1000>,
+		      <0x0 0xff5e0050 0x0 0x4>;          /* CRL_APB GEM0_REF_CTRL */
+		reg-names = "mac", "clkc";
+		interrupts = <GIC_SPI 57 IRQ_TYPE_LEVEL IRQ_DEFAULT_PRIORITY>,
+			     <GIC_SPI 58 IRQ_TYPE_LEVEL IRQ_DEFAULT_PRIORITY>;
+		interrupt-names = "irq_0", "irq_1";
+		clock-frequency = <1500000000>;          /* not modelled by QEMU */
+
+		amba-ahb-burst-length = <XLNX_GEM_AMBA_AHB_BURST_INCR16>;
+		hw-rx-buffer-size = <XLNX_GEM_HW_RX_BUFFER_SIZE_8KB>;
+		hw-rx-buffer-offset = <0>;
+		hw-tx-buffer-size-full;
+		rx-buffer-descriptors = <32>;
+		tx-buffer-descriptors = <32>;
+		rx-buffer-size = <1536>;
+		tx-buffer-size = <1536>;
+		discard-rx-fcs;
+		unicast-hash;
+		local-mac-address = [00 0a 35 00 01 02];
+
+		phy-handle = <&phy0>;
+		status = "okay";
+
+		gem0_mdio: mdio {
+			compatible = "xlnx,gem-mdio";
+			#address-cells = <1>;
+			#size-cells = <0>;
+			status = "okay";
+
+			phy0: ethernet-phy@17 {
+				compatible = "ethernet-phy";
+				reg = <23>;
+				status = "okay";
+			};
+		};
+	};
+};

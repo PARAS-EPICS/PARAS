@@ -1,0 +1,17 @@
+# BZ10V2 (xczu7ev), Vivado design_2: axi_dma_0 (simple mode) looped back
+# through axis_data_fifo_0 (1024 x 32 bit). From the Vitis export:
+#   pl.dtsi   dma@80000000  reg <0x0 0x80000000 0x0 0x10000>
+#             interrupts <0 89 4 0 90 4>   (SPI 89/90, level high)
+#             xlnx,sg-length-width <14>, xlnx,m-axis-mm2s-tdata-width <32>
+# GIC interrupt ID = SPI + 32: mm2s_introut 121, s2mm_introut 122
+# (pl_ps_irq0[0] and [1] through xlconcat).
+
+[axidma0]
+compatible       = xlnx,axi-dma-7.1
+regs             = 0x80000000 0x10000
+irq.mm2s         = 121
+irq.s2mm         = 122
+irq.priority     = 20         # GIC priority, 18 (most urgent allowed) .. 30
+dma.length-width = 14         # transfers up to 16380 bytes (4095 words)
+dma.data-width   = 32
+driver           = axidma-loopback dma0

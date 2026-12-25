@@ -1,0 +1,330 @@
+# LLRF clock manager (driver "llrf-clock", Driver/LlrfClock.h).
+# Macros: P  PV prefix (CAV1:LLRF:)   DRV  driver instance (llrf)
+# Re-plan: CLK_SOURCE, CLK_PLAN, then CLK_APPLY = 1 (MODE must be OFF).
+
+# ---- control -------------------------------------------------------------
+
+record(mbbo, "$(P)CLK_SOURCE") {
+    field(DESC, "Clock source")
+    field(DTYP, "Driver")
+    field(OUT,  "@$(DRV) CLK_SOURCE")
+    field(ZRST, "INTERNAL")  field(ZRVL, "0")
+    field(ONST, "EXT_REF_CLEAN")  field(ONVL, "1")
+    field(TWST, "EXT_REF_DIST")  field(TWVL, "2")
+    field(THST, "EXT_SAMPLE_CLK")  field(THVL, "3")
+}
+
+record(mbbo, "$(P)CLK_PLAN") {
+    field(DESC, "Clock plan (applied by CLK_APPLY)")
+    field(DTYP, "Driver")
+    field(OUT,  "@$(DRV) CLK_PLAN")
+    field(ZRST, "bench")  field(ZRVL, "0")
+    field(ONST, "rf150")  field(ONVL, "1")
+    field(TWST, "rf325")  field(TWVL, "2")
+    field(THST, "rf650")  field(THVL, "3")
+}
+
+record(bo, "$(P)CLK_APPLY") {
+    field(DESC, "Program the selected plan")
+    field(DTYP, "Driver")
+    field(OUT,  "@$(DRV) CLK_APPLY")
+    field(ZNAM, "Idle")
+    field(ONAM, "Apply")
+}
+
+record(mbbo, "$(P)MODE") {
+    field(DESC, "LLRF mode")
+    field(DTYP, "Driver")
+    field(OUT,  "@$(DRV) MODE")
+    field(ZRST, "OFF")  field(ZRVL, "0")
+    field(ONST, "OPEN_LOOP")  field(ONVL, "1")
+    field(TWST, "CLOSED_LOOP")  field(TWVL, "2")
+    field(THST, "EMULATOR")  field(THVL, "3")
+    field(FRST, "CALIBRATION")  field(FRVL, "4")
+}
+
+record(longout, "$(P)MTS_TARGET") {
+    field(DESC, "MTS target latency (-1 measured)")
+    field(DTYP, "Driver")
+    field(OUT,  "@$(DRV) MTS_TARGET")
+}
+
+record(longout, "$(P)LOCK_TIMEOUT_MS") {
+    field(DESC, "Lock wait")
+    field(DTYP, "Driver")
+    field(OUT,  "@$(DRV) LOCK_TIMEOUT_MS")
+    field(EGU,  "ms")
+    field(DRVL, "10")
+}
+
+record(longout, "$(P)MONITOR_MS") {
+    field(DESC, "Lock check period in READY")
+    field(DTYP, "Driver")
+    field(OUT,  "@$(DRV) MONITOR_MS")
+    field(EGU,  "ms")
+    field(DRVL, "10")
+}
+
+
+# ---- read-backs ----------------------------------------------------------
+
+record(mbbi, "$(P)CLK_SOURCE_RBV") {
+    field(DESC, "Clock source")
+    field(DTYP, "Driver")
+    field(INP,  "@$(DRV) CLK_SOURCE")
+    field(SCAN, "I/O Intr")
+    field(ZRST, "INTERNAL")  field(ZRVL, "0")
+    field(ONST, "EXT_REF_CLEAN")  field(ONVL, "1")
+    field(TWST, "EXT_REF_DIST")  field(TWVL, "2")
+    field(THST, "EXT_SAMPLE_CLK")  field(THVL, "3")
+}
+
+record(mbbi, "$(P)CLK_PLAN_RBV") {
+    field(DESC, "Selected plan")
+    field(DTYP, "Driver")
+    field(INP,  "@$(DRV) CLK_PLAN")
+    field(SCAN, "I/O Intr")
+    field(ZRST, "bench")  field(ZRVL, "0")
+    field(ONST, "rf150")  field(ONVL, "1")
+    field(TWST, "rf325")  field(TWVL, "2")
+    field(THST, "rf650")  field(THVL, "3")
+}
+
+record(mbbi, "$(P)MODE_RBV") {
+    field(DESC, "LLRF mode")
+    field(DTYP, "Driver")
+    field(INP,  "@$(DRV) MODE")
+    field(SCAN, "I/O Intr")
+    field(ZRST, "OFF")  field(ZRVL, "0")
+    field(ONST, "OPEN_LOOP")  field(ONVL, "1")
+    field(TWST, "CLOSED_LOOP")  field(TWVL, "2")
+    field(THST, "EMULATOR")  field(THVL, "3")
+    field(FRST, "CALIBRATION")  field(FRVL, "4")
+}
+
+record(mbbi, "$(P)STATE") {
+    field(DESC, "Clock manager state")
+    field(DTYP, "Driver")
+    field(INP,  "@$(DRV) STATE")
+    field(SCAN, "I/O Intr")
+    field(ZRST, "OFF")  field(ZRVL, "0")
+    field(ONST, "PROGRAM")  field(ONVL, "1")
+    field(TWST, "LOCK")  field(TWVL, "2")
+    field(THST, "TILES")  field(THVL, "3")
+    field(FRST, "MTS")  field(FRVL, "4")
+    field(FVST, "NCO_SYNC")  field(FVVL, "5")
+    field(SXST, "READY")  field(SXVL, "6")
+    field(SVST, "FAULT")  field(SVVL, "7")
+    field(FFSV, "NO_ALARM")
+}
+
+record(stringin, "$(P)STATUS") {
+    field(DESC, "Status")
+    field(DTYP, "Driver")
+    field(INP,  "@$(DRV) STATUS")
+    field(SCAN, "I/O Intr")
+}
+
+record(stringin, "$(P)PLAN_NAME") {
+    field(DESC, "Plan in use")
+    field(DTYP, "Driver")
+    field(INP,  "@$(DRV) PLAN_NAME")
+    field(SCAN, "I/O Intr")
+}
+
+record(ai, "$(P)F_RF") {
+    field(DESC, "RF frequency of the plan")
+    field(DTYP, "Driver")
+    field(INP,  "@$(DRV) F_RF_MHZ")
+    field(SCAN, "I/O Intr")
+    field(EGU,  "MHz")
+    field(PREC, "6")
+}
+
+record(ai, "$(P)ADC_FS") {
+    field(DESC, "ADC sample rate")
+    field(DTYP, "Driver")
+    field(INP,  "@$(DRV) ADC_MSPS")
+    field(SCAN, "I/O Intr")
+    field(EGU,  "MS/s")
+    field(PREC, "3")
+}
+
+record(ai, "$(P)DAC_FS") {
+    field(DESC, "DAC sample rate")
+    field(DTYP, "Driver")
+    field(INP,  "@$(DRV) DAC_MSPS")
+    field(SCAN, "I/O Intr")
+    field(EGU,  "MS/s")
+    field(PREC, "3")
+}
+
+record(ai, "$(P)SYSREF") {
+    field(DESC, "SYSREF frequency")
+    field(DTYP, "Driver")
+    field(INP,  "@$(DRV) SYSREF_MHZ")
+    field(SCAN, "I/O Intr")
+    field(EGU,  "MHz")
+    field(PREC, "6")
+}
+
+record(ai, "$(P)REF") {
+    field(DESC, "PLL1 reference")
+    field(DTYP, "Driver")
+    field(INP,  "@$(DRV) REF_MHZ")
+    field(SCAN, "I/O Intr")
+    field(EGU,  "MHz")
+    field(PREC, "6")
+}
+
+record(ai, "$(P)APPLY_TIME") {
+    field(DESC, "Last apply duration")
+    field(DTYP, "Driver")
+    field(INP,  "@$(DRV) APPLY_TIME_MS")
+    field(SCAN, "I/O Intr")
+    field(EGU,  "ms")
+    field(PREC, "1")
+}
+
+record(bi, "$(P)REF_OK") {
+    field(DESC, "Reference / LMK PLL1")
+    field(DTYP, "Driver")
+    field(INP,  "@$(DRV) REF_OK")
+    field(SCAN, "I/O Intr")
+    field(ZNAM, "No")
+    field(ONAM, "Yes")
+}
+
+record(bi, "$(P)LMK_LOCK") {
+    field(DESC, "LMK04828 PLL1+PLL2")
+    field(DTYP, "Driver")
+    field(INP,  "@$(DRV) LMK_LOCK")
+    field(SCAN, "I/O Intr")
+    field(ZNAM, "No")
+    field(ONAM, "Yes")
+}
+
+record(bi, "$(P)LMX_ADC_LOCK") {
+    field(DESC, "LMX2594 ADC")
+    field(DTYP, "Driver")
+    field(INP,  "@$(DRV) LMX_ADC_LOCK")
+    field(SCAN, "I/O Intr")
+    field(ZNAM, "No")
+    field(ONAM, "Yes")
+}
+
+record(bi, "$(P)LMX_DAC_LOCK") {
+    field(DESC, "LMX2594 DAC")
+    field(DTYP, "Driver")
+    field(INP,  "@$(DRV) LMX_DAC_LOCK")
+    field(SCAN, "I/O Intr")
+    field(ZNAM, "No")
+    field(ONAM, "Yes")
+}
+
+record(bi, "$(P)LMK_LOCK_INFERRED") {
+    field(DESC, "LMK lock not read back")
+    field(DTYP, "Driver")
+    field(INP,  "@$(DRV) LMK_LOCK_INFERRED")
+    field(SCAN, "I/O Intr")
+    field(ZNAM, "No")
+    field(ONAM, "Yes")
+}
+
+record(longin, "$(P)ADC0_STATE") {
+    field(DESC, "ADC tile 0 state (15 running)")
+    field(DTYP, "Driver")
+    field(INP,  "@$(DRV) ADC0_STATE")
+    field(SCAN, "I/O Intr")
+}
+
+record(longin, "$(P)ADC1_STATE") {
+    field(DESC, "ADC tile 1 state (15 running)")
+    field(DTYP, "Driver")
+    field(INP,  "@$(DRV) ADC1_STATE")
+    field(SCAN, "I/O Intr")
+}
+
+record(longin, "$(P)ADC2_STATE") {
+    field(DESC, "ADC tile 2 state (15 running)")
+    field(DTYP, "Driver")
+    field(INP,  "@$(DRV) ADC2_STATE")
+    field(SCAN, "I/O Intr")
+}
+
+record(longin, "$(P)ADC3_STATE") {
+    field(DESC, "ADC tile 3 state (15 running)")
+    field(DTYP, "Driver")
+    field(INP,  "@$(DRV) ADC3_STATE")
+    field(SCAN, "I/O Intr")
+}
+
+record(longin, "$(P)DAC0_STATE") {
+    field(DESC, "DAC tile 0 state (15 running)")
+    field(DTYP, "Driver")
+    field(INP,  "@$(DRV) DAC0_STATE")
+    field(SCAN, "I/O Intr")
+}
+
+record(longin, "$(P)DAC1_STATE") {
+    field(DESC, "DAC tile 1 state (15 running)")
+    field(DTYP, "Driver")
+    field(INP,  "@$(DRV) DAC1_STATE")
+    field(SCAN, "I/O Intr")
+}
+
+record(longin, "$(P)DAC2_STATE") {
+    field(DESC, "DAC tile 2 state (15 running)")
+    field(DTYP, "Driver")
+    field(INP,  "@$(DRV) DAC2_STATE")
+    field(SCAN, "I/O Intr")
+}
+
+record(longin, "$(P)DAC3_STATE") {
+    field(DESC, "DAC tile 3 state (15 running)")
+    field(DTYP, "Driver")
+    field(INP,  "@$(DRV) DAC3_STATE")
+    field(SCAN, "I/O Intr")
+}
+
+record(longin, "$(P)ADC_MTS_LATENCY") {
+    field(DESC, "ADC MTS latency")
+    field(DTYP, "Driver")
+    field(INP,  "@$(DRV) ADC_MTS_LATENCY")
+    field(SCAN, "I/O Intr")
+}
+
+record(longin, "$(P)DAC_MTS_LATENCY") {
+    field(DESC, "DAC MTS latency")
+    field(DTYP, "Driver")
+    field(INP,  "@$(DRV) DAC_MTS_LATENCY")
+    field(SCAN, "I/O Intr")
+}
+
+record(longin, "$(P)APPLIES") {
+    field(DESC, "Successful applies")
+    field(DTYP, "Driver")
+    field(INP,  "@$(DRV) APPLIES")
+    field(SCAN, "I/O Intr")
+}
+
+record(longin, "$(P)FAULTS") {
+    field(DESC, "Faults")
+    field(DTYP, "Driver")
+    field(INP,  "@$(DRV) FAULTS")
+    field(SCAN, "I/O Intr")
+}
+
+record(longin, "$(P)PLAN_COUNT") {
+    field(DESC, "Plans in the build")
+    field(DTYP, "Driver")
+    field(INP,  "@$(DRV) PLAN_COUNT")
+    field(SCAN, "I/O Intr")
+}
+
+record(stringin, "$(P)RFDC") {
+    field(DESC, "RF tile backend")
+    field(DTYP, "Driver")
+    field(INP,  "@$(DRV) RFDC")
+    field(SCAN, "I/O Intr")
+}

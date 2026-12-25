@@ -1,0 +1,2 @@
+# DmaTutorial support: frames from the parasdma DMA ring into ndarray records.
+device(ndarray, CONSTANT, devDmaKernel, "Kernel DMA")

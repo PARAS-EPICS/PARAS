@@ -1,0 +1,7 @@
+# instr records. Macros: P (prefix).
+record(calc, "$(P)HEARTBEAT") {
+    field(DESC, "instr alive")
+    field(SCAN, "1 second")
+    field(CALC, "A+1")
+    field(INPA, "$(P)HEARTBEAT")
+}

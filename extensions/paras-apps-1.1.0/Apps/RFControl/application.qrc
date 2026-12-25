@@ -1,0 +1,17 @@
+<RCC>
+    <qresource prefix="/">
+        <file>IMAGES/Yellow.png</file>
+        <file>IMAGES/SmallRed.png</file>
+        <file>IMAGES/Red.png</file>
+        <file>IMAGES/Pulse On.png</file>
+        <file>IMAGES/Pulse Off.png</file>
+        <file>IMAGES/Orange.png</file>
+        <file>IMAGES/Green.png</file>
+        <file>IMAGES/Gray.png</file>
+        <file>IMAGES/DarkRed.png</file>
+        <file>IMAGES/Dark Red.png</file>
+        <file>IMAGES/Brown.png</file>
+        <file>IMAGES/Blue.png</file>
+        <file>IMAGES/Res.jpg</file>
+    </qresource>
+</RCC>

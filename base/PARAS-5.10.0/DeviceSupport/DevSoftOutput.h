@@ -1,0 +1,13 @@
+/* SPDX-License-Identifier: LicenseRef-PARAS */
+#ifndef PARAS_DEV_SOFT_OUTPUT_H
+#define PARAS_DEV_SOFT_OUTPUT_H
+#include "DeviceSupport.h"
+/* Soft output: the record value is authoritative; no readback copy is needed. */
+class DevSoftOutput : public DeviceSupport
+{
+public:
+    long initRecord(PVRecord& record, void* privateData) override;
+    long write(PVRecord& record, void* privateData) override;
+    bool usesPrivateData() const override { return false; }
+};
+#endif

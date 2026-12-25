@@ -1,0 +1,3 @@
+config BOARD_BZ10V2_QEMU
+	select SOC_XILINX_ZYNQMP_APU
+	select QEMU_TARGET

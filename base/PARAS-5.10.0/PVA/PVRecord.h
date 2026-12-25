@@ -1,0 +1,116 @@
+/* SPDX-License-Identifier: LicenseRef-PARAS */
+#ifndef PVRECORD_H_
+#define PVRECORD_H_
+
+#include <map>
+#include <string>
+#include <cstddef>
+#include <utility>
+
+#include "TypeDef.h"
+#include "NTScalar.h"
+#include "PVValue.h"
+#include "OSAL/OSALMutex.h"
+
+enum class PVDataType {
+    NTScalar,
+    Structure,
+    StructureArray
+};
+
+struct PVRecord {
+
+    std::string name;
+    PVDataType dataType;
+    TypeDef type;
+
+    // Existing NTScalar storage
+    NTScalar scalar;
+
+    // New generic PV storage
+    PVValue value;
+
+    // Device-link configuration needed during initialization.
+    std::string deviceInput;
+    std::string deviceOutput;
+
+    /* Maximum allowed length for a primary waveform/array value; 0 = unlimited. */
+    size_t maxArrayElements;
+    /* EPICS fields that are not part of the record's pvData structure, by
+     * name: every field of the database definition as loaded (text), and
+     * fields record support keeps up to date (RVAL, ...). Read and written
+     * under the record lock, through RecordFields.h. */
+    std::map<std::string, std::string> fields;
+
+    /* Asynchronous device support (DeviceSupport.h, kDevicePending), set
+     * by the IOC under the record lock for the duration of one processing:
+     *   AsyncNone      a put or DOL write: the device must finish its I/O now
+     *   AsyncStart     a scan, event, I/O Intr or link: it may start I/O and
+     *                  return kDevicePending
+     *   AsyncComplete  the processing after the device's completion: it
+     *                  returns the result of that I/O */
+    enum AsyncPhase { AsyncNone, AsyncStart, AsyncComplete };
+    AsyncPhase asyncPhase = AsyncNone;
+
+    PVRecord()
+        : dataType(PVDataType::NTScalar),
+          maxArrayElements(0),
+          mutex_(pva::osal::createMutex())
+    {
+    }
+
+    ~PVRecord()
+    {
+        delete mutex_;
+        mutex_ = 0;
+    }
+
+    PVRecord(const PVRecord&) = delete;
+    PVRecord& operator=(const PVRecord&) = delete;
+
+    PVRecord(PVRecord&& other)
+        : name(std::move(other.name)),
+          dataType(other.dataType),
+          type(std::move(other.type)),
+          scalar(std::move(other.scalar)),
+          value(std::move(other.value)),
+          deviceInput(std::move(other.deviceInput)),
+          deviceOutput(std::move(other.deviceOutput)),
+          maxArrayElements(other.maxArrayElements),
+          fields(std::move(other.fields)),
+          asyncPhase(other.asyncPhase),
+          mutex_(other.mutex_)
+    {
+        other.mutex_ = 0;
+    }
+
+    PVRecord& operator=(PVRecord&& other)
+    {
+        if(this != &other)
+        {
+            delete mutex_;
+
+            name = std::move(other.name);
+            dataType = other.dataType;
+            type = std::move(other.type);
+            scalar = std::move(other.scalar);
+            value = std::move(other.value);
+            deviceInput = std::move(other.deviceInput);
+            deviceOutput = std::move(other.deviceOutput);
+            maxArrayElements = other.maxArrayElements;
+            fields = std::move(other.fields);
+            asyncPhase = other.asyncPhase;
+            mutex_ = other.mutex_;
+
+            other.mutex_ = 0;
+        }
+
+        return *this;
+    }
+
+private:
+    friend class PVDatabase;
+    mutable pva::osal::IMutex* mutex_;
+};
+
+#endif

@@ -1,0 +1,33 @@
+{
+  "name": "paras-ioc-15pv-split",
+  "default_protocol": "pva",
+  "storage": {
+    "type": "hybrid",
+    "uri": "mongodb://localhost:27017",
+    "database": "paras_archive",
+    "collection": "scalar_values",
+    "spool_directory": "/var/lib/paras-archiver/spool",
+    "max_spool_mb": 1024,
+    "batch_size": 500,
+    "flush_seconds": 1.0,
+    "max_queue": 200000,
+    "waveform_file": "/var/lib/paras-archiver/waveforms_split_v3.h5"
+  },
+  "pvs": [
+    "MOTOR:AXIS1",
+    "TEST:AI",
+    "TEST:AO",
+    "TEST:ARRAY",
+    "TEST:ARRAYGEN",
+    "TEST:BI",
+    "TEST:BO",
+    "TEST:LONGIN",
+    "TEST:LONGOUT",
+    "TEST:NESTED",
+    "TEST:READING",
+    "TEST:STRINGIN",
+    "TEST:STRINGOUT",
+    "TEST:STRUCT",
+    "TEST:WAVEFORM"
+  ]
+}

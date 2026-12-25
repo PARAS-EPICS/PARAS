@@ -1,0 +1,96 @@
+# ============================================================
+# limits_test.db
+#
+# Display (HOPR/LOPR), control (DRVH/DRVL) and alarm limits on
+# analog and long records. Every limit has a different value, so a
+# field that lands in the wrong place is easy to spot.
+#
+# Run the same file in all three servers and compare:
+#   softIoc    -d limits_test.db      (EPICS, CA only)
+#   softIocPVA -d limits_test.db      (EPICS, CA + PVA via QSRV)
+#   PVAServerDemo limits_test.db      (PARAS, PVA)
+# DTYP is given explicitly: PARAS requires it (EPICS defaults to
+# "Soft Channel", so it changes nothing there).
+# ============================================================
+
+# Analog input: display range 0..100, alarm limits around it.
+# DRVH/DRVL do not exist on ai in EPICS (input records have no
+# drive limits); they are left out here on purpose.
+record(ai, LIM:AI) {
+    field(DTYP, "Soft Channel")
+    field(DESC, "ai with display and alarm limits")
+    field(VAL,  42.5)
+    field(PREC, 3)
+    field(EGU,  "mm")
+    field(HOPR, 100)
+    field(LOPR, 0)
+    field(HIHI, 90)
+    field(HIGH, 80)
+    field(LOW,  20)
+    field(LOLO, 10)
+    field(HHSV, "MAJOR")
+    field(HSV,  "MINOR")
+    field(LSV,  "MINOR")
+    field(LLSV, "MAJOR")
+    field(HYST, 0.5)
+}
+
+# Analog output: display range and a narrower drive (control) range.
+record(ao, LIM:AO) {
+    field(DTYP, "Soft Channel")
+    field(DESC, "ao with display, drive and alarm limits")
+    field(VAL,  5.25)
+    field(PREC, 2)
+    field(EGU,  "V")
+    field(HOPR, 10)
+    field(LOPR, -10)
+    field(DRVH, 8)
+    field(DRVL, -8)
+    field(HIHI, 9.5)
+    field(HIGH, 7.5)
+    field(LOW,  -7.5)
+    field(LOLO, -9.5)
+    field(HHSV, "MAJOR")
+    field(HSV,  "MINOR")
+    field(LSV,  "MINOR")
+    field(LLSV, "MAJOR")
+}
+
+# Long input: integer display range.
+record(longin, LIM:LI) {
+    field(DTYP, "Soft Channel")
+    field(DESC, "longin with display limits")
+    field(VAL,  500)
+    field(EGU,  "counts")
+    field(HOPR, 1000)
+    field(LOPR, 0)
+    field(HIHI, 950)
+    field(HIGH, 900)
+    field(LOW,  100)
+    field(LOLO, 50)
+    field(HHSV, "MAJOR")
+    field(HSV,  "MINOR")
+    field(LSV,  "MINOR")
+    field(LLSV, "MAJOR")
+}
+
+# Long output: display and drive ranges.
+record(longout, LIM:LO) {
+    field(DTYP, "Soft Channel")
+    field(DESC, "longout with display and drive limits")
+    field(VAL,  25)
+    field(EGU,  "steps")
+    field(HOPR, 200)
+    field(LOPR, -200)
+    field(DRVH, 150)
+    field(DRVL, -150)
+}
+
+# Control case: no limit fields at all, to see each server's defaults.
+record(ai, LIM:AI_NOLIMITS) {
+    field(DTYP, "Soft Channel")
+    field(DESC, "ai with no limit fields")
+    field(VAL,  1.5)
+    field(PREC, 1)
+    field(EGU,  "A")
+}

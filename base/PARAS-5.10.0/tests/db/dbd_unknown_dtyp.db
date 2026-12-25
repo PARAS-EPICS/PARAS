@@ -1,0 +1,6 @@
+record(ai, "TEST:AI:BADDTYP") {
+    field(DTYP, "Missing Channel")
+    field(VAL, "1.0")
+    field(INP, "9.0")
+    field(SCAN, "Passive")
+}

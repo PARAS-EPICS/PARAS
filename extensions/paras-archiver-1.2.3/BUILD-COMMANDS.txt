@@ -1,0 +1,9 @@
+paras-archiver-1.2.3 (archiver, retrieval service, MASAR): build commands
+PARAS: ../../RELEASE.site via configure/RELEASE.local.
+
+  cd extensions/paras-archiver-1.2.3
+  make -j"$(nproc)"                         # bin/LINUX/paras-archiver, paras-archive, paras-archive-service
+  make -C ArchiverApp archiver-info         # which storage libraries (PostgreSQL, Redis, ...) were found
+  make test
+  make dist                                 # dist/paras-archiver-<version>-LINUX.tar.gz for the server
+Then rebuild paras-apps so MasarViewer is built (its BUILD-COMMANDS.txt).

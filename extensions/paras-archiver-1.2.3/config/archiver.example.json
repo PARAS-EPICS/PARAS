@@ -1,0 +1,49 @@
+{
+  "name": "awa-gun",
+  "default_protocol": "pva",
+  "storage": {
+    "type": "mongodb",
+    "uri": "mongodb://localhost:27017",
+    "database": "paras_archive",
+    "collection": "samples",
+    "spool_directory": "/var/lib/paras-archiver/spool",
+    "max_spool_mb": 1024,
+    "batch_size": 500,
+    "flush_seconds": 1.0
+  },
+  "pvs": [
+    "PARAS:SIM:STATUS:STATE",
+    {
+      "name": "PARAS:SIM:STATUS:S_POS",
+      "deadband": 0.01
+    },
+    {
+      "name": "PARAS:SIM:RESULT",
+      "store": "structure"
+    },
+    {
+      "name": "LLRF:CAV1:FPWR",
+      "protocol": "ca",
+      "deadband": 0.1
+    },
+    {
+      "name": "LLRF:CAV1",
+      "store": "structure"
+    },
+    {
+      "name": "PARAS:SIM:STATUS:HEARTBEAT",
+      "mode": "scan",
+      "period": 10
+    },
+    {
+      "name": "BPM:01:WAVEFORM",
+      "mode": "both",
+      "period": 0.1
+    },
+    {
+      "name": "LLRF:CAV1:ADC_WAVEFORM",
+      "protocol": "pva",
+      "mode": "monitor"
+    }
+  ]
+}

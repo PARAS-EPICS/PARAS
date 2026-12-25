@@ -1,0 +1,22 @@
+# Verify that DTYP selects the compiled implementation per ai record.
+record(ai, "TEST:AI:SOFT") {
+    field(DTYP, "Soft Channel")
+    field(DESC, "Uses devAiSoft")
+    field(VAL, "1.5")
+    field(INP, "12.5")
+    field(SCAN, "Passive")
+}
+record(ai, "TEST:AI:TEST") {
+    field(DTYP, "Test Channel")
+    field(DESC, "Uses devAiTest probe")
+    field(VAL, "2.5")
+    field(INP, "22.5")
+    field(SCAN, "Passive")
+}
+record(ai, "TEST:AI:TEST2") {
+    field(DTYP, "Test Channel")
+    field(DESC, "Second record uses devAiTest")
+    field(VAL, "3.5")
+    field(INP, "33.5")
+    field(SCAN, "Passive")
+}
