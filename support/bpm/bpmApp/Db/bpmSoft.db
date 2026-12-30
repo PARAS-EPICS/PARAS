@@ -1,0 +1,17 @@
+# A BPM fed by other records (DTYP "Soft Channel"): four ao records write the
+# button amplitudes into the bpm record's A..D fields. A, B, C do not process
+# it (NPP); D does (PP), so write D last. Macro: P (prefix)
+
+record(bpm, "$(P)") {
+    field(DESC, "Button BPM, soft")
+    field(DTYP, "Soft Channel")
+    field(EGU,  "mm")
+    field(PREC, "3")
+    field(KX,   "10")
+    field(KY,   "10")
+    field(SMIN, "1000")
+}
+record(ao, "$(P):A") { field(OUT, "$(P).A NPP") }
+record(ao, "$(P):B") { field(OUT, "$(P).B NPP") }
+record(ao, "$(P):C") { field(OUT, "$(P).C NPP") }
+record(ao, "$(P):D") { field(OUT, "$(P).D PP") }

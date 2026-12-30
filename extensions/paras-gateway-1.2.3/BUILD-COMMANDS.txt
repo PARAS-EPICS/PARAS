@@ -1,0 +1,11 @@
+paras-gateway-1.2.3 (PVA/CA gateway, SPVA towards clients): build commands
+PARAS and paras-apps (for tifrlinac.ini): ../../RELEASE.site via configure/RELEASE.local.
+
+  cd extensions/paras-gateway-1.2.3
+  make -j"$(nproc)"                 # bin/LINUX/gateway, db/tifr_gateway.db (from paras-apps' tifrlinac.ini)
+  make test                         # tests/gateway_test.py
+  cd iocBoot/iocGateway && ../../bin/LINUX/gateway st.cmd
+  make dist                         # dist/paras-gateway-<version>-LINUX.tar.gz for the gateway host
+
+Gateway configuration: tools/tifr_gateway.conf; README.md has the board
+simulation for a test without boards.

@@ -102,7 +102,7 @@ that reads them is unchanged. The vertical gain still sets
 
 ## Checked
 
-Built with PARAS 5.6.0 on Linux with no warnings, and run against the IOC:
+Built with PARAS 5.6.0 on Linux with no warnings, and run against the IOC (it still builds unchanged with PARAS 5.11.0):
 
 - the waveform has 1000 points and 10 cycles across 10 divisions at 1 ms/div;
   1 V at 0.5 V/div gives 5 ± 2 divisions;

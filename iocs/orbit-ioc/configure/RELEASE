@@ -1,0 +1,36 @@
+# SPDX-License-Identifier: LicenseRef-PARAS
+# configure/RELEASE: what this TOP is built on, as an EPICS TOP's RELEASE names
+# EPICS_BASE and its support modules. `make` here builds PARAS base for the
+# target when needed (configure/CONFIG_SITE: PARAS_BASE_CONFIG, ...).
+#
+#   PARAS             PARAS base (the core tree)
+#   PARAS_THIRDPARTY  paras-thirdparty: needed for board targets (FreeRTOS on
+#                     ZynqMP: platform, vendor boot files) and for Secure PVA
+#                     with Mbed TLS; leave empty if neither is used
+#
+# Support modules: any other variable naming a PARAS TOP, built for the same
+# target first, e.g.
+#   RF_SUPPORT = $(HOME)/work/rf-support
+# Its libraries are then found by name (site_LIBS = rfampSupport ...), its
+# include/ is on the include path, and st.cmd can load
+# "$(RF_SUPPORT)/dbd/..." and "$(RF_SUPPORT)/db/..." (envPaths sets RF_SUPPORT).
+#
+# Site-wide paths (5.9.0): the nearest RELEASE.site in a folder above this TOP
+# (e.g. /paras/RELEASE.site, written by the site's setup.sh) is read first and
+# names PARAS, PARAS_THIRDPARTY and the site's packages for every TOP. The two
+# lines below are used only for what it does not set. Variables of RELEASE.site
+# are never support modules of this TOP; name the ones you use below, e.g.
+#   SEQ = $(PSEQ)
+PARAS_RELEASE_SITE ?= $(firstword $(wildcard $(addsuffix /RELEASE.site,$(TOP)/.. $(TOP)/../.. $(TOP)/../../.. $(TOP)/../../../..)))
+ifneq ($(strip $(PARAS_RELEASE_SITE)),)
+include $(PARAS_RELEASE_SITE)
+endif
+ifneq ($(origin PARAS),file)
+PARAS = /tmp/site/base/current
+endif
+ifneq ($(origin PARAS_THIRDPARTY),file)
+PARAS_THIRDPARTY = 
+endif
+
+# Site overrides (not in version control) may redefine them:
+-include $(TOP)/configure/RELEASE.local

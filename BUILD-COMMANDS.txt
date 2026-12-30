@@ -10,14 +10,14 @@ Every package folder has its own BUILD-COMMANDS.txt with the details.
    make -C base/current OS=LINUX PARAS_CONFIG=config/ca_pva.config -j"$(nproc)"
 
 2. Support modules
-   make -C support/paras-sequencer-0.3.4 -j"$(nproc)" && make -C support/paras-sequencer-0.3.4 test
+   make -C support/paras-sequencer-0.3.5 -j"$(nproc)" && make -C support/paras-sequencer-0.3.5 test
 
 3. IOCs
    make -C iocs/paras-testioc-1.1.0 -j"$(nproc)"
    make -C iocs/rfq      (and llrf, timing, vacuum: starter TOPs, fill them in)
 
 4. Extensions
-   make -C extensions/paras-gateway-1.2.2 -j"$(nproc)"
+   make -C extensions/paras-gateway-1.2.3 -j"$(nproc)"
    make -C extensions/paras-archiver-1.2.3 -j"$(nproc)"
    cd extensions/paras-apps-1.1.0 && mkdir -p build && cd build && qmake ../paras-apps.pro && make -j"$(nproc)" && cd ../../..
    make -C extensions/paras-apps-1.1.0/sims -j"$(nproc)"          # simulators for the GUIs

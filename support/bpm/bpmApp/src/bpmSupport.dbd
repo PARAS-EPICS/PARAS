@@ -1,0 +1,4 @@
+# bpm support: device supports for the bpm record type, which the bpm module
+# adds (bpmModule.cpp). PARAS takes "@..." INP text with link type CONSTANT.
+device(bpm, CONSTANT, devBpmSoft, "Soft Channel")
+device(bpm, CONSTANT, devBpmSim,  "BPM Sim")

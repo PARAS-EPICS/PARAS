@@ -1,0 +1,10 @@
+paras-sequencer-0.3.5 (state machines over PVA: seqApp, run control): build commands
+PARAS: ../../RELEASE.site via configure/RELEASE.local. Needs PARAS 5.8.0 or later.
+
+  cd support/paras-sequencer-0.3.5
+  make -j"$(nproc)"                 # bin/LINUX/seqApp, pseq-draw; lib/LINUX/libparas-seq.a
+  make test                         # engine, loader, pseq-draw, seqApp, run control
+  cd iocBoot/iocseq && ../../bin/LINUX/seqApp st.cmd
+
+With the RunManager GUI: extensions/paras-apps-1.1.0/sims/iocBoot/iocrunmanager/st.cmd.
+Board build (seqApp beside a board IOC) is not done yet (README.md, step 3).

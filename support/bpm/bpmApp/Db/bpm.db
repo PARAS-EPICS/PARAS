@@ -1,0 +1,96 @@
+# One BPM read from simulated electronics (DTYP "BPM Sim"), with
+# - CA-friendly soft records for X, Y, SUM (CA reads only VAL of a new
+#   record type; these read the bpm record's fields through links), and
+# - beam controls that write the simulator's SIMx fields.
+# Macros: P (prefix, e.g. LINAC:BPM01), RATE (Hz, default 10)
+
+record(bpm, "$(P)") {
+    field(DESC, "Button BPM")
+    field(DTYP, "BPM Sim")
+    field(INP,  "@rate=$(RATE=10) k=10 noise=0.001")
+    field(SCAN, "I/O Intr")
+    field(EGU,  "mm")
+    field(PREC, "3")
+    field(KX,   "10")
+    field(KY,   "10")
+    field(XOFF, "0")
+    field(YOFF, "0")
+    field(SMIN, "1000")
+    field(NBSV, "MAJOR")
+    field(XLIM, "2")
+    field(YLIM, "2")
+    field(PLSV, "MINOR")
+    field(HIHI, "4")
+    field(LOLO, "-4")
+    field(HHSV, "MAJOR")
+    field(LLSV, "MAJOR")
+    field(FLNK, "$(P):Y")
+}
+
+# CA view: X is the bpm record's VAL; Y and SUM through links. MS carries
+# the BPM's alarm (e.g. INVALID/COMM) into them. They have limits of their
+# own; to-do #71: an MS alarm does not clear on a record without limits.
+record(ai, "$(P):Y") {
+    field(DESC, "Vertical position")
+    field(INP,  "$(P).Y NPP MS")
+    field(EGU,  "mm")
+    field(PREC, "3")
+    field(HIGH, "2")
+    field(LOW,  "-2")
+    field(HIHI, "4")
+    field(LOLO, "-4")
+    field(HSV,  "MINOR")
+    field(LSV,  "MINOR")
+    field(HHSV, "MAJOR")
+    field(LLSV, "MAJOR")
+    field(FLNK, "$(P):SUM")
+}
+record(ai, "$(P):SUM") {
+    field(DESC, "Button sum")
+    field(INP,  "$(P).SUM NPP MS")
+    field(EGU,  "counts")
+    field(PREC, "0")
+    field(LOLO, "1000")
+    field(LLSV, "MAJOR")
+}
+
+# Beam controls for the simulator (write the SIMx fields of the bpm record).
+record(ao, "$(P):SIM:X") {
+    field(DESC, "Simulated beam X")
+    field(OUT,  "$(P).SIMX NPP")
+    field(EGU,  "mm")
+    field(PREC, "3")
+    field(VAL,  "0")
+    field(PINI, "YES")
+}
+record(ao, "$(P):SIM:Y") {
+    field(DESC, "Simulated beam Y")
+    field(OUT,  "$(P).SIMY NPP")
+    field(EGU,  "mm")
+    field(PREC, "3")
+    field(VAL,  "0")
+    field(PINI, "YES")
+}
+record(ao, "$(P):SIM:I") {
+    field(DESC, "Simulated beam sum")
+    field(OUT,  "$(P).SIMI NPP")
+    field(EGU,  "counts")
+    field(VAL,  "40000")
+    field(PINI, "YES")
+}
+record(ao, "$(P):SIM:OSC") {
+    field(DESC, "Orbit oscillation amplitude")
+    field(OUT,  "$(P).SIMA NPP")
+    field(EGU,  "mm")
+    field(PREC, "3")
+    field(VAL,  "0.05")
+    field(PINI, "YES")
+}
+record(bo, "$(P):SIM:FAULT") {
+    field(DESC, "Simulated electronics fault")
+    field(OUT,  "$(P).SIMF NPP")
+    field(ZNAM, "OK")
+    field(ONAM, "Fault")
+    field(VAL,  "0")
+    field(PINI, "YES")
+}

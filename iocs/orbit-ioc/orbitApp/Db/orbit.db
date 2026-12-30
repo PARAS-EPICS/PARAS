@@ -1,0 +1,9 @@
+# Mean horizontal orbit over two BPMs, updated whenever either changes.
+record(calc, "LINAC:ORBIT:XMEAN") {
+    field(DESC, "Mean X of BPM01, BPM02")
+    field(INPA, "LINAC:BPM01 CP MS")
+    field(INPB, "LINAC:BPM02 CP MS")
+    field(CALC, "(A+B)/2")
+    field(EGU,  "mm")
+    field(PREC, "3")
+}
