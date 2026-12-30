@@ -28,7 +28,7 @@ Without the kernel module:
     # st.cmd: dbLoadRecords("$(TOP)/db/irq_tutorial.db", "INP=/tmp/parasirq")
 
 The full walkthrough is in the "PARAS Get Started: Interrupt-Driven Records"
-tutorial; since PARAS 5.0.0 the tutorial is this App instead of `Demo/IrqTutorial`
+tutorial (`../docs/PARAS Get Started Interrupt-Driven Records.docx`); since PARAS 5.0.0 the tutorial is this App instead of `Demo/IrqTutorial`
 in the core, and the `irqin` record type comes from the App's module instead
 of `PARAS_RECORD_IRQIN=y`.
 

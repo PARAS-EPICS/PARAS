@@ -40,7 +40,9 @@ How failures are handled:
 - **Syntax.** `field(FLNK, "OTHER")` or `"OTHER.PROC"`, optionally followed by
   `PP`, `NPP`, `MS`, `NMS`, `MSS` or `MSI` (accepted and ignored).
 - **Rejected forms:**
-  - `CA`, `CP` and `CPP`, because PARAS has no Channel Access;
+  - `CA`, `CP` and `CPP`: links to records in other IOCs (CA links) are not
+    implemented, and CP/CPP (process on a source's monitor) mean nothing on a
+    forward link;
   - fields other than `PROC`;
   - unknown targets.
 - **When the target runs.** After a record is processed (by any scan, by `dbtr`,

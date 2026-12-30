@@ -15,11 +15,20 @@ paras/
 ├── extensions/                  paras-apps (GUIs + sims), paras-gateway, paras-archiver (paras-sim: kept out of git)
 ├── support/                     paras-sequencer; your driver / record-support TOPs
 ├── iocs/                        paras-testioc; rfq, llrf, timing, vacuum (starter TOPs)
-└── docs/                        tutorials and examples
+└── docs/                        tutorials, examples and the PARAS guides (.docx)
 ```
 
 Every package folder has a `BUILD-COMMANDS.txt` with its own build, run and
 test commands, written for this layout.
+
+## Guides
+
+| Document (Word) | For |
+|---|---|
+| `docs/PARAS_Philosophy_and_Architecture.docx` | everyone, no programming: why PARAS is built this way, how it fits together, where it stands |
+| `docs/PARAS_Application_Developer_Guide.docx` | IOC developers: databases, records, device support, drivers, record types, boards, GUIs, archiver, sequencer |
+| `docs/PARAS_5_tutorial_from_scratch_to_a_secure_BZ10V2_IOC.docx` | step by step: from an empty folder to a Secure PVA IOC on the BZ10V2 |
+| `docs/paras-tutorials-1.1.0/docs/PARAS Get Started Interrupt-Driven Records.docx` | an interrupt-driven record: Linux kernel module, device support, record type |
 
 ## Start
 
