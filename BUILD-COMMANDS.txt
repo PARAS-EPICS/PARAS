@@ -19,8 +19,8 @@ Every package folder has its own BUILD-COMMANDS.txt with the details.
 4. Extensions
    make -C extensions/paras-gateway-1.2.3 -j"$(nproc)"
    make -C extensions/paras-archiver-1.2.3 -j"$(nproc)"
-   cd extensions/paras-apps-1.1.0 && mkdir -p build && cd build && qmake ../paras-apps.pro && make -j"$(nproc)" && cd ../../..
-   make -C extensions/paras-apps-1.1.0/sims -j"$(nproc)"          # simulators for the GUIs
+   cd extensions/paras-apps-1.1.1 && mkdir -p build && cd build && qmake ../paras-apps.pro && make -j"$(nproc)" && cd ../../..
+   make -C extensions/paras-apps-1.1.1/sims -j"$(nproc)"          # simulators for the GUIs
    make -C extensions/paras-sim-<v> test        # only if you unpacked paras-sim there (not in git)
 
 5. Docs and examples (optional)
