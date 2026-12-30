@@ -38,8 +38,9 @@ paras-apps/
 ## Build
 
 ```bash
-tar xzf paras-apps-1.1.0.tar.gz && cd paras-apps-1.1.0
-vi configure/RELEASE.pri                 # PARAS = /path/to/PARAS-5.8.0
+cd extensions/paras-apps-1.1.1          # in a PARAS site (setup.sh wrote configure/RELEASE.local.pri)
+# elsewhere: tar xzf paras-apps-1.1.1.tar.gz && cd paras-apps-1.1.1
+#           vi configure/RELEASE.pri    # PARAS = /path/to/base/current
 mkdir -p build && cd build
 qmake ../paras-apps.pro && make -j"$(nproc)"      # CentOS: qmake-qt5
 ls ../lib ../bin

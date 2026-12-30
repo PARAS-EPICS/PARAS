@@ -22,7 +22,10 @@ the two of them.
 
 A board file names the hardware, so a driver asks for `axidma0` and never
 hard-codes an address or an interrupt number. One `[section]` per device;
-keys are free-form, the HAL and the driver read the ones they need.
+keys are free-form, the HAL and the driver read the ones they need. A key
+given twice in one section is an error (`key 'irq' given twice in [adcdev0]`),
+not "last wins". `DeviceDesc::number()` returns false for a missing or
+malformed number (`12x`, `-1`) and then leaves its output unchanged.
 
 ```ini
 # examples/hal/bz10v2-axidma/board.hal

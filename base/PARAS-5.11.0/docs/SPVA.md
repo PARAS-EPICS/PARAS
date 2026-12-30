@@ -52,7 +52,7 @@ are the PVXS ones, so one site configuration serves both:
 | `EPICS_PVAS_TLS_KEYCHAIN` | PKCS#12 file: this server's key, certificate and the CA certificates (trust anchors) | unset: TLS off |
 | `EPICS_PVAS_TLS_KEYCHAIN_PWD_FILE` | file whose first line is the keychain password | no password |
 | `EPICS_PVAS_TLS_PORT` | TLS port (TCP; the UDP search port is also 5076, no clash) | 5076 |
-| `EPICS_PVAS_TLS_OPTIONS` | `client_cert=require` / `client_cert=optional`, `no_revocation_check` | `client_cert=require` |
+| `EPICS_PVAS_TLS_OPTIONS` | `client_cert=require` / `client_cert=optional`, `no_revocation_check`; separated by spaces (`"client_cert=require no_revocation_check"`; a comma is not a separator and the option is ignored with a warning) | `client_cert=require` |
 | `EPICS_PVAS_TLS_STOP_IF_NO_CERT` | `YES`: do not start when TLS is configured but cannot be set up | `NO`: plain PVA only, error logged |
 | `EPICS_PVA_ADDR_LIST`, `EPICS_PVA_AUTO_ADDR_LIST` | where the certificate-status monitor searches for PVACMS (the PARAS client's usual settings) | broadcast |
 | `PARAS_SPVA_ADMISSION_WAIT_MS` | how long a new TLS client waits for the first status of its certificate | 20000 |

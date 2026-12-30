@@ -29,7 +29,7 @@ cp design_2_wrapper.bit <TOP>/hw/                   # from the Vivado/Vitis expo
 # iocBoot/ioctestioc/st.cmd, before iocInit():
 #   halLoadBoard("$(IOCBOOT)/board.hal")
 #   dbLoadRecords("$(TOP)/db/axidma.db", "P=BZ10:DMA:,DRV=dma0")
-make TARGET=FREERTOS_ZYNQMP_BZ10V2     # -> bin/FREERTOS_ZYNQMP_BZ10V2/testioc.boot/BOOT.BIN
+make OS=FREERTOS BOARD=BZ10V2          # -> bin/FREERTOS_ZYNQMP_BZ10V2/testioc.boot/BOOT.BIN
 ```
 The same `st.cmd` runs on a PC with `board-sim.hal` copied as `board.hal`.
 

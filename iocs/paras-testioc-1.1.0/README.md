@@ -14,12 +14,13 @@ makes, with a few test records:
 
 ## Where it goes
 
-Next to PARAS base and paras-thirdparty (`configure/RELEASE`, or
-`configure/RELEASE.local` for other paths):
+In a PARAS site, under `iocs/`: it reads the site's `RELEASE.site` (written by
+`./setup.sh`) for PARAS base and paras-thirdparty. Elsewhere, name them in
+`configure/RELEASE.local`:
 
-    PARAS-5.0.0/
-    paras-thirdparty-1.0.0/
-    paras-testioc/
+    paras-site/base/current/                   PARAS base
+    paras-site/thirdparty/paras-thirdparty-<v>/
+    paras-site/iocs/paras-testioc-1.1.0/
 
 The TOP points at base; `make` here builds base for the target as well
 (component preset in `configure/CONFIG_SITE`: CA + PVA + Secure PVA).
@@ -28,6 +29,10 @@ The TOP points at base; `make` here builds base for the target as well
 
     make
     cd iocBoot/ioctestioc && ../../bin/LINUX/testioc st.cmd
+
+Since PARAS 5.11.0 a record that was never processed shows `UDF INVALID`, as
+in EPICS: `TEST:AO` and `TEST:LONGOUT` do until their first put (or give them
+`PINI YES` in your copy of the .db).
     paras-pvput TEST:AO 2.5 ; paras-pvget TEST:AI ; paras-caget TEST:LONGIN
 
 ## QEMU (FreeRTOS, xlnx-zcu102)

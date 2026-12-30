@@ -13,20 +13,20 @@ videos): one IOC TOP, `linac-tut`, with an App for each part.
 | `instrApp` | `instr` | 3 | a magnet supply over a StreamDevice `.proto` file, a vacuum PLC over Modbus TCP |
 | `pulserApp` | `pulser` | 4 | an EPICS asynPortDriver ported to `paras::Driver`, with `pulserConfigure` in st.cmd |
 
-The ParasQt panel of part 4 is in PARAS itself: `tools/ParasQt/Apps/LlrfPanel` (5.6.1).
+The ParasQt panel of part 4 is in paras-apps: `extensions/paras-apps-<v>/Apps/LlrfPanel`
+(in PARAS itself as `tools/ParasQt/Apps/LlrfPanel` up to 5.6.x).
 
 ## Build
 
-Needs PARAS 5.6.0 or later, built and installed (or a PARAS source tree):
+Needs PARAS 5.6.0 or later. In a PARAS site, after `./setup.sh` (it points
+`configure/RELEASE.local` at `RELEASE.site`), it builds as it is:
 
 ```
-cd ~/paras/PARAS_5/PARAS-5.6.1
-make -j4 OS=LINUX libs bins
-make install-base INSTALL_LOCATION=/opt/paras/5.6.1
-cd paras-app-tutorial-1.0.0
-echo "PARAS = /opt/paras/5.6.1" > configure/RELEASE.local   # where your PARAS is
+cd ~/paras/paras-site/docs/paras-app-tutorial-1.0.0
 make && make test           # adcDriverTest: PASS (38 checks), LlrfDspTest: PASS
 ```
+
+With an installed PARAS instead: `echo "PARAS = /opt/paras/<version>" > configure/RELEASE.local`.
 
 ## Run
 
@@ -34,9 +34,9 @@ Each IOC: `cd iocBoot/ioc<name> && ../../bin/LINUX/<name> st.cmd`. The
 instr IOC needs the two simulators from the PARAS source tree:
 
 ```
-make -C ~/paras/PARAS_5/PARAS-5.6.1 OS=LINUX danfysik-sim modbus-server
-~/paras/PARAS_5/PARAS-5.6.1/build/LINUX/paras-danfysik-sim --port 4001 &
-~/paras/PARAS_5/PARAS-5.6.1/build/LINUX/paras-modbus-server --port 5020 \
+make -C ~/paras/paras-site/base/current OS=LINUX danfysik-sim modbus-server
+~/paras/paras-site/base/current/build/LINUX/paras-danfysik-sim --port 4001 &
+~/paras/paras-site/base/current/build/LINUX/paras-modbus-server --port 5020 \
     --set IR:0=2.4e-7:FLOAT32:CDAB --set HR:40=0 --ramp IR:10:500
 ```
 

@@ -123,7 +123,8 @@ real: sequences `linac-turn-on` and `go-safe` from paras-sequencer `seq/`.
 `APPS` the paras-apps package:
 
 ```
-export PSEQ=~/paras/PARAS_5/paras-sequencer-0.3.3 APPS=~/paras/PARAS_5/paras-apps-1.1.0
+cd ~/paras/paras-site                 # the PARAS site; then:
+export PSEQ=$(ls -d $PWD/support/paras-sequencer-* | sort -V | tail -1) APPS=$PWD/extensions/paras-apps-1.1.1
 make -C $APPS/sims                    # once: simioc and the demo machine's db
 cd $APPS/sims/iocBoot/iocrunmanager
 

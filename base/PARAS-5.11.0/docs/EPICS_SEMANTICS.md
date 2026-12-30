@@ -109,6 +109,39 @@ How requests are handled:
   the CONSTANT INP parser, now part of the core build). Hex, `inf`, negative
   values and unknown units are rejected.
 
+## 6. Loading databases (`dbLoadRecords`), as EPICS does
+
+- **A record defined twice is one record.** A second `record(TYPE, "NAME")`,
+  in the same file or a later one, adds its fields and info items to the
+  first (later values win). `record("*", "NAME")` adds fields to an existing
+  record of any type. A different type, or `"*"` for a record not defined yet,
+  is an error: `record X is a ai; it cannot be redefined as bo`.
+- **Field names are checked.** A field the record type does not have stops the
+  load: `<file>: record X: ai has no field FOO`. The names are EPICS 7's
+  (dbCommon plus the type's own fields, `IOC/EpicsFieldNames.cpp`). PARAS's
+  structure types (`structure`, `structureArray`, `ndarray`, ...) are not
+  checked: their fields describe the structure. An App record type is checked
+  when its module lists its fields (four-argument `module.recordType()`,
+  docs/APPS.md).
+- **Undefined until processed.** A record starts with STAT `UDF` and SEVR from
+  its `UDFS` field (INVALID by default), even with `VAL` given, and keeps it
+  until it is processed: give setpoints `PINI YES`. A device support that
+  reads the device's value at initialization starts the record defined
+  (NO_ALARM): DTYP "Driver", StreamDevice `@init`, the Modbus readback, as
+  asyn and StreamDevice do in EPICS (docs/TIMESTAMP.md).
+
+## 7. Alarms from links and devices
+
+- **MS links** set a LINK alarm with the source's severity. It is evaluated
+  again at every processing: it goes down or clears when the source's does,
+  also on a record without alarm limits (docs/DATABASE_LINKS.md).
+- **Device alarms** (`DeviceSupport::deviceAlarm()`) are maximized with the
+  record's own alarm, as `recGblSetSevr`. The message always starts with the
+  condition (`COMM: no connection to ...`; the IOC adds it to a device text
+  without it), so CA shows STAT `COMM`, not `SOFT`. An alarm the device
+  raised is the device's to change: a new condition or a lower severity
+  replaces it, and severity 0 clears it.
+
 ## Shell commands (with `PARAS_SHELL=y`)
 
 | Command | Effect |

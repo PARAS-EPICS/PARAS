@@ -8,13 +8,16 @@ release needs: [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
 
 ## Where it goes
 
-Anywhere; an App TOP names it in `configure/RELEASE` next to PARAS base:
+In a PARAS site: `thirdparty/paras-thirdparty-<version>/`; `./setup.sh` names
+it in `RELEASE.site`, which every TOP of the site reads. Elsewhere an App TOP
+names it in `configure/RELEASE.local`, next to PARAS base:
 
-    PARAS            = $(TOP)/../PARAS-5.0.0
-    PARAS_THIRDPARTY = $(TOP)/../paras-thirdparty-1.0.0
+    PARAS            = /path/to/base/current
+    PARAS_THIRDPARTY = /path/to/paras-thirdparty-1.0.3
 
-PARAS base does not look for it. `make TARGET=FREERTOS_ZYNQMP[_<BOARD>]` in
-the TOP builds the platform here when it is missing and gives base its path.
+PARAS base does not look for it. `make OS=FREERTOS BOARD=<board>` in the TOP
+(BZ10V2, ZCU216, QEMU) builds the platform here when it is missing and gives
+base its path.
 
 ## Its own build
 
@@ -29,7 +32,7 @@ the TOP builds the platform here when it is missing and gives base its path.
 
 | PARAS step | Uses |
 |---|---|
-| App TOP `make TARGET=FREERTOS_ZYNQMP[_<BOARD>]` | `make platform` (once), `zynqmp/build-*/paras-platform.mk`, then `make bootbin`, `make notices` for a board |
+| App TOP `make OS=FREERTOS BOARD=<board>` | `make platform` (once), `zynqmp/build-*/paras-platform.mk`, then `make bootbin`, `make notices` for a board |
 | PARAS base `OS=FREERTOS FREERTOS_PORT=ZYNQMP ZYNQMP_PLATFORM=zynqmp/build-*` | the platform, `src/mbedtls` (`ZYNQMP_MBEDTLS_DIR`) |
 | Secure PVA with Mbed TLS on Linux | `src/mbedtls` (the TOP passes `MBEDTLS_DIR`) |
 | Zephyr BZ10V2 (`west build -b bz10v2 ...`) | `zephyr/` boards and scripts |

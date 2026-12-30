@@ -19,11 +19,12 @@ Everything else is a separate package or project:
 
 ## Using paras-thirdparty
 
-PARAS base does not look for it. An App TOP names it in
-`configure/RELEASE`, next to PARAS:
+PARAS base does not look for it. An App TOP names it next to PARAS: in a
+PARAS site through `RELEASE.site` (written by `./setup.sh`), which the TOP
+reads by itself, or in `configure/RELEASE.local`:
 
-    PARAS            = $(TOP)/../PARAS-5.0.0
-    PARAS_THIRDPARTY = $(TOP)/../paras-thirdparty-1.0.0
+    PARAS            = /path/to/base/current
+    PARAS_THIRDPARTY = /path/to/thirdparty/paras-thirdparty-1.0.3
 
 and `make` in the TOP fetches nothing itself but builds, when missing, the
 platform there (`make -C $(PARAS_THIRDPARTY) platform BOARD=...`, which

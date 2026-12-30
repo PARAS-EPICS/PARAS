@@ -49,6 +49,15 @@ transport tests do); `PVAServerDemo` switches that off with
 `PARASIOC::setMonitorPublisher()` (every processing, no mask) remains for
 compatibility; no PARAS application uses it.
 
+## What an update carries (PVA)
+
+An update holds the fields that changed since the channel's previous update,
+plus `value`, which an event always marks (MDEL -1 posts an unchanged value),
+as QSRV does; the first update after a subscription is complete. A 10 Hz
+`calc` counter sends value and timeStamp, 29 bytes, where every field (228
+bytes) went before 5.11.0. Clients merge the changed fields into their copy
+(docs/CLIENT.md).
+
 ## Monitor queue (pvRequest `queueSize`)
 
 Each PVA monitor has a queue in the connection's `MonitorOutbox`. Its size

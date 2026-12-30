@@ -24,7 +24,7 @@ test commands, written for this layout.
 ## Start
 
 ```bash
-git clone https://github.com/PARAS-EPICS/paras-site.git paras   # or: tar xzf paras-site-<version>.tar.gz
+git clone https://github.com/PARAS-EPICS/PARAS.git paras   # or: tar xzf paras-site-<version>.tar.gz
 cd paras
 ./setup.sh
 cat BUILD-COMMANDS.txt

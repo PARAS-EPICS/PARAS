@@ -4,7 +4,7 @@
 
 Part of paras-thirdparty (`zynqmp/`; in PARAS until 4.22.0 as
 `tools/freertos-zynqmp`). Normally built by an App TOP
-(`make TARGET=FREERTOS_ZYNQMP[_<BOARD>]`), or here with
+(`make OS=FREERTOS BOARD=<board>`), or here with
 `make platform BOARD=qemu-zcu102|bz10v2|zcu216`. Full guide: PARAS
 `docs/FREERTOS_ZYNQMP_GUIDE.md`.
 
@@ -42,12 +42,12 @@ For PARAS use `EPICS=1 scripts/run-qemu.sh ...` to also forward the PVA/CA ports
 Check the `tick` lines against a wall clock — if they come faster or slower,
 fix `PARAS_CNTFRQ_HZ` (see below).
 
-Then an IOC from its App TOP (configure/RELEASE names PARAS and this folder):
+Then an IOC from its App TOP (RELEASE.site or configure/RELEASE names PARAS and this folder):
 
 ```bash
-cd paras-testioc
-make TARGET=FREERTOS_ZYNQMP                # base for the target + bin/FREERTOS_ZYNQMP/testioc
-EPICS=1 HOST_PVA_UDP=15076 make run-qemu TARGET=FREERTOS_ZYNQMP IOC=testioc
+cd iocs/paras-testioc-1.1.0
+make OS=FREERTOS BOARD=QEMU                # base for the target + bin/FREERTOS_ZYNQMP/testioc
+EPICS=1 HOST_PVA_UDP=15076 make run-qemu OS=FREERTOS BOARD=QEMU IOC=testioc
 ```
 
 The build directory exports `paras-platform.mk` (compiler, flags, include
@@ -119,7 +119,7 @@ other PHY. `../scripts/fetch.sh` (`make fetch`) applies it.
 
 The boot files from the vendor platform (FSBL sources and BSP, bitstream) are in
 `vendor/bz10v2/` (see its README). An App TOP does all of this with
-`make TARGET=FREERTOS_ZYNQMP_BZ10V2`; by hand:
+`make OS=FREERTOS BOARD=BZ10V2`; by hand:
 
 ```bash
 BOARD=bz10v2 scripts/build.sh                 # -> build-bz10v2/

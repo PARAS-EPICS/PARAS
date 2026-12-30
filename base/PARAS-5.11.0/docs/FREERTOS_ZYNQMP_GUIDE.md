@@ -35,8 +35,9 @@ CMake (`make -C <paras-thirdparty> platform BOARD=...`), into
 fetched at pinned versions into `paras-thirdparty/src` ([THIRD_PARTY.md](THIRD_PARTY.md)).
 
 The build runs **from the App TOP** (an IOC made with `tools/makeApp.py`,
-or paras-testioc): its `configure/RELEASE` names PARAS and paras-thirdparty,
-and `make TARGET=<target>` builds what is missing, in this order:
+or paras-testioc): its `configure/RELEASE` names PARAS and paras-thirdparty
+(in a PARAS site: through `RELEASE.site`), and `make OS=FREERTOS BOARD=<board>`
+builds what is missing, in this order:
 
 1. the platform in paras-thirdparty (once per board),
 2. PARAS base for the target (`lib/<target>`, `include/os/<target>`,
@@ -46,11 +47,11 @@ and `make TARGET=<target>` builds what is missing, in this order:
    as `/paras`,
 4. on a real board, `BOOT.BIN` and its `notices/` folder.
 
-| `TARGET` | Board | Platform folder |
-|---|---|---|
-| `FREERTOS_ZYNQMP` | QEMU `xlnx-zcu102` | `zynqmp/build-qemu` |
-| `FREERTOS_ZYNQMP_BZ10V2` | BZ10V2 | `zynqmp/build-bz10v2` |
-| `FREERTOS_ZYNQMP_ZCU216` | ZCU216 | `zynqmp/build-zcu216` |
+| `make` in the TOP | Target (output folders) | Board | Platform folder |
+|---|---|---|---|
+| `OS=FREERTOS BOARD=QEMU` | `FREERTOS_ZYNQMP` | QEMU `xlnx-zcu102` | `zynqmp/build-qemu` |
+| `OS=FREERTOS BOARD=BZ10V2` | `FREERTOS_ZYNQMP_BZ10V2` | BZ10V2 | `zynqmp/build-bz10v2` |
+| `OS=FREERTOS BOARD=ZCU216` | `FREERTOS_ZYNQMP_ZCU216` | ZCU216 | `zynqmp/build-zcu216` |
 
 ## 1. Tools
 
@@ -58,12 +59,14 @@ and `make TARGET=<target>` builds what is missing, in this order:
 * `qemu-system-aarch64` with the `xlnx-zcu102` machine
 * `cmake`, `git`, `make`; `bootgen` for BOOT.BIN (`make -C <paras-thirdparty> bootgen`)
 
-Folders side by side (the names in `configure/RELEASE` or `RELEASE.local`):
+The folders, as a PARAS site arranges them (`./setup.sh` writes
+`RELEASE.site`, which every TOP below reads; a TOP elsewhere names them in
+`configure/RELEASE.local`):
 
 ```
-PARAS-5.0.0/            PARAS base
-paras-thirdparty-1.0.0/ platform, vendor files, fetched sources (src/)
-paras-testioc/          an IOC TOP (or your own)
+base/PARAS-<version>/               PARAS base (base/current -> it)
+thirdparty/paras-thirdparty-<v>/    platform, vendor files, fetched sources (src/)
+iocs/paras-testioc-<v>/             an IOC TOP (or your own)
 ```
 
 ## 2. Build an IOC image (from the App TOP)

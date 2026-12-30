@@ -109,6 +109,15 @@ PARAS_MODULE(my, APP_VERSION)
 }
 ```
 
+To have a `.db` checked for misspelt fields, as EPICS does, list the type's
+fields (dbCommon is added): `module.recordType("myrec", &MyRecordSupport::createRecord,
+&s_myRec, "VAL INP EGU PREC KX KY")`. A `.db` that sets any other field then
+fails to load (`record X: myrec has no field KXX`). Without a list the type's
+fields are not checked. CA serves the type's own fields too (`caget X.KX`):
+numeric fields read and write, text fields read only. A worked example is
+the site's `support/bpm` (a beam position monitor record with a Soft Channel
+and a simulated-electronics device support).
+
 `createRecord` builds the record's PV structure (as
 `PVRecordFactory::registerRecordType`). The .dbd then has
 `device(myrec, CONSTANT, devMyRec, "My Device")`. The `irqin` record of
@@ -383,14 +392,14 @@ compile in the TOP.
 ```sh
 # 1. build base for every target you need (from a TOP or in base), then install it
 make -C paras-testioc TARGETS="LINUX FREERTOS_ZYNQMP_BZ10V2"
-make -C PARAS-5.0.4 install-base INSTALL_LOCATION=/opt/paras/5.0.4 [INSTALL_STRIP=YES]
-#   /opt/paras/5.0.4: lib/<target>, include/, cfg/<target>.mk, bin/LINUX, dbd/,
+make -C base/current install-base INSTALL_LOCATION=/opt/paras/5.11.0 [INSTALL_STRIP=YES]
+#   /opt/paras/5.11.0: lib/<target>, include/, cfg/<target>.mk, bin/LINUX, dbd/,
 #   tools/makeApp.py, templates/, INSTALLED (version and targets)
 
 # 2. any TOP: configure/RELEASE (or RELEASE.local)
-#   PARAS            = /opt/paras/5.0.4
-#   PARAS_THIRDPARTY = /opt/paras/paras-thirdparty-1.0.2     (board targets)
-make                                     # " PARAS base /opt/paras/5.0.4 for LINUX: libraries only"
+#   PARAS            = /opt/paras/5.11.0
+#   PARAS_THIRDPARTY = /opt/paras/paras-thirdparty-1.0.3     (board targets)
+make                                     # " PARAS base /opt/paras/5.11.0 for LINUX: libraries only (PVA CA; PARAS 5.11.0)"
 make OS=FREERTOS BOARD=BZ10V2       # image + BOOT.BIN from the installed libraries
 ```
 

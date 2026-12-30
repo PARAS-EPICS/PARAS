@@ -26,7 +26,7 @@ a constant (`"5"`, `"0x30"`) or nothing.
 | `NPP` (default) | read or write without processing |
 | `CP` | process this record whenever the source posts a value or alarm change |
 | `CPP` | as CP, only if this record is Passive |
-| `MS` | the record takes the source's alarm severity (LINK alarm) |
+| `MS` | the record takes the source's alarm severity (LINK alarm), evaluated again at every processing: it goes down or clears with the source's |
 | `NMS` (default) | no severity propagation |
 
 A link to `.PROC` processes the target. A link to a record that is not in
