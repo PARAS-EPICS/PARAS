@@ -32,5 +32,8 @@ ifneq ($(origin PARAS_THIRDPARTY),file)
 PARAS_THIRDPARTY = 
 endif
 
+# Support modules this TOP uses (in version control, so CI has it too)
+BPM = $(TOP)/../../support/bpm
+
 # Site overrides (not in version control) may redefine them:
 -include $(TOP)/configure/RELEASE.local

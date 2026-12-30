@@ -21,6 +21,13 @@ build() {
     step "PARAS base";          make -C base/current OS=LINUX PARAS_CONFIG=config/ca_pva.config -j"$JOBS"
     PSEQ=$(newest 'support/paras-sequencer-[0-9]*')
     step "$PSEQ";               make -C "$PSEQ" -j"$JOBS" && make -C "$PSEQ" test
+    # Every other support module (support/<name> with configure/RELEASE),
+    # before the IOC TOPs that link it (iocs/orbit-ioc uses support/bpm).
+    for t in support/*/; do
+        t=${t%/}
+        [ "$t" = "$PSEQ" ] || [ ! -f "$t/configure/RELEASE" ] && continue
+        step "$t";              make -C "$t" -j"$JOBS"
+    done
     TESTIOC=$(newest 'iocs/paras-testioc-[0-9]*')
     step "$TESTIOC";            make -C "$TESTIOC" -j"$JOBS" && make -C "$TESTIOC" test
     for t in iocs/*/; do
