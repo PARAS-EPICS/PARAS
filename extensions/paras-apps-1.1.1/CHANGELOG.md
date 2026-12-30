@@ -6,6 +6,15 @@ Versions follow semver: a new application or option is a minor version, a fix
 a patch version. paras-apps names the PARAS it needs (`PARAS_MIN_VERSION` in
 `configure/CONFIG.pri`); PARAS versions no longer change with the applications.
 
+## 1.1.1 — 2026-12-30
+
+- Needs PARAS 5.11.0 for the RunManager demo as it is: the stand-in records
+  of `sims/softApp/Db/runmanager_board.db` and `runmanager_machine.db` are
+  processed at start (`PINI YES`). PARAS 5.11.0 starts a never-processed
+  record as `UDF INVALID`, as EPICS does; the sequencer refuses INVALID
+  inputs, so the demo run stalled at its first step
+  (`Tests/check_runmanager_pvs.py`: 5 of 94 failed).
+
 ## 1.1.0 — 2026-12-25
 
 * **`sims/`: every simulator in one PARAS TOP**, one IOC per GUI, built by
