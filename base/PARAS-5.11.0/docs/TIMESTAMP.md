@@ -47,15 +47,22 @@ nanoseconds, userTag), like the normative types. A field the database
 already defines under either name is kept as defined and not added again.
 
 ## UDF alarm
-Every record starts with alarm severity 0, status 2, message "UDF" (never
-processed). A successful processing (scan, event, I/O Intr, FLNK, PINI, PUT)
-now clears it to NO_ALARM. Only that exact UDF state is cleared; value
-alarms and alarms set by device support are left as they are.
+Every record starts with message "UDF" (status 2) and the severity of its
+`UDFS` field, INVALID by default, as EPICS dbCommon (5.11.0; before, severity
+0): CA clients see `UDF INVALID` until the record is processed. A successful
+processing (scan, event, I/O Intr, FLNK, PINI, PUT) clears it to NO_ALARM.
+Only that exact UDF state is cleared; value alarms and alarms set by device
+support are left as they are. A device support that reads the device's
+value at initialization starts the record defined (NO_ALARM): DTYP
+"Driver", StreamDevice `@init`, the Modbus output readback, as asyn and
+StreamDevice do in EPICS.
 
 ## Records that never process: PINI
 A Passive record (no SCAN) is processed only by a PUT, dbtr, a forward link
-or an event. Until then it keeps timeStamp 0 and the load-time UDF alarm,
-even though VAL/INP gave it a value. EPICS behaves the same way.
+or an event. Until then it keeps timeStamp 0 and the load-time UDF INVALID alarm,
+even though VAL/INP gave it a value. EPICS behaves the same way. A client
+that refuses INVALID inputs (a sequencer, a CA client with MS links) waits
+for such a record: give setpoints `PINI YES`.
 
 `field(PINI, "YES")` processes the record once when the IOC starts:
 `PARASIOC::startScanner()` runs PINI first, then starts scanning
