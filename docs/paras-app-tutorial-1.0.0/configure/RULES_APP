@@ -27,7 +27,7 @@
 #   TESTS = test_x.py                     run by `make test` (TOP, BIN, O, PARAS in the environment)
 #   TEST_TARGETS = test-foo               App targets `make test` runs as well
 #
-# Board targets (FreeRTOS on ZynqMP; TARGET=FREERTOS_ZYNQMP[_<BOARD>]): each
+# Board targets (make OS=FREERTOS BOARD=<board>; folder FREERTOS_ZYNQMP[_<BOARD>]): each
 # PROD_IOC becomes an image, bin/<target>/<ioc>, with a read-only file system
 # linked in that holds, under /paras:
 #   st.cmd, envPaths      iocBoot/<ioc dir>/st.cmd (its `< envPaths` reads
@@ -96,8 +96,12 @@ paras_libs = $(or $($(1)_LIBS),$(if $(filter $(1),$(PROD_IOC)),paras-server para
 # this TOP does not build is taken from the first support module that has it.
 lib_file   = $(firstword $(wildcard $(LIB_DIR)/lib$(1).a $(foreach m,$(PARAS_MODULE_DIRS),$(m)/lib/$(TARGET)/lib$(1).a)) \
                          $(LIB_DIR)/lib$(1).a)
-own_libs   = $(foreach l,$(call paras_libs,$(1)),$(if $(filter paras-%,$(l)),,$(call lib_file,$(l))))
-core_libs  = $(filter paras-%,$(call paras_libs,$(1)))
+# A library of this App (LIBRARY) or already built by another App of the TOP is
+# the TOP's even when its name starts with paras- (e.g. paras-sequencer's
+# paras-seq); other paras- names are the core's.
+own_lib    = $(or $(filter $(1),$(LIBRARY)),$(if $(filter paras-%,$(1)),$(if $(wildcard $(LIB_DIR)/lib$(1).a),$(1)),$(1)))
+own_libs   = $(foreach l,$(call paras_libs,$(1)),$(if $(call own_lib,$(l)),$(call lib_file,$(l))))
+core_libs  = $(foreach l,$(filter paras-%,$(call paras_libs,$(1))),$(if $(call own_lib,$(l)),,$(l)))
 core_archives = $(foreach l,$(call core_libs,$(1)),$(PARAS)/lib/$(TARGET)/lib$(l).a)
 ifneq ($(PARAS_CORE_IMAGE),)
 # Image: core, start-up and platform in one group (they refer to each other).
@@ -292,7 +296,7 @@ $(TOP)/dbd/%: src/%
 testprod: $(addprefix $(O)/,$(TESTPROD))
 ifneq ($(PARAS_CORE_IMAGE),)
 test:
-	@echo " $(TARGET): App tests run on the host (make test TARGET=LINUX); board images are tested on the board or in QEMU"
+	@echo " $(TARGET): App tests run on the host (make test OS=LINUX); board images are tested on the board or in QEMU"
 else
 test: all testprod $(TEST_TARGETS)
 	@for t in $(TESTS); do echo " TEST $$t"; TOP=$(TOP) BIN=$(BIN_DIR) O=$(abspath $(O)) PARAS=$(PARAS) python3 $$t || exit 1; done

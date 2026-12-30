@@ -1,0 +1,13 @@
+# adc without hardware: the same device on a PC, run by the HAL sim
+# backend's model "adc-sim" (adcApp/src/adcSim.cpp), so the
+# driver, the records and the tests run unchanged.
+
+[adcdev0]
+compatible    = paras,adc
+regs          = 0xA0010000 0x10000
+irq           = 123
+samples       = 256
+timeout-ms    = 1000
+driver        = adc adc0
+sim.model     = adc-sim
+sim.period-ms = 100           # one block every 100 ms while RUN is set

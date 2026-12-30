@@ -27,12 +27,17 @@ SOURCES += \
     DigitalOut/doutbuttondetails.cpp \
     DigitalOut/doutbuttondialog.cpp \
     DigitalOut/doutbuttonfactory.cpp \
+    Lts/ltseditor.cpp \
+    Meter/metergauge.cpp \
+    Meter/meterpanel.cpp \
+    Meter/meterwindow.cpp \
     SelectionBar/selectionbar.cpp \
     SelectionBar/selectiondialog.cpp \
     SettingFileReader/settingsfilereader.cpp \
     Table/generalpurposetable.cpp \
     Table/tableinterface.cpp \
     Table/tablewidget.cpp \
+    Vacuum/vacuumgraph.cpp \
     analogcontrol.cpp \
     analogparameterviewer.cpp \
     analogprocessvalueviewer.cpp \
@@ -59,12 +64,17 @@ HEADERS += \
     DigitalOut/doutbuttondetails.h \
     DigitalOut/doutbuttondialog.h \
     DigitalOut/doutbuttonfactory.h \
+    Lts/ltseditor.h \
+    Meter/metergauge.h \
+    Meter/meterpanel.h \
+    Meter/meterwindow.h \
     SelectionBar/selectionbar.h \
     SelectionBar/selectiondialog.h \
     SettingFileReader/settingsfilereader.h \
     Table/generalpurposetable.h \
     Table/tableinterface.h \
     Table/tablewidget.h \
+    Vacuum/vacuumgraph.h \
     analogcontrol.h \
     analogparameterviewer.h \
     analogprocessvalueviewer.h \

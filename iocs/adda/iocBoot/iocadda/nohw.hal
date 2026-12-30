@@ -1,0 +1,15 @@
+# adda without hardware: the same device on a PC, run by the HAL sim
+# backend's model "adda-sim" (addaApp/src/addaSim.cpp), so the
+# driver, the records and the tests run unchanged.
+
+[addadev0]
+compatible    = paras,adda
+regs          = 0xA0010000 0x10000
+irq           = 123
+samples       = 256
+timeout-ms    = 1000
+driver        = adda adda0
+sim.model     = adda-sim
+sim.period-ms = 100           # one block every 100 ms while RUN is set
+loop-ms       = 1             # the PI loop period
+sim.plant-tau-ms = 200        # the plant: a 200 ms lag from the DAC to the ADC input

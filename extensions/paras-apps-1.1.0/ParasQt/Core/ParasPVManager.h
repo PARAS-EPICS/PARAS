@@ -22,6 +22,13 @@ public:
      * pvWriteCompleted() reports the server's answer, e.g. a refusal's
      * reason ("lock not allowed in OFF"). */
     bool writePVText(const QString &pvName, const QString &value);
+    /* Read-only mode for the whole manager (an operator console's Monitor
+     * mode): while disabled, writePV() and writePVText() send nothing,
+     * return false and report pvWriteCompleted(name, false, "writes
+     * disabled (monitor mode)"). Every ParasQt widget writes through its
+     * manager, so this covers them all. Enabled by default. */
+    void setWritesEnabled(bool enabled);
+    bool writesEnabled() const;
     /* How this client talks to servers: "TLS 1.3, x509 CN=operator1 ..."
      * with Secure PVA configured, else empty (Context::tlsDescription()). */
     QString securityDescription() const;
@@ -78,5 +85,7 @@ private:
     static QVariant convertValue(const paras::client::Value &value);
     std::unique_ptr<paras::client::Context> m_context;
     QMap<QString, PVEntry> m_pvs;
+    bool refuseWrite(const QString &name);   // true (and reported) when writes are disabled
+    bool m_writesEnabled = true;
 };
 #endif

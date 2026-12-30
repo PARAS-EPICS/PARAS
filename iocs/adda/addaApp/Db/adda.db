@@ -1,0 +1,215 @@
+# adda driver records (DTYP "Driver", docs/HAL.md in the PARAS core).
+# Macros: P (prefix), DRV (driver instance, from the board file), NELM (block length = samples).
+record(bo, "$(P)RUN") {
+    field(DESC, "Acquire")
+    field(DTYP, "Driver")
+    field(OUT,  "@$(DRV) RUN")
+    field(ZNAM, "Stop")
+    field(ONAM, "Run")
+}
+record(longout, "$(P)GAIN") {
+    field(DESC, "Gain 1..64")
+    field(DTYP, "Driver")
+    field(OUT,  "@$(DRV) GAIN")
+    field(DRVL, "1")
+    field(DRVH, "64")
+}
+record(ai, "$(P)VALUE") {
+    field(DESC, "Block mean")
+    field(DTYP, "Driver")
+    field(INP,  "@$(DRV) VALUE")
+    field(SCAN, "I/O Intr")
+    field(PREC, "1")
+}
+record(waveform, "$(P)WAVE") {
+    field(DESC, "Last block")
+    field(DTYP, "Driver")
+    field(INP,  "@$(DRV) WAVE")
+    field(SCAN, "I/O Intr")
+    field(FTVL, "DOUBLE")
+    field(NELM, "$(NELM)")
+}
+record(longin, "$(P)COUNT") {
+    field(DESC, "Blocks acquired")
+    field(DTYP, "Driver")
+    field(INP,  "@$(DRV) COUNT")
+    field(SCAN, "I/O Intr")
+}
+record(longin, "$(P)IRQS") {
+    field(DESC, "Interrupts handled")
+    field(DTYP, "Driver")
+    field(INP,  "@$(DRV) IRQS")
+    field(SCAN, "I/O Intr")
+}
+record(longin, "$(P)MISSED") {
+    field(DESC, "Timeouts while running")
+    field(DTYP, "Driver")
+    field(INP,  "@$(DRV) MISSED")
+    field(SCAN, "I/O Intr")
+}
+record(longin, "$(P)ID") {
+    field(DESC, "Device ID")
+    field(DTYP, "Driver")
+    field(INP,  "@$(DRV) ID")
+    field(SCAN, "I/O Intr")
+}
+record(stringin, "$(P)MODE") {
+    field(DESC, "interrupt or polling")
+    field(DTYP, "Driver")
+    field(INP,  "@$(DRV) MODE")
+    field(SCAN, "I/O Intr")
+}
+record(stringin, "$(P)STATUS") {
+    field(DESC, "Driver state")
+    field(DTYP, "Driver")
+    field(INP,  "@$(DRV) STATUS")
+    field(SCAN, "I/O Intr")
+}
+
+# ---- the DAC ------------------------------------------------------------
+# DAC starts from the hardware's setpoint (the driver reads DAC_SP at init),
+# so an IOC restart does not move the output. Write it to move the output;
+# DAC_RBV follows at DAC_RATE counts per second, DAC_BUSY says it is moving.
+record(longout, "$(P)DAC") {
+    field(DESC, "DAC setpoint")
+    field(DTYP, "Driver")
+    field(OUT,  "@$(DRV) DAC")
+    field(DRVL, "-32768")
+    field(DRVH, "32767")
+    field(EGU,  "counts")
+}
+record(longout, "$(P)DAC_RATE") {
+    field(DESC, "DAC slew, counts/s, 0 = at once")
+    field(DTYP, "Driver")
+    field(OUT,  "@$(DRV) DAC_RATE")
+    field(DRVL, "0")
+    field(DRVH, "1000000")
+    field(EGU,  "counts/s")
+}
+record(longin, "$(P)DAC_RBV") {
+    field(DESC, "DAC output now")
+    field(DTYP, "Driver")
+    field(INP,  "@$(DRV) DAC_RBV")
+    field(SCAN, "I/O Intr")
+    field(EGU,  "counts")
+}
+record(bi, "$(P)DAC_BUSY") {
+    field(DESC, "DAC output moving")
+    field(DTYP, "Driver")
+    field(INP,  "@$(DRV) DAC_BUSY")
+    field(SCAN, "I/O Intr")
+    field(ZNAM, "Done")
+    field(ONAM, "Moving")
+}
+
+# ---- the control loop -----------------------------------------------------
+# A PI loop in the driver's own task (adda-ctl, priority 80) runs every
+# loop-ms (board file). These records only supervise it: they set its
+# setpoint and gains, switch it, and show it at 10 Hz. The loop itself
+# never waits for a record, a scan or the network.
+record(bo, "$(P)LOOP") {
+    field(DESC, "Closed loop on/off")
+    field(DTYP, "Driver")
+    field(OUT,  "@$(DRV) LOOP")
+    field(ZNAM, "Off")
+    field(ONAM, "On")
+}
+record(ao, "$(P)SP") {
+    field(DESC, "Loop setpoint")
+    field(DTYP, "Driver")
+    field(OUT,  "@$(DRV) SP")
+    field(DRVL, "-32768")
+    field(DRVH, "32767")
+    field(PREC, "1")
+    field(EGU,  "counts")
+}
+record(ao, "$(P)KP") {
+    field(DESC, "Proportional gain")
+    field(DTYP, "Driver")
+    field(OUT,  "@$(DRV) KP")
+    field(PREC, "3")
+}
+record(ao, "$(P)KI") {
+    field(DESC, "Integral gain, 1/s")
+    field(DTYP, "Driver")
+    field(OUT,  "@$(DRV) KI")
+    field(PREC, "3")
+}
+record(ai, "$(P)PV") {
+    field(DESC, "Measured, ADC_IN / GAIN")
+    field(DTYP, "Driver")
+    field(INP,  "@$(DRV) PV")
+    field(SCAN, "I/O Intr")
+    field(PREC, "1")
+    field(EGU,  "counts")
+}
+record(ai, "$(P)OUT") {
+    field(DESC, "Loop output to the DAC")
+    field(DTYP, "Driver")
+    field(INP,  "@$(DRV) OUT")
+    field(SCAN, "I/O Intr")
+    field(PREC, "1")
+    field(HOPR, "32767")
+    field(LOPR, "-32768")
+    field(HIHI, "32767")
+    field(LOLO, "-32768")
+    field(HHSV, "MAJOR")
+    field(LLSV, "MAJOR")
+}
+record(ai, "$(P)ERR") {
+    field(DESC, "SP - PV")
+    field(DTYP, "Driver")
+    field(INP,  "@$(DRV) ERR")
+    field(SCAN, "I/O Intr")
+    field(PREC, "1")
+}
+record(ai, "$(P)PERIOD") {
+    field(DESC, "Mean loop period")
+    field(DTYP, "Driver")
+    field(INP,  "@$(DRV) PERIOD")
+    field(SCAN, "I/O Intr")
+    field(PREC, "1")
+    field(EGU,  "us")
+}
+record(ai, "$(P)JITTER") {
+    field(DESC, "Max |period - loop-ms|")
+    field(DTYP, "Driver")
+    field(INP,  "@$(DRV) JITTER")
+    field(SCAN, "I/O Intr")
+    field(PREC, "1")
+    field(EGU,  "us")
+    field(HIGH, "200")
+    field(HSV,  "MINOR")
+    field(HIHI, "500")
+    field(HHSV, "MAJOR")
+}
+record(longin, "$(P)CYCLES") {
+    field(DESC, "Loop cycles")
+    field(DTYP, "Driver")
+    field(INP,  "@$(DRV) CYCLES")
+    field(SCAN, "I/O Intr")
+}
+record(longin, "$(P)OVERRUNS") {
+    field(DESC, "Periods missed")
+    field(DTYP, "Driver")
+    field(INP,  "@$(DRV) OVERRUNS")
+    field(SCAN, "I/O Intr")
+    field(HIGH, "1")
+    field(HSV,  "MAJOR")
+}
+record(bo, "$(P)STATS_RESET") {
+    field(DESC, "Clear the loop statistics")
+    field(DTYP, "Driver")
+    field(OUT,  "@$(DRV) STATS_RESET")
+    field(ZNAM, "Idle")
+    field(ONAM, "Reset")
+}
+record(waveform, "$(P)TRACE") {
+    field(DESC, "Last 1000 PV values, 1 per cycle")
+    field(DTYP, "Driver")
+    field(INP,  "@$(DRV) TRACE")
+    field(FTVL, "DOUBLE")
+    field(NELM, "1000")
+    field(SCAN, "I/O Intr")
+    field(EGU,  "counts")
+}

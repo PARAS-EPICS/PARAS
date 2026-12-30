@@ -75,8 +75,27 @@ bool ParasPVManager::registerPV(const QString &pvName) {
     m_pvs[name].subscription=entry.subscription;   // keep any state already cached
     emit pvRegistered(name); return true;
 }
+void ParasPVManager::setWritesEnabled(bool enabled) {
+    m_writesEnabled=enabled;
+}
+
+bool ParasPVManager::writesEnabled() const {
+    return m_writesEnabled;
+}
+
+bool ParasPVManager::refuseWrite(const QString &name) {
+    if (m_writesEnabled) return false;
+    QPointer<ParasPVManager> guard(this);
+    QMetaObject::invokeMethod(this,
+        [guard,name]() {
+            if (guard) emit guard->pvWriteCompleted(name,false,QStringLiteral("writes disabled (monitor mode)"));
+        },Qt::QueuedConnection);
+    return true;
+}
+
 bool ParasPVManager::writePV(const QString &pvName,double value) {
     const QString name=pvName.trimmed();
+    if (refuseWrite(name)) return false;
     if (!m_pvs.contains(name)) return false;
     std::shared_ptr<Channel> channel=m_pvs.value(name).channel;
     if (!channel) return false;
@@ -96,6 +115,7 @@ bool ParasPVManager::writePV(const QString &pvName,double value) {
 }
 bool ParasPVManager::writePVText(const QString &pvName,const QString &value) {
     const QString name=pvName.trimmed();
+    if (refuseWrite(name)) return false;
     if (!m_pvs.contains(name)) return false;
     std::shared_ptr<Channel> channel=m_pvs.value(name).channel;
     if (!channel) return false;

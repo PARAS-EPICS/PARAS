@@ -21,14 +21,14 @@ PVBindingDemo.depends = core
 MultiKeyDemo.depends  = core
 
 # Applications
-APPS = RFControl RFControlOperator RunManager LlrfPanel LlrfControl SteererPanel TIFRLinac
+APPS = RFControl RFControlOperator RunManager LlrfPanel LlrfControl SteererPanel TIFRLinac ScopePanel AddaPanel LEHIPA
 exists($$PARAS_ARCHIVER/lib/LINUX/libParasArchiveClient.a) {
     APPS += MasarViewer
 } else {
     message("MasarViewer left out: $$PARAS_ARCHIVER/lib/LINUX/libParasArchiveClient.a not found (set PARAS_ARCHIVER in configure/RELEASE.pri and build paras-archiver)")
 }
-# LEHIPA is kept in Apps/ but not built: it uses TableWidget::pageCount and
-# pageChanged, which ParasQt/Linac does not have (see Apps/LEHIPA/README.md).
+# LEHIPA needs TableWidget::pageCount(), pageTitle() and pageChanged(), in
+# ParasQt/Linac/Table/tablewidget.h since paras-apps 1.1.0.
 for(a, APPS) {
     SUBDIRS += $$a
     $${a}.file = Apps/$$a/$${a}.pro

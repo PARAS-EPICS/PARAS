@@ -3,11 +3,12 @@
 #
 #   make                     for each target in TARGETS (configure/CONFIG_SITE):
 #                            PARAS base for it (paras-base), every *App, iocBoot
-#   make TARGET=<target>     the same for one target, e.g. FREERTOS_ZYNQMP_BZ10V2
+#   make OS=FREERTOS BOARD=BZ10V2   the same for one target (BOARD=BZ10V2|ZCU216|QEMU);
+#   make OS=LINUX            the host; make TARGET=<folder name> also works
 #   make paras-base          only PARAS base for TARGET (and, for a board, the
 #                            platform in paras-thirdparty)
 #   make test                the Apps' tests (host target)
-#   make run-qemu IOC=<ioc>  TARGET=FREERTOS_ZYNQMP: run bin/FREERTOS_ZYNQMP/<ioc> in QEMU
+#   make run-qemu IOC=<ioc>  OS=FREERTOS BOARD=QEMU: run bin/FREERTOS_ZYNQMP/<ioc> in QEMU
 #   make dist                deployable archive (host target)
 #   make check-licenses      LICENSE and an SPDX line in every source file
 APPS   := $(sort $(dir $(wildcard $(TOP)/*App/Makefile)))
@@ -30,7 +31,7 @@ build: paras-base check-modules
 # Support modules (configure/RELEASE) must be built for TARGET first.
 check-modules:
 	@$(foreach v,$(PARAS_MODULES),test -d $($(v))/lib/$(TARGET) -o \( ! -d $($(v))/lib -a \( -d $($(v))/db -o -d $($(v))/dbd \) \) || \
-	   { echo "$(v) = $($(v)) is not built for $(TARGET): build it first (make -C $($(v)) TARGET=$(TARGET))"; exit 1; };) true
+	   { echo "$(v) = $($(v)) is not built for $(TARGET): build it first (make -C $($(v)) $(if $(PARAS_TARGET_IS_ZYNQMP),OS=FREERTOS BOARD=$(ZYNQMP_TARGET_BOARD),OS=$(TARGET)))"; exit 1; };) true
 	@$(if $(PARAS_MODULES),echo " support modules: $(foreach v,$(PARAS_MODULES),$(v)=$($(v)))")
 
 # PARAS base for TARGET: the platform first for a board (paras-thirdparty:
@@ -45,7 +46,7 @@ ifneq ($(PARAS_BASE_BUILD),YES)
 endif
 ifneq ($(PARAS_TARGET_IS_ZYNQMP),)
 	@test -n "$(PARAS_THIRDPARTY)" -a -f "$(PARAS_THIRDPARTY)/THIRD_PARTY_NOTICES.md" || \
-	  { echo "TARGET=$(TARGET) needs paras-thirdparty: set PARAS_THIRDPARTY in configure/RELEASE"; exit 1; }
+	  { echo "$(TARGET) (BOARD=$(ZYNQMP_TARGET_BOARD)) needs paras-thirdparty: set PARAS_THIRDPARTY in configure/RELEASE"; exit 1; }
 	@if [ ! -f $(ZYNQMP_TARGET_PLATFORM)/paras-platform.mk ]; then \
 	   echo " paras-thirdparty: platform for $(ZYNQMP_TARGET_BOARD)"; \
 	   $(MAKE) --no-print-directory -C $(PARAS_THIRDPARTY) platform BOARD=$(ZYNQMP_TARGET_BOARD) || exit 1; fi
@@ -84,11 +85,11 @@ envpaths:
 test: build
 	@for a in $(APPS); do $(MAKE) -C $$a test || exit 1; done
 
-# QEMU (TARGET=FREERTOS_ZYNQMP): paras-thirdparty's run-qemu.sh; its
+# QEMU (OS=FREERTOS BOARD=QEMU): paras-thirdparty's run-qemu.sh; its
 # HOST_* and GUEST_* variables choose the forwarded ports.
 run-qemu:
-	@test -n "$(IOC)" || { echo "make run-qemu TARGET=FREERTOS_ZYNQMP IOC=<PROD_IOC name>"; exit 1; }
-	@$(MAKE) --no-print-directory -C $(PARAS_THIRDPARTY) run-qemu APP=$(TOP)/bin/$(TARGET)/$(IOC)
+	@test -n "$(IOC)" || { echo "make run-qemu OS=FREERTOS BOARD=QEMU IOC=<PROD_IOC name>"; exit 1; }
+	@$(MAKE) --no-print-directory -C $(PARAS_THIRDPARTY) run-qemu BOARD=qemu-zcu102 APP=$(TOP)/bin/$(TARGET)/$(IOC)
 
 clean:
 	@for a in $(APPS); do $(MAKE) -C $$a clean; done

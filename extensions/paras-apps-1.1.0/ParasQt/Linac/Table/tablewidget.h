@@ -15,8 +15,11 @@ public:
     explicit TableWidget(QWidget *parent = 0);
     void setupPage(int num);
     void setupPages();
+    int pageCount() const;               // tables (pages) read from the table database
+    QString pageTitle(int page) const;   // TABLE_<page>_NAME, empty if none
 
 signals:
+    void pageChanged(int page);          // the page shown changed (onSpinboxValueChange)
 
 public slots:
    void onSpinboxValueChange(int num);

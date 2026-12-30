@@ -167,7 +167,22 @@ void TableWidget::setupPage(int num)
 void TableWidget::onSpinboxValueChange(int num)
 {
     // This is public slot.
+    if(num < 0 || num >= stackedWidget->count())
+        return;
+    const bool changed = stackedWidget->currentIndex() != num;
     stackedWidget->setCurrentIndex(num);
+    if(changed)
+        emit pageChanged(num);
+}
+
+int TableWidget::pageCount() const
+{
+    return stackedWidget ? stackedWidget->count() : 0;
+}
+
+QString TableWidget::pageTitle(int page) const
+{
+    return page >= 0 && page < tableName.size() ? tableName.at(page) : QString();
 }
 
 

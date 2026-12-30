@@ -1,0 +1,24 @@
+scope: build commands
+(written by makeApp.py of PARAS 5.10.0; keep it up to date when the TOP changes)
+
+PARAS and paras-thirdparty: the nearest RELEASE.site above this TOP (a
+site set up with setup.sh), else configure/RELEASE. Site-only overrides:
+configure/RELEASE.local (not in version control).
+
+Host (Linux)
+  cd scope
+  make                                   # = make OS=LINUX; PARAS base first if needed
+  make test                              # App tests (host)
+
+Boards (FreeRTOS on ZynqMP; needs PARAS_THIRDPARTY)
+  make OS=FREERTOS BOARD=BZ10V2          # BZ10V2
+  make OS=FREERTOS BOARD=ZCU216          # ZCU216
+  make OS=FREERTOS BOARD=QEMU
+  (TARGETS in configure/CONFIG_SITE: what plain make builds, e.g. LINUX FREERTOS_ZYNQMP_BZ10V2)
+
+Another Linux host
+  make dist                              # dist/<TOP>-<version>-LINUX, static
+
+After updating PARAS
+  python3 $(PARAS)/tools/makeApp.py --update-rules .    # with the new PARAS path
+  make clean && make

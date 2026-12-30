@@ -23,7 +23,7 @@ Simulators (sims/: one PARAS TOP, one IOC per GUI)
 Tests
   sh Tests/check_llrfcontrol.sh; sh Tests/check_llrfpanel.sh; sh Tests/check_runmanager.sh   # no Qt needed
   python3 Tests/check_llrfcontrol_pvs.py --sim                    # with iocllrfsim running
-  python3 Tests/check_runmanager_pvs.py $PARAS ../../support/paras-sequencer-0.3.4
+  python3 Tests/check_runmanager_pvs.py $PARAS ../../support/paras-sequencer-0.3.5
   cd build && qmake ../paras-apps.pro CONFIG+=tests && make && cd .. && Tests/bin/llrfcontrol_guitest "" /tmp
 
 Deploy to PCs without Qt (on the oldest Linux they run, e.g. CentOS 8)

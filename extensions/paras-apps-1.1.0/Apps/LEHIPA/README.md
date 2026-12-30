@@ -76,9 +76,8 @@ ones** in `Database/TableDataBase.ini` and `Settings.ini`.
 ## Build and run
 
 ```
-# Not built by paras-apps.pro at present: LEHIPA uses TableWidget::pageCount()
-# and pageChanged(), which ParasQt/Linac does not have. Once they are added,
-# add LEHIPA to APPS in paras-apps.pro, then:
+# Built by paras-apps.pro (APPS). It needs TableWidget::pageCount(),
+# pageTitle() and pageChanged() from ParasQt/Linac (tablewidget.h).
 mkdir -p build && cd build && qmake ../paras-apps.pro && make -j"$(nproc)"
 ../bin/LEHIPA ../Apps/LEHIPA/config             # control mode
 ../bin/LEHIPA ../Apps/LEHIPA/config --monitor   # read only
