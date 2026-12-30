@@ -1,10 +1,10 @@
 # Stand-in for an LLRF board's resonator (demo and tests only). It answers like
 # a board would, through database links: RF on gives field (AMPER), LOCK locks.
 #   sims/iocBoot/iocrunmanager/st.cmd (R=SB:, M1R1:, M1R2:)
-record(bo, "$(R)LLRF:RUN")       { field(ZNAM, "Off") field(ONAM, "On") }
-record(calc, "$(R)LLRF:AMPER")   { field(DESC, "field amplitude") field(CALC, "A?0.21:0") field(INPA, "$(R)LLRF:RUN CP") field(PREC, "3") }
-record(bo, "$(R)LLRF:LOCK")      { field(ZNAM, "Off") field(ONAM, "On") field(OUT, "$(R)LLRF:LOCKED PP") }
-record(bo, "$(R)LLRF:LOCKED")    { field(ZNAM, "No")  field(ONAM, "Yes") }
-record(bo, "$(R)LLRF:TRIP")      { field(ZNAM, "OK")  field(ONAM, "Trip") }
-record(longout, "$(R)LLRF:MODE") { }
-record(ao, "$(R)LLRF:AMP_SP")    { field(PREC, "3") }
+record(bo, "$(R)LLRF:RUN")       { field(PINI, "YES") field(ZNAM, "Off") field(ONAM, "On") }
+record(calc, "$(R)LLRF:AMPER")   { field(PINI, "YES") field(DESC, "field amplitude") field(CALC, "A?0.21:0") field(INPA, "$(R)LLRF:RUN CP") field(PREC, "3") }
+record(bo, "$(R)LLRF:LOCK")      { field(PINI, "YES") field(ZNAM, "Off") field(ONAM, "On") field(OUT, "$(R)LLRF:LOCKED PP") }
+record(bo, "$(R)LLRF:LOCKED")    { field(PINI, "YES") field(ZNAM, "No")  field(ONAM, "Yes") }
+record(bo, "$(R)LLRF:TRIP")      { field(PINI, "YES") field(ZNAM, "OK")  field(ONAM, "Trip") }
+record(longout, "$(R)LLRF:MODE") { field(PINI, "YES") }
+record(ao, "$(R)LLRF:AMP_SP")    { field(PINI, "YES") field(PREC, "3") }
