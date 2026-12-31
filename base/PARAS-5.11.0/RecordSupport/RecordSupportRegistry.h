@@ -7,6 +7,10 @@
 
 class RecordSupport;
 
+// The table from record type name ("ai", "calc", "bpm") to its record
+// support, filled at start-up by the core and by App modules
+// (module.recordType). The IOC looks each record's type up here when the
+// database is loaded.
 class RecordSupportRegistry
 {
 public:

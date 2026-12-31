@@ -4,6 +4,9 @@
 
 #include "DeviceSupport.h"
 
+// "Soft Channel" for scalar records: no hardware. The value is whatever
+// the record holds: set by a put, by an input link or by the .db's VAL.
+// read() and write() therefore have nothing to fetch or send.
 class DevSoftScalar : public DeviceSupport
 {
 public:

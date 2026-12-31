@@ -68,6 +68,13 @@ struct IocConfig
     static IocConfig fromEnvironment();
 };
 
+// The steps an IOC program goes through (iocMain does them in order):
+//   1. Ioc ioc;              create
+//   2. ioc.addModule(...)    support modules: record types, device support,
+//                            drivers, st.cmd commands
+//   3. run the start-up script: dbLoadDatabase, board file, dbLoadRecords,
+//      iocInit (records initialised, drivers started, servers up)
+//   4. run() until the program is told to exit (the shell's "exit", SIGTERM)
 class Ioc
 {
 public:

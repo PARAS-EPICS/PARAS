@@ -7,6 +7,15 @@
 #include <vector>
 #include <stdint.h>
 
+// A tree of values addressed by dotted paths, the content of a pvAccess
+// structure:
+//     record.value.setFloat64("value", 3.2);
+//     record.value.setInt32("alarm.severity", 2);
+//     const PVValue::Node* n = record.value.find("display.units");
+//     if(n && n->kind == PVValue::Kind::String) ... n->stringValue ...
+// Each Node holds one kind of value (Kind says which member is used) or,
+// for a structure, its children by name. find() returns null for a path
+// that does not exist; the set*() functions create it.
 class PVValue
 {
 public:

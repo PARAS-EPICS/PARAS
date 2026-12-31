@@ -5,6 +5,19 @@
 class PVRecord;
 class DeviceSupport;
 
+// How a record is put together (the same split as EPICS):
+//
+//   record (PVRecord)    its name, .db fields and pvAccess value tree
+//     record support     the behaviour of its record TYPE: what processing
+//                        means for an ai, a calc, a waveform ... (this class)
+//       device support   where the value comes from or goes to, chosen per
+//                        record by DTYP (DeviceSupport.h)
+//         hardware       registers, a driver, a socket, another IOC ...
+//
+// One RecordSupport object serves every record of its type, so it keeps no
+// per-record state in members. The IOC calls it with the record locked and
+// does the common work itself afterwards: time stamp, alarms from the
+// device, monitors to clients, output and forward links.
 class RecordSupport
 {
 public:

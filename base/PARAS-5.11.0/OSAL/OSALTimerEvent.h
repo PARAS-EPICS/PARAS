@@ -13,6 +13,12 @@ namespace osal {
  * given timer event. Periodic timers use a stable schedule rather than
  * adding processing time to every period.
  */
+// Typical use, a periodic task (as the adda control loop does):
+//     ITimerEvent* t = createTimerEvent();
+//     t->start(10, true);              // every 10 ms
+//     while(t->wait()) { ... }         // one pass per period; stop() ends it
+// The next expiry is computed from the schedule, not from when wait()
+// returned, so the period does not drift.
 class ITimerEvent
 {
 public:

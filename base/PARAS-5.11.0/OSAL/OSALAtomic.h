@@ -52,6 +52,10 @@ template<> struct LockFree<bool, false, sizeof(bool)> { static const int value =
 } // namespace detail
 
 template<typename T>
+// Typical uses:
+//     pva::osal::Atomic<bool> stop_;          // a flag set by one task, read by another
+//     pva::osal::Atomic<uint32_t> irqs_;      // a counter incremented in an ISR
+//     ++irqs_;  uint32_t n = irqs_.load();  stop_.store(true);
 class Atomic
 {
     static_assert(std::is_integral<T>::value || std::is_enum<T>::value || std::is_pointer<T>::value,

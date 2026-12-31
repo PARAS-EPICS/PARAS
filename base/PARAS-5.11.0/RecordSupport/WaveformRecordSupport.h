@@ -2,6 +2,9 @@
 #ifndef PARAS_WAVEFORM_RECORD_SUPPORT_H
 #define PARAS_WAVEFORM_RECORD_SUPPORT_H
 #include "RecordSupport.h"
+// The waveform record: an array of FTVL elements, at most NELM. Like an
+// EPICS waveform it is an input: processing asks the device support to
+// read the array; a client put only sets the value until the next read.
 class WaveformRecordSupport : public RecordSupport
 {
 public:

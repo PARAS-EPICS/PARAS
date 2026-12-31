@@ -16,6 +16,11 @@ namespace osal {
  * lock and re-check it after every wake-up, so a coalesced or early wake-up
  * is always harmless.
  */
+// The usual pattern between an interrupt (or another task) and a worker:
+//     producer:  store the data under a lock (or in an Atomic), then signal()
+//                (signalFromIsr() inside an interrupt handler)
+//     worker:    wait(), then read the data (for a wait with a timeout use
+//                paras::hal::Event, Hal.h)
 class IEvent
 {
 public:

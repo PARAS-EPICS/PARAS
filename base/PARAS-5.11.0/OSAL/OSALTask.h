@@ -14,6 +14,14 @@ namespace osal {
  * startDetached() transfers execution to a worker independent of this
  * wrapper; the worker must therefore own everything it needs to run.
  */
+// Typical use (a device's acquisition task):
+//     task_ = pva::osal::createTask([this]() { loop(); }, "adc", 0,
+//                                   pva::osal::kPriorityAcquisition);
+//     if(task_ == 0 || !task_->start()) ... error ...
+//     ...
+//     stop_.store(true); wake the task; task_->join(); delete task_;
+// The function runs in the new task; join() waits until it returns, so the
+// loop must check a stop flag and must not wait forever.
 class ITask
 {
 public:

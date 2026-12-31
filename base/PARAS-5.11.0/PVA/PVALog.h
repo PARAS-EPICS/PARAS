@@ -13,6 +13,12 @@
 
 #include "OSALLogMutex.h"
 
+// How much the IOC prints: messages at or below g_logLevel are shown
+// (ERROR always, DEBUG and TRACE only when asked for). PVA_LOG takes a
+// printf format:
+//     PVA_LOG(LogLevel::WARN, "%s: no answer from %s", record.name.c_str(), host);
+// The output lock keeps lines from different tasks whole. Do not call it
+// from an interrupt handler.
 enum class LogLevel
 {
     ERROR = 0,

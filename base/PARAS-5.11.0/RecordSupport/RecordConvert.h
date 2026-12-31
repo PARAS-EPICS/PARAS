@@ -41,6 +41,9 @@ inline Linr linrOf(const PVRecord& record)
     return LINR_NO_CONVERSION;
 }
 
+// Example: a 16-bit ADC reading 0..65535 for 0..10 V: LINR "SLOPE",
+// ESLO = 10/65535, EOFF = 0 gives VAL in volts. ROFF/ASLO/AOFF are the
+// "adjustment" step (e.g. a calibration) applied before ESLO/EOFF.
 inline double rawToEngineering(const PVRecord& record, double rval)
 {
     double v = (rval + fieldNumber(record, "ROFF", 0.0)) * fieldNumber(record, "ASLO", 1.0)
@@ -50,6 +53,8 @@ inline double rawToEngineering(const PVRecord& record, double rval)
     return v;
 }
 
+// The inverse for outputs, rounded to the nearest integer and limited to
+// the int32 range.
 inline int32_t engineeringToRaw(const PVRecord& record, double oval)
 {
     double v = oval;

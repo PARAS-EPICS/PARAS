@@ -18,6 +18,18 @@ enum class PVDataType {
     StructureArray
 };
 
+// One record of the database, as device and record support see it:
+//   name          the PV name ("LINAC:BPM01")
+//   type, value   the pvAccess structure: its layout (TypeDef) and the
+//                 current values (PVValue), e.g. value, alarm.severity,
+//                 timeStamp.secondsPastEpoch, display.units
+//   fields        the EPICS fields as text (ESLO, HIHI, RVAL ...), read and
+//                 written through RecordFields.h
+//   deviceInput/deviceOutput   the INP/OUT text for the device support
+// The IOC holds the record's lock while it calls device and record support,
+// so code there may read and write all of this freely; code on another task
+// must not touch a record directly (use scanIoRequest, or a driver's
+// parameters, and let the record copy the data when it processes).
 struct PVRecord {
 
     std::string name;

@@ -18,6 +18,7 @@
 
 namespace paras {
 
+// A severity field as the .db writes it ("MAJOR") or as a number.
 inline int binarySeverityOf(const PVRecord& record, const char* field)
 {
     const std::string t = fieldText(record, field, "NO_ALARM");
@@ -27,6 +28,9 @@ inline int binarySeverityOf(const PVRecord& record, const char* field)
     return 0;
 }
 
+// Example: a vacuum valve bi with ZSV "MAJOR" is in MAJOR alarm while it
+// reads 0 (closed); with COSV "MINOR" every change of state is a MINOR
+// alarm for one processing. LALM remembers the last state seen.
 inline void setBinaryStateAlarm(PVRecord& record)
 {
     const PVValue::Node* v = record.value.find("value.index");

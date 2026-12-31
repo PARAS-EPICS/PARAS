@@ -6,6 +6,9 @@
 #include <string>
 
 /* Record lifecycle for array-valued and arbitrary structured PVs. */
+// Used by record types whose value is not a single number (arrays,
+// structures): processing is "ask the device support to read"; a put is
+// passed to the device support's write().
 class GenericRecordSupport : public RecordSupport
 {
 public:

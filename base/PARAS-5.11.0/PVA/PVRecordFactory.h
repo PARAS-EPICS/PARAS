@@ -7,6 +7,11 @@
 
 #include <string>
 
+// Turns a record of the .db (DBRecordDef: type, name, fields) into a
+// PVRecord with its pvAccess structure and initial values. This decides
+// what clients see: an ai becomes an NTScalar double with alarm, timeStamp,
+// display and control; an App type adds its own fields (createAnalogScalar
+// with a SchemaExtension, as support/bpm does).
 class PVRecordFactory
 {
 public:

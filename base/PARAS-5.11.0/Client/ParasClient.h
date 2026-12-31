@@ -229,6 +229,10 @@ struct ChannelSecurity
     std::string serverStatus;
 };
 
+// A channel is one PV on some server. Everything is asynchronous: the
+// calls return at once and the results arrive in callbacks on the client's
+// tasks. Callbacks must be quick and must not block (no waiting for another
+// PV inside a callback): hand the data to your own task if work is needed.
 class Channel
 {
 public:
@@ -334,6 +338,8 @@ struct Config
     static Config fromEnvironment();
 };
 
+// One Context per program normally: it holds the sockets, the search for
+// PVs and the connections to servers, and is shared by all channels.
 class Context
 {
 public:

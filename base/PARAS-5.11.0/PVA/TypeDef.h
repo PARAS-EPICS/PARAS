@@ -48,6 +48,11 @@ uint8_t pvDataElementCode(PVATypeCode type);
 /* Byte width of a pvData scalar type code (1, 2, 4 or 8). */
 unsigned pvDataElementWidth(uint8_t elementCode);
 
+// The layout of a pvAccess structure: a tree of named, typed fields (the
+// "introspection" a client receives once per channel). Values live
+// separately in a PVValue. Record types build their TypeDef when a record
+// is created (PVRecordFactory); offsets give each field its bit in the
+// change masks of monitors.
 class TypeDef
 {
 public:

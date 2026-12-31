@@ -7,6 +7,9 @@
 class PVRecord;
 class DeviceSupport;
 
+// The analog input record. process(): the device support reads a value
+// (or a raw value in RVAL, converted with ESLO/EOFF or LINR, RecordConvert.h),
+// then the limit alarms HIHI ... LOLO are applied to it (ValueAlarmSupport.h).
 class AiRecordSupport : public RecordSupport
 {
 public:

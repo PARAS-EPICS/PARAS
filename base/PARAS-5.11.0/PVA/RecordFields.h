@@ -20,6 +20,10 @@
 
 namespace paras {
 
+// Typical use in record or device support (with the record locked):
+//     const double kx = paras::fieldNumber(record, "KX", 10.0);  // default 10
+//     paras::setFieldNumber(record, "SUM", sum);
+//     if(paras::fieldText(record, "LINR") == "SLOPE") ...
 inline std::string trimField(const std::string& text)
 {
     const std::string::size_type b = text.find_first_not_of(" \t\r\n");

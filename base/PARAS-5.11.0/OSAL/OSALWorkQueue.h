@@ -15,6 +15,10 @@ namespace pva { namespace osal {
  * shutdown() stops accepting new work and drains already accepted jobs.
  * join() waits for all workers.  Destroy only after join() has returned.
  */
+// A pool of worker tasks taking jobs from a queue: submit() returns at
+// once and a worker runs the job later. Use it to move slow work (a file
+// write, a network request) off a task that must stay responsive. submit()
+// returns false when the queue is full (`capacity`), instead of blocking.
 class IWorkQueue
 {
 public:

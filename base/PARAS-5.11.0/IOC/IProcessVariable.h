@@ -29,6 +29,9 @@ struct PVSnapshot
     }
 };
 
+// The interface the protocol servers (pvAccess, Channel Access) use to
+// reach the IOC's records by name: get a snapshot of a PV's value, or put
+// a new value (which processes the record as EPICS dbPutField does).
 class IProcessVariable
 {
 public:

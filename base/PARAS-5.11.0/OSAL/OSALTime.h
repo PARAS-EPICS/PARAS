@@ -31,6 +31,9 @@
 namespace pva {
 namespace osal {
 
+// EPICS time stamps are wall-clock time (UTC). For measuring durations use
+// monotonicMilliseconds()/monotonicMicroseconds() instead: they never jump
+// when the wall clock is set.
 struct TimeStamp
 {
     int64_t secondsPastEpoch;

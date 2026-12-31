@@ -26,6 +26,12 @@ namespace paras {
  * Without the scanner component (PARAS_SCANNER=n), or before the scan task
  * starts, a request only sets the pending flag.
  */
+// Typical use in a device support:
+//     struct Channel { paras::IoScanList scanList; ... };       // private data
+//     long getIoIntInfo(int, PVRecord&, void* p, paras::IoScanList*& list)
+//     { list = &static_cast<Channel*>(p)->scanList; return 0; }
+// in the acquisition task, when new data is there:
+//     paras::scanIoRequest(&channel->scanList);
 class IoScanList
 {
 public:

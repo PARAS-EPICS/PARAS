@@ -99,6 +99,9 @@ public:
     virtual bool writeFloat64Array(int index, const std::vector<double>& value, std::string& error);
 
     /* ---- for the device support ----------------------------------------- */
+    // A consistent copy of one parameter (value, alarm, time), taken under the
+    // driver's lock: what the DTYP "Driver" device support copies into the
+    // record when the record processes.
     struct Snapshot
     {
         Type type;
@@ -117,6 +120,10 @@ public:
     IoScanList* scanList(int index);
 
     /* ---- registry ------------------------------------------------------- */
+    // Driver types and instances: a type ("adc") is registered once with a
+    // factory function; each board-file line "driver = adc adc0" makes an
+    // instance named adc0 by calling that factory with the device's section of
+    // the board file. Records name the instance: INP "@adc0 VALUE".
     typedef Driver* (*Factory)(const std::string& instance, const hal::DeviceDesc& device, std::string& error);
     static bool registerType(const std::string& type, Factory factory);
     static std::vector<std::string> types();

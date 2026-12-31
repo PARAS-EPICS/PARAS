@@ -13,6 +13,10 @@ class DeviceSupport;
  * (for example "Soft Channel") can resolve to different device
  * support implementations for ai, ao, waveform, and other records.
  */
+// The key is "<record type>:<DTYP>": record(ai) with DTYP "Soft Channel"
+// and record(ao) with DTYP "Soft Channel" find different objects. The
+// entries come from the .dbd device() lines (dbLoadDatabase, or the text a
+// module gives with module.dbd).
 class DeviceSupportRegistry
 {
 public:

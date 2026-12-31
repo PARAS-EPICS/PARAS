@@ -8,6 +8,10 @@
 namespace pva {
 namespace osal {
 
+// TCP and UDP sockets with one API on every OS. The IOC's protocol
+// servers and clients (CA, PVA, Modbus, StreamDevice, the archiver's
+// database clients) all use these, which is what lets them run on the RTOS
+// ports unchanged.
 class ITcpSocket
 {
 public:

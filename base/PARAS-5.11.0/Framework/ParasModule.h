@@ -59,6 +59,10 @@ namespace paras {
 class Ioc;
 
 /* What a module's registration function gets. */
+// What a module's registration function receives as `module`: the calls
+// that add things to the IOC (recordType, deviceSupport, dbd, and ioc() for
+// start-up commands). Every call returns false on a problem (a duplicate
+// name, say) so the registration can stop at once.
 class ModuleRegistrar
 {
 public:

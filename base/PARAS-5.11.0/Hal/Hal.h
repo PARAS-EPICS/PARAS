@@ -172,6 +172,13 @@ private:
  *   irq.s2mm   = 122
  *   driver     = axidma-loopback dma0
  * Keys are free-form; drivers and backends read the ones they need. */
+// One [section] of the board file: the device's name and its keys, e.g.
+//     [adc0]
+//     regs   = 0xA0010000 0x10000
+//     irq    = 123
+//     driver = adc adc0
+// Drivers read their keys with value()/number(); the HAL itself uses
+// regs, irq and the other resource keys.
 struct DeviceDesc
 {
     std::string name;
@@ -183,6 +190,9 @@ struct DeviceDesc
 };
 
 /* The board: devices from board files, resources created on demand. */
+// The loaded board file: every device by name, and the resources the HAL
+// created for them (regions, interrupts). board() is the one Board of the
+// program; st.cmd loads it (halLoadBoard) before the drivers are created.
 class Board
 {
 public:

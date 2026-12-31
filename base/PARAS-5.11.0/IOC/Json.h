@@ -14,6 +14,10 @@
 
 namespace paras {
 
+// One node of a parsed JSON document. `type` says which of the members
+// holds its content; objects and arrays hold further JsonValues, so a
+// document is a tree. get("key") finds a member of an object (null if
+// absent).
 struct JsonValue
 {
     enum Type { NUL, BOOL, NUMBER, STRING, OBJECT, ARRAY };

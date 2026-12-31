@@ -4,6 +4,9 @@
 #include "RecordSupport.h"
 
 /* EPICS-style binary input record backed by an NTEnum (0=ZNAM, 1=ONAM). */
+// The value is an enum: value.index 0 or 1, value.choices the two state
+// names. ZSV/OSV and COSV give the state and change-of-state alarms
+// (BinaryStateAlarm.h).
 class BiRecordSupport : public RecordSupport
 {
 public:

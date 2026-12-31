@@ -18,6 +18,9 @@
 
 namespace paras {
 
+// Example: INP "PSU:CURR PP MS" is a DATABASE link to record PSU:CURR,
+// field VAL; PP processes PSU:CURR first if it is passive; MS gives this
+// record PSU:CURR's alarm severity (as a LINK alarm).
 struct DbLink
 {
     enum Type { NONE, CONSTANT, HARDWARE, DATABASE };

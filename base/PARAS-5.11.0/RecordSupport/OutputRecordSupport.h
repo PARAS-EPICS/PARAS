@@ -4,6 +4,9 @@
 #include "RecordSupport.h"
 #include <string>
 /* Output records drive the device on write; processing must not read the device. */
+// Used for ao, bo, longout, stringout: write() (a put, or the record's
+// own DOL/OMSL) clamps ao/longout to DRVL..DRVH and hands the value to the
+// device support; process() applies the limit alarms to the value written.
 class OutputRecordSupport : public RecordSupport
 {
 public:
