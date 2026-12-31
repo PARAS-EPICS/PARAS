@@ -107,6 +107,8 @@ int mbbStateSeverity(const PVRecord& record, int index)
     return severityOf(record, kSeverityFields[index]);
 }
 
+// Find the state whose value (ZRVL..FFVL) equals the masked raw reading;
+// -1 if none, which gives the UNSV alarm.
 int mbbStateFromRaw(const PVRecord& record, uint32_t raw)
 {
     for(int k = 0; k < 16; ++k)

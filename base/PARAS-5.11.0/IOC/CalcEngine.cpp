@@ -13,6 +13,10 @@ namespace paras {
 
 enum NodeKind { N_NUM, N_VAR, N_VAL, N_RNDM, N_UNARY, N_BINARY, N_TERNARY, N_CALL, N_ASSIGN, N_SEQ };
 
+// An expression is compiled once into a tree of CalcNodes (an operator
+// with its operands as children: "A+B*2" is + (A, * (B, 2))) and then
+// evaluated many times. EPICS compiles to a postfix list instead; the
+// results are the same.
 struct CalcNode
 {
     NodeKind kind;
@@ -48,6 +52,12 @@ uint32_t toBits(double v)
     return static_cast<uint32_t>(toInt(v));
 }
 
+// A recursive-descent parser: one function per precedence level, lowest
+// first: statements (;), assignment (:=), ternary (?:), ||, &&, | (OR), XOR,
+// &, == !=, < <= > >=, shifts, + -, * / %, power (** or ^, right-
+// associative), unary, primary (numbers, A..L, functions, brackets). Each
+// calls the next higher level for its operands, so precedence falls out of
+// the call structure.
 class Parser
 {
 public:
@@ -368,6 +378,9 @@ private:
     }
 };
 
+// Evaluate the tree: `args` holds A..L, `val` the record's VAL. Logic
+// operators give 1 or 0; bitwise operators work on 32-bit integers, as in
+// EPICS.
 double eval(const CalcNode& n, double* args, double val)
 {
     switch(n.kind)

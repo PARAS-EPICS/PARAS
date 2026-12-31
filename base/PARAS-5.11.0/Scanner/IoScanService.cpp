@@ -13,6 +13,11 @@ const char* const kIoScanTaskName[IoScanList::kPriorities] = { "PARASIoScanL", "
 
 } // namespace
 
+// The I/O Intr scan task (one per priority): it sleeps until some device
+// calls scanIoRequest(), then processes every record on each list that is
+// pending. The device's own task or interrupt handler only marks the list
+// and wakes this task, so records are never processed in interrupt context
+// or on a device's task.
 IoScanService::IoScanService(int priority)
     : mutex_(pva::osal::createMutex()),
       wakeup_(pva::osal::createEvent()),

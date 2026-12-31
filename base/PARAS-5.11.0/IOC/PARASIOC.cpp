@@ -1,4 +1,25 @@
 // SPDX-License-Identifier: LicenseRef-PARAS
+// The IOC's record engine: what happens to a record from the .db file to
+// every processing. Read with PARASIOC.h. The sections below follow a
+// record's life:
+//
+//   loading      loadRecords() -> createInstance(): parse SCAN, EVNT, FLNK,
+//                find the record and device support (record type + DTYP),
+//                build the pvAccess structure (PVRecordFactory)
+//   init         initializeSupports(0), initRecordPass(0 and 1) for every
+//                record, initializeSupports(1), then PINI records process
+//                once (processAtInit)
+//   scanning     the scanner and I/O scan tasks call processRecord()
+//   processing   processChain(): input links -> processOne() -> output links
+//                -> forward link (FLNK), on the caller's task, one record at
+//                a time, each under its own lock
+//
+// processOne() in order (EPICS dbProcess):
+//   1. output records: write() hands the value to the device
+//   2. record support process(): read the device, convert, limit alarms
+//   3. clear UDF, apply LINK alarms (MS links) and the device's alarm
+//   4. time stamp (TSE), decide which monitor events to post (MDEL, ADEL)
+//   5. after the record is unlocked: publish to PVA/CA monitors
 #include "PARASIOC.h"
 #include "RecordTimeStamp.h"
 #include "RecordAlarm.h"
@@ -44,6 +65,10 @@ bool messageIs(const PVRecord& record, const std::string& status)
     return t.compare(0, status.size(), status) == 0 && (t.size() == status.size() || t[status.size()] == ':');
 }
 
+// The device's own alarm (DeviceSupport::deviceAlarm) is combined with
+// the record's alarm, the more severe winning (EPICS recGblSetSevr).
+// `ownStatus` remembers what the device raised last, so the device can
+// later lower or clear exactly that alarm.
 void applyDeviceAlarm(PVRecord& record, const DeviceSupport& device, void* devicePrivate,
                       std::string& ownStatus)
 {
@@ -124,6 +149,8 @@ bool validBinaryInitialValue(const DBRecordDef& def)
     return false;
 }
 
+// SCAN: "Passive", "I/O Intr", "Event", or a period ("1 second", ".1
+// second", "2 seconds"). Periods are rounded up to the scanner's tick.
 bool parseScan(const std::string& raw,
                PARASRecordInstance::ScanMode& mode,
                unsigned int& periodMs)
@@ -628,6 +655,8 @@ bool PARASIOC::resolveForwardLink(PARASRecordInstance& instance,
     return true;
 }
 
+// All or nothing: if any record cannot be created, none of the new records
+// is added, so a bad database never leaves a half-loaded IOC.
 bool PARASIOC::loadRecords(const std::vector<DBRecordDef>& defs)
 {
     // A malformed BI/BO VAL is a bad record, not a process-level exception.
@@ -851,6 +880,9 @@ bool PARASIOC::scanningRunning() const
  * value and UDF state. Each record is processed at most once, however often
  * the IOC is started.
  */
+// PINI "YES": process once when the IOC starts, in load order. Use it for
+// setpoints, so their value is written to the device and they are not left
+// UDF INVALID.
 void PARASIOC::processAtInit()
 {
     for(std::size_t i = 0; i < initOrder_.size(); ++i)
@@ -1127,6 +1159,8 @@ PARASRecordInstance* PARASIOC::findRecord(const std::string& name)
 }
 
 // Return a consistent snapshot of the named PV, copied under its lock.
+// The protocol servers' side (IProcessVariable): a client GET copies the
+// record's current value; a PUT writes the value and processes the record.
 bool PARASIOC::get(const std::string& name, PVSnapshot& snapshot)
 {
     const bool found = database_.withRecord(

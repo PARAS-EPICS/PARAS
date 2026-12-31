@@ -87,6 +87,15 @@ long CalcRecordSupport::initRecord(PVRecord& record, int pass)
     return 0;
 }
 
+// calc and calcout. The IOC has already copied the input links INPA..INPL
+// into the fields A..L. Then:
+//   1. compile CALC (here at every processing; a bad CALC gives a CALC
+//      alarm) and evaluate it with A..L and the old VAL
+//   2. store the result in VAL and apply the limit alarms
+//   3. calcout only: decide from OOPT whether to write OUT ("On Change",
+//      "When Non-zero" ...), and what (DOPT: the result, or OCAL); PVAL
+//      remembers the previous result for the "change" and "transition"
+//      options. The IOC writes OUT after processing when __OUT is "1".
 long CalcRecordSupport::process(PVRecord& record, DeviceSupport*, void*)
 {
     paras::CalcExpression calc;
@@ -141,6 +150,8 @@ long CalcRecordSupport::process(PVRecord& record, DeviceSupport*, void*)
     return 0;
 }
 
+// fanout, dfanout and seq: their work is all links (the IOC follows them
+// after processing); dfanout also applies limit alarms to VAL.
 long LinkRecordSupport::initRecord(PVRecord& record, int pass)
 {
     if(pass == 0 && record.value.find("value") == nullptr)
