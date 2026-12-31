@@ -45,6 +45,8 @@ namespace db {
 
 namespace {
 
+// The MongoDB C++ driver needs exactly one mongocxx::instance per process,
+// created before any client: a function-local static gives that.
 mongocxx::instance& driver()
 {
     static mongocxx::instance instance{};    // once per process
@@ -90,6 +92,8 @@ public:
         return writeDocuments(docs, error);
     }
 
+    // The archive documents are already MongoDB extended JSON: they are parsed
+    // into BSON and inserted as they are (insert_many, one round trip).
     bool writeDocuments(const std::vector<std::string>& documents, std::string& error) override
     {
         std::vector<bsoncxx::document::value> docs;
@@ -262,6 +266,9 @@ public:
     }
 
 private:
+    // Runs a driver call and turns any exception into a false return with
+    // the message, so the archiver's writer sees an ordinary failure (and
+    // spools) instead of an exception ending the thread.
     template<class F> bool guarded(std::string& error, F f)
     {
         try
@@ -304,6 +311,8 @@ private:
         });
     }
 
+    // On first use, create the collection as a time-series collection (time
+    // field "t", meta field "meta"), which MongoDB stores compressed by time.
     void prepare()
     {
         using bsoncxx::builder::basic::kvp;

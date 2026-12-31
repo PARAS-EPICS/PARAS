@@ -9,6 +9,8 @@
  */
 #include "ParasIoc.h"
 
+// The gateway program is a plain PARAS IOC with the "gateway" module added;
+// everything else (which PVs to mirror) is in the database st.cmd loads.
 PARAS_USE_MODULE(gateway);
 
 int main(int argc, char** argv)

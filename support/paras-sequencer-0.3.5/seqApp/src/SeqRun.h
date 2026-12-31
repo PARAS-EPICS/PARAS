@@ -49,6 +49,9 @@ namespace paras { namespace client { class Channel; class Subscription; } }
 
 namespace pseq {
 
+// One step, after loading. Groups and "for" loops are flattened by the
+// loader into a plain list; each step keeps its place in the tree as a
+// path ("Resonators/M1R1/rfon"), which breakpoints and the GUI tree use.
 struct StepDef
 {
     enum Kind { COMMAND, WAIT, CHECK, PUT, DELAY, LOG };
@@ -92,6 +95,12 @@ public:
     virtual bool state(const std::string& machine, std::string& state, bool& fault) = 0;
 };
 
+// The run control: a queue of runs, the first of which may be running.
+// Like a machine, it changes only on the engine task (process()); controls
+// from records or the shell take mutex_ and are checked at once, so a
+// refused control fails its put with the reason. What the records show is
+// built as a Snapshot and published (publish()): fields that differ from
+// the last published snapshot get a scanIoRequest().
 class Runner
 {
 public:
@@ -138,6 +147,10 @@ private:
         std::shared_ptr<SequenceDef> seq;
         std::vector<Step> steps;
     };
+    //   IDLE      no run active (the next queued run is shown, steps Pending)
+    //   RUNNING   steps are executed one after another
+    //   PAUSED    stopped at a step (breakpoint, pause, or a failed step)
+    //   FINISHED  DONE, STOPPED or FAILED; start takes the next queued run
     enum Phase { IDLE, RUNNING, PAUSED, FINISHED };
 
     IMachines& machines_;

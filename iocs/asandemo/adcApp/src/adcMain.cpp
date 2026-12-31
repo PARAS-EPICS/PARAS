@@ -12,6 +12,8 @@
 
 #include "adcDriver.h"
 
+// The setup function (the lambda) runs before st.cmd: register the driver
+// type "adc", so the board file st.cmd loads can create instances of it.
 int main(int argc, char** argv)
 {
     return paras::iocMain(argc, argv, [](paras::Ioc& ioc) {

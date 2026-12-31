@@ -90,6 +90,9 @@ bool sampleOrder(const Sample& a, const Sample& b)
     return a.time < b.time;
 }
 
+// The simplest store: one JSON-lines file per UTC day, each line one
+// archive document. No database needed; good for tests and small sites,
+// and the files can be imported into MongoDB later.
 class FileStore : public IArchiveStore
 {
 public:
@@ -241,6 +244,8 @@ private:
 
     /* Every document of every day file; `pv` (if given) pre-filters lines
      * cheaply before they are decoded. */
+    // Queries read the daily files line by line and keep the matching PV:
+    // fine for small archives, slow for large ones (use a database then).
     template<class F> void scan(const std::string& pv, F f)
     {
         std::string needle;

@@ -21,6 +21,10 @@
 #include "RecordSupport.h"
 #include "DBRecord.h"
 
+// A new record type is two pieces of code: createRecord() builds the PV
+// structure clients see, and the RecordSupport methods give its behaviour
+// when the IOC initialises and processes it. Device support stays separate,
+// so the same averaging works with any source of readings.
 class AvginRecordSupport : public RecordSupport
 {
 public:

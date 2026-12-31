@@ -21,6 +21,9 @@ import os
 import struct
 import time
 
+# struct.Struct packs Python numbers into the C struct's bytes: '=' native
+# byte order without padding, Q unsigned 64-bit, q signed 64-bit, the
+# three fields of struct parasirq_sample in order.
 SAMPLE = struct.Struct('=QqQ')   # seq, value, timestamp_ns (parasirq.h)
 
 
@@ -37,6 +40,8 @@ def main():
         os.mkfifo(args.path, 0o644)
     print('fake parasirq: %s, every %g ms (waiting for the IOC to open it)'
           % (args.path, args.period_ms), flush=True)
+    # Opening a FIFO for writing waits until a reader (the IOC) opens it.
+    # Unbuffered, so each sample reaches the IOC at once, like an interrupt.
     with open(args.path, 'wb', buffering=0) as fifo:
         seq = 0
         sent = 0

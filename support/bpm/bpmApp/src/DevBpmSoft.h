@@ -16,6 +16,10 @@
  * Use it to feed a bpm record from another IOC's digitiser records, from a
  * sequence, or in tests. read() has nothing to fetch, so it succeeds.
  */
+// DeviceSupport is the base class of every device support (EPICS "device
+// support", the dset). A record support calls its read() (input records) or
+// write() (output records) during processing; initRecord() runs once at
+// iocInit. usesPrivateData() false: this one keeps no state per record.
 class DevBpmSoft : public DeviceSupport
 {
 public:

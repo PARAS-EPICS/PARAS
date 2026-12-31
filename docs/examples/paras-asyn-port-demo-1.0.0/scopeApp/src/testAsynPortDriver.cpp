@@ -57,6 +57,9 @@
 #include <string>
 #include <vector>
 
+// The simulated scope: a 1 kHz sine of 1 V amplitude, sampled over 10
+// divisions. The settings below (time/div, volts/div, offset, trigger
+// delay, noise) behave like the knobs of a real oscilloscope.
 #define FREQUENCY 1000       /* Frequency in Hz */
 #define AMPLITUDE 1.0        /* Plus and minus peaks of sin wave */
 #define NUM_DIVISIONS 10     /* Number of scope divisions in X and Y */
@@ -83,6 +86,8 @@ public:
 
         eventId_ = paras::hal::createEvent();
         /* createParam(name, type, &index): true = records may write it. */
+        // The parameter names are the asyn "drvInfo" strings of the original, so
+        // the .db's links stay the same: INP "@testAPD SCOPE_MEAN_VALUE".
         P_Run               = addParam("SCOPE_RUN",                  Int32,        true);
         P_MaxPoints         = addParam("SCOPE_MAX_POINTS",           Int32);
         P_TimePerDiv        = addParam("SCOPE_TIME_PER_DIV",         Float64,      true);
@@ -206,6 +211,11 @@ private:
     /** Simulation task. When P_Run is 1 it computes a 1 kHz sine wave with 1V
       * amplitude and user-controllable noise, displays it on a simulated scope
       * and computes statistics about the waveform. */
+    // The simulation task. The event is the task's "doorbell": a put to RUN
+    // or UPDATE_TIME rings it, so a change takes effect at once instead of at
+    // the end of the current wait. Each pass reads the settings from the
+    // parameters (get*), computes one sweep and its statistics, then sets the
+    // results and publishes them in one go.
     void simTask()
     {
         double timePerDiv, voltsPerDiv, voltOffset, triggerDelay, noiseAmplitude;
@@ -247,6 +257,7 @@ private:
                 if(pData_[i] < minValue) minValue = pData_[i];
                 if(pData_[i] > maxValue) maxValue = pData_[i];
                 meanValue += pData_[i];
+                // Convert volts to screen divisions: centre line at 5, scaled by volts/div.
                 pData_[i] = NUM_DIVISIONS / 2 + yScale * (voltOffset + pData_[i]);
                 time += timeStep;
             }
@@ -299,6 +310,9 @@ paras::Driver* makeDriver(const std::string& portName, const paras::hal::DeviceD
 
 namespace scope {
 
+// Two ways to create the driver: a board file line "driver =
+// testAsynPortDriver testAPD", or, as in the asyn original, the st.cmd
+// command testAsynPortDriverConfigure, registered here as a start-up command.
 bool registerDriver(paras::Ioc& ioc)
 {
     if(!paras::Driver::registerType("testAsynPortDriver", &makeDriver))

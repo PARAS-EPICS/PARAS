@@ -61,6 +61,8 @@ def _find_tool(name, hint=None):
     return shutil.which(name) or name
 
 
+# The value of one archived sample in Python form (number, list, string,
+# or the enum index), as it would be written back to the PV.
 def sample_value(sample):
     """The value of a sample as Python: float, list of floats, str, list of str, or enum index."""
     v = sample.get("value")
@@ -73,6 +75,8 @@ def sample_value(sample):
     return v
 
 
+# All calls go through call(); the transport (p4p, pvcall or the CLI) is
+# chosen once in __init__, so the methods below work the same everywhere.
 class ArchiveClient:
     """Retrieval and restore for MASAR-style tools. See the module documentation."""
 
@@ -122,6 +126,8 @@ class ArchiveClient:
             raise ArchiveError("%s: no answer within %g s" % (argv[0], self.timeout + 30))
         return r
 
+    # One retrieval function with its arguments; the reply is the JSON result
+    # (format=json) as Python objects.
     def call(self, function, **args):
         """Any retrieval function; returns the result dict (resultJson)."""
         args = {k: ("true" if v is True else str(v)) for k, v in args.items() if v is not None and v is not False}
@@ -190,6 +196,8 @@ class ArchiveClient:
         return self.call("retrieveSnapshot", id=snapshot_id)
 
     # ---- restore (apply to PVs) ------------------------------------------------------------
+    # Write archived values back to their PVs. dry_run lists what would be
+    # written without writing: check it before touching a running machine.
     def restore(self, samples, dry_run=False, protocol=None):
         """Write archived values back to their PVs.
 

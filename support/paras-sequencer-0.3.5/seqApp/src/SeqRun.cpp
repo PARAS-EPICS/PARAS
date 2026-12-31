@@ -1,4 +1,11 @@
 // SPDX-License-Identifier: LicenseRef-PARAS
+// Run control: loading sequence files (SequenceLoader) and running them
+// step by step (Runner). See SeqRun.h for the step kinds and controls.
+//
+// A step goes through startStep() once, then pollStep() on each wake of
+// the engine task until it completes (completeStep) or fails (stepFailed).
+// Nothing here blocks: a step that waits (for a state, a guard, a put
+// completion, a delay) just returns and is polled again on the next wake.
 /*
  * SeqRun.cpp: run sequences and run control (SeqRun.h).
  */
@@ -57,6 +64,9 @@ std::vector<std::string> words(const std::string& s)
 }
 
 /* Loop variables: "{R}" in the steps of a "for" group. */
+// Replaces {R} by the loop variable's current value inside a "for" group,
+// e.g. "cav-{R}:" -> "cav-M1R1:". Different from $(R) macros, which are
+// expanded once for the whole file before parsing.
 std::string substitute(const std::string& text, const std::map<std::string, std::string>& vars)
 {
     std::string out = text;
@@ -420,6 +430,9 @@ bool loadSequence(const std::string& path, const std::string& macros, SequenceDe
 
 /* ---- PVs of a run ----------------------------------------------------------------- */
 
+// A PV used by a run's wait, check or put steps, connected once and kept
+// for later runs. The client's callbacks update it under its own mutex;
+// the runner reads it from the engine task.
 struct Runner::Pv
 {
     std::string name;
@@ -437,6 +450,9 @@ struct Runner::Pv
     ~Pv() { delete mutex; }
 };
 
+// Find the PV, or connect and monitor it now. A step names PVs as the file
+// gives them; the first use starts the connection, and the step polls
+// until it is connected and has a value.
 std::shared_ptr<Runner::Pv> Runner::pv(const std::string& name)
 {
     std::map<std::string, std::shared_ptr<Pv> >::iterator it = pvs_.find(name);
@@ -718,6 +734,9 @@ bool Runner::beginRun()
     return true;
 }
 
+// An operator control ("pause", "break Resonators/M1R1/lock" ...). The
+// words allowed depend on the run's phase (allowedLocked(), also shown in
+// RUN:CMDS); anything else is refused with a reason the operator can act on.
 bool Runner::control(const std::string& text, const std::string& who, std::string& error)
 {
     const std::string t = trim(text);
@@ -916,6 +935,9 @@ void Runner::completeStep(const std::string& result, const std::string& message)
     }
 }
 
+// What a failure does depends on the step's "on_error": skip (a Warning,
+// go on), stop (Fatal, the run ends FAILED) or, by default, pause so the
+// operator can retry, skip or stop.
 void Runner::stepFailed(const std::string& message)
 {
     Run& r = queue_.front();
@@ -947,6 +969,9 @@ void Runner::stepFailed(const std::string& message)
     }
 }
 
+// Evaluates a wait/check guard with the current PV values. False with the
+// names in `missing` when a PV has no value: the step keeps waiting (or a
+// check fails) rather than using a stale or absent number.
 bool Runner::guardValue(const StepDef& s, bool& value, std::string& missing, std::string& values)
 {
     double args[kMaxCalcInputs] = {0};
@@ -1192,6 +1217,9 @@ void Runner::pollStep()
     }
 }
 
+// Called by the engine task on every wake, after the machines. Quick steps
+// (log, a command without "expect") complete within one call, up to 32 in
+// a row; a step that has to wait is polled again on the next wake.
 void Runner::process()
 {
     {
@@ -1289,6 +1317,8 @@ Runner::Snapshot Runner::buildLocked() const
     return s;
 }
 
+// Compares the new snapshot with what was published last, so only records
+// whose content changed are processed (no needless updates to clients).
 void Runner::diffLocked(const Snapshot& s, std::vector<Field>& changed)
 {
     const Snapshot& p = published_;

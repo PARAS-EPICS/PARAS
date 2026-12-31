@@ -14,10 +14,14 @@ namespace llrf {
 
 /* Raw DMA words (I in bits 15..0, Q in 31..16, signed) to amplitude
  * (full scale 32767 counts = ampCal) and phase in degrees (-180..180]. */
+// Each sample is a point (I, Q) in the plane: its distance from the origin
+// is the amplitude, its angle the phase.
 void iqToAmplitudePhase(const uint32_t* words, std::size_t samples, double ampCal,
                         std::vector<double>& amplitude, std::vector<double>& phaseDeg);
 
 /* Statistics over the flat top [start, start + length) of one pulse. */
+// An RF pulse fills the cavity, stays flat, then decays; the beam passes
+// during the flat top, so that is where amplitude and phase are measured.
 struct FlatTop
 {
     double amplitude = 0;       // mean

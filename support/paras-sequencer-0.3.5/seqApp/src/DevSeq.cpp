@@ -17,6 +17,10 @@ using pseq::MachineStatus;
 
 namespace {
 
+// The status fields a record can show. kFields gives, for each, the name used
+// in the link ("@cav-M1R1: STATE"), the record type it needs and the
+// MachineStatus scan list that tells it to update (-1: none; CMD is written
+// by clients, TYPE never changes).
 enum Field { F_STATE, F_CMD, F_CMDS, F_MSG, F_SINCE, F_TYPE, F_ENABLE, F_TRANS, F_DISC };
 
 struct FieldInfo { const char* name; Field field; DevSeq::Kind kind; int list; };
@@ -46,6 +50,10 @@ const char* kindName(DevSeq::Kind k)
     return "?";
 }
 
+// The private data of one status record: which machine and field it shows,
+// and the alarm it reports. "raised" remembers the alarm condition this
+// record raised, so that when it ends deviceAlarm() can name it and the IOC
+// clears exactly that alarm (DeviceSupport::deviceAlarm).
 struct SeqRecord
 {
     MachineEntry* entry = 0;
@@ -68,6 +76,11 @@ void setAlarm(SeqRecord& r, int severity, const char* status, const std::string&
 }
 
 /* Copy the machine's published value into the record. */
+// Called from read() (and initRecord) on the IOC's scan task: takes a
+// consistent copy (snapshot) of what the machine published and writes the
+// field this record shows into its pvAccess value. STATE also sets an
+// alarm: MAJOR in a fault state, MINOR while the machine is disabled, so an
+// alarm handler can watch the machines like any other PV.
 void copyStatus(PVRecord& record, SeqRecord& r)
 {
     const MachineStatus::Snapshot s = r.entry->status->snapshot();
@@ -86,6 +99,8 @@ void copyStatus(PVRecord& record, SeqRecord& r)
     {
         PVValue::Node* v = record.value.find("value");
         if(v != 0 && v->kind == PVValue::Kind::StringArray)
+            // A waveform of strings (FTVL STRING): every command the current state
+            // accepts, so a GUI can offer exactly those buttons.
             v->stringArrayValue = s.commands;
         break;
     }
@@ -99,6 +114,8 @@ void copyStatus(PVRecord& record, SeqRecord& r)
         record.value.setString("value", r.entry->type);
         break;
     case F_ENABLE:
+        // A bo record's value is an enum: pvAccess keeps the chosen state in
+        // value.index (0 ZNAM, 1 ONAM).
         record.value.setInt32("value.index", s.enabled ? 1 : 0);
         break;
     case F_TRANS:
@@ -115,6 +132,8 @@ void copyStatus(PVRecord& record, SeqRecord& r)
 
 } // namespace
 
+// INP or OUT of a status record: "@<machine> <FIELD>". The leading '@' is
+// optional; there must be exactly two words.
 bool parseSeqLink(const std::string& text, std::string& machine, std::string& field, std::string& error)
 {
     std::istringstream in(text);
@@ -136,6 +155,9 @@ bool parseSeqLink(const std::string& text, std::string& machine, std::string& fi
     return true;
 }
 
+// Called once per device support, not per record. The machines start after
+// iocInit's record initialisation (after == 1) so their status records
+// exist and are on their scan lists before the first change arrives.
 long DevSeq::init(int after)
 {
     if(after != 1)
@@ -159,6 +181,8 @@ void DevSeq::destroyPrivateData(void* data)
     delete static_cast<SeqRecord*>(data);
 }
 
+// Each mistake in a status record (bad link, unknown machine or field, the
+// wrong record type) is reported with the record's name and stops iocInit.
 long DevSeq::initRecord(PVRecord& record, void* privateData)
 {
     SeqRecord& r = *static_cast<SeqRecord*>(privateData);
@@ -204,6 +228,8 @@ long DevSeq::initRecord(PVRecord& record, void* privateData)
     return 0;
 }
 
+// Joins the record to the scan list of its field in MachineStatus; a
+// change of that field then processes it.
 long DevSeq::getIoIntInfo(int cmd, PVRecord&, void* privateData, paras::IoScanList*& list)
 {
     (void)cmd;
@@ -225,6 +251,13 @@ void DevSeq::setCompletion(void*, const std::function<void()>&)
     /* Never deferred: asynchronous() only marks I/O Intr processing (DevSeq.h). */
 }
 
+// write() serves the two output records:
+//   ENABLE (bo)  processed either by a client put (enable or disable the
+//                machine) or by I/O Intr when the machine changed by itself;
+//                asyncPhase tells which (DevSeq.h, asynchronous())
+//   CMD          a command for the machine, checked at once: a refused
+//                command fails the put (return -1) and writeError() gives
+//                the reason, which the client sees as the put's error
 long DevSeq::write(PVRecord& record, void* privateData)
 {
     SeqRecord& r = *static_cast<SeqRecord*>(privateData);
@@ -267,6 +300,9 @@ std::string DevSeq::writeError(void* privateData) const
     return static_cast<SeqRecord*>(privateData)->refusal;
 }
 
+// Called by the IOC after each processing. Returns the severity and sets
+// status/message; with severity 0, status names the condition that ended so
+// the IOC clears that one alarm and leaves others alone.
 int DevSeq::deviceAlarm(void* privateData, const char*& status, std::string& message) const
 {
     SeqRecord& r = *static_cast<SeqRecord*>(privateData);

@@ -16,6 +16,9 @@ namespace db {
 
 namespace {
 
+// The table of storage backends: name and factory function. A backend left
+// out of the build (no MongoDB driver, say) has a stand-in factory that
+// returns an error naming what is missing.
 struct Backend
 {
     const char* name;
@@ -60,6 +63,7 @@ const Backend kBackends[] = {
 
 } // namespace
 
+// storage.type from the configuration chooses the backend at run time.
 std::unique_ptr<IArchiveStore> createStore(const StoreConfig& config, std::string& error)
 {
     const std::string type = config.type == "postgres" ? std::string("postgresql") : config.type;

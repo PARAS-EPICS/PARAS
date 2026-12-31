@@ -18,6 +18,13 @@
 
 namespace llrf {
 
+// Background: an LLRF (low-level RF) system measures the RF field in a
+// cavity. The digitised signal is mixed down to two components, I
+// (in-phase) and Q (quadrature); together they give amplitude and phase,
+// which is what the operator controls. "AXI4-Lite" is the bus the CPU uses
+// to reach these registers; "AXI4-Stream" carries the samples; "S2MM"
+// (stream to memory-mapped) is the DMA direction that writes the stream
+// into the processor's memory.
 enum Reg : uint32_t
 {
     REG_ID            = 0x00,   // RO  0x4C524631 ("LRF1")

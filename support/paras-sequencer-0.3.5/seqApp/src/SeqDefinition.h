@@ -15,9 +15,33 @@
 #include <string>
 #include <vector>
 
+// How a machine file becomes these structures (example, abridged):
+//
+//   { "machine": "cav-$(R)", "start": "OFF",
+//     "pvs":    { "run":  { "pv": "$(R)LLRF:RUN" },
+//                 "trip": { "pv": "$(R)LLRF:TRIP", "monitor": true } },
+//     "states": {
+//       "OFF": { "entry": [ { "put": "run", "value": 0 } ],
+//                "when":  [ { "command": "rfon", "to": "SEL" } ] },
+//       "SEL": { "entry": [ { "put": "run", "value": 1 } ],
+//                "when":  [ { "guard": "trip", "to": "OFF" } ] } } }
+//   (seq/cav.json is the full example)
+//
+//   Definition  the whole file: machine name, start state, PVs, states
+//   PvSpec      one entry of "pvs"
+//   State       one entry of "states": its entry actions and transitions
+//   Action      one entry action (put, get, call, log)
+//   Transition  one way out of a state: a guard, a timer or a command
+//   Expression  a guard or computed value, compiled to an EPICS calc
+//
+// States and PVs are referred to by index (into states / pvs), so the
+// engine never looks a name up while it runs.
 namespace pseq {
 
 /* Maximum PV names in one guard or computed value: the calc inputs A to L. */
+// A guard such as "rf == 0 && vac < 1e-6" is run by the same calc engine as
+// an EPICS calc record, which has twelve inputs named A to L. The loader
+// replaces each PV name by one of those letters.
 const int kMaxCalcInputs = 12;
 
 /* A PV the machine uses, by its short name in the file. */
@@ -26,6 +50,8 @@ struct PvSpec
     std::string name;       // short name used in guards and actions
     std::string pv;         // PV name, with an optional pva:// or ca:// prefix
     std::string field;      // field of the PV ("" = value)
+    // A guard can only use PVs the machine is subscribed to (monitored): it
+    // must always have the latest value without asking for it.
     bool monitor;           // usable in guards
     unsigned queue;         // monitor queue size; 0 = the application default
     std::string doc;
@@ -42,6 +68,9 @@ struct Expression
     std::shared_ptr<paras::CalcExpression> calc;
 };
 
+// One entry action. Entry actions run in order when the state is entered;
+// with wait, a put waits for its completion (put-callback, like caput -c)
+// before the next action starts.
 struct Action
 {
     enum Kind { PUT, GET, CALL, LOG };
@@ -61,6 +90,11 @@ struct Action
     Action() : kind(LOG), pv(-1), hasCalc(false), number(0), isString(false), wait(true), timeoutMs(-1) {}
 };
 
+// How a state is left:
+//   GUARD    when the expression becomes true (and stays true for heldMs)
+//   AFTER    afterMs after the state was entered
+//   COMMAND  when an operator sends the command (CMD record or shell)
+// The first transition in file order that fires wins.
 struct Transition
 {
     enum Trigger { GUARD, AFTER, COMMAND };
@@ -76,6 +110,8 @@ struct Transition
     std::string describe() const;
 };
 
+// onDisconnect / onPutFailure: where to go when a PV this state uses
+// disconnects or a put fails; -1 uses the machine-wide choice.
 struct State
 {
     std::string name;

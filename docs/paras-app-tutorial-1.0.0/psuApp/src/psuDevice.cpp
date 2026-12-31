@@ -23,6 +23,8 @@ Device::~Device()
     delete lock_;
 }
 
+// Several records (on different scan tasks) may use the same device at
+// once: the mutex makes each access whole.
 bool Device::read(const std::string& channel, double& value)
 {
     pva::osal::LockGuard guard(*lock_);
@@ -43,6 +45,8 @@ bool Device::write(const std::string& channel, double value)
     return true;
 }
 
+// Every record link naming "dev1" gets the same Device object: a map from
+// name to device, created on first use and kept for the life of the IOC.
 Device* findDevice(const std::string& name)
 {
     static pva::osal::IMutex* lock = pva::osal::createMutex();

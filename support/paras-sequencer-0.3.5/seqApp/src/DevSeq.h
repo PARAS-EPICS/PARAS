@@ -29,12 +29,20 @@
 
 #include "DeviceSupport.h"
 
+// How the status records stay current: the machine runs on the engine task
+// and reports to MachineStatus (SeqService.h), which keeps one I/O scan list
+// per field. A change calls scanIoRequest() on that list, the records are
+// SCAN "I/O Intr", so they process and read() copies the new value. No
+// record polls the machine.
 class DevSeq : public DeviceSupport
 {
 public:
     enum Kind { Stringin, Stringout, Waveform, Bo, Longin };
     explicit DevSeq(Kind kind) : kind_(kind) {}
 
+    // init(0) runs before the records are initialised, init(1) after iocInit's
+    // record initialisation: the sequencer starts its machines in init(1),
+    // when every record exists.
     long init(int after) override;
     void* createPrivateData(PVRecord& record) override;
     void destroyPrivateData(void* data) override;
@@ -50,6 +58,9 @@ public:
     /* ENABLE (bo) follows the machine by I/O Intr: as in DevGateway, the IOC
      * marks such a processing AsyncStart, which tells it from a put. */
     bool asynchronous(void* privateData) const override { (void)privateData; return kind_ == Bo; }
+    // For an asynchronous device support the IOC hands over a completion
+    // function; calling it ends the processing (as callbackRequestProcessCallback
+    // ends an asynchronous record's processing in EPICS).
     void setCompletion(void* privateData, const std::function<void()>& done) override;
 
     bool isOutput() const { return kind_ == Stringout || kind_ == Bo; }

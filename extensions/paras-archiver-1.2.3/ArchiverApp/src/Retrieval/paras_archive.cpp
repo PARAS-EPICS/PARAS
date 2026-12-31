@@ -147,6 +147,9 @@ void printResult(const QueryResult& r)
 
 } // namespace
 
+// The paras-archive command: parse function and arguments, open the archive
+// directly (the configuration's storage) or call the RPC service, run the
+// query and print it as text or JSON.
 int main(int argc, char** argv)
 {
     std::string configPath, service;

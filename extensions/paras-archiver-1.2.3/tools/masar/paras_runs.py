@@ -42,6 +42,8 @@ ELEMENT_DTYPES = {"f64": "<f8", "f32": "<f4", "i64": "<i8", "i32": "<i4", "i16":
 _SHAPE = re.compile(r"^(?P<part>[^.]+)\.(?P<etype>[a-z]\d+)x(?P<n>\d+)\.dat$")
 
 
+# The same %XX encoding of PV names as the chunks store uses for its
+# directories (DBChunks.cpp encodeName).
 def encode_name(pv):
     """PV name -> directory name (letters, digits, : _ - and inner . kept; others %XX)."""
     out = []
@@ -58,6 +60,8 @@ def decode_name(name):
     return re.sub(r"%([0-9A-Fa-f]{2})", lambda m: chr(int(m.group(1), 16)), name)
 
 
+# A time given as ISO text, seconds, or a datetime -> int nanoseconds
+# since 1970, the unit of the index files.
 def to_ns(t):
     """ISO 8601 text, datetime, seconds (float) or ns (int > 1e15) -> int ns since 1970 UTC."""
     if t is None:
@@ -86,6 +90,8 @@ def _shape_files(pv_dir):
     return out
 
 
+# np.memmap maps the file instead of reading it: the array uses no memory
+# until its elements are touched, so files larger than RAM work.
 def _read_shape(base, etype, n):
     """(index records, data memmap (N, n)) of one shape file pair; only committed records."""
     idx = np.fromfile(base + ".idx", dtype=INDEX_DTYPE)
@@ -98,6 +104,9 @@ def _read_shape(base, etype, n):
     return idx, data
 
 
+# Gathers a PV's waveforms of its most common length from every stage and
+# partition, keeps those in [start, end], orders them by time and drops
+# rows present twice (during a stage move a row can be in both stages).
 def read_waveforms(stage_dirs, pv, start=None, end=None, dtype=None):
     """Waveforms of `pv` in [start, end] from one or more stage directories (or runs).
 

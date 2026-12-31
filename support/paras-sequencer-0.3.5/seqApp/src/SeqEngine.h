@@ -42,6 +42,14 @@ struct PvData
 };
 
 /* Where the back end delivers what happens to the PVs (thread-safe). */
+// Interfaces (classes with only pure virtual functions) separate the engine
+// from the outside world:
+//   IPvSink      results come in       (implemented by Machine)
+//   IPvBackend   PV operations go out  (ClientBackend; a fake in the tests)
+//   IClock       time                  (OsalClock; a fake clock in the tests)
+//   IStatusSink  status goes out       (MachineStatus)
+// This is what lets SeqEngineTest run every rule without a network or real
+// time.
 class IPvSink
 {
 public:
@@ -105,6 +113,10 @@ public:
     static std::vector<std::string> names();
 };
 
+// Limits and defaults for all machines; each can be changed with a PSEQ_*
+// environment variable (Settings::fromEnvironment, README "Settings").
+// maxTransitionsPerSecond stops a machine whose guards make it loop between
+// states: it goes to its on_fault state instead.
 struct Settings
 {
     int64_t putTimeoutMs;           // default for put and get with completion
@@ -123,6 +135,11 @@ struct Settings
     static Settings fromEnvironment();
 };
 
+// Threading rule of the engine: any thread may post an event (the IPvSink
+// functions, command(), setEnabled()); only process(), on the engine task,
+// handles events and changes the state. The inbox (any thread) and the
+// snapshot (read by status and shell) have their own mutexes; the working
+// state below "machine task only" needs none.
 class Machine : public IPvSink
 {
 public:
@@ -175,6 +192,10 @@ public:
     std::string show() const;           // for pseqShow
 
 private:
+    //   IDLE        not started
+    //   CONNECTING  waiting for the start state's PVs to connect
+    //   ENTERING    running the entry actions of the current state, one by one
+    //   RUNNING     entry actions done; transitions are checked on each event
     enum Phase { IDLE, CONNECTING, ENTERING, RUNNING };
 
     struct Event

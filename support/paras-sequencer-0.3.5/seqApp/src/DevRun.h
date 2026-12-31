@@ -6,6 +6,11 @@
 
 #include "DeviceSupport.h"
 
+// One device support class serves three record types; Kind says which, and
+// the module registers one object per kind. Stringin/Waveform records show
+// the run state (read), the Stringout record takes run commands (write).
+// The *Link() functions tell the IOC whether INP or OUT is ours to parse
+// ("@..."), as for "BPM Sim".
 class DevRun : public DeviceSupport
 {
 public:

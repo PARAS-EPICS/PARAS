@@ -22,6 +22,9 @@ namespace
 {
 
 /* Per-record state: the open device, its reader thread and the latest sample. */
+// std::thread, std::mutex and std::atomic: this device support talks to a
+// Linux kernel module, so it is Linux-only and may use the C++ standard
+// library's threads directly instead of the OSAL.
 struct IrqChannel
 {
     explicit IrqChannel(const std::string& recordName)

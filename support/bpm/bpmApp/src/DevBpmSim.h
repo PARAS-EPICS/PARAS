@@ -35,6 +35,15 @@
  * INP options: rate (Hz, 1..1000), k (mm), noise (relative, per button).
  * Uses only the OSAL, so it runs on every PARAS platform.
  */
+// What each function is for (the IOC calls them):
+//   createPrivateData / destroyPrivateData  one SimChannel per record, made
+//                        when the record is created and freed at IOC exit
+//   initRecord           parse INP, start the acquisition task
+//   getIoIntInfo         SCAN "I/O Intr": which scan list the record joins
+//   read                 turn the latest sample into A, B, C, D
+//   deviceAlarm          the device's own alarm (COMM when SIMF=1)
+//   acceptsInputLink     INP is ours to interpret ("@rate=..."), not a link
+//   providesTimeStamp    read() sets timeStamp; the IOC must not overwrite it
 class DevBpmSim : public DeviceSupport
 {
 public:

@@ -4,6 +4,10 @@
 import subprocess, time, sys
 import os; B=os.environ.get('PARAS','/opt/paras')+'/bin/LINUX/'; P='testAPD:scope1:'
 ok=True
+# run: a program's output as text. put/get: paras-pvput / paras-pvget on a
+# PV of the scope (prefix P). paras-pvget prints "NAME TIME TIME VALUE",
+# so get(n)[3] is the value; for a waveform [3] is the count and the
+# points follow.
 def run(*a): return subprocess.run(list(a),stdout=subprocess.PIPE,stderr=subprocess.STDOUT,universal_newlines=True).stdout
 def put(n,v): run(B+'paras-pvput',P+n,str(v))
 def get(n): return run(B+'paras-pvget',P+n).split()

@@ -17,6 +17,8 @@ namespace archiver {
 
 namespace {
 
+// Helpers for optional keys: a key that is absent leaves `out` at its
+// default; a key with the wrong type is an error naming where it is.
 bool readText(const JsonValue& o, const char* key, std::string& out, std::string& error, const std::string& where)
 {
     const JsonValue* v = o.get(key);
@@ -132,6 +134,9 @@ bool readMasar(const JsonValue& root, Config& config, std::string& error)
 } // namespace
 
 
+// Reads the JSON configuration into Config, section by section (top level,
+// "storage", "pvs", "masar"), checking every value's type and range. The
+// archiver refuses to start on the first problem, with a message.
 bool parseConfig(const std::string& text, Config& config, std::string& error)
 {
     JsonValue root;

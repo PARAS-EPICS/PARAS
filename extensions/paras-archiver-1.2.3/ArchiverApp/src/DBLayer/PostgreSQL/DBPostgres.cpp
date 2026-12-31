@@ -53,6 +53,7 @@ std::string floatLiteral(double v)
     return std::isfinite(v) ? numberText(v) : (std::isnan(v) ? "'NaN'" : (v > 0 ? "'Infinity'" : "'-Infinity'"));
 }
 
+// A waveform as a PostgreSQL float8[] literal: '{1,2,3}'.
 std::string arrayLiteral(const std::vector<double>& values)
 {
     std::string out = "'{";
@@ -196,6 +197,9 @@ public:
             sql += "(" + PgClient::literal(spans[k].first) + "," + PgClient::literal(spans[k].second.protocol) + "," +
                    std::to_string(spans[k].second.first) + "," + std::to_string(spans[k].second.last) + ")";
         }
+        // "Upsert": insert the PV into the PV table, or, if it is there already,
+        // widen its first/last time. Keeps a list of archived PVs without a slow
+        // SELECT DISTINCT over all samples.
         sql += " ON CONFLICT (pv) DO UPDATE SET protocol = EXCLUDED.protocol, "
                "first_ns = LEAST(" + pvsTable_ + ".first_ns, EXCLUDED.first_ns), "
                "last_ns = GREATEST(" + pvsTable_ + ".last_ns, EXCLUDED.last_ns);";
@@ -331,6 +335,9 @@ private:
     uint16_t port() const { return uri_.port != 0 ? uri_.port : 5432; }
     std::string tableBase() const { return config_.collection; }
 
+    // After a failed statement, check whether the connection itself is gone;
+    // the next call (ready()) then reconnects. The writer's retry and spool
+    // logic needs nothing more.
     void dropIfLost()
     {
         /* A server-side error (bad data) leaves the connection usable; a lost
@@ -351,6 +358,8 @@ private:
         return true;
     }
 
+    // Connect if not connected, and on the first connection create the tables
+    // and index if they do not exist.
     bool ready(std::string& error)
     {
         if(client_.isOpen() && prepared_)
@@ -394,6 +403,9 @@ private:
         return true;
     }
 
+    // One sample as one row of the INSERT. The value goes into the column
+    // that suits it: value_num (number), value_array (waveform) or value_json
+    // (strings, enums); the others stay NULL.
     static void appendRow(std::string& out, const Sample& s)
     {
         out += '(';

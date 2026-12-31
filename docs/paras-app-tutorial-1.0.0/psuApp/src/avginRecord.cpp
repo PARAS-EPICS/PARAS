@@ -27,6 +27,8 @@ void addAvgFields(TypeDef& type, TypeDef::Field* root)
 
 } // namespace
 
+// Runs while dbLoadRecords reads the .db. The ai layout plus our "avg"
+// structure; NAVG comes from the record's fields in the .db.
 bool AvginRecordSupport::createRecord(const DBRecordDef& def, PVRecord& record)
 {
     if(!PVRecordFactory::createAnalogScalar(def, record, &addAvgFields))
@@ -53,6 +55,8 @@ long AvginRecordSupport::initRecord(PVRecord& record, int pass)
     return 0;
 }
 
+// One processing = one new reading. The window is a moving average: the
+// newest reading is added, the oldest dropped once there are NAVG.
 long AvginRecordSupport::process(PVRecord& record, DeviceSupport* device, void* devicePrivate)
 {
     if(device == nullptr)
@@ -85,6 +89,8 @@ long AvginRecordSupport::process(PVRecord& record, DeviceSupport* device, void* 
     record.value.setFloat64("value", sum / window.size());
 
     /* 3. Limit alarms on the mean, as an ai does. */
+    // The limit alarms of an ai (HIHI ... LOLO with their severities and HYST),
+    // applied to the mean.
     paras::evaluateValueAlarm(record);
     return 0;
 }

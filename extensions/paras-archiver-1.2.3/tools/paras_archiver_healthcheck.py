@@ -15,12 +15,15 @@ except ImportError:
     sys.exit(2)
 
 
+# Print one check as PASS, WARN or FAIL; a warning does not fail the run.
 def report(name, ok, detail, warning=False):
     status = 'WARN' if warning else ('PASS' if ok else 'FAIL')
     print(f'[{status}] {name}: {detail}')
     return bool(ok or warning)
 
 
+# Asks MongoDB through its shell (mongosh) with a small JavaScript query,
+# so the check needs no Python MongoDB driver.
 def mongo_query(args):
     js = r'''const c = db.getCollection(%s);
 const ping = db.runCommand({ping: 1});
@@ -59,6 +62,8 @@ def check_mongo(args):
         return report('MongoDB query', False, str(e))
 
 
+# Opens the waveform file read-only and checks each stream: every row
+# committed (commit == 1), sequence numbers without gaps.
 def check_hdf5(args):
     print('\nHDF5 appendable-v3')
     path = Path(args.hdf5)
@@ -118,6 +123,8 @@ def check_hdf5(args):
         return report('HDF5 read', False, str(e))
 
 
+# Spool files mean the database refused writes: a few are normal after a
+# short outage, a growing number is not.
 def check_spool(args):
     print('\nSpool and filesystem')
     spool = Path(args.spool)

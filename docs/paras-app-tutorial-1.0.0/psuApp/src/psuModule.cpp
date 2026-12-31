@@ -16,6 +16,8 @@
 #endif
 
 class DeviceSupport;
+// The device support objects live in devpsu.cpp; these functions hand them
+// over without making their classes public.
 DeviceSupport* psu_devAi();
 DeviceSupport* psu_devAo();
 DeviceSupport* psu_devBi();

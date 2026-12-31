@@ -21,6 +21,8 @@
 
 namespace {
 
+// The private data of one record: which device and channel it uses, and
+// whether its last access failed (for the alarm).
 struct Link
 {
     psu::Device* device = nullptr;
@@ -65,6 +67,9 @@ protected:
     bool binary_;                  // bi/bo: value.index, else value
 };
 
+// Input records (ai, bi, avgin): read() fetches the channel's value into
+// the record. A failed read keeps the old value and sets `failed`, so
+// deviceAlarm() raises READ/INVALID after processing.
 class DevIn : public Base
 {
 public:
@@ -89,6 +94,8 @@ public:
     }
 };
 
+// Output records (ao, bo): write() sends the record's value to the device.
+// Returning -1 fails the put; the client sees the error.
 class DevOut : public Base
 {
 public:
@@ -115,6 +122,8 @@ public:
 } // namespace
 
 /* Used by psuModule.cpp. */
+// A function-local static object: created on first call, shared by every
+// record of that type.
 DeviceSupport* psu_devAi() { static DevIn  d(false); return &d; }
 DeviceSupport* psu_devAo() { static DevOut d(false); return &d; }
 DeviceSupport* psu_devBi() { static DevIn  d(true);  return &d; }

@@ -17,17 +17,24 @@ Works on Python 3.6 and later.
 import re
 import sys
 
+# The asyn DTYPs that map one-to-one onto PARAS "Driver" records: each
+# reads or writes one parameter of the port by name, which is exactly what
+# a DTYP "Driver" link does.
 CONVERT = {
     "asynInt32", "asynFloat64", "asynOctetRead", "asynOctetWrite", "asynOctetCmdResponse",
     "asynInt8ArrayIn", "asynInt8ArrayOut", "asynInt16ArrayIn", "asynInt16ArrayOut",
     "asynInt32ArrayIn", "asynInt32ArrayOut", "asynFloat32ArrayIn", "asynFloat32ArrayOut",
     "asynFloat64ArrayIn", "asynFloat64ArrayOut", "asynInt64",
 }
+# Regular expressions for the three lines that matter: a record's header,
+# its DTYP field and an "@asyn(" INP/OUT link.
 RECORD = re.compile(r'^\s*record\(\s*(\w+)\s*,\s*"([^"]+)"\s*\)')
 DTYP = re.compile(r'(field\(\s*DTYP\s*,\s*")([^"]*)("\s*\))')
 LINK = re.compile(r'field\(\s*(?:INP|OUT)\s*,\s*"@asyn\(')
 
 
+# "@asyn(PORT,ADDR,TIMEOUT)PARAM" -> port, address and parameter name.
+# PARAS drivers have no addresses, so only address 0 converts.
 def split_link(text):
     """'$(PORT),$(ADDR),$(TIMEOUT))PARAM' -> ([port, addr, timeout], 'PARAM', rest)
     with the macros' own parentheses counted; None when unbalanced."""
@@ -52,6 +59,9 @@ def split_link(text):
     return None
 
 
+# Reads the .db line by line, remembering the current record: its DTYP is
+# replaced when it is one of CONVERT, its link rewritten; everything else
+# is copied as it is. Records that cannot be converted are listed.
 def convert(lines):
     out, problems, rec, rtype, dtyp_ok = [], [], None, None, True
     for n, line in enumerate(lines, 1):

@@ -34,6 +34,11 @@ paras::client::Context& clientContext();
 /* "pva" or "ca": PSEQ_PROVIDER, default "pva". */
 std::string defaultProvider();
 
+// The engine (SeqEngine.h) only knows the IPvBackend interface. This class
+// implements it with the PARAS client library: open() connects a channel
+// per PV and subscribes to the monitored ones; put()/get() start operations
+// whose results come back later through the IPvSink, tagged with `token` so
+// the engine can tell which operation finished.
 class ClientBackend : public IPvBackend
 {
 public:
@@ -49,6 +54,9 @@ public:
     /* For seqShow: "pva M1R1:LLRF:RUN" per PV, with its connection. */
     std::vector<std::string> describe() const;
 
+    // The client calls back on its own tasks, possibly after close() (a reply
+    // already on the way). Shared holds the sink pointer under a lock; close()
+    // clears it, and callbacks that find it cleared are dropped.
     struct Shared;     // the sink, guarded: late callbacks after close() are dropped
 
 private:

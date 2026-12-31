@@ -50,6 +50,8 @@ BIN = os.environ.get('BIN') or os.path.join(TOP, 'bin', 'LINUX')
 IOC = os.path.join(BIN, 'gateway')                  # the gateway; also runs the simulated boards
 PVGET = os.path.join(PARAS, 'bin', 'LINUX', 'paras-pvget')
 PVPUT = os.path.join(PARAS, 'bin', 'LINUX', 'paras-pvput')
+# The station's tifrlinac.ini lives in paras-apps; look for it next to
+# this package in a PARAS site.
 def _apps_ini():
     # paras-apps next to this TOP (../paras-apps or the newest ../paras-apps-<v>),
     # as configure/CONFIG_SITE finds it; the core's tools/ParasQt before 5.7.0.
@@ -66,6 +68,8 @@ def _apps_ini():
 INI = os.environ.get('TIFRLINAC_INI') or os.environ.get('PARAS_APPS') and \
     os.path.join(os.environ['PARAS_APPS'], 'Apps', 'TIFRLinac', 'tifrlinac.ini') or _apps_ini()
 CONF = os.path.join(TOP, 'tools', 'tifr_gateway.conf')
+# Every IOC in the test (the gateway, each simulated board) gets its own
+# ports, counted up from BASE.
 BASE = int(os.environ.get('PARAS_GATEWAY_PORT_BASE', '21500'))
 WORK = tempfile.mkdtemp(prefix='paras-gateway-')
 failures, checks = [], [0]
@@ -116,6 +120,8 @@ def board_port(k):
 GW_PVA, GW_CA, GW_TLS = BASE + 5, BASE + 3, BASE + 7
 
 
+# Run a PARAS client tool against one IOC only (its address), so the test
+# knows whether a value came from the gateway or from a board.
 def tool(args, addr, wait='3'):
     env = dict(os.environ, EPICS_PVA_ADDR_LIST=addr, EPICS_PVA_AUTO_ADDR_LIST='NO')
     r = subprocess.run(args[:1] + ['-w', wait] + args[1:] if 'pvget' in args[0] else args, env=env,
@@ -168,6 +174,8 @@ def value_of(d):
 
 
 # ---- TLS client (as tests/spva_test.py) --------------------------------------------------
+# Secure PVA: a client with its own certificate, to check the gateway also
+# serves its aliases over TLS.
 def tls_client(pki_dir, port):
     ctx = ssl.SSLContext(ssl.PROTOCOL_TLS_CLIENT)
     ctx.check_hostname = False
@@ -205,6 +213,7 @@ def generator_checks(ini, conf):
     return entries
 
 
+# A wrong INP must stop the gateway at start-up with a clear message.
 def bad_link_checks():
     """A link error stops the IOC at initialization, naming the record."""
     cases = (('ai', 'BAD:NONAME', 'INP', '@', 'no upstream PV name'),

@@ -70,6 +70,9 @@ void readerLoop(DmaChannel* ch)
     }
 }
 
+// The frame goes into an NTNDArray (the areaDetector image structure);
+// attributes carry extra facts per frame (number, overruns) that image
+// viewers show next to the picture.
 ntndarray::Attribute attribute(const char* name, const char* descriptor, int64_t value)
 {
     ntndarray::Attribute a;

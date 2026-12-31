@@ -21,8 +21,14 @@
 namespace pseq {
 
 /* Tells the loader whether a BSP function name is registered (null: any). */
+// A "call" action names a C++ function of the board support package (BSP),
+// registered by the IOC (FunctionRegistry). The loader asks this function
+// whether a name exists, so a misspelt name fails at load time.
 typedef std::function<bool(const std::string&)> FunctionCheck;
 
+// loadText: from a string (tests); loadFile: from a file. Both return false
+// with a message in `error`; on success `out` holds the checked Definition.
+// `macros` is the same "P=LINAC:,N=1" string dbLoadRecords takes.
 bool loadText(const std::string& text, const std::string& source, const std::string& macros,
               Definition& out, std::string& error, const FunctionCheck& functionExists = FunctionCheck());
 

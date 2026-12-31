@@ -59,6 +59,9 @@ namespace {
 
 const std::size_t kRecentIds = 8192;
 
+// HDF5 identifies files, groups and datasets by integer handles that must
+// be closed. H5Handle closes its handle in its destructor (RAII), so no
+// path through the code can leak one.
 class H5Handle
 {
 public:
@@ -192,6 +195,7 @@ int64_t timestampNs(const JsonValue& doc)
     return (ms / 1000) * 1000000000LL + ns;
 }
 
+// The open datasets of one PV and waveform length, appended row by row.
 struct Stream
 {
     std::string groupPath;
@@ -228,6 +232,8 @@ struct Stream
     Stream& operator=(const Stream&) = delete;
 };
 
+// An extendible, chunked dataset: HDF5 can only grow a dataset that was
+// created chunked with an unlimited maximum size.
 bool createExtendible1D(hid_t group, const char* name, hid_t type, hsize_t chunk, hid_t& out, std::string& error,
                         hsize_t rows = 0, const int16_t* fill = 0)
 {
@@ -394,6 +400,9 @@ bool append1D(hid_t dataset, hsize_t row, hid_t memType, const void* value)
            H5Dwrite(dataset, memType, memSpace, fileSpace, H5P_DEFAULT, value) >= 0;
 }
 
+// Append one waveform: mark its commit flag 0, write the row's data,
+// flush, then set commit to 1 and flush again. After a crash, only the
+// committed rows are trusted.
 bool appendStream(hid_t file, Stream& s, const std::vector<double>& samples, int64_t timestamp,
                   const std::string& eventId, uint8_t acquisition, int16_t severity, int16_t status,
                   hsize_t& row, std::string& error)
@@ -474,6 +483,9 @@ public:
         : config_(c), metadata_(std::move(metadata)), file_(-1) {}
     ~HybridStorage() { closeFile(); }
 
+    // Split each batch: numeric waveforms to the HDF5 file, everything else to
+    // the metadata store. A document already in the file (same event id, as
+    // after a spool replay) is not appended again.
     bool write(const std::vector<std::string>& documents, std::string& error) override
     {
         if(!openFile(error)) return false;
@@ -643,6 +655,7 @@ std::string decodePath(const std::string& value)
     return out;
 }
 
+// Read access to the HDF5 file for the retrieval side.
 class WaveformFile
 {
 public:
@@ -816,6 +829,8 @@ private:
     hid_t file_;
 };
 
+// Reading hybrid storage: history and latest from the metadata store, with
+// the waveform rows from HDF5 merged in by time.
 class HybridReader : public db::IArchiveStore
 {
 public:

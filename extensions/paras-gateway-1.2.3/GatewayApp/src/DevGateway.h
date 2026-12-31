@@ -45,6 +45,10 @@
 
 #include "DeviceSupport.h"
 
+// Why a gateway: clients (GUIs, archiver) connect to the alias records on
+// the gateway host instead of to the boards. A board then serves one
+// connection per PV, however many clients watch it, and the PV names
+// clients use stay the same when a board is replaced or renamed.
 class DevGateway : public DeviceSupport
 {
 public:

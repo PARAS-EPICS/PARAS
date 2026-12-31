@@ -1,4 +1,19 @@
 // SPDX-License-Identifier: LicenseRef-PARAS
+// How a gateway record works (read with DevGateway.h):
+//
+//   board IOC          PARAS client tasks              IOC scan task
+//   ---------          --------------------            -----------------------
+//   PV changes  --->   monitor callback:               record processes
+//                      store Data in Upstream          (SCAN "I/O Intr"):
+//                      under its mutex, then    --->   read()/write() copies
+//                      scanIoRequest()                 value, alarm, time and
+//                                                      metadata into the record
+//   put done    <---   put callback               <--- a client put: write()
+//                                                      sends it and waits
+//
+// The client tasks never touch the record (it may be locked by a scan);
+// they only fill Upstream. The record copies from Upstream when it
+// processes.
 /*
  * DevGateway.cpp
  *
@@ -52,6 +67,11 @@ const char* conditionOf(const std::string& message)
 
 /* What the client tasks hand to the record: shared, so a late callback
  * never touches a record that is gone. */
+// Shared between the record and the client callbacks (shared_ptr). The
+// callbacks hold a weak_ptr, so a callback that arrives late (after the
+// record is gone) finds nothing and returns.
+// metaVersion: units, limits and state strings rarely change, so they are
+// copied into the record only when this counter moved since the last copy.
 struct Upstream
 {
     pva::osal::IMutex* mutex;
@@ -70,6 +90,9 @@ struct Upstream
     ~Upstream() { delete mutex; }
 };
 
+// The answer to one put, written by the client's callback and read by
+// write(), which waits for it. Shared, so a reply arriving after write()
+// gave up (timeout) writes into an object that still exists.
 struct PutResult
 {
     pva::osal::IMutex* mutex;
@@ -79,6 +102,8 @@ struct PutResult
     ~PutResult() { delete mutex; }
 };
 
+// The private data of one gateway record. It starts INVALID/UDF: nothing
+// is known about the upstream PV until the first update.
 struct GatewayRecord
 {
     std::string name;
@@ -126,6 +151,8 @@ pva::osal::IMutex& contextMutex()
 paras::client::Context* g_context = 0;
 std::vector<GatewayRecord*> g_records;      // for the report (records are never removed)
 
+// One client context for all records: one connection per board, shared by
+// every record that mirrors a PV of that board.
 paras::client::Context& context()
 {
     pva::osal::LockGuard lock(contextMutex());
@@ -175,6 +202,8 @@ ReportFunction g_report = &gatewayReport;
 
 /* ---- Copying upstream data into the record ------------------------------- */
 
+// Writes a number into a field of the record's pvAccess structure whatever
+// its type (double or integer). NaN or infinity is not copied.
 bool setNumberNode(PVRecord& record, const std::string& path, double value)
 {
     PVValue::Node* n = record.value.find(path);
@@ -192,6 +221,9 @@ bool setNumberNode(PVRecord& record, const std::string& path, double value)
 /* Units, precision, limits and state strings from the upstream PV. With
  * pvAccess only the fields the upstream structure has; with CA (no
  * structure) the DBR_CTRL metadata, which always has them. */
+// So a GUI on the alias shows the board's units, precision and limits, and
+// a bo/mbbo shows the board's state names, without the gateway database
+// having to repeat them.
 void applyMetadata(PVRecord& record, const Data& d, bool enumRecord)
 {
     const paras::client::Display& m = d.display;
@@ -219,6 +251,9 @@ void applyMetadata(PVRecord& record, const Data& d, bool enumRecord)
     }
 }
 
+// The board's time stamp passes through (providesTimeStamp() is true): the
+// time of the measurement, not of the copy. Only without one the gateway
+// uses its own clock.
 void applyTime(PVRecord& record, const Data& d)
 {
     pva::osal::TimeStamp t;
@@ -337,6 +372,9 @@ void DevGateway::destroyPrivateData(void* data)
     delete g;
 }
 
+// Parse the link, then connect: a channel to the upstream PV and one
+// monitor on it, for value, alarm and property (metadata) changes. Both
+// callbacks only update Upstream and ask for the record to be processed.
 long DevGateway::initRecord(PVRecord& record, void* privateData)
 {
     GatewayRecord& g = *static_cast<GatewayRecord*>(privateData);
@@ -434,6 +472,9 @@ void DevGateway::setCompletion(void*, const std::function<void()>&)
 
 /* Copy the latest upstream reading into the record. False: nothing to copy
  * (the alarm says why). Called under the record lock. */
+// Take a copy of the latest upstream data under Upstream's mutex (a short
+// lock), then work on the copy: the client task is never kept waiting by
+// the record, nor the record by the client.
 static bool copyUpstream(DevGateway::Kind kind, PVRecord& record, GatewayRecord& g)
 {
     Data d;
@@ -471,6 +512,7 @@ static bool copyUpstream(DevGateway::Kind kind, PVRecord& record, GatewayRecord&
     case DevGateway::Ao:
         record.value.setFloat64("value", d.value.toDouble());
         break;
+    // A longin/longout holds a 32-bit integer: larger values are clamped.
     case DevGateway::Longin:
     case DevGateway::Longout:
     {
@@ -484,6 +526,7 @@ static bool copyUpstream(DevGateway::Kind kind, PVRecord& record, GatewayRecord&
     case DevGateway::Mbbi:
     case DevGateway::Mbbo:
     {
+        // bi/bo have two states (0, 1), mbbi/mbbo sixteen (0..15).
         const int maxIndex = (kind == DevGateway::Bi || kind == DevGateway::Bo) ? 1 : 15;
         const int index = static_cast<int>(d.value.toDouble());
         if(index < 0 || index > maxIndex)
@@ -517,6 +560,12 @@ long DevGateway::read(PVRecord& record, void* privateData)
     return 0;    // value set by the device (no raw conversion); the alarm says the rest
 }
 
+// An output record processes for two reasons, told apart by asyncPhase:
+//   AsyncStart  an upstream update (I/O Intr): copy it, write nothing
+//   otherwise   a client put: send the value upstream
+// The put is synchronous here: write() waits (polling every 1 ms) until
+// the board confirms, fails, or the timeout passes. The client that wrote
+// the alias thus gets success only when the board has processed the value.
 long DevGateway::write(PVRecord& record, void* privateData)
 {
     GatewayRecord& g = *static_cast<GatewayRecord*>(privateData);

@@ -65,10 +65,13 @@ def put(name, v, port=SEQ):
     return tool([os.path.join(PBIN, 'paras-pvput'), name, str(v)], port)
 
 
+# Send a run control word (start, pause, ...) through the RUN:CTRL record,
+# as the RunManager console does.
 def ctrl(word):
     return put('RM:RUN:CTRL', word)
 
 
+# Poll until fn() is true: runs advance asynchronously on the IOC.
 def wait_for(fn, timeout=15.0):
     end = time.time() + timeout
     while time.time() < end:
@@ -86,6 +89,8 @@ def as_list(v):
     return v if isinstance(v, list) else ([] if v in (None, '') else [v])
 
 
+# The run's step table, from the parallel TREE:* waveforms: one row per
+# step with its path, result, duration and message.
 def tree():
     return dict(zip(as_list(value('RM:RUN:TREE:PATH')), as_list(value('RM:RUN:TREE:RESULT'))))
 

@@ -45,6 +45,8 @@ namespace db {
 
 namespace {
 
+// A Redis stream entry ID is "<ms>-<seq>". Using the EPICS time in ms as
+// the ID makes XRANGE a time-range query.
 struct StreamId
 {
     uint64_t ms;
@@ -63,6 +65,8 @@ struct StreamId
     }
 };
 
+// A waveform as raw little-endian float64 bytes: compact and fast compared
+// with a text list.
 std::string packDoubles(const std::vector<double>& v)
 {
     std::string out(v.size() * 8, '\0');
@@ -113,6 +117,10 @@ public:
                " prefix " + config_.prefix;
     }
 
+    // Each sample becomes an XADD to its PV's stream, all sent in one
+    // pipeline (many commands, one round trip) inside MULTI ... EXEC, so Redis
+    // applies the batch as one. Stream IDs must grow, so the last ID of each
+    // PV is fetched once and remembered.
     bool write(const std::vector<Sample>& batch, std::string& error) override
     {
         if(batch.empty())

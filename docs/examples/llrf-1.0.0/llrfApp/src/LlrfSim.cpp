@@ -36,6 +36,8 @@ namespace sim = paras::hal::sim;
 using namespace paras::axidma;
 
 /* The AXI4-Stream FIFO between the core and the DMA: one pulse deep. */
+// The two models share the FIFO, as the core and the DMA share it in the
+// FPGA: the core puts a pulse in, the DMA model takes it out.
 struct Fifo
 {
     std::mutex mutex;
@@ -144,6 +146,9 @@ private:
     }
 
     /* A cavity-like pulse: fill (tau = n/12), flat top, decay after 3/4. */
+    // Shape of a pulse in a resonant cavity: the field rises as 1 - exp(-t/tau)
+    // while the RF drive is on, stays at the setpoint, then decays as exp(-t/tau)
+    // when the drive stops.
     void fill(std::vector<uint32_t>& out)
     {
         const uint32_t n = samples_;
@@ -199,6 +204,11 @@ private:
 };
 
 /* ---- "llrf-dma": S2MM of an AXI DMA, simple mode --------------------------- */
+// The DMA as the driver sees it: the S2MM registers of an AXI DMA in simple
+// mode (control, status, destination address, length). Writing the length
+// starts a transfer; the model copies the pulse into the destination
+// buffer at about the real speed, then sets the done bit and raises its
+// interrupt.
 class DmaModel : public sim::Model
 {
 public:

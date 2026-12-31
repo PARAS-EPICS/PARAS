@@ -37,6 +37,10 @@ namespace pva { namespace osal { class IMutex; class IEvent; class ITask; class 
 namespace pseq {
 
 /* What a machine publishes (IStatusSink), for its records. Thread-safe. */
+// The bridge from a machine to its status records. The machine reports on
+// the engine task; records read on the IOC's scan tasks. MachineStatus keeps
+// the latest values (Snapshot) under a mutex and, on every change, calls
+// scanIoRequest() on that field's scan list so the record processes.
 class MachineStatus : public IStatusSink
 {
 public:
@@ -82,6 +86,8 @@ private:
     void refreshCommands();
 };
 
+// Everything the service keeps for one loaded machine. unique_ptr: the entry
+// owns these objects and frees them with it.
 struct MachineEntry
 {
     std::shared_ptr<Definition> def;
@@ -94,6 +100,9 @@ struct MachineEntry
     MachineEntry() : started(false) {}
 };
 
+// The sequencer inside seqApp. It is a singleton (instance()): shell
+// commands, device supports and the run control all find it the same way.
+// IMachines is the small interface the run control uses to command machines.
 class Service : public IMachines
 {
 public:

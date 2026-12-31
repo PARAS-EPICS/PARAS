@@ -14,6 +14,8 @@
 #include "SeqService.h"
 #include "ParasIoc.h"
 #include "ParasModule.h"
+// The interactive IOC shell (paras>) is a build option; on a board without
+// a shell these commands are left out and the rest still works.
 #if PARAS_SHELL
 #include "Shell/CommandRegistry.h"
 #endif
@@ -28,6 +30,8 @@
 
 namespace {
 
+// One device support object per record type it serves. DevSeq: a machine's
+// status records; DevRun: the run control records.
 DevSeq s_stringin(DevSeq::Stringin);
 DevSeq s_stringout(DevSeq::Stringout);
 DevSeq s_waveform(DevSeq::Waveform);
@@ -37,6 +41,9 @@ DevRun r_stringin(DevRun::Stringin);
 DevRun r_stringout(DevRun::Stringout);
 DevRun r_waveform(DevRun::Waveform);
 
+// The table of what to register: record type, implementation name, object.
+// PARAS_MODULE below turns each row into a deviceSupport() call plus a .dbd
+// device() line, so the DTYP names "pseq" and "pseqRun" need no .dbd file.
 struct Entry { const char* record; const char* name; DevSeq* impl; };
 const Entry kEntries[] = {
     { "stringin",  "devStringinSeq",  &s_stringin },
@@ -53,6 +60,10 @@ const RunEntry kRunEntries[] = {
 };
 
 /* seqRunSetup PREFIX IDNAME SEQDIR (st.cmd, before iocInit). */
+// A start-up command: st.cmd calls it before iocInit. a[0] is the command
+// name, a[1].. its arguments, as typed in st.cmd. It sets up the run control
+// and loads its records from text (no .db file needed). Returning non-zero
+// reports a failed st.cmd line.
 int seqRunSetup(paras::Ioc& ioc, const std::vector<std::string>& a)
 {
     if(a.size() != 4)
@@ -77,6 +88,9 @@ int seqRunSetup(paras::Ioc& ioc, const std::vector<std::string>& a)
 }
 
 /* seqLoad FILE [MACROS] (st.cmd, before iocInit). */
+// seqLoad must run before iocInit because it creates records (the machine's
+// status records), and records can only be added while the database is
+// being loaded, as with dbLoadRecords in EPICS.
 int seqLoad(paras::Ioc& ioc, const std::vector<std::string>& a)
 {
     if(a.size() < 2 || a.size() > 3)
@@ -103,6 +117,9 @@ int seqLoad(paras::Ioc& ioc, const std::vector<std::string>& a)
 using paras::shell::CommandContext;
 using paras::shell::CommandInfo;
 
+// Registers one shell command: its name, a usage line and a description
+// (shown by "help"), and the handler, a lambda that gets the words typed
+// and writes its answer through `out`.
 void addCommand(paras::Ioc& ioc, const char* name, const char* usage, const char* description,
                 const paras::shell::CommandHandler& handler)
 {
@@ -251,6 +268,8 @@ void addShellCommands(paras::Ioc& ioc)
                        out.write("refused: " + error + "\n");
                    return ok ? 0 : 1;
                });
+    // At the shell prompt the IOC is already running, so seqLoad can only
+    // explain why it cannot work there.
     addCommand(ioc, "seqLoad", "seqLoad FILE [MACROS]", "load a machine (st.cmd, before iocInit only)",
                [](const std::vector<std::string>&, const CommandContext& out) {
                    out.write("seqLoad: machines are loaded in st.cmd before iocInit (their status records must "
@@ -262,6 +281,11 @@ void addShellCommands(paras::Ioc& ioc)
 
 } // namespace
 
+// The module's registration function, run when the IOC program adds the
+// module. It registers device supports, gives the IOC the matching .dbd
+// text (module.dbd), and adds the start-up commands st.cmd may use.
+// [&ioc] in the lambdas: they keep a reference to the IOC, which lives
+// as long as the program.
 PARAS_MODULE(pseq, APP_VERSION)
 {
     std::string dbd;

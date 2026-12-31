@@ -15,6 +15,8 @@ namespace {
 
 int g_checks = 0, g_failures = 0;
 
+// check(): count a check, print it when it fails. main() exits non-zero if
+// any failed, which is how make test knows.
 void check(bool ok, const std::string& what, const std::string& detail = std::string())
 {
     ++g_checks;
@@ -25,6 +27,8 @@ void check(bool ok, const std::string& what, const std::string& detail = std::st
     }
 }
 
+// The FunctionCheck the loader gets: pretends only these BSP functions are
+// registered, so "call" actions can be tested without an IOC.
 bool registered(const std::string& name)
 {
     return name == "tunerStep";

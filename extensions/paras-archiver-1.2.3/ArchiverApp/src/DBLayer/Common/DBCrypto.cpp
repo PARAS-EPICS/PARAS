@@ -22,6 +22,9 @@ inline uint32_t rotr(uint32_t x, unsigned n) { return (x >> n) | (x << (32 - n))
 
 // ---- MD5 -------------------------------------------------------------------------
 
+// Hash and encoding functions the database logins need (PostgreSQL MD5
+// and SCRAM-SHA-256 authentication), written here so no crypto library is
+// required. They are used only for logins, not to protect data.
 std::string md5Hex(const std::string& data)
 {
     static const uint32_t K[64] = {
@@ -145,6 +148,8 @@ std::string hmacSha256(const std::string& keyIn, const std::string& data)
     return sha256(outer + sha256(inner + data));
 }
 
+// PBKDF2: HMAC applied `iterations` times, the key derivation SCRAM uses so
+// that the password itself never crosses the network.
 std::string pbkdf2Sha256(const std::string& password, const std::string& salt, unsigned iterations)
 {
     /* One 32-byte block is all SCRAM-SHA-256 needs. */
@@ -217,6 +222,9 @@ bool base64Decode(const std::string& text, std::string& out)
 
 // ---- misc ------------------------------------------------------------------------
 
+// Random bytes for the login's nonce: from the operating system
+// (/dev/urandom) when it has one; otherwise a xorshift generator seeded
+// from the clock (only on targets without /dev/urandom).
 std::string randomBytes(std::size_t count)
 {
     std::string out;

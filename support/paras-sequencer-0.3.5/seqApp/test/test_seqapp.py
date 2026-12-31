@@ -35,6 +35,9 @@ import sys
 import tempfile
 import time
 
+# Paths: the TOP and its bin/, and PARAS base for the soft IOC and the
+# command-line tools (paras-pvget, paras-pvput). The build passes them in
+# the environment; the defaults work when run from the package.
 HERE = os.path.dirname(os.path.abspath(__file__))
 TOP = os.environ.get('TOP') or os.path.dirname(os.path.dirname(HERE))
 PARAS = os.environ['PARAS'] if os.environ.get('PARAS') else None
@@ -50,11 +53,15 @@ PVGET = os.path.join(PARAS_BIN, 'paras-pvget')
 PVPUT = os.path.join(PARAS_BIN, 'paras-pvput')
 sys.path.insert(0, os.path.join(PARAS, 'tools'))
 import pva_client as pv  # noqa: E402
+# Each IOC gets its own pvAccess ports, so the test can run next to other
+# IOCs on the same computer without them seeing each other's PVs.
 BASE = int(os.environ.get('PSEQ_TEST_PORT_BASE', '21700'))
 BOARD, SEQ = BASE, BASE + 10            # PVA TCP ports; UDP search port = TCP + 1
 WORK = tempfile.mkdtemp(prefix='pseq-')
 failures, checks = [], [0]
 
+# The stand-in for the LLRF board: one record per PV of seq/cav.json,
+# loaded twice with R=M1R1: and R=M1R2:. PINI so they start defined.
 BOARD_DB = '''
 record(bo, "$(R)LLRF:RUN")       { field(PINI, "YES") field(ZNAM, "Off") field(ONAM, "On") }
 record(bo, "$(R)LLRF:LOCK")      { field(PINI, "YES") field(ZNAM, "Off") field(ONAM, "On") }
@@ -73,6 +80,8 @@ def check(cond, what):
     return cond
 
 
+# A program run in the background with its output in a log file in WORK;
+# stop() ends it politely, then forcefully.
 class Proc:
     def __init__(self, tag, args, env):
         self.log = os.path.join(WORK, tag + '.log')
@@ -100,6 +109,8 @@ class Proc:
             return f.read()
 
 
+# Environment for one IOC: its own server ports and, with search, where
+# to look for the other IOC's PVs (no broadcast to the whole network).
 def server_env(port, search=None):
     env = dict(os.environ, EPICS_PVA_SERVER_PORT=str(port), EPICS_PVA_BROADCAST_PORT=str(port + 1))
     if search:
@@ -134,6 +145,9 @@ def put(name, v, port=SEQ):
     return tool([PVPUT, name, str(v)], port)
 
 
+# Things happen asynchronously (a put, then the machine reacts, then the
+# records update): poll fn until it is true or the time is up, instead of
+# sleeping a fixed time.
 def wait_for(fn, timeout=5.0):
     end = time.time() + timeout
     while time.time() < end:
@@ -183,6 +197,8 @@ def main():
     with open(db, 'w') as f:
         f.write(BOARD_DB)
     board_args = [SOFTIOC, '--no-shell', '-m', 'R=M1R1:', db, '-m', 'R=M1R2:', db]
+    # The board IOC first, then seqApp with a start-up script that loads two
+    # machines from the same file with different macros, as a real site does.
     board = Proc('board', board_args, server_env(BOARD))
     st = write_st('st.cmd', '''seqLoad("$(TOP)/seq/cav.json", "SEQ=RM:,R=M1R1:")
 seqLoad("$(TOP)/seq/cav.json", "SEQ=RM:,R=M1R2:")

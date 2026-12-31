@@ -28,11 +28,17 @@
 
 namespace {
 
+// A driver is a set of named parameters plus the code that keeps them in
+// step with the device (here, a simulated pulse generator). Records reach
+// the parameters by name: DTYP "Driver", INP "@PULSER1 COUNT".
 class Pulser : public paras::Driver
 {
 public:
     Pulser(const std::string& port, double freq) : paras::Driver(port), stop_(false), task_(nullptr)
     {
+        // addParam(name, type, writable): writable parameters accept record puts
+        // (they arrive in writeInt32/writeFloat64 below); the others are read-only
+        // results the driver sets.
         P_FREQ   = addParam("FREQ", Float64, true);       // Hz
         P_WIDTH  = addParam("WIDTH", Float64, true);      // us
         P_ENABLE = addParam("ENABLE", Int32, true);
@@ -78,6 +84,8 @@ public:
         return paras::Driver::writeInt32(index, value, error);   // keep the value
     }
 
+    // Validate before accepting: returning false refuses the put, the record
+    // gets a WRITE alarm and the client sees `error`.
     bool writeFloat64(int index, double value, std::string& error) override
     {
         if(index == P_FREQ && !(value > 0 && value <= 1000))
@@ -95,6 +103,9 @@ public:
 
 private:
     /* The asyn task loop, without lock()/unlock(): get/set/publish lock inside. */
+    // The pulse task: one tick per period while ENABLE is set. Each set*() is
+    // thread-safe on its own; publish() sends the changed parameters to their
+    // I/O Intr records in one go.
     void run()
     {
         while(!stop_.load())
@@ -124,6 +135,8 @@ paras::Driver* makePulser(const std::string& port, const paras::hal::DeviceDesc&
 
 namespace pulser {
 
+// Registers the driver type and the st.cmd command that creates an
+// instance, as asyn's iocsh registration does.
 bool registerDriver(paras::Ioc& ioc)
 {
     if(!paras::Driver::registerType("pulser", &makePulser))

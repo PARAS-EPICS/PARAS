@@ -73,6 +73,8 @@ const uint8_t kFlagScan = 1, kFlagIocTime = 2, kFlagScalar = 4;
 
 // ---- names -------------------------------------------------------------------------
 
+// A PV name becomes a directory name: characters a file system may not
+// like are written as %XX, so any PV name is safe and reversible.
 std::string encodeName(const std::string& pv)
 {
     std::string out;
@@ -116,6 +118,9 @@ int64_t floorDiv(int64_t a, int64_t b)
 }
 
 /* Partition name of time `t` for granularity `kind`. */
+// The partition (file) a sample goes into, from its time in UTC: one file
+// per hour, day or month. Ended partitions can then be moved or deleted as
+// whole files.
 std::string partitionOf(TimeNs t, const std::string& kind)
 {
     if(kind == "none")
@@ -134,6 +139,8 @@ std::string partitionOf(TimeNs t, const std::string& kind)
 }
 
 /* [start, end) of a partition name; false if it is not one. */
+// The reverse: the time span a partition name covers (for queries and
+// retention).
 bool partitionRange(const std::string& name, TimeNs& start, TimeNs& end)
 {
     if(name == "all")
@@ -212,6 +219,8 @@ off_t fileSize(const std::string& path)
     return ::stat(path.c_str(), &st) == 0 ? st.st_size : -1;
 }
 
+// write() may write fewer bytes than asked (signals, full pipes): loop
+// until all are written.
 bool writeAll(int fd, const char* data, std::size_t n)
 {
     while(n > 0)
@@ -260,6 +269,8 @@ bool readFile(const std::string& path, std::string& out)
 
 // ---- element conversion -------------------------------------------------------------------
 
+// Little-endian encoding byte by byte, so the files are the same on every
+// CPU and NumPy reads them with dtype "<f4", "<i8" ...
 template<class T> void putLE(char* p, T v)
 {
     uint64_t bits = 0;
@@ -278,6 +289,8 @@ template<class T> T getLE(const char* p)
     return v;
 }
 
+// Storing a value in a smaller integer type: clamp to its range (NaN -> 0)
+// instead of the undefined behaviour of an out-of-range conversion.
 template<class T> T clampInt(double v)
 {
     if(std::isnan(v))
@@ -355,6 +368,9 @@ std::string alarmMessage(int severity, int status)
 
 // ---- one partition of one PV in one stage, as read ---------------------------------------
 
+// A "shape" is one element type and length (f32 x 4096): one .dat/.idx
+// pair per shape and partition, so every record of a .dat file has the
+// same size and the n-th waveform is at offset n * size.
 struct ShapeFiles
 {
     std::string base;        // path without ".dat" / ".idx"
@@ -403,6 +419,9 @@ double steadyNow()
 
 /* Open for appending with a shared lock, making sure the path still names
  * the file we locked (the mover may have just moved it away). */
+// Opens a file and takes an advisory lock (flock), so the archiver's
+// writer and the stage mover (another thread with its own store object)
+// never write the same file at once.
 int openLocked(const std::string& path, std::string& error, int flags = O_RDWR)
 {
     for(int attempt = 0; attempt < 5; ++attempt)
@@ -453,6 +472,10 @@ public:
 
     // ---- writing ----
 
+    // Numeric waveforms go to the binary .dat/.idx files of their shape; every
+    // other event is appended as a JSON line. The data record is written
+    // before its index record: a reader only trusts rows the index lists, so a
+    // crash between the two loses at most the half-written row.
     bool write(const std::vector<Sample>& batch, std::string& error) override
     {
         const StageConfig& stage = config_.stages[0];
@@ -636,6 +659,9 @@ public:
 
     // ---- stages ----
 
+    // The stage mover's work (run on its own thread): move partitions that
+    // ended more than move_grace_seconds ago to the next stage, and delete
+    // partitions older than a stage's retention.
     bool maintain(TimeNs now, std::string& report, std::string& error) override
     {
         report.clear();
@@ -1017,6 +1043,9 @@ private:
     }
 
     /* Journal: "<file> <size>" per target file, before appending to them. */
+    // Before appending to files in the next stage, the mover writes their
+    // sizes to a journal. After a crash mid-move, the files are cut back to
+    // those sizes, so the move can simply be done again.
     static void recoverJournals(const std::string& dir)
     {
         const std::vector<std::string> files = listDirAll(dir);

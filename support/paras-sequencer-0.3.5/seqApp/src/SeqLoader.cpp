@@ -1,4 +1,11 @@
 /* SPDX-License-Identifier: LicenseRef-PARAS */
+// The loader: JSON text -> checked Definition, in three stages:
+//   1. macro expansion: $(R) etc. replaced, as dbLoadRecords does
+//   2. JSON parsing (paras::parseJson): text -> a tree of JsonValue
+//   3. Loader::load(): walk the tree, check every key and value, resolve
+//      state and PV names to indexes and compile every expression
+// Every error names the file and where in it ("state LOCKED, transition 1:
+// ...") so the author can fix it without reading this code.
 #include "SeqLoader.h"
 
 #include "Json.h"
@@ -13,6 +20,8 @@
 
 namespace pseq {
 
+// Linear searches: a machine has tens of states and PVs at most, and the
+// names are looked up only while loading.
 int Definition::stateIndex(const std::string& name) const
 {
     for(std::size_t i = 0; i < states.size(); ++i)
@@ -40,6 +49,8 @@ std::string msText(int64_t ms)
 
 } // namespace
 
+// How a transition is shown in logs and seqShow: "trip || !locked held
+// 500 ms", "after 2 s", "command lock".
 std::string Transition::describe() const
 {
     switch(trigger)
@@ -92,6 +103,7 @@ namespace {
 /* EPICS macro expansion, as dbLoadRecords: $(NAME), ${NAME}, $(NAME=default).
  * Values may themselves hold references, expanded to a depth of 10. An
  * undefined name without a default is an error. */
+// "P=LINAC:,R=M1R1:" -> { P: "LINAC:", R: "M1R1:" }.
 bool parseMacros(const std::string& list, std::map<std::string, std::string>& out, std::string& error)
 {
     std::size_t i = 0;
@@ -193,6 +205,15 @@ bool isCalcWord(const std::string& word)
 
 } // namespace
 
+// Turns "trip || !locked" into the calc expression "A||!B" with inputs
+// {trip, locked}: a small scanner reads the text left to right and
+//   - copies numbers unchanged (12, 1.5e-3, 0x1F)
+//   - replaces each PV short name by the next free letter A..L (the same
+//     name always gets the same letter)
+//   - keeps calc function names (ABS, MAX, ...) as they are
+//   - copies operators and brackets
+// The result is compiled once here; the engine only evaluates it.
+// needMonitored: a guard may only use monitored PVs (see PvSpec).
 bool compileExpression(const Definition& def, const std::string& text, bool needMonitored, Expression& out,
                        std::string& error)
 {
@@ -278,6 +299,7 @@ bool compileExpression(const Definition& def, const std::string& text, bool need
         calc += text[i];
         ++i;
     }
+    // The EPICS calc engine checks the syntax (brackets, operators).
     std::shared_ptr<paras::CalcExpression> e(new paras::CalcExpression());
     std::string calcError;
     if(!e->compile(calc, calcError))
@@ -292,6 +314,10 @@ bool compileExpression(const Definition& def, const std::string& text, bool need
 
 namespace {
 
+// Holds what the whole load needs: the Definition being filled, where the
+// error text goes, and where_ (the part being read now) for messages.
+// Every function returns false after fail() has written the error; the
+// callers just return false in turn, so the first error stops the load.
 class Loader
 {
 public:
@@ -322,6 +348,8 @@ private:
     void usePv(State& s, int pv);
 };
 
+// A misspelt key ("guars") is an error, not silently ignored: otherwise a
+// safety guard could vanish without anyone noticing.
 bool Loader::onlyKeys(const paras::JsonValue& v, const std::set<std::string>& allowed, const char* what)
 {
     for(std::size_t i = 0; i < v.members.size(); ++i)
@@ -371,6 +399,9 @@ bool Loader::stateRef(const paras::JsonValue& obj, const char* key, int& out)
     return true;
 }
 
+// A PV entry is either just the PV name ("run": "M1R1:LLRF:RUN") or an
+// object with options. The short name must be usable in an expression,
+// so it follows identifier rules and may not be a calc function name.
 bool Loader::loadPv(const std::string& name, const paras::JsonValue& v)
 {
     where_ = "pvs." + name;
@@ -413,6 +444,9 @@ bool Loader::loadPv(const std::string& name, const paras::JsonValue& v)
     return true;
 }
 
+// Remembers which PVs a state uses (in actions and guards). When one of
+// them disconnects while the machine is in that state, the state is left
+// (rule 10); other PVs may come and go.
 void Loader::usePv(State& s, int pv)
 {
     for(std::size_t i = 0; i < s.pvsUsed.size(); ++i)
@@ -604,6 +638,8 @@ bool Loader::load(const paras::JsonValue& root)
         where_.clear();
     }
 
+    // Two passes over "states": first only the names (so a transition can go
+    // to a state defined later in the file), then each state's content.
     // states: names first, so transitions can name any state
     const paras::JsonValue* states = root.get("states");
     if(!states || states->type != paras::JsonValue::OBJECT || states->members.empty())
@@ -676,6 +712,9 @@ bool Loader::load(const paras::JsonValue& root)
         bool acts = false;
         for(std::size_t k = 0; k < s.entry.size(); ++k)
             acts = acts || s.entry[k].kind != Action::LOG;
+        // Safety rules checked at load time: a state that writes to the plant must
+        // say where to go if a write fails, and a state that reads PVs must say
+        // where to go if they disconnect. A file cannot leave that undecided.
         if(acts && s.onPutFailure < 0 && def_.onPutFailure < 0)
             return fail("has actions that can fail but no \"on_put_failure\" (here or for the machine)");
         if(!s.pvsUsed.empty() && s.onDisconnect < 0 && def_.onDisconnect < 0)

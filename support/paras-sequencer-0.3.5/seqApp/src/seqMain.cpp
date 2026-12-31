@@ -11,6 +11,9 @@
  */
 #include "ParasIoc.h"
 
+// The module "pseq" (seqModule.cpp) registers the sequencer's device
+// supports and its shell commands (seqLoad, seqShow, ...). The program is
+// otherwise a plain PARAS IOC: iocMain reads st.cmd and runs the shell.
 PARAS_USE_MODULE(pseq);
 
 int main(int argc, char** argv)

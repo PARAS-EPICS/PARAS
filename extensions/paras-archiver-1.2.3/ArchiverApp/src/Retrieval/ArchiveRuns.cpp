@@ -102,6 +102,9 @@ std::string runsDirectory(const StorageConfig& s)
     return "runs";
 }
 
+// A "run" is a time window of selected PVs copied out of the archive into
+// a directory of its own (with a manifest), so an experiment's data stays
+// together and is kept when the archive's retention deletes old data.
 bool saveRun(db::IArchiveStore& source, const std::string& runsDir, const RunRequest& r, RunInfo& info,
              std::string& error, void (*progress)(const std::string&, uint64_t))
 {

@@ -43,6 +43,18 @@
  * Alarms, most severe wins: the ai limits on X, then no beam / window, then
  * the device's own alarm (applied by the IOC afterwards).
  */
+// RecordSupport is the base class for the behaviour of a record type (EPICS
+// "record support", the rset of an xxxRecord.c). The IOC calls:
+//   initRecord(record, pass)  twice at iocInit, pass 0 then pass 1 (as EPICS
+//                             init_record), after the device support's own
+//                             initRecord
+//   process(record, ...)      each time the record is processed: by its SCAN,
+//                             by an I/O interrupt, by a forward link or a put
+//   write(record, ...)        when a client writes VAL (a put); returning -1
+//                             refuses the put
+// The PVRecord passed in is one record: its name, its .db fields and its
+// pvAccess value tree (record.value). deviceSupport/devicePrivate are the
+// DTYP's device support and that record's private data.
 class BpmRecordSupport : public RecordSupport
 {
 public:

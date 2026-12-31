@@ -53,6 +53,15 @@ MODULE_PARM_DESC(period_ms, "time between frames in ms (default 100)");
 
 enum slot_state { SLOT_FREE, SLOT_FILLING, SLOT_QUEUED, SLOT_USER };
 
+/*
+ * A ring of nslots frame buffers ("slots"). Each slot is in one state:
+ * FREE     the engine may fill it
+ * FILLING  the engine (the "DMA") is writing a frame into it
+ * QUEUED   complete, waiting in the queue for the reader
+ * USER     the reader holds it (mapped with mmap) until it releases it
+ * Zero-copy: the reader looks at the frame where the DMA put it, through
+ * mmap(), instead of having it copied with read().
+ */
 static struct {
 	spinlock_t lock;                     /* protects everything below      */
 	wait_queue_head_t readers;
@@ -101,6 +110,10 @@ static void parasdma_complete(unsigned int slot, u64 frame)
 }
 
 /* The DMA transfer: write one test image into the slot. */
+/*
+ * The first pixels carry the frame number, so a test can check that the
+ * image it reads is the frame the descriptor names.
+ */
 static void parasdma_fill(unsigned int slot, u64 frame)
 {
 	u16 *p = (u16 *)(pd.ring + (size_t)slot * pd.slot_size);
@@ -126,6 +139,12 @@ static void parasdma_fill(unsigned int slot, u64 frame)
 }
 
 /* The DMA engine: pick a free slot, transfer, raise the completion interrupt. */
+/*
+ * A work item (it runs in a kernel thread and may take time) plays the DMA
+ * engine: find a free slot, fill it, then call the completion "interrupt".
+ * If no slot is free the reader is too slow: the frame is dropped and
+ * counted as an overrun, as real hardware would.
+ */
 static void parasdma_engine(struct work_struct *work)
 {
 	unsigned long flags;
@@ -158,6 +177,10 @@ static void parasdma_engine(struct work_struct *work)
 	parasdma_complete(slot, frame);
 }
 
+/*
+ * The frame clock (a camera's frame trigger): every period_ms, start one
+ * transfer. If the previous one has not finished, that frame is lost.
+ */
 static enum hrtimer_restart parasdma_timer(struct hrtimer *timer)
 {
 	unsigned long flags;
@@ -259,6 +282,10 @@ static __poll_t parasdma_poll(struct file *file, poll_table *wait)
 	return parasdma_has_frame() ? (EPOLLIN | EPOLLRDNORM) : 0;
 }
 
+/*
+ * Control calls besides read(): GET_INFO tells user space the image size
+ * and the ring layout (for mmap), RELEASE gives a slot back to the engine.
+ */
 static long parasdma_ioctl(struct file *file, unsigned int cmd, unsigned long arg)
 {
 	struct parasdma_info info;
@@ -291,6 +318,9 @@ static long parasdma_ioctl(struct file *file, unsigned int cmd, unsigned long ar
 	}
 }
 
+/*
+ * Maps the ring into the reader's address space, read-only.
+ */
 static int parasdma_mmap(struct file *file, struct vm_area_struct *vma)
 {
 	if (vma->vm_flags & VM_WRITE)

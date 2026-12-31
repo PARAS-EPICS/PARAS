@@ -19,6 +19,9 @@ using pva::osal::LockGuard;
 
 namespace {
 
+// A function-local static is created the first time the function runs.
+// The mutex makes sure two machines starting at once do not both create
+// a client context.
 pva::osal::IMutex& contextMutex()
 {
     static pva::osal::IMutex* m = pva::osal::createMutex();
@@ -27,6 +30,9 @@ pva::osal::IMutex& contextMutex()
 
 } // namespace
 
+// One client context for the whole IOC: it owns the network sockets and
+// the client's tasks, and searches for every PV of every machine. It is
+// never deleted: it must outlive any callback still on its way.
 paras::client::Context& clientContext()
 {
     static paras::client::Context* context = 0;
@@ -42,6 +48,10 @@ std::string defaultProvider()
     return v != 0 && std::string(v) == "ca" ? "ca" : "pva";
 }
 
+// The two protocols address a field differently. pvAccess serves one
+// structure per PV, so a field is a path inside it ("alarm.severity").
+// Channel Access serves each record field as its own channel, so the field
+// becomes part of the name ("M1R1:LLRF:AMP.HIHI").
 void resolvePv(const PvSpec& spec, std::string& channelName, std::string& field, bool& pva)
 {
     std::string name = spec.pv;
@@ -68,6 +78,9 @@ void resolvePv(const PvSpec& spec, std::string& channelName, std::string& field,
     channelName = (pva ? "pva://" : "ca://") + name;
 }
 
+// Converts what the client delivers (Data: value, alarm, time stamp and,
+// for pvAccess, the whole structure) into the engine's simpler PvData. A
+// guard works on numbers, so every value is also given as a double.
 PvData toPvData(const Data& d, const std::string& field)
 {
     PvData p;
@@ -121,6 +134,9 @@ ClientBackend::~ClientBackend()
     close();
 }
 
+// For each PV of the machine: create a channel (the client searches for it
+// and connects in the background), ask to be told about connection changes
+// and, for monitored PVs, subscribe.
 bool ClientBackend::open(const Definition& def, unsigned defaultQueue, IPvSink& sink, std::string& error)
 {
     (void)error;
@@ -136,6 +152,8 @@ bool ClientBackend::open(const Definition& def, unsigned defaultQueue, IPvSink& 
         resolvePv(def.pvs[i], p.channelName, p.field, p.pva);
         p.channel = context.channel(p.channelName);
         const int index = static_cast<int>(i);
+        // Each callback holds a weak_ptr: it does not keep Shared alive. If the
+        // backend is gone, weak.lock() returns empty and the callback does nothing.
         std::weak_ptr<Shared> weak = shared_;
         p.channel->onConnection([weak, index](bool up)
         {
@@ -149,9 +167,14 @@ bool ClientBackend::open(const Definition& def, unsigned defaultQueue, IPvSink& 
         if(def.pvs[i].monitor)
         {
             paras::client::MonitorOptions options;
+            // Monitor queue: how many updates the server keeps for us if we are slow.
+            // With a queue the machine sees every change (a short pulse too), not only
+            // the latest value.
             options.queueSize = def.pvs[i].queue != 0 ? def.pvs[i].queue : defaultQueue;
             const std::string field = p.field;
             p.subscription = p.channel->monitor(
+                // Updates on value and alarm changes (EPICS DBE_VALUE | DBE_ALARM), so a
+                // guard on a PV's severity sees the alarm change too.
                 paras::client::kEventValue | paras::client::kEventAlarm,
                 [weak, index, field](const Data& d)
                 {
@@ -169,6 +192,9 @@ bool ClientBackend::open(const Definition& def, unsigned defaultQueue, IPvSink& 
     return true;
 }
 
+// A put always asks for completion: the server answers when the record
+// has processed (put-callback). The engine decides whether to wait for it.
+// putFields() writes a field inside the structure instead of value.
 bool ClientBackend::sendPut(int pv, bool isString, double number, const std::string& text, bool wait,
                             uint64_t token)
 {
@@ -225,6 +251,8 @@ bool ClientBackend::get(int pv, uint64_t token)
     return true;
 }
 
+// First cut the sink (callbacks arriving now are dropped), then cancel
+// subscriptions and close channels.
 void ClientBackend::close()
 {
     {

@@ -26,6 +26,9 @@ namespace {
 
 using paras::Driver;
 namespace hal = paras::hal;
+// paras::axidma drives a Xilinx AXI DMA engine (registers, start a
+// transfer, read its status) on top of a HAL Region: one implementation
+// for every board that has the IP.
 namespace axidma = paras::axidma;
 
 /* How long the task waits for a pulse before it reports "no trigger". */
@@ -120,6 +123,9 @@ public:
         maxSamples_ = engine_->maxBytes() / 4;
         if(maxSamples_ > MAX_SAMPLES)
             maxSamples_ = MAX_SAMPLES;
+        // A DMA buffer is memory the DMA engine can write: physically contiguous,
+        // with an address on the bus (bus()) for the engine and one for the CPU
+        // (cpu()). It is allocated once, here, for the largest pulse.
         buffer_ = hal::allocDmaBuffer(maxSamples_ * 4);
         pulseEvent_ = hal::createEvent();
         dmaEvent_ = hal::createEvent();
@@ -132,6 +138,9 @@ public:
     }
 
     /* After every record is initialized (Driver::startAllDeferred). */
+    // Order matters: check the FPGA is there (ID register), attach the
+    // handlers, reset the DMA, clear stale status, and only then enable the
+    // interrupts, so no interrupt arrives before everything is ready.
     bool start(std::string& error) override
     {
         if(engine_ == 0)
@@ -252,6 +261,8 @@ private:
     /* ---- Step 6: interrupt handlers --------------------------------------
      * Interrupt context: registers, atomics and events only. No processing,
      * no allocation, no locks, no logging, no set*()/publish(). */
+    // Read STATUS, write the same bits back to clear them (write 1 to clear),
+    // keep them for the task (atomic), and wake it.
     static void onPulse(void* self)
     {
         LlrfAcq* d = static_cast<LlrfAcq*>(self);
@@ -288,6 +299,9 @@ private:
         }
     }
 
+    // One pulse: read the core's counters, move the samples by DMA, check the
+    // transfer, compute amplitude and phase, publish. Any error goes through
+    // fail(), which counts it, raises an alarm and resets the DMA.
     void acquire()
     {
         const uint32_t st = pulseStatus_.exchange(0);
@@ -311,6 +325,9 @@ private:
 
         // DMA: one S2MM transfer moves the pulse from the FIFO into memory
         const uint32_t bytes = samples * 4;
+        // Cache coherence, step 1: the CPU caches memory. Before the DMA writes,
+        // flush the cache for the buffer, so a dirty cache line is not written
+        // back later on top of the new data.
         buffer_->syncForDevice(0, bytes);           // no dirty cache line may land on the DMA data
         dmaEvent_->wait(0);                          // drop a stale signal
         dmaStatus_.store(0);
@@ -334,6 +351,8 @@ private:
             fail(P_TIMEOUTS, "timeout: S2MM did not complete", "TIMEOUT");
             return;
         }
+        // Cache coherence, step 2: after the DMA wrote, invalidate the cache for
+        // the buffer, so the CPU reads the new data from memory, not old copies.
         buffer_->syncForCpu(0, bytes);               // invalidate: read what the DMA wrote
         const uint32_t got = engine_->received();
         if(got != bytes)
@@ -366,6 +385,8 @@ private:
         // waveforms are large: at most one per WAVE_PERIOD_MS
         const uint64_t nowMs = t2 / 1000;
         const uint64_t waveMs = static_cast<uint64_t>(getInt32(P_WAVE_MS));
+        // Waveforms are thousands of numbers per pulse: sending every one to every
+        // client could flood the network, so they are rate-limited.
         if(waveMs == 0 || nowMs - lastWaveMs_ >= waveMs)
         {
             lastWaveMs_ = nowMs;

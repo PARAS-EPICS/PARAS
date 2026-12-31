@@ -43,6 +43,11 @@ static int irq = -1;
 module_param(irq, int, 0444);
 MODULE_PARM_DESC(irq, "use this interrupt line instead of the hrtimer (default -1: hrtimer)");
 
+/*
+ * The whole device state: one latest sample, shared by the interrupt and by
+ * any number of readers. Each reader remembers the sequence number it saw
+ * last (parasirq_reader), so every reader gets every new interrupt once.
+ */
 static struct {
 	spinlock_t lock;                /* protects latest                     */
 	wait_queue_head_t readers;      /* woken on every interrupt            */
@@ -79,6 +84,11 @@ static void parasirq_capture(void)
 	wake_up_interruptible(&pdev.readers);
 }
 
+/*
+ * Two interrupt sources, the same work: a real interrupt line (irq=N), or
+ * a high-resolution timer standing in for one (period_ms=N, the default),
+ * so the tutorial runs on any Linux PC.
+ */
 static irqreturn_t parasirq_isr(int line, void *dev_id)
 {
 	parasirq_capture();
@@ -127,6 +137,11 @@ static int parasirq_release(struct inode *inode, struct file *file)
 	return 0;
 }
 
+/*
+ * read() blocks until there is a sample this reader has not had yet, then
+ * copies it to user space. This is how the IOC's device support waits for
+ * the interrupt: a blocking read() in its own thread.
+ */
 static ssize_t parasirq_read(struct file *file, char __user *buf, size_t count, loff_t *ppos)
 {
 	struct parasirq_reader *reader = file->private_data;
@@ -150,6 +165,10 @@ static ssize_t parasirq_read(struct file *file, char __user *buf, size_t count, 
 	return sizeof(sample);
 }
 
+/*
+ * poll()/select() support: lets a reader wait with a timeout (the device
+ * support polls with 200 ms so it can notice shutdown).
+ */
 static __poll_t parasirq_poll(struct file *file, poll_table *wait)
 {
 	struct parasirq_reader *reader = file->private_data;
@@ -158,6 +177,9 @@ static __poll_t parasirq_poll(struct file *file, poll_table *wait)
 	return parasirq_take(reader, NULL) ? (EPOLLIN | EPOLLRDNORM) : 0;
 }
 
+/*
+ * What the kernel calls for each system call on /dev/parasirq.
+ */
 static const struct file_operations parasirq_fops = {
 	.owner   = THIS_MODULE,
 	.open    = parasirq_open,
@@ -167,6 +189,10 @@ static const struct file_operations parasirq_fops = {
 	.llseek  = noop_llseek,
 };
 
+/*
+ * A "misc" device: the simplest way to get a /dev node, no major number
+ * to manage.
+ */
 static struct miscdevice parasirq_misc = {
 	.minor = MISC_DYNAMIC_MINOR,
 	.name  = "parasirq",
@@ -174,6 +200,9 @@ static struct miscdevice parasirq_misc = {
 	.mode  = 0444,                  /* readable by the IOC without root */
 };
 
+/*
+ * insmod: create /dev/parasirq, then start the interrupt source.
+ */
 static int __init parasirq_init(void)
 {
 	int ret;
@@ -211,6 +240,10 @@ static int __init parasirq_init(void)
 	return 0;
 }
 
+/*
+ * rmmod: stop the source first, so no interrupt arrives for a device that
+ * is going away, then remove /dev/parasirq.
+ */
 static void __exit parasirq_exit(void)
 {
 	if (pdev.irq_requested)

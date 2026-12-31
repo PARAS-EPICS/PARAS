@@ -80,6 +80,9 @@ namespace pva { namespace osal { class ITask; } }
 namespace adda {
 
 /* Register offsets and bits (the template device; change to yours). */
+// Register offsets as constants, one place to change for another device.
+// "rw1c" (STATUS): read/write-1-to-clear, the usual way hardware flags
+// are acknowledged: writing 1 to a bit clears it, writing 0 leaves it.
 namespace reg {
 const uint32_t CONTROL = 0x000;
 const uint32_t STATUS = 0x004;
@@ -101,6 +104,12 @@ const uint32_t STATUS_DAC_BUSY = 1u << 1;
 const uint32_t ID_VALUE = 0x00010000;      // what the sim model answers (version 1.0)
 }
 
+// paras::Driver is the PARAS equivalent of an asyn port driver: it owns a
+// list of named parameters (addParam), each holding a value, an alarm and
+// a time stamp. Records with DTYP "Driver" and INP "@adda0 VALUE" are bound
+// to one parameter: an input record reads it, an output record's put
+// calls writeInt32()/writeFloat64(). publish() tells the IOC which
+// parameters changed, so their I/O Intr records process.
 class Driver : public paras::Driver
 {
 public:
@@ -123,6 +132,8 @@ public:
     std::string report() const override;
 
 private:
+    // The interrupt handler is static (a plain function the HAL can call);
+    // "self" is the Driver object given to attach().
     static void onInterrupt(void* self);      // ISR context
     void acquisitionTask();
     void readBlock();
@@ -132,6 +143,8 @@ private:
     paras::hal::Interrupt* irq_;
     paras::hal::Event* dataReady_;
     pva::osal::ITask* task_;
+    // Atomic: written by one task and read by another (or by the interrupt
+    // handler) without a lock.
     pva::osal::Atomic<bool> stop_;
     pva::osal::Atomic<uint32_t> irqs_;
 
@@ -144,6 +157,10 @@ private:
     void controlTask();                       // the PI loop, every loopMs_
 
     /* What the loop needs each cycle, copied under ctlLock_ (short). */
+    // The control loop runs in its own task and must never wait long for a
+    // lock. Client puts (SP, KP, KI, LOOP) change settings_ under ctlLock_;
+    // the loop copies all of them at once at the start of each cycle, so it
+    // always works with one consistent set.
     struct Settings { bool on; double sp, kp, ki; bool reset; };
     pva::osal::IMutex* ctlLock_;
     Settings settings_;
@@ -151,6 +168,8 @@ private:
     uint32_t loopMs_;
     bool snapshotDefined(int index) const;
 
+    // Parameter indexes returned by addParam(); used instead of names in the
+    // fast path.
     int P_RUN, P_GAIN, P_VALUE, P_WAVE, P_COUNT, P_IRQS, P_MISSED, P_ID, P_MODE, P_STATUS;
     int P_DAC, P_DAC_RATE, P_DAC_RBV, P_DAC_BUSY;
     int P_TRACE;

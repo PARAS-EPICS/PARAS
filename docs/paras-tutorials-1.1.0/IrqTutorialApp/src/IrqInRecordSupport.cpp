@@ -66,6 +66,11 @@ long IrqInRecordSupport::initRecord(PVRecord& record, int pass)
     return 0;
 }
 
+// The record support's own work, beyond an ai: every interrupt carries a
+// sequence number (irq.count). If it jumps by more than one, interrupts
+// happened that this record never processed: they are counted as missed
+// and raise a MINOR alarm, unless a limit alarm is already more important.
+// The rate is computed from the time stamps of two successive interrupts.
 long IrqInRecordSupport::process(PVRecord& record, DeviceSupport* deviceSupport,
                                  void* devicePrivate)
 {

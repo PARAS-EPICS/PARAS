@@ -49,6 +49,12 @@
 namespace paras {
 namespace archiver {
 
+// One PV to archive, from the "pvs" list of the configuration file.
+//   monitor  store every change the IOC sends (subscription)
+//   scan     read the PV every `period` seconds (a get), changed or not
+//   both     a monitor plus a periodic baseline reading
+// deadband: for a noisy number, a change smaller than this is not stored
+// (a change of alarm severity is always stored).
 struct PVConfig
 {
     std::string name;
@@ -62,6 +68,8 @@ struct PVConfig
     PVConfig() : protocol(), mode("monitor"), period(1.0), deadband(0.0), store("auto"), queueSize(-1) {}
 };
 
+// Where and how documents are stored: the backend (type) with its
+// connection settings, plus the writer's batching, queue and spool limits.
 struct StorageConfig
 {
     std::string type;          // "files", "postgresql", "redis", "mongodb" or "hybrid" (DBLayer backends)
@@ -119,6 +127,9 @@ bool loadConfig(const std::string& path, Config& config, std::string& error);
 bool parseConfig(const std::string& text, Config& config, std::string& error);
 
 /* Where documents go. write() stores a batch completely or not at all. */
+// The interface the writer task uses. Each backend (files, PostgreSQL,
+// Redis, MongoDB, chunks, hybrid) implements write(); "all or nothing"
+// lets the writer spool a failed batch without storing parts of it twice.
 class Storage
 {
 public:
@@ -173,6 +184,8 @@ db::Sample makeSample(const Config& config, const PVConfig& pv, const std::strin
                       double receivedSeconds, const std::string& acquisition = std::string(),
                       const std::string& elementType = std::string());
 
+// The counters the archiver reports (paras-archiver --stats and its health
+// check): together they say whether everything received was stored.
 struct Statistics
 {
     uint64_t received = 0;         // readings from the client
@@ -192,6 +205,20 @@ struct Statistics
     double writeSeconds = 0;       // time the writer spent in storage writes (load: / elapsed)
 };
 
+// The data path:
+//
+//   PARAS client tasks          archiver                      storage
+//   ------------------          ------------------------      ---------
+//   monitor update / scan  -->  onReading(): deadband,
+//                               makeSample(), enqueue()
+//                               queue_ (under mutex_)
+//                               writerLoop(): batches   -->   write()
+//                                  | failure
+//                                  v
+//                               spool files on disk     -->   replayed later
+//
+// Client callbacks only append to the queue; one writer thread talks to
+// the database, so a slow database never stalls the monitors.
 class Archiver
 {
 public:

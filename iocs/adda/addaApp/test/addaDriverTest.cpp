@@ -30,6 +30,10 @@ void check(bool ok, const std::string& what)
     }
 }
 
+// A board file in a string, as board.hal would hold it: one [section] per
+// device, with its registers, interrupt and driver instance, and the sim
+// model that stands in for the hardware. The addresses are only names for
+// the sim backend; nothing is mapped on a PC.
 const char* const kBoard =
     "[irqdev]\n"
     "regs = 0xA0010000 0x10000\n"
@@ -75,12 +79,16 @@ paras::Driver::Snapshot snap(paras::Driver* d, const char* param)
     return s;
 }
 
+// Write a parameter as a record's put would: find it by name, then
+// writeInt32().
 bool write(paras::Driver* d, const char* param, int32_t value, std::string& error)
 {
     return d->writeInt32(d->findParam(param), value, error);
 }
 
 /* Acquire for a while; check blocks arrive and look like the model's. */
+// The common checks for one device: start acquiring, wait for blocks, and
+// check the parameters a record would read.
 void acquire(adda::Driver* d, const char* name, std::size_t samples, bool interrupts)
 {
     const std::string n(name);
@@ -110,6 +118,8 @@ void acquire(adda::Driver* d, const char* name, std::size_t samples, bool interr
 }
 
 /* The DAC: limits, immediate and ramped moves, and the loopback to the ADC. */
+// The DAC: a setpoint with a rate limit is reached gradually, the readback
+// follows, DAC_BUSY is set while it moves.
 void dac(adda::Driver* d)
 {
     std::string error;
@@ -138,6 +148,8 @@ bool writeF(paras::Driver* d, const char* param, double value, std::string& erro
 
 /* The PI loop against a 50 ms plant: it settles, refuses manual DAC writes
  * while on, and keeps time. */
+// The PI loop against the simulated plant: it must bring PV to SP, and the
+// DAC may not be written by hand while the loop owns it.
 void loop(adda::Driver* d)
 {
     std::string error;

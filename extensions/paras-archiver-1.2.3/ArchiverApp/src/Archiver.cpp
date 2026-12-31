@@ -23,6 +23,8 @@ namespace archiver {
 
 namespace {
 
+// Two clocks: wall clock time (UTC, for the "received" time stored) and a
+// steady clock that never jumps (for scan periods and flush intervals).
 double wallClock()
 {
     using namespace std::chrono;
@@ -37,6 +39,8 @@ double steadyClock()
 
 // ---- JSON output ------------------------------------------------------------
 
+// Small JSON writers: the documents are built as text directly (fast, no
+// library), with the escaping JSON requires.
 void jsonString(std::string& out, const std::string& s)
 {
     out += '"';
@@ -64,6 +68,8 @@ void jsonString(std::string& out, const std::string& s)
     out += '"';
 }
 
+// JSON has no NaN or infinity; whole numbers are written without a
+// decimal point.
 void jsonNumber(std::string& out, double v)
 {
     if(!std::isfinite(v))
@@ -132,6 +138,7 @@ void jsonValue(std::string& out, const client::Value& v)
 
 // ---- Files ------------------------------------------------------------------
 
+// "mkdir -p": create each part of the path that does not exist yet.
 bool makeDirectories(const std::string& path, std::string& error)
 {
     if(path.empty())
@@ -181,6 +188,9 @@ bool appendLines(const std::string& path, const std::vector<std::string>& lines,
 
 // ---- Documents ------------------------------------------------------------------
 
+// One reading (or a connection event) as a Sample, the binary form queued
+// and handed to the stores. The IOC's time stamp is used when it has one;
+// otherwise the time it was received, marked time_source "received".
 db::Sample makeSample(const Config& config, const PVConfig& pv, const std::string& event, const client::Data* data,
                       double receivedSeconds, const std::string& acquisition, const std::string& elementType)
 {
@@ -281,6 +291,10 @@ Archiver::~Archiver()
     stop();
 }
 
+// For each PV: a channel, a connection callback (a "connected" or
+// "disconnected" event is archived too, so gaps in the data can be
+// explained) and, for monitored PVs, a subscription. Then the three
+// threads: writer, scanner and, for chunk storage, the stage mover.
 void Archiver::start()
 {
     if(running_.exchange(true))
@@ -356,6 +370,8 @@ void Archiver::moverLoop()
     }
 }
 
+// Order: stop producing (scanner, mover, channels), then let the writer
+// store or spool what is still queued.
 void Archiver::stop()
 {
     if(!running_.exchange(false))
@@ -382,6 +398,9 @@ Statistics Archiver::statistics() const
     return s;
 }
 
+// A bounded queue: if the writer cannot keep up and the queue is full, the
+// oldest document is dropped and counted, rather than memory growing until
+// the process dies.
 void Archiver::enqueue(db::Sample&& sample)
 {
     std::lock_guard<std::mutex> lock(mutex_);
@@ -393,6 +412,7 @@ void Archiver::enqueue(db::Sample&& sample)
     queue_.push_back(std::move(sample));
 }
 
+// Called on a client task for every monitor update or scan reading.
 void Archiver::onReading(Channel& ch, const client::Data& d, const std::string& acquisition)
 {
     const double received = wallClock();
@@ -423,6 +443,8 @@ void Archiver::onReading(Channel& ch, const client::Data& d, const std::string& 
     enqueue(makeSample(config_, ch.pv, "value", &d, received, acquisition, elementType));
 }
 
+// Wakes every 10 ms and starts a get for each scanned PV whose time has
+// come. The get is asynchronous: its result arrives later in onReading().
 void Archiver::scanLoop()
 {
     while(running_.load())
@@ -447,6 +469,10 @@ void Archiver::scanLoop()
     }
 }
 
+// Takes a batch from the queue when batch_size documents are waiting or
+// flush_seconds have passed, whichever comes first, and stores it. Batches
+// keep database round trips few; the flush time bounds how old data can be
+// before it is stored.
 void Archiver::writerLoop()
 {
     double lastFlush = steadyClock();
@@ -532,6 +558,9 @@ std::vector<std::string> Archiver::spoolFiles() const
     return files;
 }
 
+// The spool: a directory of numbered files, one per failed batch. While
+// any file is waiting, new batches are spooled behind it, so documents
+// reach the database in the order they were received.
 void Archiver::spool(const std::vector<db::Sample>& samples)
 {
     /* The spool is text: archive documents, replayed with Storage::write. */

@@ -28,6 +28,8 @@ def encode(pv):
     return ''.join(chr(c) if c in keep else '%%%02X' % c for c in pv.encode()) or 'unnamed'
 
 
+# One stream (a PV at one waveform length): row counts, commit flags,
+# sequence gaps, time spacing, and statistics of one row.
 def inspect(name, g, row):
     n = g['samples'].shape[0]
     commit = g['commit'][:n]

@@ -18,6 +18,9 @@ namespace db {
 
 namespace {
 
+// The PostgreSQL wire protocol (version 3) is binary messages: a type
+// byte, a 32-bit big-endian length, then the body. These helpers write and
+// read its integers (big-endian, "network order") and strings (NUL-ended).
 void putInt32(std::string& out, uint32_t v)
 {
     out += static_cast<char>((v >> 24) & 0xff);
@@ -78,6 +81,9 @@ std::string scramAttribute(const std::string& message, char key)
 
 } // namespace
 
+// Quote a value for SQL: '...' with every ' doubled. Values put into SQL
+// text must always go through this, or a PV name with a quote in it could
+// change the statement (SQL injection).
 std::string PgClient::literal(const std::string& text)
 {
     std::string out = "E'";
@@ -95,6 +101,8 @@ std::string PgClient::literal(const std::string& text)
     return out;
 }
 
+// A table name: letters, digits and _ only (an optional schema.), quoted
+// with "...". Anything else is refused.
 bool PgClient::identifier(const std::string& name, std::string& quoted)
 {
     quoted.clear();
@@ -169,6 +177,9 @@ bool PgClient::readMessage(char& type, std::string& body, std::string& error)
     return net_.readExact(length - 4, body, error);
 }
 
+// Connect: TCP, the startup message (protocol version, user, database),
+// authentication, then settings. extra_float_digits = 3 makes the server
+// send doubles with every digit, so values read back exactly as stored.
 bool PgClient::connect(const std::string& host, uint16_t port, const std::string& user, const std::string& password,
                        const std::string& database, int timeoutMs, std::string& error)
 {
@@ -206,6 +217,8 @@ bool PgClient::connect(const std::string& host, uint16_t port, const std::string
     return true;
 }
 
+// The server says which method it wants (trust, clear text, MD5 or
+// SCRAM-SHA-256) and the client answers accordingly.
 bool PgClient::authenticate(const std::string& user, const std::string& password, std::string& error)
 {
     while(true)
@@ -274,6 +287,10 @@ bool PgClient::authenticate(const std::string& user, const std::string& password
     }
 }
 
+// SCRAM-SHA-256 (RFC 5802/7677): client and server exchange nonces, the
+// client proves it knows the password without sending it, and checks the
+// server's signature in return, so it also knows it talks to the real
+// server.
 bool PgClient::scram(const std::string& password, const std::string& mechanisms, std::string& error)
 {
     bool offered = false;
@@ -361,6 +378,9 @@ bool PgClient::scram(const std::string& password, const std::string& mechanisms,
     return true;
 }
 
+// The "simple query" protocol: one 'Q' message with the SQL text; the
+// server answers with row descriptions, data rows and a final
+// ReadyForQuery. All statements in one message are one transaction.
 bool PgClient::query(const std::string& sql, std::vector<PgResult>& results, std::string& error)
 {
     if(!net_.isOpen())

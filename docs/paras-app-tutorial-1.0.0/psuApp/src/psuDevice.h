@@ -18,6 +18,9 @@ namespace pva { namespace osal { class IMutex; } }
 
 namespace psu {
 
+// Keeping the hardware access in its own class (not in the device support)
+// means the records' code never changes when the hardware does: only
+// read() and write() here.
 class Device
 {
 public:
