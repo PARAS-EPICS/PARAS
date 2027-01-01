@@ -1,4 +1,10 @@
 // SPDX-License-Identifier: LicenseRef-PARAS
+// ParasMultiKeyWidget implementation: keys held on the event target move
+// the X and Y setpoints by a step (both axes at once if both are held); a
+// held key repeats every repeatMs, writes are coalesced (coalesceMs), and
+// a write not confirmed within writeTimeoutMs stops the motion with an
+// error. The moving axis is clamped to [min, max]; a setpoint already
+// outside that window is never pulled into it: nothing is sent.
 #include "ParasMultiKeyWidget.h"
 #include "../Core/ParasPVManager.h"
 

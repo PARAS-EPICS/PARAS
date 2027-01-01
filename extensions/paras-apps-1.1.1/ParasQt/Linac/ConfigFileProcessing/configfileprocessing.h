@@ -1,4 +1,14 @@
 /* SPDX-License-Identifier: LicenseRef-PARAS */
+// ConfigFileProcessing: reads a separator-delimited text file (the channel
+// CSVs) into a list of lines, skipping lines whose first field contains the
+// comment string. A file that cannot be opened is reported in a message
+// box.
+//
+// Part of the linac console widgets (ParasQt/Linac), ported from a
+// QEFramework GUI to the PARAS native client. PVs are reached through
+// PvMonitor (pvmonitor.h) and ParasPVManager::shared(); the console
+// configuration comes from Settings.ini and the channel CSV files in
+// INI_FILE_PATH (set by the application's main()).
 #ifndef LOGGER_H
 #define LOGGER_H
 #include"configfileprocessing.h"

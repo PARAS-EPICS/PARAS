@@ -1,4 +1,7 @@
 // SPDX-License-Identifier: LicenseRef-PARAS
+// ParasDigitalControlWidget implementation. While the widget sets its
+// check box from the first value (m_initializing), no command is sent, so
+// opening a panel never switches a device.
 #include "ParasDigitalControlWidget.h"
 #include "../Core/ParasPVManager.h"
 #include <QCheckBox>

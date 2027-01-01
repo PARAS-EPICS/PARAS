@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: LicenseRef-PARAS
+// Implementation of meterwindow.h (see the header).
 #include "meterwindow.h"
 #include "metergauge.h"
 #include <SelectionBar/selectionbar.h>

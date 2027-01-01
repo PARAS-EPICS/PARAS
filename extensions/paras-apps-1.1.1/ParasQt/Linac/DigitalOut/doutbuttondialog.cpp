@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: LicenseRef-PARAS
+// DoutButtonDialog (doutbuttondialog.h, form doutbuttondialog.ui).
 #include "doutbuttondialog.h"
 #include "ui_doutbuttondialog.h"
 #include<DigitalOut/digitaloutbutton.h>

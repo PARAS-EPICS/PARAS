@@ -1,4 +1,6 @@
 // SPDX-License-Identifier: LicenseRef-PARAS
+// TableInterface implementation. Digital outputs come from the
+// DoutButtonFactory; values are shown through PvMonitors.
 #include "tableinterface.h"
 #include<QHBoxLayout>
 #include<QVBoxLayout>

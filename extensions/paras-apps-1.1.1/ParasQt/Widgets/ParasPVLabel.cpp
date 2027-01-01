@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: LicenseRef-PARAS
+// ParasPVLabel implementation: each value update becomes the label text.
 #include "ParasPVLabel.h"
 #include "../Core/ParasPVBinding.h"
 ParasPVLabel::ParasPVLabel(ParasPVManager *manager,QWidget *parent)

@@ -1,4 +1,6 @@
 // SPDX-License-Identifier: LicenseRef-PARAS
+// ParasBranding implementation (ParasBranding.h): the PARAS icon and badge
+// applied to every ParasQt program when its QApplication is created.
 #include "ParasBranding.h"
 
 #include <QApplication>

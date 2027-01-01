@@ -1,4 +1,5 @@
 /* SPDX-License-Identifier: LicenseRef-PARAS */
+// GlobalConstants: the blank and space strings the console widgets share.
 #ifndef GLOBALCONSTANTS_H
 #define GLOBALCONSTANTS_H
 

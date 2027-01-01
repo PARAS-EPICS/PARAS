@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: LicenseRef-PARAS
+// ContinousButtonsGroupBox implementation (rates in analogcontrolconstants.h).
 #include"continousbuttonsgroupbox.h"
 #include<QHBoxLayout>
 #include<QPushButton>

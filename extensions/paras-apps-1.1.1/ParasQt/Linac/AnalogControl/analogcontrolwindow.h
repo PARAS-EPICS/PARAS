@@ -1,4 +1,13 @@
 /* SPDX-License-Identifier: LicenseRef-PARAS */
+// AnalogControlWindow: one slot of the analog panel: a selection bar to
+// choose which parameter it controls (from the channel list), and the
+// AnalogControlWidget for it.
+//
+// Part of the linac console widgets (ParasQt/Linac), ported from a
+// QEFramework GUI to the PARAS native client. PVs are reached through
+// PvMonitor (pvmonitor.h) and ParasPVManager::shared(); the console
+// configuration comes from Settings.ini and the channel CSV files in
+// INI_FILE_PATH (set by the application's main()).
 #ifndef ANALOGCONTROLWINDOW_H
 #define ANALOGCONTROLWINDOW_H
 

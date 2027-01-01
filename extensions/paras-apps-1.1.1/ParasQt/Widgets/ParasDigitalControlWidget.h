@@ -1,4 +1,6 @@
 /* SPDX-License-Identifier: LicenseRef-PARAS */
+// ParasDigitalControlWidget: a check box writing a binary command PV and a
+// label showing the status PV (e.g. a power supply's ON/OFF).
 #ifndef PARASDIGITALCONTROLWIDGET_H
 #define PARASDIGITALCONTROLWIDGET_H
 #include "../Core/ParasQtGlobal.h"

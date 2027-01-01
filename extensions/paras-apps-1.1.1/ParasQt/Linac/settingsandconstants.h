@@ -1,4 +1,12 @@
 /* SPDX-License-Identifier: LicenseRef-PARAS */
+// SettingsAndConstants: a singleton key=value map of console settings
+// (BLANK, SPACE ...), read through getSettngsValue().
+//
+// Part of the linac console widgets (ParasQt/Linac), ported from a
+// QEFramework GUI to the PARAS native client. PVs are reached through
+// PvMonitor (pvmonitor.h) and ParasPVManager::shared(); the console
+// configuration comes from Settings.ini and the channel CSV files in
+// INI_FILE_PATH (set by the application's main()).
 #ifndef SETTINGSANDCONSTANTS_H
 #define SETTINGSANDCONSTANTS_H
 

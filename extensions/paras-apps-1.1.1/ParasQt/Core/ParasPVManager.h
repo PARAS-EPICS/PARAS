@@ -1,4 +1,21 @@
 /* SPDX-License-Identifier: LicenseRef-PARAS */
+// ParasPVManager: the one connection point between a Qt GUI and the IOCs.
+// A panel creates one manager, registers the PVs it shows, and connects to
+// its signals (pvValueChanged, pvConnectionChanged, pvAlarmChanged,
+// pvDisplayChanged, pvWriteCompleted), each carrying the PV name. Every
+// ParasQt widget reads and writes through a manager, so one PV used by
+// several widgets has one channel and one monitor.
+//
+// It uses the PARAS native client (ParasClient.h: pvAccess or Channel
+// Access, set by the EPICS_CA_* / EPICS_PVA_* environment and
+// PARAS_CLIENT_PROVIDER, Secure PVA when configured);
+// it is not an EPICS client library binding. Typical use:
+//
+//   ParasPVManager pvs;
+//   pvs.registerPV("LINAC:MAG1:I");
+//   connect(&pvs, &ParasPVManager::pvValueChanged, this,
+//           [](const QString& pv, const QVariant& v) { ... });
+//   pvs.writePV("LINAC:MAG1:ISET", 12.5);
 #ifndef PARASPVMANAGER_H
 #define PARASPVMANAGER_H
 #include "ParasQtGlobal.h"

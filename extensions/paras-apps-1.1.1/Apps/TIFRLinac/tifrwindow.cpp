@@ -1,4 +1,6 @@
 // SPDX-License-Identifier: LicenseRef-PARAS
+// Implementation of tifrwindow.h: the header describes what it shows,
+// which PVs it uses and how it is configured.
 #include "tifrwindow.h"
 #include "tifrwidgets.h"
 

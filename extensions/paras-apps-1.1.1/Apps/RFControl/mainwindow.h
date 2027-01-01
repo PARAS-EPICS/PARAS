@@ -1,4 +1,8 @@
 /* SPDX-License-Identifier: LicenseRef-PARAS */
+// RFControl main window: the paged parameter table (TableWidget) above
+// the analog control sliders (AnalogControlPanel), both from the linac
+// console widgets (ParasQt/Linac) and configured by the files in
+// INI_FILE_PATH.
 #ifndef MAINWINDOW_H
 #define MAINWINDOW_H
 #include<Table/tableinterface.h>

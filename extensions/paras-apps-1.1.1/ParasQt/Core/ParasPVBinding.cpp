@@ -1,4 +1,6 @@
 // SPDX-License-Identifier: LicenseRef-PARAS
+// ParasPVBinding implementation: connects to the manager's signals and
+// forwards those whose PV name matches this binding.
 #include "ParasPVBinding.h"
 #include "ParasPVManager.h"
 ParasPVBinding::ParasPVBinding(ParasPVManager *manager,QObject *parent)

@@ -1,4 +1,7 @@
 /* SPDX-License-Identifier: LicenseRef-PARAS */
+// ParasAnalogControlWidget: a group box for one analog setpoint: spin box
+// and slider for the command PV, a readback label, and the connection
+// state. The range and units are given by the caller.
 #ifndef PARASANALOGCONTROLWIDGET_H
 #define PARASANALOGCONTROLWIDGET_H
 #include "../Core/ParasQtGlobal.h"

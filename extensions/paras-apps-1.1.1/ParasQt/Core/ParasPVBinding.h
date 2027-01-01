@@ -1,4 +1,8 @@
 /* SPDX-License-Identifier: LicenseRef-PARAS */
+// ParasPVBinding: one PV for one widget. Set pvName and the binding
+// registers it with the manager and re-emits only that PV's signals
+// (value, connection, alarm, write result), so a widget need not filter by
+// name. ParasPVLabel and ParasPVLineEdit are built on it.
 #ifndef PARASPVBINDING_H
 #define PARASPVBINDING_H
 #include "ParasQtGlobal.h"

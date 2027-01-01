@@ -1,4 +1,6 @@
 // SPDX-License-Identifier: LicenseRef-PARAS
+// ParasAnalogSlider implementation (see the header for the layout and the
+// write-safety rule).
 #include "ParasAnalogSlider.h"
 #include "../Core/ParasPVManager.h"
 

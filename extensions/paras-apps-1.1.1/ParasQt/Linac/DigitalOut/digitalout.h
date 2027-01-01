@@ -1,4 +1,17 @@
 /* SPDX-License-Identifier: LicenseRef-PARAS */
+// DigitalOut: a radio button writing a binary output PV, as a table cell:
+//   ON/OFF          a click writes the other state
+//   press-release   pressing writes the other state, releasing writes the
+//                   state from before the press back (a pulse)
+// Normal or reverse (which value shows as "on") and colours come from
+// Settings.ini / DoutButtonTypes.ini. With DISPLAY_TYPE=VIEW the button is
+// disabled (a monitoring console).
+//
+// Part of the linac console widgets (ParasQt/Linac), ported from a
+// QEFramework GUI to the PARAS native client. PVs are reached through
+// PvMonitor (pvmonitor.h) and ParasPVManager::shared(); the console
+// configuration comes from Settings.ini and the channel CSV files in
+// INI_FILE_PATH (set by the application's main()).
 #ifndef DIGITALOUT_H
 #define DIGITALOUT_H
 

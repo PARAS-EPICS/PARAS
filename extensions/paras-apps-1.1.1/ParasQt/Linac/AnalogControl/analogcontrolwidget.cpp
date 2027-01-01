@@ -1,4 +1,9 @@
 // SPDX-License-Identifier: LicenseRef-PARAS
+// AnalogControlWidget implementation: each continuous-button timer tick
+// moves the slider by one step and writes it at once (writeNow); the
+// motion stops when the display limit (HOPR/LOPR) is reached. (The drive
+// limits DRVH/DRVL would be the right stop; see the note in
+// incrementSliderValue.)
 #include "analogcontrolwidget.h"
 #include <QKeyEvent>   // came in through the QE headers before the port
 #include <QHBoxLayout>   // came in through the QE headers before the port

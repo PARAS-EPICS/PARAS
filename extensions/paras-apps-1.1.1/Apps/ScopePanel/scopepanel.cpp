@@ -1,4 +1,6 @@
 // SPDX-License-Identifier: LicenseRef-PARAS
+// Implementation of scopepanel.h: the header describes what it shows,
+// which PVs it uses and how it is configured.
 #include "scopepanel.h"
 #include "scopeview.h"
 #include "ParasPVLabel.h"

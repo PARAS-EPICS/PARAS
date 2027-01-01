@@ -1,4 +1,13 @@
 /* SPDX-License-Identifier: LicenseRef-PARAS */
+// DigitalOutButton: the table's digital output: a radio button for one
+// binary PV (checked writes 1, unchecked 0), with a dialog to change its
+// appearance. DISPLAY_TYPE=VIEW disables it.
+//
+// Part of the linac console widgets (ParasQt/Linac), ported from a
+// QEFramework GUI to the PARAS native client. PVs are reached through
+// PvMonitor (pvmonitor.h) and ParasPVManager::shared(); the console
+// configuration comes from Settings.ini and the channel CSV files in
+// INI_FILE_PATH (set by the application's main()).
 #ifndef DIGITALOUTBUTTON_H
 #define DIGITALOUTBUTTON_H
 

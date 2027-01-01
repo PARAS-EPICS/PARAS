@@ -1,4 +1,6 @@
 // SPDX-License-Identifier: LicenseRef-PARAS
+// DigitalInWidget implementation: one PvMonitor per PV, the label is
+// refreshed when one of them changes.
 #include "digitalinwidget.h"
 #include<pvmonitorfactory.h>
 #include<pvmonitor.h>

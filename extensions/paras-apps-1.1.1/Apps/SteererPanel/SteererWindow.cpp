@@ -1,4 +1,6 @@
 // SPDX-License-Identifier: LicenseRef-PARAS
+// Implementation of SteererWindow.h: the header describes what it shows,
+// which PVs it uses and how it is configured.
 #include "SteererWindow.h"
 #include "ParasMultiKeyWidget.h"
 #include "ParasPVManager.h"

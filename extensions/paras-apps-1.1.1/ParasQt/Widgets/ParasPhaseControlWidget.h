@@ -1,4 +1,7 @@
 /* SPDX-License-Identifier: LicenseRef-PARAS */
+// ParasPhaseControlWidget: a phase setpoint in degrees (-180 .. 180) with a
+// slider, jog buttons that repeat while held, and the deviation between
+// setpoint and readback.
 #ifndef PARASPHASECONTROLWIDGET_H
 #define PARASPHASECONTROLWIDGET_H
 #include "../Core/ParasQtGlobal.h"

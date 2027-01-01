@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: LicenseRef-PARAS
+// Implementation of meterpanel.h (see the header).
 #include "meterpanel.h"
 #include <ConfigFileProcessing/configfileprocessing.h>
 #include <linacpaths.h>

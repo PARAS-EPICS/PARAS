@@ -1,4 +1,6 @@
 // SPDX-License-Identifier: LicenseRef-PARAS
+// PvMonitorFactory implementation: a map from PV name to PvMonitor,
+// created on first request.
 #include "pvmonitorfactory.h"
 #include <QDebug>
 

@@ -1,4 +1,6 @@
 /* SPDX-License-Identifier: LicenseRef-PARAS */
+// SettingsFileReader: reads key=value lines (comment lines skipped) into a
+// map. Kept from the original GUI; no console code uses it now.
 #ifndef SETTINGSFILEREADER_H
 #define SETTINGSFILEREADER_H
 

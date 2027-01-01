@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: LicenseRef-PARAS
+// Implementation of metergauge.h (see the header).
 #include "metergauge.h"
 #include <QPainter>
 #include <QPainterPath>

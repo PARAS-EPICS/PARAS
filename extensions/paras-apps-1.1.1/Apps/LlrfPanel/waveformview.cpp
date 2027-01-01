@@ -1,4 +1,6 @@
 // SPDX-License-Identifier: LicenseRef-PARAS
+// Implementation of waveformview.h: the header describes what it shows,
+// which PVs it uses and how it is configured.
 #include "waveformview.h"
 
 #include <QPainter>

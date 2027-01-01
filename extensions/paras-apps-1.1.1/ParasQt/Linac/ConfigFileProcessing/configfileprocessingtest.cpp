@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: LicenseRef-PARAS
+// ConfigFileProcessingTest (configfileprocessingtest.h).
 #include "configfileprocessingtest.h"
 #include"configfileprocessing.h"
 //#include<globalsettings.h>

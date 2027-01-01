@@ -1,4 +1,6 @@
 // SPDX-License-Identifier: LicenseRef-PARAS
+// AnalogProcessValueViewer implementation: takes the PV's PvMonitor from
+// the factory and shows "value EGU" at each update.
 #include "analogprocessvalueviewer.h"
 #include<QHBoxLayout>
 #include <QDebug>

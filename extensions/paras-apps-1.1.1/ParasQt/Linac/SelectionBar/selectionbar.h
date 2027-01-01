@@ -1,4 +1,13 @@
 /* SPDX-License-Identifier: LicenseRef-PARAS */
+// SelectionBar: the strip on top of a meter or analog window: A (assign a
+// parameter from the list), the parameter's name (one or two lines), R
+// (release it).
+//
+// Part of the linac console widgets (ParasQt/Linac), ported from a
+// QEFramework GUI to the PARAS native client. PVs are reached through
+// PvMonitor (pvmonitor.h) and ParasPVManager::shared(); the console
+// configuration comes from Settings.ini and the channel CSV files in
+// INI_FILE_PATH (set by the application's main()).
 #ifndef SELECTIONBAR_H
 #define SELECTIONBAR_H
 

@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: LicenseRef-PARAS
+// linacpaths.h implementation.
 #include "linacpaths.h"
 #include <QByteArray>
 #include <QtGlobal>

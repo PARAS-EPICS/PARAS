@@ -1,4 +1,6 @@
 // SPDX-License-Identifier: LicenseRef-PARAS
+// TableWidget implementation: reads the settings and the table database,
+// then builds one TableInterface page per table.
 #include "tablewidget.h"
 #include<QHBoxLayout>
 #include<QVBoxLayout>

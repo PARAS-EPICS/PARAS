@@ -1,4 +1,8 @@
 // SPDX-License-Identifier: LicenseRef-PARAS
+// ParasPVManager implementation. Client callbacks arrive on the client's
+// own threads; each one is handed to the GUI thread with a queued
+// QMetaObject::invokeMethod, guarded by a QPointer, so signals are always
+// emitted on the GUI thread and never after the manager is destroyed.
 #include "ParasPVManager.h"
 #include "ParasBranding.h"
 #include <QMetaObject>

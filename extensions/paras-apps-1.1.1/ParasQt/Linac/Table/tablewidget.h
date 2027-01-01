@@ -1,4 +1,13 @@
 /* SPDX-License-Identifier: LicenseRef-PARAS */
+// TableWidget: the paged parameter table (a spin box selects the page).
+// The pages and their rows come from the table database,
+// TABLE_ENTRY_DATABASE_FILE_NAME or <ini path>/Database/TableDataBase.ini.
+//
+// Part of the linac console widgets (ParasQt/Linac), ported from a
+// QEFramework GUI to the PARAS native client. PVs are reached through
+// PvMonitor (pvmonitor.h) and ParasPVManager::shared(); the console
+// configuration comes from Settings.ini and the channel CSV files in
+// INI_FILE_PATH (set by the application's main()).
 #ifndef TABLEWIDGET_H
 #define TABLEWIDGET_H
 

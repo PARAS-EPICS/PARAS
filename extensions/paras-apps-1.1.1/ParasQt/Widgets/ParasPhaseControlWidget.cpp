@@ -1,4 +1,7 @@
 // SPDX-License-Identifier: LicenseRef-PARAS
+// ParasPhaseControlWidget implementation. The slider counts millidegrees
+// (-180000 .. 180000); a held jog button repeats every 150 ms; every
+// target is clamped to -180 .. 180 before it is written.
 #include "ParasPhaseControlWidget.h"
 #include "../Core/ParasPVManager.h"
 #include <QSlider>

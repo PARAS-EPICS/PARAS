@@ -1,4 +1,12 @@
 /* SPDX-License-Identifier: LicenseRef-PARAS */
+// SelectionDialog: the grid of parameter names the operator picks from
+// when pressing A on a selection bar.
+//
+// Part of the linac console widgets (ParasQt/Linac), ported from a
+// QEFramework GUI to the PARAS native client. PVs are reached through
+// PvMonitor (pvmonitor.h) and ParasPVManager::shared(); the console
+// configuration comes from Settings.ini and the channel CSV files in
+// INI_FILE_PATH (set by the application's main()).
 #ifndef SELECTIONDIALOG_H
 #define SELECTIONDIALOG_H
 

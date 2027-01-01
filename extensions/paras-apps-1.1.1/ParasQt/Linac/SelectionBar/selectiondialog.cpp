@@ -1,4 +1,6 @@
 // SPDX-License-Identifier: LicenseRef-PARAS
+// SelectionDialog implementation: the names are laid out in a fixed
+// number of columns.
 #include "selectiondialog.h"
 #include<QStringList>
 #include<QHBoxLayout>

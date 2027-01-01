@@ -1,4 +1,6 @@
 // SPDX-License-Identifier: LicenseRef-PARAS
+// Implementation of lehipawindow.h: the header describes what it shows,
+// which PVs it uses and how it is configured.
 #include "lehipawindow.h"
 #include "ParasBranding.h"
 #include <Table/tablewidget.h>

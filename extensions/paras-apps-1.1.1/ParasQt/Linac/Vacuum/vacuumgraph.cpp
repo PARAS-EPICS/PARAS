@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: LicenseRef-PARAS
+// Implementation of vacuumgraph.h (see the header).
 #include "vacuumgraph.h"
 #include "ParasPVManager.h"
 #include <QSettings>

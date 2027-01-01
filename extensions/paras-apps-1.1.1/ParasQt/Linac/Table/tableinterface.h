@@ -1,4 +1,13 @@
 /* SPDX-License-Identifier: LicenseRef-PARAS */
+// TableInterface: one page of the parameter table: rows of name, PV values
+// and digital output buttons, sized and coloured from Settings.ini
+// (NUMBER_OF_ROWS, NUMBER_OF_COLUMNS, TABLE_COLUMN_NAMES, ROW_COLOR).
+//
+// Part of the linac console widgets (ParasQt/Linac), ported from a
+// QEFramework GUI to the PARAS native client. PVs are reached through
+// PvMonitor (pvmonitor.h) and ParasPVManager::shared(); the console
+// configuration comes from Settings.ini and the channel CSV files in
+// INI_FILE_PATH (set by the application's main()).
 #ifndef TABLEINTERFACE_H
 #define TABLEINTERFACE_H
 

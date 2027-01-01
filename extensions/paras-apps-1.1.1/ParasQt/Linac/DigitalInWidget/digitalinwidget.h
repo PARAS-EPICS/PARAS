@@ -1,4 +1,11 @@
 /* SPDX-License-Identifier: LicenseRef-PARAS */
+// DigitalInWidget: a label showing the states of a few binary input PVs.
+//
+// Part of the linac console widgets (ParasQt/Linac), ported from a
+// QEFramework GUI to the PARAS native client. PVs are reached through
+// PvMonitor (pvmonitor.h) and ParasPVManager::shared(); the console
+// configuration comes from Settings.ini and the channel CSV files in
+// INI_FILE_PATH (set by the application's main()).
 #ifndef DIGITALINWIDGET_H
 #define DIGITALINWIDGET_H
 

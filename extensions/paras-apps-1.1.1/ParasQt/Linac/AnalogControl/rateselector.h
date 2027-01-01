@@ -1,4 +1,12 @@
 /* SPDX-License-Identifier: LicenseRef-PARAS */
+// RateSelector: S / M / F radio buttons choosing the continuous-change
+// rate; emits rateChanged().
+//
+// Part of the linac console widgets (ParasQt/Linac), ported from a
+// QEFramework GUI to the PARAS native client. PVs are reached through
+// PvMonitor (pvmonitor.h) and ParasPVManager::shared(); the console
+// configuration comes from Settings.ini and the channel CSV files in
+// INI_FILE_PATH (set by the application's main()).
 #ifndef RATESELECTOR_H
 #define RATESELECTOR_H
 

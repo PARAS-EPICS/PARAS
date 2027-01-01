@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: LicenseRef-PARAS
+// RateSelector implementation.
 #include "rateselector.h"
 #include<QGroupBox>
 #include<QDebug>

@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: LicenseRef-PARAS
+// AddaPanel: operator panel of the adda control loop (addapanel.h).
 // AddaPanel [prefix]   e.g. AddaPanel adda:
 #include "addapanel.h"
 #include "ParasPVManager.h"

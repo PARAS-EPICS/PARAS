@@ -1,4 +1,12 @@
 /* SPDX-License-Identifier: LicenseRef-PARAS */
+// AnalogControl: an empty base kept from the original GUI (its drawing
+// code is commented out).
+//
+// Part of the linac console widgets (ParasQt/Linac), ported from a
+// QEFramework GUI to the PARAS native client. PVs are reached through
+// PvMonitor (pvmonitor.h) and ParasPVManager::shared(); the console
+// configuration comes from Settings.ini and the channel CSV files in
+// INI_FILE_PATH (set by the application's main()).
 #ifndef ANALOGCONTROL_H
 #define ANALOGCONTROL_H
 
