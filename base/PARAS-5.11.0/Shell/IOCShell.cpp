@@ -1,4 +1,7 @@
 // SPDX-License-Identifier: LicenseRef-PARAS
+// The interactive IOC shell (paras>): read a line, split it into words,
+// run the command registered under the first word. Ctrl-D (end of input)
+// runs the shutdown handler, as "exit" does.
 #include "IOCShell.h"
 #include "CommandParser.h"
 #include <sstream>

@@ -1,4 +1,10 @@
 // SPDX-License-Identifier: LicenseRef-PARAS
+// How a record looks over Channel Access. CA has no structures: a channel
+// is one field of one record, with a native DBR type (DOUBLE, LONG, ENUM,
+// STRING, CHAR ...) and an element count. This file maps PARAS records to
+// that view: VAL of an ai is DBR_DOUBLE with units and limits, a bi is
+// DBR_ENUM with its state names, .EGU is a string, .HIHI a double, and so
+// on, as an EPICS IOC serves them.
 #include "CARecordView.h"
 
 #include "PARASIOC.h"
@@ -320,6 +326,8 @@ void fillValue(const PVRecord& r, RecordKind kind, DbrSource& s)
     s.upperAlarm   = alarmLimit(v, "valueAlarm.highAlarmLimit",   "valueAlarm.highAlarmSeverity");
 }
 
+// A field other than VAL (.SEVR, .EGU, .HIHI, .SCAN, an App type's own
+// field ...).
 void fillField(const PVRecord& r, const ChannelInfo& ch, const PARASRecordInstance* inst,
                DbrSource& s)
 {
@@ -410,6 +418,8 @@ void fillField(const PVRecord& r, const ChannelInfo& ch, const PARASRecordInstan
 
 } // namespace
 
+// CA sends the alarm as a condition number (STAT: HIHI, COMM, UDF ...); the
+// PARAS record keeps it as the first word of alarm.message.
 int16_t alarmConditionFromMessage(const std::string& message, int32_t severity)
 {
     if(message.empty())
@@ -423,6 +433,8 @@ int16_t alarmConditionFromMessage(const std::string& message, int32_t severity)
     return severity > 0 ? kConditionSoft : 0;
 }
 
+// CA time stamps count from the EPICS epoch, 1990-01-01, not 1970: subtract
+// 631152000 seconds.
 uint32_t epicsSeconds(int64_t posixSeconds)
 {
     const int64_t s = posixSeconds - static_cast<int64_t>(kEpicsEpochOffset);

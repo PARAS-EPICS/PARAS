@@ -1,4 +1,10 @@
 // SPDX-License-Identifier: LicenseRef-PARAS
+// Reads .dbd text for its device() lines: device(<record type>, <link
+// type>, <implementation>, "<DTYP>"). Each binds a DTYP name to a device
+// support implementation registered in code, so a .db can say DTYP "BPM
+// Sim" and get DevBpmSim. Only device() lines are accepted; any other .dbd
+// statement (recordtype, menu, ...) is reported as an error, since PARAS
+// record types are defined in code.
 #include "DeviceSupportDBD.h"
 
 #include "DeviceImplementationRegistry.h"

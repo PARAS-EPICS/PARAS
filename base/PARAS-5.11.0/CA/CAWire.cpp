@@ -7,6 +7,9 @@
 namespace paras {
 namespace ca {
 
+// The CA header is big-endian ("network order"). With payload size 0xFFFF
+// and count 0 it is the extended form: two more 32-bit words give the real
+// payload size and count (for arrays larger than 64 KiB).
 int decodeHeader(const uint8_t* in, std::size_t len, Header& out,
                  uint16_t peerMinor, uint32_t maxPayload,
                  bool requireAlignment)

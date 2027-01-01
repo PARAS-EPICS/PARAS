@@ -1,4 +1,17 @@
 // SPDX-License-Identifier: LicenseRef-PARAS
+// The Channel Access server (see CAServer.h for the tasks). How a client
+// talks to it, in order:
+//   1. search (UDP): "who has LINAC:BPM01?" -> we answer with our TCP port
+//      if the record exists
+//   2. the client opens a TCP connection (a "circuit"), says who it is
+//      (CLIENT_NAME, HOST_NAME) and creates a channel per PV (CREATE_CHAN)
+//   3. on the channel: READ_NOTIFY (get), WRITE / WRITE_NOTIFY (put, with or
+//      without completion), EVENT_ADD (subscribe), EVENT_CANCEL, CLEAR_CHANNEL
+//   4. beacons on UDP tell clients the server is up, so they reconnect fast
+//      after the IOC restarts
+// Every message is a 16-byte header (command, payload size, data type,
+// count, two parameters), extended to 24 bytes for large payloads, then the
+// payload (CAWire.cpp).
 #include "CAServer.h"
 
 #include "CAWire.h"
@@ -227,6 +240,9 @@ static uint16_t channelEvents(FieldId field, uint16_t recordMask)
     }
 }
 
+// Called from record processing (through onRecordUpdate): only marks the
+// matching subscriptions pending and wakes the event task. Nothing is sent
+// here, so a slow client never delays record processing.
 void CACircuit::notify(const std::string& record, uint16_t eventMask)
 {
     bool any = false;
@@ -354,6 +370,7 @@ void CACircuit::receiveLoop()
     receiveDone_.store(true);
 }
 
+// One request from the client, dispatched by its command code.
 bool CACircuit::handle(const Header& h, const uint8_t* payload)
 {
     switch(h.command)
@@ -420,6 +437,8 @@ bool CACircuit::findChannel(uint32_t sid, Channel& out)
     return true;
 }
 
+// The channel name is "RECORD" or "RECORD.FIELD"; CARecordView decides how
+// that field is served (type, element count, writable).
 void CACircuit::onCreateChannel(const Header& h, const uint8_t* payload)
 {
     const uint32_t cid = h.parameter1;
@@ -475,6 +494,8 @@ void CACircuit::report(int level, unsigned index, std::string& out) const
     }
 }
 
+// A get: take a snapshot of the record (under its lock) and encode it in the
+// DBR type the client asked for (CADbr.cpp converts as EPICS does).
 void CACircuit::onRead(const Header& h, uint16_t replyCommand)
 {
     const uint32_t sid = h.parameter1, ioid = h.parameter2;
@@ -519,6 +540,8 @@ void CACircuit::onRead(const Header& h, uint16_t replyCommand)
     send(makeHeader(replyCommand, 0, h.dataType, count, p1, ioid), &payload[0], size);
 }
 
+// A put: decode the value, put it into the record (which processes it) and,
+// for WRITE_NOTIFY, answer with the outcome once processing is done.
 void CACircuit::onWrite(const Header& h, const uint8_t* payload, bool notify)
 {
     const uint32_t sid = h.parameter1, ioid = h.parameter2;
@@ -543,6 +566,8 @@ void CACircuit::onWrite(const Header& h, const uint8_t* payload, bool notify)
         sendError(h, ch.cid, status, "write failed");
 }
 
+// A subscription with its event mask (DBE_VALUE, DBE_LOG, DBE_ALARM,
+// DBE_PROPERTY). The first update is sent at once, as EPICS does.
 void CACircuit::onEventAdd(const Header& h, const uint8_t* payload)
 {
     const uint32_t sid = h.parameter1, subId = h.parameter2;
@@ -661,6 +686,9 @@ void CACircuit::sendEvent(uint32_t sid, uint32_t subId, const ChannelInfo& info,
     send(makeHeader(CMD_EVENT_ADD, 0, sub.type, count, status, subId), &payload[0], size);
 }
 
+// The circuit's event task: for each pending subscription, read the
+// record's present state and send one update. Several changes between two
+// sends give one update with the latest value (no backlog).
 void CACircuit::eventLoop()
 {
     std::vector<Work> work;
@@ -849,6 +877,8 @@ void CAServer::udpLoop()
     }
 }
 
+// A UDP datagram may hold several searches; all answers for it go back in
+// one reply datagram.
 void CAServer::handleDatagram(const uint8_t* data, std::size_t len,
                               const char* address, uint16_t port)
 {
@@ -961,6 +991,7 @@ void CAServer::acceptLoop()
     }
 }
 
+// Free the circuits whose client went away (their tasks have ended).
 void CAServer::reapCircuits(bool all)
 {
     std::vector<CACircuit*> done;

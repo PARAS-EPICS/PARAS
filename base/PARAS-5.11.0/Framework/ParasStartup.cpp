@@ -111,6 +111,8 @@ std::string unquote(const std::string& raw)
 
 } // namespace
 
+// One st.cmd line: environment variables expanded, comments dropped, then
+// split into the command and its arguments.
 bool parseStartupLine(const std::string& line, std::vector<std::string>& args, std::string& error)
 {
     args.clear();

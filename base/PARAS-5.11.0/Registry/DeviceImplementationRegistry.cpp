@@ -1,4 +1,7 @@
 // SPDX-License-Identifier: LicenseRef-PARAS
+// Device support implementations by their code name ("devBpmSim"), as
+// registered by the core and by modules; the .dbd device() lines refer to
+// these names.
 #include "DeviceImplementationRegistry.h"
 #include "DeviceSupport.h"
 #include "PARASRegistry.h"

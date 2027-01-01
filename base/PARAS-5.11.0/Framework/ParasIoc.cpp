@@ -100,6 +100,8 @@ unsigned envNumber(const char* name, unsigned fallback)
 
 } // namespace
 
+// IOC settings from the environment (ports, priorities, limits), each with
+// a default, so an IOC runs without any configuration.
 IocConfig IocConfig::fromEnvironment()
 {
     IocConfig c;
@@ -161,6 +163,8 @@ bool ModuleRegistrar::recordType(const std::string& name, RecordCreateFunction c
     return true;
 }
 
+// The four-argument form also registers the type's field names, so a .db
+// setting an unknown field of this type is refused (EpicsFieldNames.cpp).
 bool ModuleRegistrar::recordType(const std::string& name, RecordCreateFunction create, RecordSupport* support,
                                  const char* fields)
 {
@@ -305,6 +309,8 @@ bool parseMacroList(const std::string& list, std::map<std::string, std::string>&
 
 } // namespace
 
+// $(NAME) and ${NAME} in a .db are replaced from the macro list
+// ("P=LINAC:,N=1"); $(NAME=default) gives a default, as in EPICS.
 bool Ioc::expandMacros(const std::string& text, const std::string& macros, std::string& out, std::string* error)
 {
     std::map<std::string, std::string> values;

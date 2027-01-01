@@ -1,4 +1,6 @@
 // SPDX-License-Identifier: LicenseRef-PARAS
+// A general name -> pointer registry with named tables (like EPICS's
+// registry), used for things looked up by name at start-up.
 #include "PARASRegistry.h"
 #include "OSAL/OSALMutex.h"
 

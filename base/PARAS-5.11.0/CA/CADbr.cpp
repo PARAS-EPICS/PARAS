@@ -31,6 +31,8 @@ inline Family familyOf(uint16_t type)  { return static_cast<Family>(type / 7); }
 inline uint16_t baseOf(uint16_t type)  { return static_cast<uint16_t>(type % 7); }
 
 template<typename T>
+// Converting to a smaller type (DBR_SHORT, DBR_CHAR): clamp to its range,
+// as EPICS's conversion routines do, instead of wrapping around.
 T saturate(double v)
 {
     if(std::isnan(v))
@@ -198,6 +200,10 @@ std::size_t DbrSource::elementCount() const
     return nativeType == DBR_STRING ? strings.size() : numbers.size();
 }
 
+// The DBR type number tells the family and the value type: 0..6 plain
+// (STRING, SHORT, FLOAT, ENUM, CHAR, LONG, DOUBLE), +7 STS (with alarm),
+// +14 TIME (with time stamp), +21 GR (display limits), +28 CTRL (control
+// limits).
 bool dbrReadable(uint16_t type)
 {
     return type <= DBR_CTRL_DOUBLE || type == DBR_STSACK_STRING || type == DBR_CLASS_NAME;

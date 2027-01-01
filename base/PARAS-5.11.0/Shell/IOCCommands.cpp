@@ -1,4 +1,7 @@
 // SPDX-License-Identifier: LicenseRef-PARAS
+// The IOC's shell commands (dbl, dbpr, dbgf, dbgrep, dbtr, dbior, pvlist, pvinfo,
+// timeShow, postEvent ...):
+// reports on records, fields and drivers, named as in EPICS iocsh.
 #include "IOCCommands.h"
 #include "OSALTime.h"
 #include <cstdio>

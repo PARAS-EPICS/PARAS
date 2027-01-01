@@ -126,6 +126,10 @@ bool registerDevice(const char* implementationName, DeviceSupport* support)
                   "device implementation", implementationName);
 }
 
+// What st.cmd's "<name>_registerRecordDeviceDriver(pdbbase)" does in PARAS:
+// register the core's record supports and device support implementations
+// (the EPICS version registers what the .dbd named; here the core's list is
+// fixed and modules add their own).
 bool registerAll()
 {
     bool ok = true;

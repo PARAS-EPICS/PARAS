@@ -61,6 +61,9 @@ Config::Config()
     userName = user ? user : "paras";
 }
 
+// The client reads the same environment variables as EPICS clients
+// (EPICS_CA_ADDR_LIST, EPICS_CA_AUTO_ADDR_LIST, EPICS_PVA_ADDR_LIST ...), so
+// it finds IOCs the same way caget and pvget do.
 Config Config::fromEnvironment()
 {
     Config c;

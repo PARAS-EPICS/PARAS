@@ -1,4 +1,6 @@
 // SPDX-License-Identifier: LicenseRef-PARAS
+// Shell commands for the CA server: casr (report, like EPICS's casr) and
+// catrace (log every request).
 #include "CAShell.h"
 
 #include "paras_config.h"

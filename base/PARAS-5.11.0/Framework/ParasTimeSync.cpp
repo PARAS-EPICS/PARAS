@@ -275,6 +275,11 @@ std::string formatUtc(const pva::osal::TimeStamp& t)
     return b;
 }
 
+// SNTP (simple NTP): send one 48-byte request by UDP to port 123; the reply
+// carries the server's receive and transmit times. With our send and
+// receive times, offset = ((t2 - t1) + (t3 - t4)) / 2 is how far our clock
+// is off, and the delay is the round trip minus the server's time.
+// Boards without a battery-backed clock use this to get EPICS time stamps.
 bool sntpQuery(const std::string& server, int timeoutMs, SntpResult& result, std::string& error)
 {
     std::string address;
