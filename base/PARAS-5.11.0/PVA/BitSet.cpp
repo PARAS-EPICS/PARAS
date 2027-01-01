@@ -1,4 +1,7 @@
 // SPDX-License-Identifier: LicenseRef-PARAS
+// pvAccess BitSet: one bit per field offset, sent with every GET/MONITOR
+// reply to say which fields follow. Setting a structure's bit means "all
+// of it".
 #include "BitSet.h"
 
 BitSet::BitSet()

@@ -1,4 +1,7 @@
 // SPDX-License-Identifier: LicenseRef-PARAS
+// Decoding a SEARCH message: sequence id, flags (unicast or broadcast,
+// "reply required"), the reply address and port, the protocols the client
+// accepts ("tcp", "tls"), then the list of (search id, PV name).
 #include "PVASearchRequest.h"
 #include "Serialization.h"
 #include "PVALog.h"

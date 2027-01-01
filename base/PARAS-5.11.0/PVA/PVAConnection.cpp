@@ -1,4 +1,26 @@
 // SPDX-License-Identifier: LicenseRef-PARAS
+// One pvAccess TCP connection to a client, server side. The protocol, as
+// this file implements it:
+//
+//   handshake    we send SET_BYTE_ORDER and CONNECTION_VALIDATION (buffer
+//                sizes, offered authentication); the client answers with
+//                its choice ("anonymous", "ca", or x509 over TLS); we send
+//                CONNECTION_VALIDATED
+//   channels     CREATE_CHANNEL (a PV name -> a server channel id),
+//                DESTROY_CHANNEL
+//   operations   each uses a request id chosen by the client and has two
+//                phases: INIT (the client sends a pvRequest, we answer with
+//                the type, the "introspection") then the data exchange:
+//                  GET      value(s) of the fields asked for
+//                  PUT      client sends values; PUT_GET too
+//                  MONITOR  we send updates until the client cancels
+//                  RPC      arguments in, a result structure out
+//   liveness     ECHO both ways; a silent peer is dropped
+//
+// Every message has an 8-byte header: magic 0xCA, version, flags (byte
+// order, segmented, from server), command, then the 32-bit payload size.
+// Values are sent as changed-bits (BitSet) plus those fields only, so an
+// update carries just what changed.
 #include "PVAConnection.h"
 #include "Spva/SpvaBuild.h"
 
@@ -96,6 +118,8 @@ pva::osal::IMutex& monitorRegistryMutex()
  * returns nothing more is sent for it.
  */
 template<typename Predicate>
+// The monitor registry: every active subscription of every connection, so
+// a record update (publishMonitorUpdate) can find its subscribers.
 void unregisterMonitorsIf(const PVAConnection* owner, Predicate predicate)
 {
     std::vector<std::pair<std::shared_ptr<MonitorOutbox>, MonitorKey> > removed;
@@ -369,6 +393,9 @@ bool PVAConnection::startMonitorSender()
     return true;
 }
 
+// Each connection has its own sender task for monitor updates: record
+// processing only queues the update (MonitorOutbox) and returns, so one
+// slow client never slows down the IOC or the other clients.
 void PVAConnection::monitorSenderLoop()
 {
     MonitorOutbox::Update update;
@@ -770,6 +797,9 @@ ChannelContext* PVAConnection::findChannel(
     return &it->second;
 }
 
+// Look each requested name up in the database; answer with a channel id
+// and status for each (a client may create several channels in one
+// message). Unknown names get an error status.
 bool PVAConnection::handleCreateChannel(
     const uint8_t* payload,
     uint32_t payloadSize)
@@ -1032,6 +1062,7 @@ bool PVAConnection::receiveNextMessage()
     return dispatchMessage(header, command, payload, payloadSize);
 }
 
+// One complete message from the client, dispatched by its command byte.
 bool PVAConnection::dispatchMessage(const uint8_t* header, uint8_t command,
                                     const uint8_t* payload, uint32_t payloadSize)
 {
@@ -1401,6 +1432,8 @@ bool PVAConnection::sendCreateChannelResponse(
 }
 
 
+// GET: on INIT parse the pvRequest (which fields, options) and answer with
+// the type of the selected fields; later requests send the current values.
 bool PVAConnection::handleGet(const uint8_t* payload,
                               uint32_t payloadSize)
 {
@@ -2451,6 +2484,9 @@ bool PVAConnection::sendEchoRequest()
 
 
 
+// PUT: after INIT, the client sends a changed-bits set and the values; they
+// are written into the record, which is processed (record.value put, as
+// EPICS dbPutField), and the outcome is sent back.
 bool PVAConnection::handlePut(const uint8_t* payload,
                               uint32_t payloadSize)
 {
@@ -3399,6 +3435,9 @@ bool PVAConnection::sendPutGetResponse(
     return true;
 }
 
+// MONITOR: INIT selects fields and the queue size; START begins updates
+// (the first complete, then only changes); pipeline clients acknowledge
+// updates to allow more.
 bool PVAConnection::handleMonitor(
     const uint8_t* payload,
     uint32_t payloadSize)
@@ -4474,6 +4513,8 @@ bool PVAConnection::serverInformation(const PVValue& arguments, TypeDef& type,
     return false;
 }
 
+// RPC: arguments go to the registered service for this channel name
+// (PVARpc.h); its result structure is sent back.
 bool PVAConnection::handleRpc(const uint8_t* payload, uint32_t payloadSize)
 {
     BufferReader in(payload, payloadSize);
@@ -4970,6 +5011,8 @@ void PVAConnection::setSearchIdentity(const uint8_t guid[12], uint16_t tcpPort)
     searchTcpPort_ = tcpPort;
 }
 
+// A search received over TCP (clients may search on an open connection):
+// answered like a UDP search.
 bool PVAConnection::handleSearch(const uint8_t* header,
                                  const uint8_t* payload,
                                  uint32_t payloadSize)

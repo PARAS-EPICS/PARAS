@@ -1,4 +1,9 @@
 // SPDX-License-Identifier: LicenseRef-PARAS
+// Building a record's pvAccess structure from its .db definition: for each
+// record type the Normative Type clients expect (NTScalar for ai/ao/longin,
+// NTEnum for bi/bo/mbbi, NTScalarArray for waveforms, NTNDArray for
+// images), with alarm, timeStamp, display, control and valueAlarm filled
+// from the .db fields (EGU, PREC, HOPR/LOPR, HIHI ...).
 #include "PVRecordFactory.h"
 
 #include <map>

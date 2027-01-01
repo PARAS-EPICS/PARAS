@@ -1,4 +1,8 @@
 // SPDX-License-Identifier: LicenseRef-PARAS
+// The queue between record processing and one monitor's sender: updates
+// are added (changed-bits merged into the pending one when the client has
+// no free queue slot, so the newest value always gets through) and the
+// sender takes them in order. An overrun is flagged to the client.
 #include "MonitorOutbox.h"
 
 MonitorOutbox::MonitorOutbox()

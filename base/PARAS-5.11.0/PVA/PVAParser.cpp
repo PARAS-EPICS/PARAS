@@ -1,4 +1,6 @@
 // SPDX-License-Identifier: LicenseRef-PARAS
+// Decoding a pvAccess message header (magic 0xCA, version, flags, command,
+// payload size) and a beacon, for diagnostics (big-endian only).
 #include "PVAParser.h"
 #include "PVALog.h"
 #include <string.h>

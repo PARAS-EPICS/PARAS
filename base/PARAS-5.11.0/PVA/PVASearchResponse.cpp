@@ -1,4 +1,7 @@
 // SPDX-License-Identifier: LicenseRef-PARAS
+// Encoding a SEARCH_RESPONSE: our GUID (a server identity), the sequence
+// id, where to connect (address, port, protocol) and the search ids of the
+// names we have.
 #include "PVASearchResponse.h"
 #include "Serialization.h"
 #include "PVALog.h"

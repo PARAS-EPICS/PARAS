@@ -1,4 +1,7 @@
 // SPDX-License-Identifier: LicenseRef-PARAS
+// Low-level pvAccess encoding: the message header, sizes (1 byte for
+// < 254, else 0xFE plus 4 bytes, 0xFF for null), strings (size then
+// UTF-8), and the byte order the connection agreed on.
 #include "PVAWire.h"
 
 #include <algorithm>

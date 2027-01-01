@@ -1,4 +1,8 @@
 // SPDX-License-Identifier: LicenseRef-PARAS
+// The pvAccess UDP side: name searches (clients broadcast "who has X?",
+// default port 5076) and beacons (the server announces itself, so clients
+// reconnect quickly after a restart). A search is answered only for names
+// this IOC serves, with the TCP (or TLS) address to connect to.
 #include "PVAUDP.h"
 #include "Spva/SpvaBuild.h"
 #include "PVARpc.h"

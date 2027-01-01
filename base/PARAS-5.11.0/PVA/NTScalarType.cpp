@@ -1,4 +1,8 @@
 // SPDX-License-Identifier: LicenseRef-PARAS
+// The NTScalar layout (epics:nt/NTScalar:1.0): value, alarm, timeStamp,
+// display (limits, units, precision, form), control (drive limits) and
+// valueAlarm (HIHI ... with severities), the structure pvget shows for an
+// ai or ao.
 #include "NTScalarType.h"
 
 TypeDef NTScalarType::build(

@@ -1,4 +1,6 @@
 // SPDX-License-Identifier: LicenseRef-PARAS
+// All records by name, each with its own lock: withRecord(name, fn) runs fn
+// with that record locked, the one way code reaches a record's data.
 #include "PVDatabase.h"
 #include <utility>
 

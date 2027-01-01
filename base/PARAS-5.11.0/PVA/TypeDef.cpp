@@ -1,4 +1,7 @@
 // SPDX-License-Identifier: LicenseRef-PARAS
+// Building and walking structure layouts (TypeDef.h): fields are added as a
+// tree, then offsets are numbered depth-first, which is the numbering the
+// pvAccess changed-bits use.
 #include "TypeDef.h"
 #include "PVALog.h"
 

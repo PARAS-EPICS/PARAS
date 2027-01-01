@@ -1,4 +1,8 @@
 // SPDX-License-Identifier: LicenseRef-PARAS
+// The .db file parser (dbLoadRecords): record(TYPE, "NAME") { field(F, "v")
+// info(N, "v") alias("A") }, with comments and macros already expanded. A
+// record defined twice is merged, record("*", ...) adds to an existing one
+// (addOrMerge), as EPICS does.
 #include "DBParser.h"
 
 #include <cctype>

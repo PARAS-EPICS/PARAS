@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: LicenseRef-PARAS
+// The value tree (PVValue.h): nodes found or created by dotted path.
 #include "PVValue.h"
 
 #include <sstream>
