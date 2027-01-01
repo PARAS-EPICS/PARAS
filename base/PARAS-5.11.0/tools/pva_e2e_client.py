@@ -1,4 +1,14 @@
 # SPDX-License-Identifier: LicenseRef-PARAS
+# End-to-end pvAccess check in raw bytes, no EPICS install needed: it speaks
+# the protocol itself, so it also tests a client of either byte order.
+#
+#   python3 tools/pva_e2e_client.py HOST PORT big|little
+#
+# Needs an IOC with E2E:SP (a double scalar) and E2E:WF (a double array).
+# It does the handshake, then GET, PUT, MONITOR, PUT_GET (and the monitor
+# update it causes), ARRAY put/get with offset/count/stride, GET_LENGTH and
+# GET_FIELD, printing each result. Replies from PARAS must always be
+# little-endian whatever the client uses (asserted).
 import socket, struct, sys
 BIG = sys.argv[3] == 'big'
 O = '>' if BIG else '<'

@@ -1,4 +1,8 @@
 // SPDX-License-Identifier: LicenseRef-PARAS
+// The demo IOC object: parses a .db (from a file, or from text on targets
+// without a file system), loads the records into the IOC in the EPICS
+// iocInit order, starts the PVA TCP and UDP servers and runs them until
+// stop().
 #include "PVAServerDemo.h"
 
 #include "DBParser.h"

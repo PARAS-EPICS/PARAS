@@ -3436,8 +3436,8 @@ bool PVAConnection::sendPutGetResponse(
 }
 
 // MONITOR: INIT selects fields and the queue size; START begins updates
-// (the first complete, then only changes); pipeline clients acknowledge
-// updates to allow more.
+// (the first complete, then only changes); STOP pauses them, DESTROY
+// ends the subscription.
 bool PVAConnection::handleMonitor(
     const uint8_t* payload,
     uint32_t payloadSize)

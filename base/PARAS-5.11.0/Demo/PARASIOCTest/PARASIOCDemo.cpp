@@ -1,4 +1,7 @@
 // SPDX-License-Identifier: LicenseRef-PARAS
+// PARASIOCTest's IOC object: a smaller PVAServerDemo for testing record
+// loading. It does not start the scanner, so periodic scans do not run;
+// only PINI records are processed, once, at start.
 #include "PARASIOCDemo.h"
 
 #include "DBParser.h"

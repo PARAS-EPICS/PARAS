@@ -1,4 +1,12 @@
 // SPDX-License-Identifier: LicenseRef-PARAS
+// Tasks (OSALTask.h): a named thread with a PARAS priority 0..99 (higher
+// runs first) and a stack size, running a std::function. A joinable task
+// can be waited for with join(), which is how modules stop their workers.
+// Linux: std::thread, named with pthread_setname_np (shown by top -H).
+// Tasks are time-shared unless real-time priorities are asked for
+// (PARAS_LINUX_RT_PRIORITIES): then SCHED_FIFO at the PARAS priority,
+// which needs CAP_SYS_NICE; if refused, a warning and tasks stay
+// time-shared.
 #include "OSALTask.h"
 #include <cerrno>
 #include <time.h>

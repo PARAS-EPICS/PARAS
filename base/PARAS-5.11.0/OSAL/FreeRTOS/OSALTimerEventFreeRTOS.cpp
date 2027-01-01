@@ -1,4 +1,12 @@
 // SPDX-License-Identifier: LicenseRef-PARAS
+// Periodic and one-shot timers (OSALTimerEvent.h): start(periodMs,
+// periodic), then a task loops on wait(), which returns at each expiry.
+// This is what drives the periodic scan rates (.1 second ... 10 second).
+// An expiry missed while the task was busy is not queued: the next wait()
+// returns once, not once per missed period, so a slow scan does not run
+// several times in a burst.
+// FreeRTOS: a software timer (xTimerCreate) whose callback gives a binary
+// semaphore; wait() takes it. Resolution is the tick (1 ms at 1 kHz).
 #include "OSALTimerEvent.h"
 #include "OSALConfig.h"
 

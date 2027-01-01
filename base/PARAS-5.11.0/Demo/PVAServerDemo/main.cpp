@@ -1,4 +1,26 @@
 // SPDX-License-Identifier: LicenseRef-PARAS
+// PVAServerDemo: the PARAS IOC with the pvAccess server (and the IOC shell
+// when PARAS_SHELL is on), the program most targets boot.
+//
+//   PVAServerDemo [database.db] [support.dbd]
+//   default: Demo/db/paras_ioc_test.db and the DBD generated for this
+//   build's component selection (make OS=LINUX pvaserver)
+//
+// One source for every OS; each #if block below is the start-up of one:
+//   Linux     main(); the shell runs in its own thread (or, built without
+//             it, Ctrl-C / SIGTERM stops the IOC)
+//   FreeRTOS  main() creates PVAApplicationTask and starts the scheduler;
+//             the network comes up first, then the IOC
+//   uC/OS-III main() runs OSInit, creates the application task, OSStart
+//   RTEMS     main() from the RTEMS Init task; the shell in its own task
+//   Zephyr    database and DBD are compiled in (no file system)
+//
+// Then the same steps everywhere: register record and device support,
+// load the DBD and the database, start the PVA server (TCP 5075, UDP
+// 5076), start the shell, run until stopped.
+//
+// paras_time_init() is weak: a board defines it to set the clock (SNTP,
+// RTC) before records get timestamps.
 #include "PVAServerDemo.h"
 #include "PARASRegisterRecordDeviceDriver.h"
 #include "DeviceSupportDBD.h"

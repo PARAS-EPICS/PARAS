@@ -1,4 +1,7 @@
 // SPDX-License-Identifier: LicenseRef-PARAS
+// Linux mutexes (OSALMutex.h): std::mutex, and std::recursive_mutex for
+// createRecursiveMutex(). No priority inheritance here (to-do #126); on
+// Linux the IOC normally runs time-shared, so that rarely matters.
 #include "OSALMutex.h"
 #include "OSALConfig.h"
 

@@ -1,4 +1,6 @@
 // SPDX-License-Identifier: LicenseRef-PARAS
+// A minimal check of the registry: register a record support and a device
+// support under a name, find them again, print OK or FAILED.
 #include <cstdio>
 
 #include "PARASRegistry.h"

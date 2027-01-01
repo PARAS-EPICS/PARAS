@@ -1,4 +1,8 @@
 // SPDX-License-Identifier: LicenseRef-PARAS
+// TCP and UDP sockets (OSALSocket.h) for the PVA and CA servers: listen,
+// accept, connect, send and receive with timeouts, UDP broadcast for
+// searches and beacons.
+// FreeRTOS: the FreeRTOS+TCP API (FreeRTOS_socket, _recv ...).
 #include <cerrno>
 #include "OSALSocket.h"
 
