@@ -1,4 +1,7 @@
 // SPDX-License-Identifier: LicenseRef-PARAS
+// The CLK104 clock card's chips (Clk104.h has the path from the CPU): each
+// chip class turns "write these registers / read this one" into SPI
+// transfers through the SC18IS602 I2C-to-SPI bridge.
 #include "Clk104.h"
 
 #include "OSALTask.h"
@@ -57,6 +60,9 @@ bool Sc18is602::configure(uint8_t config, std::string& error)
     return true;
 }
 
+// One SPI transfer through the bridge: write the data with the slave
+// select in the function byte, wait for the bridge, then read back what
+// the chip sent.
 bool Sc18is602::transfer(unsigned ss, const uint8_t* mosi, uint8_t* miso, std::size_t length, std::string& error)
 {
     if(ss > 3 || length == 0 || length + 1 > hal::I2cBus::kMaxTransfer)
@@ -144,6 +150,8 @@ bool Lmk04828::readRegister(uint16_t address, uint8_t& value, std::string& error
     return true;
 }
 
+// The LMK04828 jitter cleaner has two PLLs: PLL1 locks to the reference,
+// PLL2 multiplies to the clock frequencies. Both must be locked.
 bool Lmk04828::lockStatus(bool& pll1, bool& pll2, std::string& error)
 {
     uint8_t r182 = 0, r183 = 0;
@@ -249,6 +257,8 @@ bool Board::init(std::string& error)
     return bridge_->configure(0x03, error);
 }
 
+// Program a clock plan: the LMK first (it feeds the LMX reference), then
+// both LMX2594 synthesizers (ADC and DAC tile clocks).
 bool Board::program(const uint32_t* lmk, std::size_t lmkCount, const uint32_t* lmxAdc, const uint32_t* lmxDac,
                     std::size_t lmxCount, std::string& error)
 {

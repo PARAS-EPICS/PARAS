@@ -1,4 +1,7 @@
 // SPDX-License-Identifier: LicenseRef-PARAS
+// "Raw Soft Channel": INP fills RVAL instead of VAL, so the record's own
+// conversion (ai: ESLO/EOFF; bi/mbbi: MASK and state values) is applied, as
+// if a raw reading had come from hardware.
 #include "DevRawSoft.h"
 
 #include "ConstantLink.h"

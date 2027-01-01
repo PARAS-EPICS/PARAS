@@ -1,4 +1,6 @@
 // SPDX-License-Identifier: LicenseRef-PARAS
+// The bo (binary output) record: a put (or processing with DOL) writes 0 or
+// 1 to the device; ZSV/OSV/COSV give state alarms on the value written.
 #include "BoRecordSupport.h"
 #include "DeviceSupport.h"
 #include "PVRecord.h"

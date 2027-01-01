@@ -1,4 +1,8 @@
 // SPDX-License-Identifier: LicenseRef-PARAS
+// The field names EPICS 7 gives each record type (dbCommon plus the type's
+// own fields, from the base .dbd files). dbLoadRecords checks every field a
+// .db sets against this table, as EPICS does, and stops at an unknown one.
+// App record types add their names with declareRecordFields().
 #include "EpicsFieldNames.h"
 
 #include "OSALMutex.h"
@@ -38,6 +42,8 @@ const char* const kSimOut = "SIOL SIML SIMM SIMS OLDSIMM SSCN SDLY SIMPVT";
 const char* const kLimits = "HIHI LOLO HIGH LOW HHSV LLSV HSV LSV HYST LALM ALST MLST ADEL MDEL";
 const char* const kStates = "ZR ON TW TH FR FV SX SV EI NI TE EL TV TT FT FF";
 
+// The 16 state fields of mbbi/mbbo: ZRVL..FFVL (values), ZRST..FFST (names),
+// ZRSV..FFSV (severities).
 void states(Names& n)
 {
     std::istringstream in(kStates);
@@ -50,6 +56,7 @@ void states(Names& n)
     }
 }
 
+// The 32 bit fields of mbbiDirect/mbboDirect: B0..B9, BA..BV.
 void bits(Names& n)
 {
     each(n, "B", "0123456789ABCDEF");

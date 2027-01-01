@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: LicenseRef-PARAS
+// The table of record supports by record type name (RecordSupportRegistry.h).
 #include "RecordSupportRegistry.h"
 
 #include "RecordSupport.h"

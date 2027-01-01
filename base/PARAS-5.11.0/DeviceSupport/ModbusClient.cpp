@@ -45,6 +45,8 @@ Function readFunction(Table table)
     }
 }
 
+// A TCP send or receive may move fewer bytes than asked: loop until the
+// whole Modbus frame is through (or the socket fails).
 bool sendAll(pva::osal::ITcpSocket* s, const Frame& f)
 {
     std::size_t sent = 0;
@@ -73,6 +75,7 @@ bool receiveAll(pva::osal::ITcpSocket* s, uint8_t* data, std::size_t size)
 
 } // namespace
 
+// One Connection per host:port for the whole IOC, created on first use.
 Connection* Connection::get(const std::string& host, uint16_t port)
 {
     Registry& r = registry();
@@ -257,6 +260,8 @@ void Connection::disconnect(const std::string& reason)
     writes_.clear();
 }
 
+// Connect on demand; after a failure wait (back-off, doubling up to 10 s)
+// before the next try, so a device that is off is not flooded.
 bool Connection::ensureConnected(int64_t now)
 {
     if(socket_ != 0)
@@ -302,6 +307,9 @@ bool Connection::ensureConnected(int64_t now)
     return true;
 }
 
+// One request and its response. Modbus TCP puts a transaction id in the
+// header (MBAP); the response must carry the same id, unit and function,
+// or it is not the answer to this request.
 bool Connection::transact(const Frame& request, uint8_t unit, Function function, uint16_t count,
                           int timeoutMs, Response& response)
 {
@@ -481,6 +489,9 @@ void Connection::pollDue(int64_t now)
     }
 }
 
+// The connection's task: connect if needed, send queued writes, read the
+// poll blocks that are due, then sleep until the next is due or a write
+// arrives.
 void Connection::run()
 {
     for(;;)

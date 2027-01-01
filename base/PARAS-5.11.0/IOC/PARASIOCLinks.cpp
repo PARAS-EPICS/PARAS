@@ -221,6 +221,11 @@ bool PARASIOC::setupLinks(const DBRecordDef& def, PARASRecordInstance& instance,
     return ok;
 }
 
+// At iocInit: parse every link field of the record (INP, DOL, INPA.., OUT,
+// LNK0..) into a DbLink, find the target record, and remember it. A link
+// naming a record that does not exist is an error here, not a surprise at
+// the first processing. CP/CPP input links are also registered with their
+// source (cpDependents_), so the source's changes can process this record.
 bool PARASIOC::resolveLinks(PARASRecordInstance& instance,
                             const std::vector<PARASRecordInstance*>& pending)
 {
@@ -349,6 +354,11 @@ bool PARASIOC::readLinkField(PARASRecordInstance& target, const std::string& fie
     return out.ok;
 }
 
+// Step 1 of processing a record: read its input links. A PP link to a
+// passive record processes that record first (unless it is already in this
+// chain), then its value and alarm are read. The values are collected
+// before this record is locked, so two records never hold each other's
+// locks.
 PARASIOC::LinkInputs PARASIOC::fetchInputs(PARASRecordInstance& instance,
                                            std::vector<const PARASRecordInstance*>& chain)
 {
@@ -370,6 +380,8 @@ PARASIOC::LinkInputs PARASIOC::fetchInputs(PARASRecordInstance& instance,
     return inputs;
 }
 
+// Copy the fetched values into the record's fields (A..L, VAL, RVAL ...)
+// while it is locked.
 void PARASIOC::applyInputs(PARASRecordInstance& instance, PVRecord& record, const LinkInputs& inputs,
                            bool writeDol)
 {
@@ -423,6 +435,10 @@ void PARASIOC::applyInputs(PARASRecordInstance& instance, PVRecord& record, cons
         instance.recordSupport->write(record, instance.deviceSupport, instance.devicePrivate);
 }
 
+// MS links: the record takes the source's severity as a LINK alarm (MSS and
+// MSI are accepted and act as MS); a link that cannot be read gives
+// INVALID. Evaluated at every processing, so the alarm goes down with the
+// source's.
 void PARASIOC::applyLinkAlarm(PVRecord& record, const LinkInputs& inputs)
 {
     int severity = 0;
@@ -555,6 +571,9 @@ bool PARASIOC::writeLinkField(PARASRecordInstance& target, const paras::DbLink& 
     return true;
 }
 
+// Step 3: after the record processed, write its output links (OUT, OUTA..,
+// LNK0..). A PP output link processes a passive target. seq records write
+// each link after its delay (DLYn) through the worker.
 void PARASIOC::writeOutputs(PARASRecordInstance& instance,
                             std::vector<const PARASRecordInstance*>& chain)
 {
@@ -634,6 +653,10 @@ void PARASIOC::afterPost(const PARASRecordInstance& source, uint16_t eventMask)
     notifyCp(source, eventMask);       // CP / CPP links
 }
 
+// CP/CPP: when a record posts a value or alarm event, every record with a
+// CP input link to it is processed (CPP: only if that record is Passive).
+// The processing is queued on the worker, not done here, so a chain of CP
+// links cannot grow the stack without limit.
 void PARASIOC::notifyCp(const PARASRecordInstance& source, uint16_t eventMask)
 {
     if((eventMask & (paras::DBE_VALUE | paras::DBE_ALARM)) == 0)
@@ -658,6 +681,9 @@ void PARASIOC::notifyCp(const PARASRecordInstance& source, uint16_t eventMask)
     }
 }
 
+// The IOC's worker queue: a record to process, an action to run, or both,
+// optionally after a delay. A record already queued is not queued twice:
+// one processing answers several events that came close together.
 void PARASIOC::queueWork(PARASRecordInstance* process, const std::function<void()>& action,
                          unsigned delayMs)
 {
@@ -684,6 +710,8 @@ void PARASIOC::queueWork(PARASRecordInstance* process, const std::function<void(
     workWake_->signal();
 }
 
+// The worker task: runs due items in order, and counts down delayed ones
+// in 10 ms steps.
 void PARASIOC::workerLoop()
 {
     const unsigned kStepMs = 10;

@@ -1,4 +1,6 @@
 // SPDX-License-Identifier: LicenseRef-PARAS
+// The waveform record: the device reads an array of FTVL (DOUBLE, LONG,
+// STRING ...), at most NELM elements; NORD is the number it actually holds.
 #include "WaveformRecordSupport.h"
 #include "DeviceSupport.h"
 #include "PVRecord.h"

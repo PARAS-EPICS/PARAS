@@ -1,4 +1,7 @@
 // SPDX-License-Identifier: LicenseRef-PARAS
+// "Soft Channel" for ai: the value comes from INP (a link to another
+// record, fetched by the IOC before processing) or from a constant. No
+// hardware is involved; useful for calculated and test values.
 #include "DevAiSoft.h"
 #include "PVRecord.h"
 

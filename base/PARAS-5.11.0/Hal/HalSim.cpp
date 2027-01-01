@@ -105,6 +105,10 @@ bool pendingLocked(State& s, Clock::time_point now, Clock::time_point& next, boo
     return false;
 }
 
+// The sim scheduler thread (named "HalSim"): runs the models' timed
+// actions (runAfter) in time order, and delivers interrupts to the
+// handlers drivers attached, as hardware would. Drivers cannot tell it
+// from a real board.
 void threadMain()
 {
 #if defined(__linux__)
@@ -367,6 +371,8 @@ bool registerModel(const std::string& name, ModelFactory factory)
     return s.factories.insert(std::make_pair(name, factory)).second;
 }
 
+// A model drives an interrupt line high or low; the handler runs when the
+// line is asserted and the interrupt is enabled.
 void setLevel(unsigned line, bool asserted)
 {
     State& s = state();

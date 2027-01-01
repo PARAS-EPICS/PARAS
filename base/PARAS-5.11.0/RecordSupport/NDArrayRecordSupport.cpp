@@ -1,4 +1,7 @@
 // SPDX-License-Identifier: LicenseRef-PARAS
+// The ndarray record: an image (NTNDArray, the areaDetector structure) as
+// one PV. The device support fills the whole structure (data, dimensions,
+// attributes) when the record processes.
 #include "NDArrayRecordSupport.h"
 #include "DeviceSupport.h"
 #include "PVRecord.h"

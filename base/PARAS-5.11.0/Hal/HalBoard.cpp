@@ -67,6 +67,9 @@ bool Board::loadFile(const std::string& path, std::string& error)
     return loadText(text.str(), path, error);
 }
 
+// The board file, line by line: "[name]" starts a device section, "key =
+// value" adds a key ('#' or ';' starts a comment). A key given twice in a section
+// is an error.
 bool Board::loadText(const std::string& text, const std::string& sourceName, std::string& error)
 {
     std::map<std::string, DeviceDesc> parsed;
@@ -136,6 +139,10 @@ std::vector<std::string> Board::devices() const
     return out;
 }
 
+// The register window of a device: "regs = <base> <size>" in its section,
+// provided by the backend: on a PC the sim backend routes accesses to the
+// device's model, on the board the ZynqMP backend uses the physical
+// address directly.
 Region* Board::region(const std::string& name, std::string& error, const std::string& key)
 {
     const std::string id = name + "/" + key;

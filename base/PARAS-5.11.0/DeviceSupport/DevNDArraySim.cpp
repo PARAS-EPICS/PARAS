@@ -1,4 +1,6 @@
 // SPDX-License-Identifier: LicenseRef-PARAS
+// "Sim" images for the ndarray record: each processing makes a test image
+// (a moving pattern) so image clients can be tried without a camera.
 #include "DevNDArraySim.h"
 #include "OSALTime.h"
 #include "PVRecord.h"
@@ -22,6 +24,7 @@ struct SimState
     SimState() : elementCode(0x24), frame(0) {}
 };
 
+// Store v little-endian in `width` bytes: NTNDArray data is a byte array.
 void putLE(uint8_t* p, uint64_t v, unsigned width)
 {
     for(unsigned i = 0; i < width; ++i)

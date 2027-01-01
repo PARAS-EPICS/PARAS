@@ -117,6 +117,10 @@ void DevDriver::destroyPrivateData(void* data)
     delete static_cast<DriverRecord*>(data);
 }
 
+// Parse "@<instance> <PARAM>", find the driver and parameter, and check the
+// parameter's type suits the record type. An output record starts from the
+// driver's present value, so a later processing does not write a stale
+// setpoint; an input with a value from the driver starts defined.
 long DevDriver::initRecord(PVRecord& record, void* privateData)
 {
     DriverRecord& m = *static_cast<DriverRecord*>(privateData);
@@ -254,6 +258,8 @@ long DevDriver::getIoIntInfo(int cmd, PVRecord& record, void* privateData, paras
     return list != 0 ? 0 : -1;
 }
 
+// Copy one parameter's snapshot (value, alarm, time stamp) into the record.
+// The time stamp is the driver's, i.e. when the value was measured.
 long DevDriver::read(PVRecord& record, void* privateData)
 {
     DriverRecord& m = *static_cast<DriverRecord*>(privateData);
@@ -328,6 +334,9 @@ long DevDriver::read(PVRecord& record, void* privateData)
     return rc;
 }
 
+// A put or a processing of an output record: call the driver's write*().
+// ao goes as float64, or as RVAL when the parameter is an integer (raw
+// DAC counts with ESLO/EOFF conversion); a refusal gives a WRITE alarm.
 long DevDriver::write(PVRecord& record, void* privateData)
 {
     DriverRecord& m = *static_cast<DriverRecord*>(privateData);

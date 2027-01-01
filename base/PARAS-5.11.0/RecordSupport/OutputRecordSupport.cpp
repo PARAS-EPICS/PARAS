@@ -1,4 +1,7 @@
 // SPDX-License-Identifier: LicenseRef-PARAS
+// ao, longout and stringout. write() clamps ao/longout to DRVL..DRVH (as
+// EPICS) and hands the value to the device; process() then applies the
+// limit alarms to it.
 #include "OutputRecordSupport.h"
 #include "DeviceSupport.h"
 #include "PVRecord.h"

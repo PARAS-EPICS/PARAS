@@ -1,4 +1,8 @@
 // SPDX-License-Identifier: LicenseRef-PARAS
+// "Modbus TCP" device support: records read and write Modbus TCP registers
+// through the shared connections of ModbusClient.cpp. See docs/MODBUS.md
+// for the link syntax. Records never touch the socket: inputs read the
+// latest polled data, outputs queue a write.
 #include "DevModbus.h"
 #include "../IOC/RecordAlarm.h"
 
@@ -51,6 +55,9 @@ void setAlarm(ModbusRecord& m, int severity, const char* status, const std::stri
         m.message = detail.empty() ? std::string(status) : std::string(status) + ": " + detail;
 }
 
+// Maps a connection or transfer status to an EPICS alarm, always INVALID:
+// no data yet -> UDF, a Modbus exception response -> READ or WRITE, no
+// answer in time -> TIMEOUT, anything else (no connection) -> COMM.
 void alarmFromStatus(ModbusRecord& m, const Status& s, bool output)
 {
     switch(s.kind)

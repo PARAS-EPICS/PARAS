@@ -1,4 +1,7 @@
 // SPDX-License-Identifier: LicenseRef-PARAS
+// A constant link: an INP or DOL holding a number ("3.5") instead of a
+// record name. It gives the record its value once, at initialisation, as
+// in EPICS.
 #include "ConstantLink.h"
 
 #include <cmath>

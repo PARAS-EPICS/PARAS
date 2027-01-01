@@ -1,4 +1,7 @@
 // SPDX-License-Identifier: LicenseRef-PARAS
+// A small JSON parser (no library, works on every RTOS): recursive descent
+// over the text, building a JsonValue tree. Used for info(Q:group, ...),
+// the sequencer's files and the archiver's configuration.
 #include "Json.h"
 
 #include <cctype>

@@ -381,6 +381,9 @@ struct Run
         : m(rec), settings(rec.protocol.settings), out(value), unsolicited(message), runHandlers(handlers) {}
 };
 
+// Runs a protocol's commands in order (out, in, wait, event ...) on the
+// port the record owns for this run; the first failure ends the run with
+// its alarm (timeout, mismatch ...).
 Outcome runCommands(StreamRecord& m, const std::vector<Command>& cmds, const Value& out,
                     const std::string* unsolicited, bool runHandlers);
 
@@ -766,6 +769,10 @@ namespace {
  */
 enum RunResult { Ran, Pending, Dropped };
 
+// A protocol takes time (it waits for the device's reply), so the record
+// is asynchronous: the first processing starts the run on the port's task
+// and returns "pending"; the completion processes the record again, which
+// stores the result (DeviceSupport.h, asynchronous device support).
 RunResult run(StreamRecord& m, PVRecord::AsyncPhase phase, const Value& out, Outcome& o)
 {
     std::string message;

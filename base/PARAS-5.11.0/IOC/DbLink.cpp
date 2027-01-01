@@ -1,4 +1,7 @@
 // SPDX-License-Identifier: LicenseRef-PARAS
+// Parsing a link field's text into a DbLink (DbLink.h): a number (constant
+// link), "@..." (device-specific text, left to the device support), or
+// "RECORD[.FIELD] [PP|NPP|CP|CPP|CA] [MS|NMS|MSS|MSI]".
 #include "DbLink.h"
 
 #include <cstdlib>

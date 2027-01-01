@@ -403,6 +403,9 @@ bool PARASIOC::refreshGroup(std::size_t g, const std::vector<std::size_t>& membe
     return true;
 }
 
+// A member record posted an event: refresh its field in every group it
+// belongs to and, if its +trigger says so, post the group to its monitors
+// (the fields named by +trigger, or all with "*").
 void PARASIOC::updateGroups(const PARASRecordInstance& source, uint16_t eventMask)
 {
     std::map<const PARASRecordInstance*, std::vector<std::pair<std::size_t, std::size_t> > >::const_iterator it =

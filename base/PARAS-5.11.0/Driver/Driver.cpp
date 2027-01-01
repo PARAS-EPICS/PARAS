@@ -83,6 +83,10 @@ Driver::~Driver()
     delete mutex_;
 }
 
+// Parameters: each is a slot with a name, a type, a value, an alarm and a
+// time stamp. The driver's own tasks call set*() and publish(); the
+// device support reads them through snapshot(). All access is under the
+// driver's mutex, so a record never sees half of an update.
 Driver::Param* Driver::param(int index) const
 {
     return index >= 0 && static_cast<std::size_t>(index) < params_.size() ? params_[static_cast<std::size_t>(index)] : 0;
@@ -147,6 +151,8 @@ void stamp(pva::osal::TimeStamp& t)
 }
 } // namespace
 
+// set*(): store a new value, time-stamp it and mark it changed. Nothing is
+// sent to records until publish().
 void Driver::setInt32(int index, int32_t value)
 {
     LockGuard g(*mutex_);
@@ -243,6 +249,9 @@ std::string Driver::getString(int index) const
     return p == 0 ? std::string() : p->s;
 }
 
+// For every parameter changed since the last publish: scanIoRequest() its
+// scan list, so its I/O Intr records process and read it. Call it once
+// after a group of set*() calls, so records see them together.
 void Driver::publish()
 {
     std::vector<IoScanList*> lists;
@@ -260,6 +269,9 @@ void Driver::publish()
         scanIoRequest(lists[k]);
 }
 
+// Default write*() for a writable parameter: store the value. A driver
+// overrides them to send the value to the hardware first (and may refuse
+// it by returning false with a reason).
 bool Driver::writeInt32(int index, int32_t value, std::string& error)
 {
     (void)error;
@@ -436,6 +448,8 @@ Driver* Driver::create(const std::string& type, const std::string& instance, con
     return d;
 }
 
+// Every "driver = <type> <instance>" line of the loaded board file creates
+// an instance through its type's factory.
 bool Driver::createFromBoard(std::string& error)
 {
     hal::Board& board = hal::board();
@@ -464,6 +478,8 @@ bool Driver::createFromBoard(std::string& error)
     return ok;
 }
 
+// Called once the records are initialised (iocInit): start() each driver,
+// so none can publish before its records exist.
 bool Driver::startAll(std::string& error)
 {
     const std::vector<Driver*> drivers = all();

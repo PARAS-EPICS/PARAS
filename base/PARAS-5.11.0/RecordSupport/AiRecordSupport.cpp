@@ -1,4 +1,11 @@
 // SPDX-License-Identifier: LicenseRef-PARAS
+// The ai (analog input) record. One processing:
+//   1. the device support reads: either VAL directly (returns 0) or a raw
+//      value into RVAL (returns kDeviceReadRaw), which is converted to VAL
+//      with LINR/ESLO/EOFF (RecordConvert.h)
+//   2. the limit alarms HIHI, HIGH, LOW, LOLO with HYST are applied
+// A non-zero read status (no new data) leaves VAL and the alarm as they
+// were. SMOO (smoothing) is not applied.
 #include "AiRecordSupport.h"
 #include "DeviceSupport.h"
 #include "ValueAlarmSupport.h"
@@ -72,6 +79,7 @@ paras::evaluateValueAlarm(record);
 return 0;
 }
 
+// A put to an ai: passed to the device support (Soft Channel stores it).
 long AiRecordSupport::write(
     PVRecord& record,
     DeviceSupport* deviceSupport,

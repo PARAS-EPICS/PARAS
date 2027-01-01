@@ -1,4 +1,7 @@
 // SPDX-License-Identifier: LicenseRef-PARAS
+// The bi (binary input) record: the device reads 0 or 1 (or a raw value in
+// RVAL, with MASK), then the state alarms ZSV/OSV and the change-of-state
+// alarm COSV are applied (BinaryStateAlarm.h).
 #include "BiRecordSupport.h"
 #include "DeviceSupport.h"
 #include "PVRecord.h"
