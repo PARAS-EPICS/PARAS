@@ -45,9 +45,12 @@ const double kCounts = 8192.0;        ///< I/Q counts for amplitude 1.0 (SP 0.18
 const double kAdcFull = 32767.0;      ///< SRAM samples: 16-bit
 const int kMaxPoints = 8192;          ///< NELM of the SRAM waveforms
 
+/** @brief The complex value of amplitude `amp` and phase `deg` degrees. */
 cplx polar(double amp, double deg) { return std::polar(amp, deg * kPi / 180.0); }
+/** @brief The phase of `v` in degrees. */
 double deg(cplx v) { return std::arg(v) * 180.0 / kPi; }
 
+/** @brief A driver parameter: name, integer or float, initial value. */
 struct ParamDef { const char* name; bool isInt; double value; };
 
 /**
@@ -94,9 +97,17 @@ const ParamDef kParams[] = {
     {"PH_ROT_OP", false, 0}, {"CVTY_QL", false, 17000}, {"SIM_DETUNE", false, 0},
 };
 
+/**
+ * @brief A simulated LLRF cavity: amplitude and phase loops, pulsed or CW, with
+ *        noise, drift and waveforms.
+ */
 class LlrfSimDriver : public paras::Driver
 {
 public:
+    /**
+     * @brief A cavity on port `port` with ADC full scale `fullScale`, output
+     *        calibration `outCal` and loaded Q `ql`.
+     */
     LlrfSimDriver(const std::string& port, double fullScale, double outCal, double ql)
         : paras::Driver(port), fullScale_(fullScale), outCal_(outCal),
           exiting_(false), task_(nullptr), event_(paras::hal::createEvent()),
@@ -116,6 +127,7 @@ public:
         }
     }
 
+    /** @brief Stops the simulation task. */
     ~LlrfSimDriver() override
     {
         exiting_.store(true);
@@ -158,13 +170,20 @@ public:
     }
 
 private:
+    /** @brief Float parameter `n`. */
     double f(const char* n) { return getFloat64(idx_[n]); }
+    /** @brief Integer parameter `n`. */
     int i32(const char* n) { return getInt32(idx_[n]); }
+    /** @brief Set float parameter `n`. */
     void setF(const char* n, double v) { setFloat64(idx_[n], v); }
+    /** @brief Set integer parameter `n`. */
     void setI(const char* n, int v) { setInt32(idx_[n], v); }
+    /** @brief Gaussian noise of deviation `sigma`. */
     double gauss(double sigma) { return sigma * noise_(rng_); }
+    /** @brief `mw` milliwatts in dBm. */
     static double dbm(double mw) { return 10.0 * std::log10(std::max(mw, 1e-12)); }
 
+    /** @brief The simulation task: one update per period until stopped. */
     void run()
     {
         double clock = (std::hash<std::string>()(name()) % 60);   // s: drift phase differs per cavity
@@ -179,6 +198,7 @@ private:
         }
     }
 
+    /** @brief One update: loops, signals and waveforms (pulsed or `cw`). */
     void simulate(bool cw, double clock)
     {
         const int n = std::max(256, std::min(kMaxPoints, i32("REC_LENGTH")));
@@ -329,6 +349,9 @@ private:
     std::map<std::string, int> idx_;
 };
 
+/**
+ * @brief Create a cavity from its device description (fullscale, outcal, ql).
+ */
 paras::Driver* make(const std::string& name, const paras::hal::DeviceDesc& d, std::string&)
 {
     return new LlrfSimDriver(name, std::atof(d.value("fullscale", "15000").c_str()),

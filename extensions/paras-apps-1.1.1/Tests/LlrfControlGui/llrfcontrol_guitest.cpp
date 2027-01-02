@@ -35,7 +35,9 @@
 
 static int fails = 0;
 static QString shotDir;
+/** @brief Process events for `ms` milliseconds. */
 static void wait(int ms) { QEventLoop l; QTimer::singleShot(ms, &l, &QEventLoop::quit); l.exec(); }
+/** @brief The value of `pv` as pvget prints it. */
 static std::string pvget(const std::string &pv)
 {
     std::string cmd = std::string(PARAS_PVGET) + " " + pv + " 2>&1";
@@ -52,18 +54,23 @@ static std::string pvget(const std::string &pv)
     const size_t alarm = v.find(" STATE ");
     return alarm == std::string::npos ? v : v.substr(0, alarm);
 }
+/** @brief The value of `pv` as a number. */
 static double num(const std::string &pv) { return std::atof(pvget(pv).c_str()); }
+/** @brief Print PASS or FAIL for check `name`. */
 static void check(const char *name, bool ok, const QString &detail)
 {
     std::printf("%s %s: %s\n", ok ? "PASS" : "FAIL", name, qPrintable(detail));
     if (!ok) ++fails;
 }
+/** @brief `s` as a QString. */
 static QString S(const std::string &s) { return QString::fromStdString(s); }
+/** @brief The widget of type T in the cell of `pv`, or null. */
 template<class T> static T *in(QWidget *w, const QString &pv)
 {
     QWidget *cell = w->findChild<QWidget *>(pv);
     return cell ? (qobject_cast<T *>(cell) ? qobject_cast<T *>(cell) : cell->findChild<T *>()) : nullptr;
 }
+/** @brief Click button `b` of the next message box (after 400 ms). */
 static void answer(QMessageBox::StandardButton b)
 {
     QTimer::singleShot(400, [b]() {
@@ -71,15 +78,18 @@ static void answer(QMessageBox::StandardButton b)
         if (m) m->button(b)->click();
     });
 }
+/** @brief Type `text` into `e` and press Enter. */
 static void type(QLineEdit *e, const QString &text)
 {
     e->setFocus(); e->setText(text); e->setModified(true); QMetaObject::invokeMethod(e, "returnPressed");
 }
+/** @brief The state text next to the lamp of `pv`. */
 static QString lampText(QWidget *w, const QString &pv)
 {
     for (QLabel *l : w->findChild<QWidget *>(pv)->findChildren<QLabel *>()) if (!l->text().isEmpty()) return l->text();
     return QString();
 }
+/** @brief The longest label of the window's selection bar (name and value). */
 static QString barText(AnalogControlWindow *w)
 {
     QString best;
