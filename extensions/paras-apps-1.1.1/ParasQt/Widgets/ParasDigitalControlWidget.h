@@ -13,6 +13,7 @@
 class ParasPVManager;
 class QCheckBox;
 class QLabel;
+/** @brief An on/off command and its status in a group box. */
 class PARASQT_EXPORT ParasDigitalControlWidget : public QGroupBox {
     Q_OBJECT
 public:

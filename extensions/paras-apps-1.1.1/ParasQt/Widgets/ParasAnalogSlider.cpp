@@ -20,9 +20,11 @@
 
 /* ---- Axis: ticks, labels and the readback marker -------------------------- */
 
+/** @brief The scale under the slider: major and minor ticks with values. */
 class ParasAnalogSliderAxis : public QWidget
 {
 public:
+    /** @brief At least 18 pixels high. */
     explicit ParasAnalogSliderAxis(QWidget *parent) : QWidget(parent)
     {
         setMinimumHeight(18);
@@ -33,6 +35,7 @@ public:
     bool showReadback = false;
     int margin = 8;           ///< slider handle half width: keeps ticks under the groove ends
 
+    /** @brief A 1-2-5 major step for `range`. */
     static double niceStep(double range)
     {
         if (!(range > 0)) return 1.0;
@@ -43,6 +46,7 @@ public:
     }
 
 protected:
+    /** @brief Draw the ticks and labels. */
     void paintEvent(QPaintEvent *) override
     {
         QPainter p(this);
@@ -88,18 +92,21 @@ protected:
 
 /* ---- Slider -------------------------------------------------------------- */
 
+/** @brief A slider on the shared manager. */
 ParasAnalogSlider::ParasAnalogSlider(QWidget *parent)
     : QFrame(parent), m_manager(ParasPVManager::shared())
 {
     init();
 }
 
+/** @brief A slider on `manager` (the shared one if null). */
 ParasAnalogSlider::ParasAnalogSlider(ParasPVManager *manager, QWidget *parent)
     : QFrame(parent), m_manager(manager ? manager : ParasPVManager::shared())
 {
     init();
 }
 
+/** @brief Build the widgets and connect the manager. */
 void ParasAnalogSlider::init()
 {
     m_left = new QLabel(this);
@@ -188,8 +195,10 @@ void ParasAnalogSlider::setAutoScale(bool on)
 void ParasAnalogSlider::setContinuousWrite(bool on) { m_continuousWrite = on; }
 
 void ParasAnalogSlider::setMajorInterval(double v) { m_axis->major = v; m_axis->update(); }
+/** @brief Set the minor tick interval. */
 void ParasAnalogSlider::setMinorInterval(double v) { m_axis->minor = v; m_axis->update(); }
 
+/** @brief Set the low end of the range (finite only). */
 void ParasAnalogSlider::setMinimum(double v)
 {
     if (!std::isfinite(v)) return;
@@ -201,6 +210,7 @@ void ParasAnalogSlider::setMinimum(double v)
     m_slider->setValue(toPosition(m_value));
 }
 
+/** @brief Set the high end of the range (finite only). */
 void ParasAnalogSlider::setMaximum(double v)
 {
     if (!std::isfinite(v)) return;
@@ -213,10 +223,13 @@ void ParasAnalogSlider::setMaximum(double v)
 }
 
 void ParasAnalogSlider::setPrecision(int digits) { m_precision = digits; showValue(); }
+/** @brief Set the text at the left. */
 void ParasAnalogSlider::setLeftText(const QString &t) { m_left->setText(t); }
 void ParasAnalogSlider::setAxisVisible(bool visible) { m_axis->setVisible(visible); }
+/** @brief Set the text at the right. */
 void ParasAnalogSlider::setRightText(const QString &t) { m_right->setText(t); }
 
+/** @brief Take the range from the PV's control (or display) limits. */
 void ParasAnalogSlider::applyAutoScale()
 {
     if (!m_manager || m_setPV.isEmpty() || !m_manager->hasDisplay(m_setPV)) return;
@@ -235,17 +248,20 @@ void ParasAnalogSlider::applyAutoScale()
     }
 }
 
+/** @brief The slider position of value `v`. */
 int ParasAnalogSlider::toPosition(double v) const
 {
     const double f = (v - m_min) / (m_max - m_min);
     return int(qBound(0.0, f, 1.0) * kSteps + 0.5);
 }
 
+/** @brief The value of slider position `p`. */
 double ParasAnalogSlider::fromPosition(int p) const
 {
     return m_min + (m_max - m_min) * double(p) / kSteps;
 }
 
+/** @brief Show the value and position. */
 void ParasAnalogSlider::showValue()
 {
     if (!m_haveValue) {
@@ -272,6 +288,11 @@ void ParasAnalogSlider::setValue(double value)
     emit valueChanged(m_value);
 }
 
+/**
+ * @brief Write the value.
+ *
+ * @return false when it cannot be sent
+ */
 bool ParasAnalogSlider::sendWrite()
 {
     if (!m_manager || m_setPV.isEmpty() || !m_haveValue || !m_connected) return false;
@@ -285,6 +306,7 @@ bool ParasAnalogSlider::sendWrite()
 
 void ParasAnalogSlider::writeNow() { sendWrite(); }
 
+/** @brief The operator drags: show the value, write it if continuous. */
 void ParasAnalogSlider::onSliderMoved(int position)
 {
     m_userMoving = true;
@@ -294,6 +316,7 @@ void ParasAnalogSlider::onSliderMoved(int position)
     if (m_continuousWrite) sendWrite();
 }
 
+/** @brief The operator released: write the value. */
 void ParasAnalogSlider::onSliderReleased()
 {
     m_userMoving = false;
@@ -302,6 +325,7 @@ void ParasAnalogSlider::onSliderReleased()
     sendWrite();      // the final position is always written
 }
 
+/** @brief A new value of the set or readback PV. */
 void ParasAnalogSlider::onPVValue(const QString &pv, const QVariant &value)
 {
     bool ok = false;
@@ -324,6 +348,7 @@ void ParasAnalogSlider::onPVValue(const QString &pv, const QVariant &value)
     }
 }
 
+/** @brief The set PV connected or disconnected. */
 void ParasAnalogSlider::onPVConnection(const QString &pv, bool connected)
 {
     if (pv != m_setPV) return;
@@ -336,6 +361,7 @@ void ParasAnalogSlider::onPVConnection(const QString &pv, bool connected)
     showValue();
 }
 
+/** @brief The set PV's limits arrived (auto scale). */
 void ParasAnalogSlider::onPVDisplay(const QString &pv)
 {
     if (pv != m_setPV) return;
@@ -343,6 +369,7 @@ void ParasAnalogSlider::onPVDisplay(const QString &pv)
     showValue();
 }
 
+/** @brief Report a refused write. */
 void ParasAnalogSlider::onPVWriteCompleted(const QString &pv, bool ok, const QString &message)
 {
     if (pv == m_setPV && !ok) emit writeFailed(tr("%1: %2").arg(pv, message));

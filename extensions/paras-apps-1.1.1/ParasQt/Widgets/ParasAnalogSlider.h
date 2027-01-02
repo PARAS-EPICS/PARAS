@@ -29,6 +29,10 @@ class QSlider;
 class ParasPVManager;
 class ParasAnalogSliderAxis;
 
+/**
+ * @brief A slider that writes a setpoint PV and shows its readback, with a
+ *        scale (as RFControl's sliders).
+ */
 class PARASQT_EXPORT ParasAnalogSlider : public QFrame
 {
     Q_OBJECT
@@ -38,26 +42,35 @@ public:
 
     // ---- QEAnalogSlider-compatible API ----
     void setVariableNameProperty(const QString &pvName);    ///< setpoint (written)
+    /** @brief The setpoint PV. */
     QString getVariableNameProperty() const { return m_setPV; }
     void setReadbackNameProperty(const QString &pvName);    ///< readback marker
+    /** @brief The readback PV. */
     QString getReadbackNameProperty() const { return m_readbackPV; }
     void setAutoScale(bool on);                              ///< range from DRVL/DRVH, else LOPR/HOPR
+    /** @brief True when the range follows the PV's limits. */
     bool getAutoScale() const { return m_autoScale; }
     void setContinuousWrite(bool on);                        ///< write while dragging
+    /** @brief True when dragging writes continuously. */
     bool getContinuousWrite() const { return m_continuousWrite; }
     void setMajorInterval(double v);                         ///< <= 0: automatic
     void setMinorInterval(double v);
     void setMinimum(double v);
     void setMaximum(double v);
+    /** @brief The low end of the range. */
     double getMinimum() const { return m_min; }
+    /** @brief The high end of the range. */
     double getMaximum() const { return m_max; }
     void setPrecision(int digits);                           ///< -1: the PV's PREC
     void setLeftText(const QString &t);
     void setAxisVisible(bool visible);                       ///< tick axis under the slider (default shown)
     void setRightText(const QString &t);
 
+    /** @brief The current value. */
     double getValue() const { return m_value; }
+    /** @brief True once the setpoint has a value. */
     bool hasValue() const { return m_haveValue; }            // setpoint value received
+    /** @brief True while the setpoint PV is connected. */
     bool isConnected() const { return m_connected; }
 
 public slots:

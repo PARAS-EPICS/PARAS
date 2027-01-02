@@ -10,6 +10,7 @@
 #include <QLineEdit>
 class ParasPVManager;
 class ParasPVBinding;
+/** @brief A numeric entry bound to a PV. */
 class PARASQT_EXPORT ParasPVLineEdit : public QLineEdit {
     Q_OBJECT
     Q_PROPERTY(QString pvName READ pvName WRITE setPVName NOTIFY pvNameChanged)

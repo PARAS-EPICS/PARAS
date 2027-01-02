@@ -28,6 +28,7 @@
 
 #include <cmath>
 
+/** @brief A widget for `config`, taking key events from `eventTarget`. */
 ParasMultiKeyWidget::ParasMultiKeyWidget(ParasPVManager *manager,
                                          const Config &config,
                                          QWidget *eventTarget,
@@ -105,6 +106,7 @@ ParasMultiKeyWidget::ParasMultiKeyWidget(ParasPVManager *manager,
     updateStatus(m_ready ? QString() : tr("Waiting for readbacks"));
 }
 
+/** @brief Start from the values the manager already has. */
 void ParasMultiKeyWidget::seedFromManager()
 {
     const QStringList pvs = QStringList()
@@ -120,6 +122,7 @@ void ParasMultiKeyWidget::seedFromManager()
     evaluateReady();
 }
 
+/** @brief Ready when both readbacks have values and all PVs are connected. */
 void ParasMultiKeyWidget::evaluateReady()
 {
     const bool nowReady = m_haveX && m_haveY &&
@@ -139,6 +142,7 @@ bool ParasMultiKeyWidget::isIdle() const
     return m_heldKeys.isEmpty() && !m_havePending && m_inFlightPVs.isEmpty();
 }
 
+/** @brief Stops moving. */
 ParasMultiKeyWidget::~ParasMultiKeyWidget()
 {
     stop();
@@ -146,16 +150,23 @@ ParasMultiKeyWidget::~ParasMultiKeyWidget()
         qApp->removeEventFilter(this);
 }
 
+/** @brief The status label. */
 QLabel *ParasMultiKeyWidget::statusLabel() const
 {
     return m_status;
 }
 
+/** @brief True when moves can be sent. */
 bool ParasMultiKeyWidget::isReady() const
 {
     return m_ready;
 }
 
+/**
+ * @brief A value as a finite double.
+ *
+ * @return false when it is not one
+ */
 bool ParasMultiKeyWidget::toDouble(const QVariant &value, double *out)
 {
     bool ok = false;
@@ -167,6 +178,7 @@ bool ParasMultiKeyWidget::toDouble(const QVariant &value, double *out)
     return true;
 }
 
+/** @brief A new readback value. */
 void ParasMultiKeyWidget::onPVValueChanged(const QString &pv,
                                            const QVariant &value)
 {
@@ -202,6 +214,7 @@ void ParasMultiKeyWidget::onPVValueChanged(const QString &pv,
     emit positionChanged(m_x, m_y);
 }
 
+/** @brief A PV connected or disconnected (disconnecting stops). */
 void ParasMultiKeyWidget::onPVConnectionChanged(const QString &pv,
                                                  bool connected)
 {
@@ -225,6 +238,7 @@ void ParasMultiKeyWidget::onPVConnectionChanged(const QString &pv,
     updateStatus(connected ? QString() : tr("Disconnected: %1").arg(pv));
 }
 
+/** @brief A write finished: send the next pending move, or stop on failure. */
 void ParasMultiKeyWidget::onPVWriteCompleted(const QString &pv,
                                               bool success,
                                               const QString &message)
@@ -244,6 +258,10 @@ void ParasMultiKeyWidget::onPVWriteCompleted(const QString &pv,
     }
 }
 
+/**
+ * @brief Track the held keys (not while typing in a text field); losing focus
+ *        releases them.
+ */
 bool ParasMultiKeyWidget::eventFilter(QObject *watched, QEvent *event)
 {
     if (event->type() == QEvent::ApplicationDeactivate ||
@@ -312,12 +330,14 @@ bool ParasMultiKeyWidget::eventFilter(QObject *watched, QEvent *event)
     return true;
 }
 
+/** @brief True for one of the configured keys. */
 bool ParasMultiKeyWidget::isOurKey(int key) const
 {
     return key == m_cfg.keyUpX || key == m_cfg.keyDownX ||
            key == m_cfg.keyUpY || key == m_cfg.keyDownY;
 }
 
+/** @brief True while an editable text field has the focus. */
 bool ParasMultiKeyWidget::typingInTextField() const
 {
     QWidget *w = QApplication::focusWidget();
@@ -338,6 +358,7 @@ bool ParasMultiKeyWidget::typingInTextField() const
     return false;
 }
 
+/** @brief One step from the held keys (repeats while held). */
 void ParasMultiKeyWidget::fireStep()
 {
     if (m_heldKeys.isEmpty()) {
@@ -385,6 +406,7 @@ void ParasMultiKeyWidget::fireStep()
         m_repeat.start();
 }
 
+/** @brief Write the pending X and Y targets (one move at a time). */
 void ParasMultiKeyWidget::sendPending()
 {
     if (!m_havePending || !m_inFlightPVs.isEmpty() || !m_manager)
@@ -437,6 +459,7 @@ void ParasMultiKeyWidget::setSteps(double stepX, double stepY)
     m_cfg.stepY = stepY;
 }
 
+/** @brief Release all keys. */
 void ParasMultiKeyWidget::clearKeys()
 {
     m_heldKeys.clear();
@@ -444,12 +467,14 @@ void ParasMultiKeyWidget::clearKeys()
     m_repeat.stop();
 }
 
+/** @brief Stop moving. */
 void ParasMultiKeyWidget::stop()
 {
     clearKeys();
     m_havePending = false;
 }
 
+/** @brief Stop and show `message`. */
 void ParasMultiKeyWidget::failAndStop(const QString &message)
 {
     clearKeys();
@@ -462,6 +487,7 @@ void ParasMultiKeyWidget::failAndStop(const QString &message)
     emit commandError(message);
 }
 
+/** @brief Show the readbacks after `prefix`. */
 void ParasMultiKeyWidget::updateStatus(const QString &prefix)
 {
     if (!m_status)

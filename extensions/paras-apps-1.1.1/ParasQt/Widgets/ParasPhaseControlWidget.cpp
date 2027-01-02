@@ -19,6 +19,10 @@
 #include <QVariantMap>
 #include <cmath>
 
+/**
+ * @brief Phase control of `commandPV` (slider -180..180 deg in millidegrees,
+ *        jog and continuous buttons) with the readback of `readbackPV`.
+ */
 ParasPhaseControlWidget::ParasPhaseControlWidget(ParasPVManager *manager,
  const QString &commandPV,const QString &readbackPV,QWidget *parent)
  : QGroupBox("PHASE / SETPOINT CONTROL",parent),m_manager(manager),
@@ -67,9 +71,11 @@ ParasPhaseControlWidget::ParasPhaseControlWidget(ParasPVManager *manager,
     onConnection(m_commandPV,m_manager->isConnected(m_commandPV));
     updateDeviation();
 }
+/** @brief Show the slider position as the command text. */
 void ParasPhaseControlWidget::applySlider(int n) {
     if(!m_internal) m_command->setText(QString::number(n/1000.0,'f',3)+" deg");
 }
+/** @brief Write the target phase. */
 void ParasPhaseControlWidget::sendTarget(double value) {
     if(!std::isfinite(value)) return;
     value=qBound(-180.0,value,180.0);
@@ -79,10 +85,12 @@ void ParasPhaseControlWidget::sendTarget(double value) {
     m_internal=true; { QSignalBlocker b(m_slider); m_slider->setValue(qRound(value*1000.0)); } m_internal=false;
     m_command->setText(QString::number(value,'f',3)+" deg"); updateDeviation();
 }
+/** @brief Jog one step (times the rate) in `direction`. */
 void ParasPhaseControlWidget::jog(int direction) {
     const double multiplier=direction==0?1.0:std::pow(10.0,m_rate->currentIndex());
     sendTarget(m_target+direction*m_step->value()*multiplier);
 }
+/** @brief Start jogging continuously in `direction`. */
 void ParasPhaseControlWidget::startContinuous(int direction) {
     if(!m_manager->isConnected(m_commandPV)) { stopContinuous(); m_connection->setText("COMMAND PV OFFLINE"); return; }
     if(m_direction && m_direction!=direction) stopContinuous();
@@ -90,8 +98,11 @@ void ParasPhaseControlWidget::startContinuous(int direction) {
     jog(direction);                 // immediate response on press
     if(m_direction) m_timer->start();
 }
+/** @brief Stop continuous jogging. */
 void ParasPhaseControlWidget::stopContinuous() { m_timer->stop(); m_direction=0; }
+/** @brief One continuous jog step. */
 void ParasPhaseControlWidget::repeatJog() { if(m_direction) jog(m_direction); }
+/** @brief A new command or readback value. */
 void ParasPhaseControlWidget::onValue(const QString &pv,const QVariant &value) {
     bool ok=false; double d=value.toDouble(&ok); if(!ok || !std::isfinite(d)) return;
     if(pv==m_readbackPV) {
@@ -103,6 +114,7 @@ void ParasPhaseControlWidget::onValue(const QString &pv,const QVariant &value) {
         m_command->setText(QString::number(d,'f',3)+" deg"); updateDeviation();
     }
 }
+/** @brief Show the connection state. */
 void ParasPhaseControlWidget::onConnection(const QString &pv,bool) {
     if(pv==m_commandPV || pv==m_readbackPV) {
         const bool up=m_manager->isConnected(m_commandPV) && m_manager->isConnected(m_readbackPV);
@@ -110,6 +122,7 @@ void ParasPhaseControlWidget::onConnection(const QString &pv,bool) {
         if(!m_manager->isConnected(m_commandPV)) stopContinuous();
     }
 }
+/** @brief Show target minus readback. */
 void ParasPhaseControlWidget::updateDeviation() {
     m_deviation->setText(m_haveReadback?QString::number(m_target-m_readbackValue,'f',3)+" deg":"-- deg");
 }

@@ -7,6 +7,7 @@
 #include "ParasPVLineEdit.h"
 #include "../Core/ParasPVBinding.h"
 #include <QDoubleValidator>
+/** @brief A numeric entry that writes its PV on Enter. */
 ParasPVLineEdit::ParasPVLineEdit(ParasPVManager *manager,QWidget *parent)
     :QLineEdit(parent),m_binding(new ParasPVBinding(manager,this)),m_updatingFromPV(false) {
     setPlaceholderText("Enter numeric PV value");setValidator(new QDoubleValidator(this));
@@ -28,7 +29,9 @@ ParasPVLineEdit::ParasPVLineEdit(ParasPVManager *manager,QWidget *parent)
         if(!m_binding->writeValue(v))setToolTip("Write request rejected");
     });
 }
+/** @brief The PV. */
 QString ParasPVLineEdit::pvName() const{return m_binding->pvName();}
+/** @brief Use PV `n`. */
 void ParasPVLineEdit::setPVName(const QString &n){
     if(m_binding->pvName()==n)return;m_binding->setPVName(n);emit pvNameChanged(n);
 }

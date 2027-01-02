@@ -31,14 +31,36 @@
 #include <QMap>
 #include <memory>
 #include "ParasClient.h"
+/**
+ * @brief The PVs of a Qt application over the PARAS client (PVA or CA):
+ *        registration, values, display data and writes as Qt signals in the GUI
+ *        thread.
+ */
 class PARASQT_EXPORT ParasPVManager : public QObject {
     Q_OBJECT
 public:
+    /**
+     * @brief A manager with a client context from the environment
+     *        (EPICS_PVA_*).
+     */
     explicit ParasPVManager(QObject *parent = 0);
+    /** @brief Closes every channel. */
     ~ParasPVManager();
+    /**
+     * @brief Connect and monitor `pvName` (once; later calls do nothing).
+     *
+     * @return false for an empty name or when the channel cannot be created
+     */
     bool registerPV(const QString &pvName);
+    /** @brief The registered PVs. */
     QStringList registeredPVs() const;
+    /** @brief True when `pvName` is registered. */
     bool isRegistered(const QString &pvName) const;
+    /**
+     * @brief Put `value` to `pvName`; pvWriteCompleted() reports the answer.
+     *
+     * @return false when it was not sent (not connected, writes disabled)
+     */
     bool writePV(const QString &pvName, double value);
     /**
      * @brief A string put (a stringout, a command PV such as a sequencer's
@@ -56,6 +78,7 @@ public:
      * Enabled by default.
      */
     void setWritesEnabled(bool enabled);
+    /** @brief True unless setWritesEnabled(false). */
     bool writesEnabled() const;
     /**
      * @brief How this client talks to servers: "TLS 1.3, x509 CN=operator1 ..."
@@ -71,6 +94,7 @@ public:
      * state.
      */
     bool isConnected(const QString &pvName) const;
+    /** @brief The last value of `pvName` (invalid before the first). */
     QVariant lastValue(const QString &pvName) const;
 
     /**
@@ -81,6 +105,7 @@ public:
      * or changes.
      */
     bool hasDisplay(const QString &pvName) const;
+    /** @brief The units (EGU). */
     QString units(const QString &pvName) const;
     /**
      * @brief The record's DESC (pvAccess display.description); empty over
@@ -90,10 +115,15 @@ public:
      */
     QString description(const QString &pvName) const;
     int precision(const QString &pvName) const;          ///< -1: not reported
+    /** @brief The display low limit (LOPR). */
     double displayLow(const QString &pvName) const;
+    /** @brief The display high limit (HOPR). */
     double displayHigh(const QString &pvName) const;
+    /** @brief The control low limit (DRVL). */
     double controlLow(const QString &pvName) const;
+    /** @brief The control high limit (DRVH). */
     double controlHigh(const QString &pvName) const;
+    /** @brief The state strings of an enum PV. */
     QStringList enumStrings(const QString &pvName) const;
     /* Values: a number or string scalar is a double / QString; an array is a
      * QVariantList / QStringList, an empty array an empty list (a
@@ -123,6 +153,7 @@ signals:
                           const QString &message);
     void pvDisplayChanged(const QString &pvName);
 private:
+    /** @brief The channel, monitor and last state of one PV. */
     struct PVEntry {
         std::shared_ptr<paras::client::Channel> channel;
         std::shared_ptr<paras::client::Subscription> subscription;
@@ -131,6 +162,7 @@ private:
         bool haveDisplay = false;
         paras::client::Display display;
     };
+    /** @brief A client value as a QVariant (see the value rules above). */
     static QVariant convertValue(const paras::client::Value &value);
     std::unique_ptr<paras::client::Context> m_context;
     QMap<QString, PVEntry> m_pvs;

@@ -13,6 +13,10 @@
 #include <QVariant>
 class ParasPVManager;
 class QSlider; class QLabel; class QDoubleSpinBox; class QTimer; class QComboBox;
+/**
+ * @brief Phase control: slider, jog and continuous buttons, readback and
+ *        deviation.
+ */
 class PARASQT_EXPORT ParasPhaseControlWidget : public QGroupBox {
     Q_OBJECT
 public:

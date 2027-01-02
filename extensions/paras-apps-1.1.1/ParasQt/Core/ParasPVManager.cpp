@@ -18,6 +18,10 @@
 #include <string>
 #include <vector>
 using namespace paras::client;
+/**
+ * @brief A manager with a client context from the environment; it also links
+ *        the PARAS branding.
+ */
 ParasPVManager::ParasPVManager(QObject *parent)
     : QObject(parent), m_context(new Context(Config::fromEnvironment()))
 {

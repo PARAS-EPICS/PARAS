@@ -20,6 +20,7 @@ class QLabel;
 class QPushButton;
 class QKeyEvent;
 
+/** @brief A setpoint and readback in a group box. */
 class PARASQT_EXPORT ParasAnalogControlWidget : public QGroupBox {
     Q_OBJECT
 public:

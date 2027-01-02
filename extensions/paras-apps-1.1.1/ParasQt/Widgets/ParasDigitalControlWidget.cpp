@@ -14,6 +14,10 @@
 #include <QSignalBlocker>
 #include <QVariantMap>
 
+/**
+ * @brief A box with a check box writing `commandPV` and the state of
+ *        `statusPV`.
+ */
 ParasDigitalControlWidget::ParasDigitalControlWidget(ParasPVManager *manager,
  const QString &title,const QString &commandPV,const QString &statusPV,
  const QString &offText,const QString &onText,QWidget *parent)
@@ -43,6 +47,7 @@ ParasDigitalControlWidget::ParasDigitalControlWidget(ParasPVManager *manager,
     if(cached.isValid()) { QSignalBlocker b(m_command); m_command->setChecked(n!=0); }
     onConnection(m_commandPV,m_manager->isConnected(m_commandPV));
 }
+/** @brief Write the check box state (not while starting up). */
 void ParasDigitalControlWidget::sendCommand(bool enabled) {
     if(m_initializing) return;
     if(!m_manager->isConnected(m_commandPV)) {
@@ -51,6 +56,7 @@ void ParasDigitalControlWidget::sendCommand(bool enabled) {
     }
     m_manager->writePV(m_commandPV,enabled?1.0:0.0);
 }
+/** @brief Show a new state. */
 void ParasDigitalControlWidget::onValue(const QString &pv,const QVariant &value) {
     QVariantMap e=value.toMap(); int n=e.contains("index")?e.value("index").toInt():value.toInt();
     if(pv==m_statusPV) {
@@ -61,6 +67,7 @@ void ParasDigitalControlWidget::onValue(const QString &pv,const QVariant &value)
         QSignalBlocker b(m_command); m_command->setChecked(n!=0);
     }
 }
+/** @brief Show the connection state. */
 void ParasDigitalControlWidget::onConnection(const QString &pv,bool) {
     if(pv==m_commandPV || pv==m_statusPV)
         m_connection->setText(m_manager->isConnected(m_commandPV) &&

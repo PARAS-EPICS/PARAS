@@ -9,6 +9,7 @@
 #include <QLabel>
 class ParasPVManager;
 class ParasPVBinding;
+/** @brief A label showing a PV's value. */
 class PARASQT_EXPORT ParasPVLabel : public QLabel {
     Q_OBJECT
     Q_PROPERTY(QString pvName READ pvName WRITE setPVName NOTIFY pvNameChanged)

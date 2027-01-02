@@ -15,6 +15,10 @@
 #include <QVariant>
 #include <QPointer>
 class ParasPVManager;
+/**
+ * @brief One PV of a ParasPVManager for one widget: its name, connection and
+ *        value as signals.
+ */
 class PARASQT_EXPORT ParasPVBinding : public QObject {
     Q_OBJECT
     Q_PROPERTY(QString pvName READ pvName WRITE setPVName NOTIFY pvNameChanged)

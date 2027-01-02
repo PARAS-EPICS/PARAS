@@ -6,10 +6,12 @@
  */
 #include "ParasPVBinding.h"
 #include "ParasPVManager.h"
+/** @brief A binding on `manager` (no PV yet). */
 ParasPVBinding::ParasPVBinding(ParasPVManager *manager,QObject *parent)
     : QObject(parent),m_manager(manager),m_connected(false) {
     connectManagerSignals();
 }
+/** @brief Forward the manager's signals for this PV. */
 void ParasPVBinding::connectManagerSignals() {
     if (!m_manager) return;
     connect(m_manager.data(),&ParasPVManager::pvConnectionChanged,this,
@@ -21,7 +23,9 @@ void ParasPVBinding::connectManagerSignals() {
     connect(m_manager.data(),&ParasPVManager::pvWriteCompleted,this,
         [this](const QString &n,bool ok,const QString &m){if(n==m_pvName)emit writeCompleted(ok,m);});
 }
+/** @brief The bound PV. */
 QString ParasPVBinding::pvName() const{return m_pvName;}
+/** @brief Bind PV `name` (registering it). */
 void ParasPVBinding::setPVName(const QString &name) {
     const QString n=name.trimmed(); if(m_pvName==n)return;
     m_pvName=n;m_connected=false;emit pvNameChanged(n);emit connectionChanged(false);
@@ -34,7 +38,13 @@ void ParasPVBinding::setPVName(const QString &name) {
         if(v.isValid())emit valueChanged(v);
     }
 }
+/** @brief True while the PV is connected. */
 bool ParasPVBinding::isConnected() const{return m_connected;}
+/**
+ * @brief Write `value`.
+ *
+ * @return false when there is no manager or PV, or the write was not sent
+ */
 bool ParasPVBinding::writeValue(double value) {
     return m_manager&&!m_pvName.isEmpty()&&m_manager->writePV(m_pvName,value);
 }

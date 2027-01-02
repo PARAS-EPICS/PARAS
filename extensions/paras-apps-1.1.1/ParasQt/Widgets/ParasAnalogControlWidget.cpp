@@ -19,6 +19,10 @@
 #include <QKeyEvent>
 #include <cmath>
 
+/**
+ * @brief A box with a setpoint spin box (`minimum`..`maximum`, `decimals`)
+ *        writing `commandPV` and the readback of `readbackPV`.
+ */
 ParasAnalogControlWidget::ParasAnalogControlWidget(ParasPVManager *manager,
  const QString &title,const QString &commandPV,const QString &readbackPV,
  double minimum,double maximum,const QString &unit,int decimals,QWidget *parent)
@@ -62,12 +66,14 @@ ParasAnalogControlWidget::ParasAnalogControlWidget(ParasPVManager *manager,
         m_readback->setText(QString::number(initial,'f',m_setpoint->decimals())+" "+m_unit);
     updateConnection(m_commandPV,m_manager->isConnected(m_commandPV));
 }
+/** @brief Write the setpoint (if the command PV is connected). */
 void ParasAnalogControlWidget::applyValue() {
     if(!m_manager || !m_manager->isConnected(m_commandPV)) {
         m_connection->setText("COMMAND PV OFFLINE"); return;
     }
     m_manager->writePV(m_commandPV,m_setpoint->value());
 }
+/** @brief Show a new readback. */
 void ParasAnalogControlWidget::updateValue(const QString &pv,const QVariant &value) {
     if(pv==m_readbackPV) {
         bool ok=false; double v=value.toDouble(&ok);
@@ -77,6 +83,7 @@ void ParasAnalogControlWidget::updateValue(const QString &pv,const QVariant &val
         if(ok && std::isfinite(v)) m_setpoint->setValue(v);
     }
 }
+/** @brief Show the connection state. */
 void ParasAnalogControlWidget::updateConnection(const QString &pv,bool connected) {
     if(pv==m_commandPV || pv==m_readbackPV)
         m_connection->setText((m_manager->isConnected(m_commandPV) &&

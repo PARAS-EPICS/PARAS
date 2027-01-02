@@ -44,18 +44,25 @@ static void parasInitBrandingResource()
     }
 }
 
+/** @brief Referenced by ParasPVManager so this file is always linked. */
 extern "C" void parasqt_branding_anchor(void) {}
 
 namespace {
 
 const char *const kBadgeName = "parasBadge";
 
+/**
+ * @brief Puts the PARAS icon on every window and the PARAS badge in every main
+ *        window's status bar; a click on the badge opens the licences.
+ */
 class BrandingGuard : public QObject
 {
 public:
+    /** @brief A guard with the PARAS icon. */
     explicit BrandingGuard(QObject *parent)
         : QObject(parent), icon_(ParasBranding::icon()) {}
 
+    /** @brief Set the application icon. */
     void applyAppIcon()
     {
         busy_ = true;
@@ -63,6 +70,10 @@ public:
         busy_ = false;
     }
 
+    /**
+     * @brief Keep the icon and badge on windows as they are shown; open the
+     *        licences on a badge click.
+     */
     bool eventFilter(QObject *obj, QEvent *ev) override
     {
         if (busy_)
@@ -137,6 +148,7 @@ public:
     }
 
 private:
+    /** @brief Set the PARAS icon on `w` if it has another. */
     void enforceWindowIcon(QWidget *w)
     {
         if (w->windowIcon().cacheKey() == icon_.cacheKey())
@@ -146,6 +158,7 @@ private:
         busy_ = false;
     }
 
+    /** @brief Add the badge to `mw`'s status bar (again if it was deleted). */
     void ensureBadge(QMainWindow *mw)
     {
         QWidget *badge = mw->findChild<QWidget *>(QLatin1String(kBadgeName));
@@ -171,6 +184,7 @@ private:
     bool busy_ = false;
 };
 
+/** @brief At application start: install the guard (GUI programs only). */
 void parasBrandingStartup()
 {
     parasInitBrandingResource();
@@ -184,10 +198,12 @@ void parasBrandingStartup()
 
 } // namespace
 
+/** @brief Brand the application when it starts (parasBrandingStartup()). */
 Q_COREAPP_STARTUP_FUNCTION(parasBrandingStartup)
 
 namespace ParasBranding {
 
+/** @brief The PARAS icon, loaded once. */
 QIcon icon()
 {
     parasInitBrandingResource();
