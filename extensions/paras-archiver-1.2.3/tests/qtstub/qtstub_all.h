@@ -98,7 +98,7 @@ QString operator+(const QString& a, QChar b);
 QString operator+(QChar a, const QString& b);
 QString operator+(const QString& a, const char* b);
 
-/** @brief Qt stub: T. */
+/** @brief Qt stub: QList. */
 template<class T> class QList
 {
 public:
@@ -132,7 +132,7 @@ public:
                             bool operator!=(const const_iterator&) const; };
     const_iterator constBegin() const; const_iterator constEnd() const;
 };
-/** @brief Qt stub: T. */
+/** @brief Qt stub: QSet. */
 template<class T> class QSet { public: void insert(const T& v); QList<T> values() const; };
 
 /** @brief Qt stub: QMetaType. */
