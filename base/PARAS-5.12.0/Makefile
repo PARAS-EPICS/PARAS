@@ -2655,7 +2655,7 @@ $(ACCESS_SECURITY_TEST_TARGET): $(ACCESS_SECURITY_TEST_OBJECT) $(PVA_LINK_OBJECT
 	$(CXX) $(LDFLAGS) -o $@ $^ $(LDLIBS)
 test-access-security: $(ACCESS_SECURITY_TEST_TARGET) $(if $(filter LINUX,$(OS)),$(BUILD_DIR)/paras-ioc)
 	./$(ACCESS_SECURITY_TEST_TARGET)
-	$(if $(filter LINUX,$(OS)),python3 tests/access_security_test.py $(BUILD_DIR)/paras-ioc)
+	$(if $(filter LINUX,$(OS)),$(if $(filter y,$(call paras_on,PARAS_PROTO_CA)),python3 tests/access_security_test.py $(BUILD_DIR)/paras-ioc,@echo "test-access-security: end-to-end CA/PVA part skipped (needs PARAS_PROTO_CA=y)"))
 .PHONY: test-access-security
 PARSERS_MCDC_TEST_TARGET := $(BUILD_DIR)/ParsersMcdcTest
 PARSERS_MCDC_TEST_OBJECT := $(BUILD_DIR)/tests/ParsersMcdcTest.o
