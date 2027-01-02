@@ -23,6 +23,7 @@ public:
     virtual long syncPrivateState(PVRecord& record, void* privateData);
     virtual void* createPrivateData(PVRecord& record);
     virtual void destroyPrivateData(void* data);
+    /** @brief No per-record data. */
     bool usesPrivateData() const override { return false; }
 };
 

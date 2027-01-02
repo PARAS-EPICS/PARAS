@@ -29,6 +29,10 @@ namespace {
 
 typedef std::chrono::steady_clock Clock;
 
+/**
+ * @brief A simulated interrupt line: its number, the handler attached and
+ *        whether it is enabled and asserted.
+ */
 struct Line
 {
     unsigned number = 0;
@@ -40,6 +44,7 @@ struct Line
     unsigned long burst = 0;     ///< dispatches while the level never dropped
 };
 
+/** @brief A model function to run at time `due` (runAfter()). */
 struct Timer
 {
     Clock::time_point due;
@@ -48,12 +53,17 @@ struct Timer
     std::function<void()> fn;
 };
 
+/** @brief A model and the lock its register accesses run under. */
 struct ModelEntry
 {
     Model* model = 0;
     std::recursive_mutex* lock = 0;
 };
 
+/**
+ * @brief A simulated DMA buffer: its bus address, size and the device-side
+ *        copy.
+ */
 struct Buffer
 {
     uint64_t bus;
@@ -85,6 +95,7 @@ struct State
     uint64_t nextBus = 0x10000000ull;
 };
 
+/** @brief The simulator's state (never destroyed). */
 State& state()
 {
     static State* s = new State();
@@ -200,6 +211,10 @@ void threadMain()
     }
 }
 
+/**
+ * @brief Start the simulator thread (timers and interrupt delivery) on first
+ *        use.
+ */
 void ensureThread()
 {
     State& s = state();
@@ -215,6 +230,9 @@ void ensureThread()
 class RamModel : public Model
 {
 public:
+    /**
+     * @brief A plain register file of `words` registers (the default model).
+     */
     explicit RamModel(std::size_t words) : regs_(words, 0) {}
     uint32_t read32(uint32_t offset) override
     {
@@ -232,9 +250,13 @@ private:
 };
 
 /* ---- resources ------------------------------------------------------------- */
+/**
+ * @brief A Region whose registers are a model's, accessed under the model lock.
+ */
 class SimRegion : public Region
 {
 public:
+    /** @brief A region of `size` bytes at `base` backed by `model`. */
     SimRegion(const std::string& name, uint64_t base, uint64_t size, Model* model, std::recursive_mutex* lock)
         : Region(name, base, size), model_(model), lock_(lock) {}
 
@@ -255,9 +277,11 @@ private:
     std::recursive_mutex* lock_;
 };
 
+/** @brief A simulated interrupt line, raised by models with setLevel(). */
 class SimInterrupt : public Interrupt
 {
 public:
+    /** @brief Line `number`, registered with the simulator. */
     SimInterrupt(const std::string& name, unsigned number) : Interrupt(name, number)
     {
         State& s = state();
@@ -304,6 +328,7 @@ public:
     }
 };
 
+/** @brief Event on the host: a mutex, a condition variable and a flag. */
 class SimEvent : public Event
 {
 public:
@@ -331,11 +356,19 @@ private:
 
 const std::size_t kLine = 64;
 
+/**
+ * @brief A DMA buffer with separate CPU and device copies, so a missing sync
+ *        shows up as stale data, as on real hardware.
+ */
 class SimDmaBuffer : public DmaBuffer
 {
 public:
+    /** @brief A buffer of `size` bytes at bus address `bus`. */
     SimDmaBuffer(uint8_t* cpu, uint8_t* device, uint64_t bus, std::size_t size)
         : DmaBuffer(cpu, bus, size), device_(device) {}
+    /**
+     * @brief Unregisters the buffer from the simulator and frees both copies.
+     */
     ~SimDmaBuffer() override
     {
         State& s = state();
@@ -463,6 +496,7 @@ bool idle(uint32_t timeoutMs)
 /* ---- backend interface ---------------------------------------------------- */
 namespace backend {
 
+/** @brief The backend's name. */
 const char* name() { return "sim"; }
 
 namespace {
@@ -504,9 +538,11 @@ sim::ModelEntry ensureModel(const DeviceDesc& device, uint64_t size, std::string
     return entry;
 }
 
+/** @brief An I2cBus that talks to a model implementing sim::I2cModel. */
 class SimI2c : public I2cBus
 {
 public:
+    /** @brief A bus named `name` to `model`, called under `lock`. */
     SimI2c(const std::string& name, sim::I2cModel* model, std::recursive_mutex* lock)
         : I2cBus(name), model_(model), lock_(lock) {}
 
@@ -530,6 +566,11 @@ public:
     }
 
 private:
+    /**
+     * @brief Check a transfer length (1..kMaxTransfer).
+     *
+     * @return false with `error` otherwise
+     */
     bool check(std::size_t length, std::string& error)
     {
         if(length == 0 || length > kMaxTransfer)
@@ -540,6 +581,11 @@ private:
         }
         return true;
     }
+    /**
+     * @brief Report that `address` did not acknowledge.
+     *
+     * @return false
+     */
     bool nack(uint8_t address, std::string& error)
     {
         char t[96];
@@ -553,6 +599,10 @@ private:
 
 } // namespace
 
+/**
+ * @brief A simulated region for a device's register range `key`, backed by its
+ *        model (sim.model) or a plain register file.
+ */
 Region* createRegion(const DeviceDesc& device, const std::string& key, uint64_t base, uint64_t size,
                      std::string& error)
 {
@@ -612,6 +662,7 @@ DmaBuffer* allocDmaBuffer(std::size_t size)
     return new sim::SimDmaBuffer(cpu, device, bus, rounded);
 }
 
+/** @brief A new simulated Event. */
 Event* createEvent() { return new sim::SimEvent(); }
 
 bool inInterrupt() { return sim::t_inInterrupt; }

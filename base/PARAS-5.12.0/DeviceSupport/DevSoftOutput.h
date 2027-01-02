@@ -16,6 +16,7 @@ class DevSoftOutput : public DeviceSupport
 public:
     long initRecord(PVRecord& record, void* privateData) override;
     long write(PVRecord& record, void* privateData) override;
+    /** @brief No per-record data. */
     bool usesPrivateData() const override { return false; }
 };
 #endif

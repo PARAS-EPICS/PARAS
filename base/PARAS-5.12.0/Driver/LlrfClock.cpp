@@ -32,12 +32,21 @@ namespace paras {
 
 namespace {
 
+/**
+ * @brief The clock manager's states, from OFF through programming and locking
+ *        to READY, or FAULT.
+ */
 enum State { S_OFF = 0, S_PROGRAM, S_LOCK, S_TILES, S_MTS, S_NCO_SYNC, S_READY, S_FAULT };
 const char* const kStateNames[] = { "OFF", "PROGRAM", "LOCK", "TILES", "MTS", "NCO_SYNC", "READY", "FAULT" };
 
+/**
+ * @brief Where the clocks come from: the card's own reference, an external
+ *        reference (cleaned or distributed), or an external sample clock.
+ */
 enum Source { SRC_INTERNAL = 0, SRC_EXT_REF_CLEAN, SRC_EXT_REF_DIST, SRC_EXT_SAMPLE_CLK };
 const char* const kSourceNames[] = { "INTERNAL", "EXT_REF_CLEAN", "EXT_REF_DIST", "EXT_SAMPLE_CLK" };
 
+/** @brief The LLRF operating mode the clocks are set up for. */
 enum Mode { M_OFF = 0, M_OPEN_LOOP, M_CLOSED_LOOP, M_EMULATOR, M_CALIBRATION };
 
 const uint64_t kVcxoHz = 160000000ull;     ///< CLK104 LMK04828 OSCin
@@ -107,6 +116,9 @@ void setLmk(std::vector<uint32_t>& t, unsigned address, unsigned value)
         }
 }
 
+/**
+ * @brief The value of LMK register `address` in a register table (0 if absent).
+ */
 unsigned getLmk(const std::vector<uint32_t>& t, unsigned address)
 {
     for(std::size_t i = 0; i < t.size(); ++i)
@@ -125,7 +137,12 @@ unsigned getLmk(const std::vector<uint32_t>& t, unsigned address)
 class RfdcSim : public RfdcControl
 {
 public:
+    /**
+     * @brief A simulated RF data converter driven by the simulated CLK104
+     *        `card`.
+     */
     explicit RfdcSim(clk104::SimCard* card) : card_(card), adc_(0), dac_(0) {}
+    /** @brief "sim". */
     const char* name() const override { return "sim"; }
     bool startTiles(double adcMsps, double dacMsps, int adc[4], int dac[4], std::string& error) override
     {
@@ -176,6 +193,7 @@ public:
         }
         return true;
     }
+    /** @brief Nothing to stop in the simulation. */
     void shutdown() override {}
 
 private:
@@ -184,9 +202,18 @@ private:
 };
 #endif
 
+/**
+ * @brief Driver "llrf-clock": programs the CLK104 and starts the RF data
+ *        converter tiles for a clock plan, then watches the locks (the state
+ *        machine OFF, PROGRAM, LOCK, TILES, MTS, NCO_SYNC, READY).
+ */
 class LlrfClock : public Driver
 {
 public:
+    /**
+     * @brief Its parameters (CLK_SOURCE, CLK_PLAN, CLK_APPLY, MODE, locks,
+     *        state ...) for device `device`.
+     */
     LlrfClock(const std::string& name, const hal::DeviceDesc& device)
         : Driver(name), device_(device), rfdc_(0), wake_(0), task_(0), applyRequested_(0),
           applies_(0), faults_(0)
@@ -226,6 +253,7 @@ public:
         P_RFDC = addParam("RFDC", String);
     }
 
+    /** @brief Frees the RF data converter backend. */
     ~LlrfClock() override
     {
         delete rfdc_;
@@ -233,6 +261,12 @@ public:
 
     const char* typeName() const override { return "llrf-clock"; }
 
+    /**
+     * @brief Open the card, choose the plan from the board file and start the
+     *        task.
+     *
+     * @return false with `error` when the card or the plan is not usable
+     */
     bool init(std::string& error)
     {
         const std::string planName = device_.value("plan", "bench");
@@ -405,6 +439,7 @@ public:
     }
 
 private:
+    /** @brief The plans as "0 name, 1 name, ...", for error messages. */
     static std::string planList()
     {
         std::string s;
@@ -413,6 +448,7 @@ private:
         return s;
     }
 
+    /** @brief Show plan `plan`'s frequencies in the parameters. */
     void showPlan(int plan)
     {
         const LlrfClockPlan& p = llrf_clock_plans[plan];
@@ -431,6 +467,7 @@ private:
         setAlarm(P_STATUS, severity, severity ? "STATE" : "NO_ALARM", severity ? status : std::string());
     }
 
+    /** @brief Set every lock parameter to 0. */
     void clearLocks()
     {
         setInt32(P_REF_OK, 0);
@@ -447,6 +484,9 @@ private:
         }
     }
 
+    /**
+     * @brief Count a fault, go to FAULT with the reason and stop the tiles.
+     */
     void fault(const std::string& why)
     {
         ++faults_;
@@ -502,6 +542,10 @@ private:
         return true;
     }
 
+    /**
+     * @brief Program and start everything for the chosen plan and source, step
+     *        by step, timing each; any failure goes to FAULT.
+     */
     void apply()
     {
         const uint64_t t0 = pva::osal::monotonicMicroseconds();
@@ -578,6 +622,9 @@ private:
         publish();
     }
 
+    /**
+     * @brief The names of the PLLs that are not locked, for the status text.
+     */
     static std::string unlocked(const clk104::Board::Lock& l)
     {
         std::string s;
@@ -594,6 +641,7 @@ private:
         return s + " unlocked";
     }
 
+    /** @brief Show the lock state in the parameters. */
     void showLocks(const clk104::Board::Lock& l)
     {
         setInt32(P_REF_OK, l.lmkPll1 ? 1 : 0);
@@ -621,6 +669,10 @@ private:
         publish();
     }
 
+    /**
+     * @brief The driver task: wait for CLK_APPLY (or, in READY, the monitor
+     *        period), then apply or check the locks.
+     */
     void loop()
     {
         for(;;)
@@ -649,6 +701,7 @@ private:
         P_LOOP_PHASE, P_APPLIES, P_FAULTS, P_APPLY_MS, P_RFDC;
 };
 
+/** @brief Factory of the "llrf-clock" driver type. */
 Driver* makeLlrfClock(const std::string& instance, const hal::DeviceDesc& device, std::string& error)
 {
     LlrfClock* d = new LlrfClock(instance, device);

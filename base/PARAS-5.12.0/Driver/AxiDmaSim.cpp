@@ -19,15 +19,24 @@ namespace {
 using namespace axidma;
 namespace sim = hal::sim;
 
+/** @brief One word in the simulated loopback FIFO, with its TLAST flag. */
 struct Word
 {
     uint32_t data;
     bool last;
 };
 
+/**
+ * @brief Model of an AXI DMA whose MM2S stream is looped back to S2MM through a
+ *        FIFO, with the transfer speed of the real core and injectable faults.
+ */
 class AxiDmaModel : public sim::Model
 {
 public:
+    /**
+     * @brief A model for device `d` (sim.fifo words, sim.mbps speed, the length
+     *        register width).
+     */
     explicit AxiDmaModel(const hal::DeviceDesc& d) : fifoWords_(1024), bytesPerUs_(380), fault_(NONE), faultCount_(0),
         stepPending_(false)
     {
@@ -49,6 +58,12 @@ public:
         resetCore();
     }
 
+    /**
+     * @brief Inject fault `name` (decerr, corrupt, stall, noirq, none) for the
+     *        next `count` transfers (0: until cleared).
+     *
+     * @return false for an unknown name
+     */
     bool inject(const std::string& name, unsigned count)
     {
         Fault f = name == "decerr" ? DECERR : name == "corrupt" ? CORRUPT : name == "stall" ? STALL
@@ -60,6 +75,7 @@ public:
         return true;
     }
 
+    /** @brief Read a register of either channel. */
     uint32_t read32(uint32_t offset) override
     {
         const Ch* c = channel(offset);
@@ -76,6 +92,10 @@ public:
         }
     }
 
+    /**
+     * @brief Write a register: control (reset, run, interrupt enables), status
+     *        (clear interrupts), address and length (starts a transfer).
+     */
     void write32(uint32_t offset, uint32_t value) override
     {
         Ch* c = channel(offset);
@@ -118,6 +138,7 @@ public:
         updateLines();
     }
 
+    /** @brief FIFO use and speed, for the board report. */
     std::string report() const override
     {
         std::ostringstream o;
@@ -127,8 +148,10 @@ public:
     }
 
 private:
+    /** @brief The faults that can be injected. */
     enum Fault { NONE, DECERR, CORRUPT, STALL, NOIRQ, BAD };
 
+    /** @brief The registers and transfer state of one channel. */
     struct Ch
     {
         uint32_t cr = 0, sr = SR_HALTED, length = 0;
@@ -141,7 +164,9 @@ private:
         bool stall = false;
     };
 
+    /** @brief The offset of the channel an offset belongs to. */
     static uint32_t base(uint32_t offset) { return offset >= S2MM_OFFSET ? S2MM_OFFSET : 0; }
+    /** @brief The channel an offset belongs to, or null past both. */
     Ch* channel(uint32_t offset)
     {
         if(offset >= 2 * S2MM_OFFSET)
@@ -149,6 +174,7 @@ private:
         return &ch_[offset >= S2MM_OFFSET ? S2MM : MM2S];
     }
 
+    /** @brief Reset both channels to their power-on values. */
     void resetCore()
     {
         for(int k = 0; k < 2; ++k)
@@ -159,6 +185,10 @@ private:
         updateLines();
     }
 
+    /**
+     * @brief True when fault `f` is armed for this transfer (and count it
+     *        down).
+     */
     bool takeFault(Fault f)
     {
         if(fault_ != f)
@@ -168,6 +198,9 @@ private:
         return true;
     }
 
+    /**
+     * @brief End channel `d` with error bit `bit`: halted, error interrupt.
+     */
     void error(Direction d, uint32_t bit)
     {
         Ch& c = ch_[d];
@@ -176,6 +209,10 @@ private:
         c.cr &= ~CR_RS;
     }
 
+    /**
+     * @brief Channel `d` finished: idle, completion interrupt (unless the noirq
+     *        fault is on).
+     */
     void complete(Direction d)
     {
         Ch& c = ch_[d];
@@ -187,6 +224,7 @@ private:
             c.length = c.done;            // bytes actually received
     }
 
+    /** @brief Start a transfer on channel `d` when it runs and is not busy. */
     void begin(Direction d)
     {
         Ch& c = ch_[d];
@@ -224,6 +262,10 @@ private:
         schedule(1);
     }
 
+    /**
+     * @brief Run step() after `us` microseconds of simulated transfer time
+     *        (once at a time).
+     */
     void schedule(uint32_t us)
     {
         if(stepPending_)
@@ -286,6 +328,9 @@ private:
             schedule(moved / bytesPerUs_ + 1);
     }
 
+    /**
+     * @brief Set the interrupt lines from the channels' status and enables.
+     */
     void updateLines()
     {
         for(int k = 0; k < 2; ++k)
@@ -311,6 +356,7 @@ private:
     bool stepPending_;
 };
 
+/** @brief Factory of the "axi-dma-loopback" model. */
 sim::Model* makeModel(const hal::DeviceDesc& device, std::string& error)
 {
     (void)error;

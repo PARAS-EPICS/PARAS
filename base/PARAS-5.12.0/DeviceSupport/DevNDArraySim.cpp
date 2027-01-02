@@ -15,6 +15,10 @@
 
 namespace {
 
+/**
+ * @brief Per-record data of the ndarray simulator: element type, dimensions,
+ *        frame counter and the frame buffer.
+ */
 struct SimState
 {
     uint8_t elementCode;
@@ -28,6 +32,7 @@ struct SimState
      * Any row of the pattern is then one memcpy from offset (row start level).
      */
     std::vector<uint8_t> strip;
+    /** @brief Unsigned bytes, frame 0. */
     SimState() : elementCode(0x24), frame(0) {}
 };
 
@@ -70,6 +75,7 @@ void* DevNDArraySim::createPrivateData(PVRecord&)
     return new SimState();
 }
 
+/** @brief Frees the per-record data made by createPrivateData(). */
 void DevNDArraySim::destroyPrivateData(void* data)
 {
     delete static_cast<SimState*>(data);

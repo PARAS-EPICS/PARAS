@@ -28,6 +28,7 @@ struct Lexer
     std::size_t at = 0;
     int line = 1;
 
+    /** @brief A lexer over `text`. */
     explicit Lexer(const std::string& text) : s(text) {}
 
     void skipSpace();

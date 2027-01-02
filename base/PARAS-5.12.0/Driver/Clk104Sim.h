@@ -32,22 +32,27 @@ namespace clk104 {
 class SimCard
 {
 public:
+    /** @brief Deleted with its model. */
     virtual ~SimCard() {}
     /** @brief MHz on CLKin0/1/2; 0 = no signal. */
     virtual void setReference(unsigned clkin, double mhz) = 0;
+    /** @brief True when the LMK04828 PLL1 (reference to VCXO) is locked. */
     virtual bool lmkPll1Locked() const = 0;
+    /** @brief True when the LMK04828 PLL2 (VCXO to VCO) is locked. */
     virtual bool lmkPll2Locked() const = 0;
     /**
      * @brief LMK output feeding both LMX (DCLKout0 divider), 0 when PLL2 is
      *        unlocked.
      */
     virtual double lmkOutputMhz() const = 0;
+    /** @brief The SYSREF frequency in MHz, 0 when PLL2 is unlocked. */
     virtual double sysrefMhz() const = 0;
     /**
      * @brief LMX output in MS/s (VCO / channel divider) when locked, else 0.
      *        chip 0 = ADC, 1 = DAC.
      */
     virtual double lmxOutputMhz(unsigned chip) const = 0;
+    /** @brief SPI words written to the clock chips so far. */
     virtual unsigned long spiWords() const = 0;
 };
 

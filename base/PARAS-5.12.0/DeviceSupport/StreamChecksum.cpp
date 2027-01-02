@@ -18,6 +18,7 @@ namespace {
 
 typedef const unsigned char* Bytes;
 
+/** @brief The sum of the bytes. */
 uint32_t byteSum(Bytes d, std::size_t n)
 {
     uint32_t s = 0;
@@ -26,6 +27,7 @@ uint32_t byteSum(Bytes d, std::size_t n)
     return s;
 }
 
+/** @brief The XOR of the bytes. */
 uint32_t byteXor(Bytes d, std::size_t n)
 {
     uint32_t s = 0;

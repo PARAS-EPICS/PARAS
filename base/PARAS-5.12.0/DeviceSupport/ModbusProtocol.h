@@ -29,6 +29,7 @@
 namespace paras {
 namespace modbus {
 
+/** @brief The Modbus function codes PARAS uses. */
 enum Function
 {
     ReadCoils = 1,
@@ -41,6 +42,7 @@ enum Function
     WriteMultipleRegisters = 16
 };
 
+/** @brief The Modbus exception codes. */
 enum Exception
 {
     IllegalFunction = 1,
@@ -55,6 +57,7 @@ enum Exception
 
 const char* exceptionName(int code);
 
+/** @brief The four Modbus data tables. */
 enum Table { Coils, DiscreteInputs, HoldingRegisters, InputRegisters };
 
 const char* tableName(Table table);
@@ -70,6 +73,10 @@ const std::size_t kMaxAduSize = 260;
 
 /* ---- Data types ------------------------------------------------------------ */
 
+/**
+ * @brief How the registers of a value are read: a bit, a 16, 32 or 64-bit
+ *        integer, or a float.
+ */
 enum DataType
 {
     TypeBit,        ///< coil / discrete input, or one bit of a register (bit=n)
@@ -216,6 +223,10 @@ struct Link
     int bit;          ///< -1: whole value
     int pollMs;
     int timeoutMs;
+    /**
+     * @brief Port 502, unit 1, one holding register at 0 as UINT16, polled
+     *        every 100 ms with a 1 s timeout.
+     */
     Link() : port(502), unit(1), table(HoldingRegisters), address(0), type(TypeUInt16),
              order(OrderABCD), bit(-1), pollMs(100), timeoutMs(1000) {}
 };

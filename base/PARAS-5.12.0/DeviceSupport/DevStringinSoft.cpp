@@ -14,6 +14,7 @@ namespace {
 
 const std::string::size_type kMaxStringLength = 39;   ///< MAX_STRING_SIZE - 1
 
+/** @brief `text` without leading and trailing blanks and tabs. */
 std::string trimmed(const std::string& text)
 {
     const std::string::size_type b = text.find_first_not_of(" \t");

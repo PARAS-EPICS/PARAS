@@ -43,10 +43,16 @@
 #include <string>
 #include <vector>
 
+/**
+ * @brief Device support "stream": EPICS StreamDevice protocol files for
+ *        message-based devices (see the file description).
+ */
 class DevStream : public DeviceSupport
 {
 public:
+    /** @brief The record type this instance serves. */
     enum Kind { Ai, Ao, Bi, Bo, Longin, Longout, Mbbi, Mbbo, Stringin, Stringout };
+    /** @brief Device support for record type `kind`. */
     explicit DevStream(Kind kind) : kind_(kind) {}
     long init(int after) override;
     void* createPrivateData(PVRecord& record) override;
@@ -60,7 +66,12 @@ public:
     bool asynchronous(void* privateData) const override;
     void setCompletion(void* privateData, const std::function<void()>& done) override;
     bool acceptsInputLink() const override { return !isOutput(); }
+    /** @brief Output records take an OUT link. */
     bool acceptsOutputLink() const override { return isOutput(); }
+    /**
+     * @brief True for the output record types (ao, bo, longout, mbbo,
+     *        stringout).
+     */
     bool isOutput() const { return kind_ == Ao || kind_ == Bo || kind_ == Longout || kind_ == Mbbo || kind_ == Stringout; }
 
     /**

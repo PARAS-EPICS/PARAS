@@ -13,6 +13,10 @@
 #include "PARASRegistry.h"
 #include "PARASRegistryTypes.h"
 
+/**
+ * @brief The registry key for a record type and DTYP (joined by a character no
+ *        name contains).
+ */
 std::string DeviceSupportRegistry::makeKey(
         const std::string& recordType,
         const std::string& deviceType)
@@ -21,6 +25,12 @@ std::string DeviceSupportRegistry::makeKey(
     return recordType + "\x1f" + deviceType;
 }
 
+/**
+ * @brief Register `support` for record type `recordType` with DTYP
+ *        `deviceType`.
+ *
+ * @return false for empty names, a null support or a duplicate
+ */
 bool DeviceSupportRegistry::registerSupport(
         const std::string& recordType,
         const std::string& deviceType,
@@ -44,6 +54,7 @@ bool DeviceSupportRegistry::unregisterSupport(
         makeKey(recordType, deviceType));
 }
 
+/** @brief The device support for a record type and DTYP, or null. */
 DeviceSupport* DeviceSupportRegistry::find(
         const std::string& recordType,
         const std::string& deviceType)

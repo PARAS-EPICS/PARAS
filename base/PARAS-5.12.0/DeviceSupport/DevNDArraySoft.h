@@ -24,6 +24,7 @@ public:
     long initRecord(PVRecord&, void*) override { return 0; }
     long read(PVRecord&, void*) override { return 0; }
     long write(PVRecord& record, void* privateData) override;
+    /** @brief No per-record data. */
     bool usesPrivateData() const override { return false; }
 };
 

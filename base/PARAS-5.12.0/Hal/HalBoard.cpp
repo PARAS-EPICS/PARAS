@@ -17,6 +17,7 @@ namespace hal {
 
 namespace {
 
+/** @brief `s` without leading and trailing blanks. */
 std::string trim(const std::string& s)
 {
     std::size_t b = 0, e = s.size();
@@ -48,6 +49,9 @@ bool parseNumber(const std::string& text, uint64_t& out)
 
 } // namespace
 
+/**
+ * @brief The value of `key` in this device's board-file section, or `fallback`.
+ */
 std::string DeviceDesc::value(const std::string& key, const std::string& fallback) const
 {
     std::map<std::string, std::string>::const_iterator it = keys.find(key);
@@ -134,12 +138,14 @@ bool Board::loadText(const std::string& text, const std::string& sourceName, std
     return true;
 }
 
+/** @brief The device `name` of the board file, or null. */
 const DeviceDesc* Board::device(const std::string& name) const
 {
     std::map<std::string, DeviceDesc>::const_iterator it = devices_.find(name);
     return it == devices_.end() ? 0 : &it->second;
 }
 
+/** @brief The names of every device in the board file. */
 std::vector<std::string> Board::devices() const
 {
     std::vector<std::string> out;
@@ -287,6 +293,10 @@ Board& board()
 }
 
 DmaBuffer* allocDmaBuffer(std::size_t size) { return backend::allocDmaBuffer(size); }
+/**
+ * @brief A new Event from the active backend (sim or zynqmp); null if it cannot
+ *        be made.
+ */
 Event* createEvent() { return backend::createEvent(); }
 bool inInterrupt() { return backend::inInterrupt(); }
 

@@ -27,10 +27,16 @@
  */
 #include "DeviceSupport.h"
 
+/**
+ * @brief Device support DTYP "Driver": a record reads or writes one parameter
+ *        of a driver instance (INP/OUT "\@driver param").
+ */
 class DevDriver : public DeviceSupport
 {
 public:
+    /** @brief The record type this instance serves. */
     enum Kind { Ai, Ao, Bi, Bo, Longin, Longout, Mbbi, Mbbo, Stringin, Stringout, Waveform, Aao };
+    /** @brief Device support for record type `kind`. */
     explicit DevDriver(Kind kind) : kind_(kind) {}
 
     long init(int after) override;
@@ -41,11 +47,15 @@ public:
     long read(PVRecord& record, void* privateData) override;
     long write(PVRecord& record, void* privateData) override;
     int deviceAlarm(void* privateData, const char*& status, std::string& message) const override;
+    /** @brief Input records take the parameter's time stamp. */
     bool providesTimeStamp() const override { return !isOutput(); }
+    /** @brief Input records take an INP link. */
     bool acceptsInputLink() const override { return !isOutput(); }
+    /** @brief Output records take an OUT link. */
     bool acceptsOutputLink() const override { return isOutput(); }
 
 private:
+    /** @brief True for the output record types. */
     bool isOutput() const
     {
         return kind_ == Ao || kind_ == Bo || kind_ == Longout || kind_ == Mbbo || kind_ == Stringout || kind_ == Aao;

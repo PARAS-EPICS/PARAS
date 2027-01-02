@@ -48,16 +48,28 @@ typedef void (*Handler)(void* context);
 class Region
 {
 public:
+    /** @brief Regions are made by the backend and deleted by the board. */
     virtual ~Region() {}
+    /** @brief The region name (from the board file). */
     const std::string& name() const { return name_; }
+    /** @brief The physical address of the region. */
     uint64_t base() const { return base_; }
+    /** @brief The size in bytes. */
     uint64_t size() const { return size_; }
 
+    /**
+     * @brief Read the 32-bit register at byte `offset`; 0 (and a fault) when
+     *        out of range or unaligned.
+     */
     uint32_t read32(uint32_t offset)
     {
         if(!inRange(offset)) return 0;
         return doRead32(offset);
     }
+    /**
+     * @brief Write the 32-bit register at byte `offset`; ignored (and a fault)
+     *        when out of range or unaligned.
+     */
     void write32(uint32_t offset, uint32_t value)
     {
         if(inRange(offset)) doWrite32(offset, value);
@@ -74,12 +86,19 @@ public:
     unsigned long faults() const { return faults_; }
 
 protected:
+    /** @brief Made by a backend for `size` bytes at `base`. */
     Region(const std::string& name, uint64_t base, uint64_t size)
         : name_(name), base_(base), size_(size), faults_(0) {}
+    /** @brief The backend's read of an in-range, aligned register. */
     virtual uint32_t doRead32(uint32_t offset) = 0;
+    /** @brief The backend's write of an in-range, aligned register. */
     virtual void doWrite32(uint32_t offset, uint32_t value) = 0;
 
 private:
+    /**
+     * @brief True for an aligned offset inside the region; otherwise counts a
+     *        fault.
+     */
     bool inRange(uint32_t offset)
     {
         if((offset & 3u) != 0 || static_cast<uint64_t>(offset) + 4u > size_)
@@ -98,7 +117,9 @@ private:
 class Interrupt
 {
 public:
+    /** @brief Interrupts are made by the backend and deleted by the board. */
     virtual ~Interrupt() {}
+    /** @brief The line name (from the board file). */
     const std::string& name() const { return name_; }
     /**
      * @brief Platform interrupt number (GIC ID on ZynqMP; the model's line on
@@ -108,12 +129,19 @@ public:
 
     /** @brief Install the handler (once, before enable()). */
     virtual bool attach(Handler handler, void* context) = 0;
+    /**
+     * @brief Enable the line (after attach()).
+     *
+     * @return false when the platform refused
+     */
     virtual bool enable() = 0;
+    /** @brief Disable the line. */
     virtual void disable() = 0;
     /** @brief Times the handler ran. */
     virtual unsigned long count() const = 0;
 
 protected:
+    /** @brief Made by a backend for line `number`. */
     Interrupt(const std::string& name, unsigned number) : name_(name), number_(number) {}
 
 private:
@@ -125,6 +153,7 @@ private:
 class Event
 {
 public:
+    /** @brief Frees the OS object. */
     virtual ~Event() {}
     virtual void signalFromIsr() = 0;     ///< interrupt context
     virtual void signal() = 0;            ///< task context
@@ -140,10 +169,13 @@ public:
 class DmaBuffer
 {
 public:
+    /** @brief Frees the memory. */
     virtual ~DmaBuffer() {}
+    /** @brief Address the CPU uses. */
     void* cpu() const { return cpu_; }
     /** @brief Address the device uses (physical / bus address). */
     uint64_t bus() const { return bus_; }
+    /** @brief Size in bytes. */
     std::size_t size() const { return size_; }
 
     /**
@@ -160,6 +192,7 @@ public:
     void syncForCpu() { syncForCpu(0, size_); }
 
 protected:
+    /** @brief Made by a backend. */
     DmaBuffer(void* cpu, uint64_t bus, std::size_t size) : cpu_(cpu), bus_(bus), size_(size) {}
 
 private:
@@ -179,16 +212,24 @@ class I2cBus
 {
 public:
     static const std::size_t kMaxTransfer = 16;
+    /** @brief Buses are made by the backend and deleted by the board. */
     virtual ~I2cBus() {}
+    /** @brief The bus name (from the board file). */
     const std::string& name() const { return name_; }
     /**
      * @brief False with error text on NACK, arbitration loss, timeout or a bad
      *        length.
      */
     virtual bool write(uint8_t address, const uint8_t* data, std::size_t length, std::string& error) = 0;
+    /**
+     * @brief Read `length` bytes from the device at `address`.
+     *
+     * @return false with `error` on NACK, arbitration loss, timeout or a bad length
+     */
     virtual bool read(uint8_t address, uint8_t* data, std::size_t length, std::string& error) = 0;
 
 protected:
+    /** @brief Made by a backend. */
     explicit I2cBus(const std::string& name) : name_(name) {}
 
 private:

@@ -33,11 +33,18 @@ namespace paras {
 namespace hal {
 namespace sim {
 
+/**
+ * @brief A simulated device: the registers a driver reads and writes on the
+ *        host (Hal/HalSim.cpp calls it under the model lock).
+ */
 class Model
 {
 public:
+    /** @brief Deleted by the simulator. */
     virtual ~Model() {}
+    /** @brief A driver read the register at byte `offset`. */
     virtual uint32_t read32(uint32_t offset) = 0;
+    /** @brief A driver wrote `value` to the register at byte `offset`. */
     virtual void write32(uint32_t offset, uint32_t value) = 0;
     /** @brief One or more lines for the board report (shell: dbior). */
     virtual std::string report() const { return std::string(); }
@@ -52,8 +59,19 @@ public:
 class I2cModel
 {
 public:
+    /** @brief Deleted with its model. */
     virtual ~I2cModel() {}
+    /**
+     * @brief A write transfer to `address`.
+     *
+     * @return false for a NACK
+     */
     virtual bool i2cWrite(uint8_t address, const uint8_t* data, std::size_t length) = 0;
+    /**
+     * @brief A read transfer from `address`.
+     *
+     * @return false for a NACK
+     */
     virtual bool i2cRead(uint8_t address, uint8_t* data, std::size_t length) = 0;
 };
 

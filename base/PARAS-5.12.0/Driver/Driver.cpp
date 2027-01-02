@@ -20,6 +20,10 @@ using pva::osal::LockGuard;
 
 namespace paras {
 
+/**
+ * @brief One parameter: name, type, value, alarm, time, and whether it changed
+ *        since the last publish().
+ */
 struct Driver::Param
 {
     std::string name;
@@ -40,6 +44,9 @@ struct Driver::Param
 
 namespace {
 
+/**
+ * @brief The driver types (factories) and instances, and which are started.
+ */
 struct Registry
 {
     pva::osal::IMutex* mutex = pva::osal::createMutex();
@@ -48,12 +55,14 @@ struct Registry
     std::map<Driver*, bool> started;
 };
 
+/** @brief The registry (never destroyed: driver tasks may run at exit). */
 Registry& registry()
 {
     static Registry* r = new Registry();     // never destroyed: driver tasks may run at exit
     return *r;
 }
 
+/** @brief "int32", "float64", "string", ... for reports. */
 const char* typeText(Driver::Type t)
 {
     switch(t)
@@ -148,6 +157,7 @@ bool Driver::paramWritable(int index) const
 }
 
 namespace {
+/** @brief Set `t` to the current time, if the clock is set. */
 void stamp(pva::osal::TimeStamp& t)
 {
     pva::osal::TimeStamp now;

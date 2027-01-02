@@ -33,6 +33,7 @@ const char* exceptionName(int code)
     }
 }
 
+/** @brief "COIL", "DI", "HR" or "IR". */
 const char* tableName(Table table)
 {
     switch(table)
@@ -44,6 +45,7 @@ const char* tableName(Table table)
     }
 }
 
+/** @brief True for the one-bit tables (coils, discrete inputs). */
 bool isBitTable(Table table) { return table == Coils || table == DiscreteInputs; }
 
 int registersFor(DataType type)
@@ -57,6 +59,11 @@ int registersFor(DataType type)
     }
 }
 
+/**
+ * @brief The data type's name (BIT, UINT16, INT16, ...
+ *
+ * FLOAT64).
+ */
 const char* typeName(DataType type)
 {
     switch(type)
@@ -72,6 +79,7 @@ const char* typeName(DataType type)
     }
 }
 
+/** @brief True for FLOAT32 and FLOAT64. */
 bool isFloatType(DataType type) { return type == TypeFloat32 || type == TypeFloat64; }
 
 /* ---- Value <-> registers ------------------------------------------------------- */
@@ -97,6 +105,10 @@ void wireToBigEndian(const uint16_t* regs, int n, WordOrder order, uint8_t* out)
     }
 }
 
+/**
+ * @brief Put `n` registers from big-endian bytes in the device's word and byte
+ *        order (ABCD, CDAB, BADC, DCBA).
+ */
 void bigEndianToWire(const uint8_t* in, int n, WordOrder order, uint16_t* regs)
 {
     for(int w = 0; w < n; ++w)
@@ -109,6 +121,7 @@ void bigEndianToWire(const uint8_t* in, int n, WordOrder order, uint16_t* regs)
     }
 }
 
+/** @brief The first `count` bytes as a big-endian unsigned number. */
 uint64_t bigEndianValue(const uint8_t* bytes, int count)
 {
     uint64_t v = 0;
@@ -221,14 +234,20 @@ bool encodeNumber(double value, DataType type, WordOrder order, uint16_t* regs)
 
 namespace {
 
+/** @brief Append a 16-bit value big-endian. */
 void put16(Frame& f, uint16_t v)
 {
     f.push_back(static_cast<uint8_t>(v >> 8));
     f.push_back(static_cast<uint8_t>(v));
 }
 
+/** @brief A big-endian 16-bit value. */
 uint16_t get16(const uint8_t* p) { return static_cast<uint16_t>((p[0] << 8) | p[1]); }
 
+/**
+ * @brief The start of a Modbus/TCP frame: the MBAP header (transaction,
+ *        protocol 0, length to fill, unit) and the function code.
+ */
 Frame header(uint16_t transaction, uint8_t unit, uint8_t function)
 {
     Frame f;
@@ -241,6 +260,7 @@ Frame header(uint16_t transaction, uint8_t unit, uint8_t function)
     return f;
 }
 
+/** @brief Fill in the MBAP length field. */
 Frame finish(Frame f)
 {
     const uint16_t length = static_cast<uint16_t>(f.size() - 6);
@@ -251,6 +271,9 @@ Frame finish(Frame f)
 
 } // namespace
 
+/**
+ * @brief A read request (functions 1 to 4) for `count` items from `address`.
+ */
 Frame readRequest(uint16_t transaction, uint8_t unit, Function function, uint16_t address,
                   uint16_t count)
 {
@@ -260,6 +283,7 @@ Frame readRequest(uint16_t transaction, uint8_t unit, Function function, uint16_
     return finish(f);
 }
 
+/** @brief A Write Single Coil request (function 5): 0xFF00 on, 0x0000 off. */
 Frame writeSingleCoilRequest(uint16_t transaction, uint8_t unit, uint16_t address, bool on)
 {
     Frame f = header(transaction, unit, WriteSingleCoil);
@@ -268,6 +292,7 @@ Frame writeSingleCoilRequest(uint16_t transaction, uint8_t unit, uint16_t addres
     return finish(f);
 }
 
+/** @brief A Write Single Register request (function 6). */
 Frame writeSingleRegisterRequest(uint16_t transaction, uint8_t unit, uint16_t address,
                                  uint16_t value)
 {
@@ -277,6 +302,7 @@ Frame writeSingleRegisterRequest(uint16_t transaction, uint8_t unit, uint16_t ad
     return finish(f);
 }
 
+/** @brief A Write Multiple Registers request (function 16). */
 Frame writeMultipleRegistersRequest(uint16_t transaction, uint8_t unit, uint16_t address,
                                     const std::vector<uint16_t>& values)
 {
@@ -309,6 +335,11 @@ Frame writeMultipleCoilsRequest(uint16_t transaction, uint8_t unit, uint16_t add
     return finish(f);
 }
 
+/**
+ * @brief Decode an MBAP header.
+ *
+ * @return false when the protocol is not 0 or the length is impossible
+ */
 bool parseMbap(const uint8_t* data, Mbap& h)
 {
     h.transaction = get16(data);
@@ -409,6 +440,10 @@ Response parseResponse(const Frame& adu, uint16_t transaction, uint8_t unit,
 
 namespace {
 
+/**
+ * @brief An exception reply for `function` with exception `code` (used by the
+ *        test server).
+ */
 Frame exceptionFrame(const Mbap& h, uint8_t function, uint8_t code)
 {
     Frame f = header(h.transaction, h.unit, static_cast<uint8_t>(function | 0x80));
@@ -536,6 +571,11 @@ Frame serve(const Frame& request, DataModel& model)
 
 namespace {
 
+/**
+ * @brief A non-negative integer (decimal, 0x hex or 0 octal) at most `max`.
+ *
+ * @return false otherwise
+ */
 bool parseUnsigned(const std::string& text, long max, long& out)
 {
     if(text.empty())
@@ -548,6 +588,7 @@ bool parseUnsigned(const std::string& text, long max, long& out)
     return true;
 }
 
+/** @brief `s` in upper case (ASCII). */
 std::string upper(std::string s)
 {
     for(std::size_t i = 0; i < s.size(); ++i)
@@ -716,6 +757,7 @@ bool parseLink(const std::string& raw, bool output, Link& link, std::string& err
     return true;
 }
 
+/** @brief A link as readable text, for reports and errors. */
 std::string describeLink(const Link& l)
 {
     std::ostringstream o;

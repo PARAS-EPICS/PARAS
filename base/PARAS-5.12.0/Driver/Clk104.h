@@ -31,6 +31,7 @@ namespace clk104 {
 class BusSwitch
 {
 public:
+    /** @brief The I2C switch at `address` on `bus`. */
     BusSwitch(hal::I2cBus* bus, uint8_t address) : bus_(bus), address_(address) {}
     /** @brief Read-modify-write: set the channel's bit, keep the others. */
     bool enableChannel(unsigned channel, std::string& error);
@@ -44,6 +45,10 @@ private:
 class Sc18is602
 {
 public:
+    /**
+     * @brief The bridge at `address` on `bus`; `settleUs` is waited after each
+     *        transfer.
+     */
     Sc18is602(hal::I2cBus* bus, uint8_t address, uint32_t settleUs)
         : bus_(bus), address_(address), settleUs_(settleUs) {}
     /** @brief Function 0xF0: SPI mode/order/clock byte (bench: 0x03). */
@@ -69,6 +74,7 @@ private:
 class SdoMux
 {
 public:
+    /** @brief The GPIO register `gpio`, mux bits at `shift`. */
     SdoMux(hal::Region* gpio, unsigned shift) : gpio_(gpio), shift_(shift) {}
     void init();
     void select(unsigned input);
@@ -82,6 +88,7 @@ private:
 class SpiChip
 {
 public:
+    /** @brief Chip select `ss` of `bridge`, SDO mux input `muxInput`. */
     SpiChip(Sc18is602* bridge, SdoMux* mux, unsigned ss, unsigned muxInput)
         : bridge_(bridge), mux_(mux), ss_(ss), muxInput_(muxInput) {}
     /** @brief A 24-bit word as in the register tables (MSB first). */
@@ -141,6 +148,7 @@ public:
 class Board
 {
 public:
+    /** @brief The three clock chips of the card. */
     enum Chip { LMX_ADC = 0, LMX_DAC = 1, LMK = 2 };
 
     Board();
@@ -155,16 +163,21 @@ public:
     bool program(const uint32_t* lmk, std::size_t lmkCount, const uint32_t* lmxAdc, const uint32_t* lmxDac,
                  std::size_t lmxCount, std::string& error);
 
+    /** @brief The lock state of the card's PLLs. */
     struct Lock
     {
         bool lmkPll1, lmkPll2, lmxAdc, lmxDac;
         bool lmkInferred;            ///< lmk.readback = no: PLL2 taken from the LMX locks
+        /** @brief True when every PLL is locked. */
         bool all() const { return lmkPll1 && lmkPll2 && lmxAdc && lmxDac; }
     };
     bool lockStatus(Lock& lock, std::string& error);
 
+    /** @brief The LMK04828 clock distributor. */
     Lmk04828& lmk() { return *lmk_; }
+    /** @brief The LMX2594 feeding the ADC tiles. */
     Lmx2594& lmxAdc() { return *lmxAdc_; }
+    /** @brief The LMX2594 feeding the DAC tiles. */
     Lmx2594& lmxDac() { return *lmxDac_; }
 
 private:

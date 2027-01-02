@@ -93,6 +93,10 @@ namespace {
 using pva::osal::LockGuard;
 using namespace axidma;
 
+/**
+ * @brief The test data of a loopback transfer: a counting ramp, the transfer
+ *        number with the word index, or a pseudo-random sequence.
+ */
 enum Pattern { PATTERN_RAMP = 0, PATTERN_SEQUENCE = 1, PATTERN_PRBS = 2 };
 
 /**
@@ -103,9 +107,18 @@ const uint64_t kPollSpinUs = 200;
 /** @brief Continuous mode: transfers per wake-up (BURST) at most. */
 const int32_t kMaxBurst = 64;
 
+/**
+ * @brief Driver "axidma-loopback": sends test data through an AXI DMA MM2S
+ *        channel that is looped back to its S2MM channel, and checks what comes
+ *        back.
+ */
 class AxiDmaLoopback : public Driver
 {
 public:
+    /**
+     * @brief Its parameters (LENGTH, PATTERN, START, CONTINUOUS, counters,
+     *        status ...) for device `device`.
+     */
     AxiDmaLoopback(const std::string& name, const hal::DeviceDesc& device)
         : Driver(name), device_(device.name), engine_(0), tx_(0), rx_(0), irqMm2s_(0), irqS2mm_(0),
           mm2sDone_(0), s2mmDone_(0), wake_(0), task_(0), lfsr_(0xACE1u), seq_(0), lastWave_(0)
@@ -299,6 +312,10 @@ private:
         d->mm2sSr_.store(d->engine_->ackInterrupts(MM2S));
         d->mm2sDone_->signalFromIsr();
     }
+    /**
+     * @brief S2MM interrupt handler (ISR context): acknowledge the channel and
+     *        wake the task.
+     */
     static void onS2mm(void* self)
     {
         AxiDmaLoopback* d = static_cast<AxiDmaLoopback*>(self);
@@ -306,6 +323,7 @@ private:
         d->s2mmDone_->signalFromIsr();
     }
 
+    /** @brief Set every counter parameter to 0. */
     void resetCounters()
     {
         const int counters[] = { P_TRANSFERS, P_DATA_ERRORS, P_TOTAL_DATA_ERRORS, P_DMA_ERRORS, P_TIMEOUTS,
@@ -364,6 +382,7 @@ private:
         }
     }
 
+    /** @brief Word `index` of the transfer's test data for `pattern`. */
     uint32_t patternWord(int pattern, uint32_t index)
     {
         switch(pattern)
@@ -478,6 +497,10 @@ private:
         publish();
     }
 
+    /**
+     * @brief A transfer failed: count it in `counter`, show `status` with a
+     *        MAJOR `alarm` and publish.
+     */
     void fail(int counter, const std::string& status, const char* alarm)
     {
         setInt32(counter, getInt32(counter) + 1);
@@ -570,6 +593,12 @@ private:
         P_IRQ_MM2S, P_IRQ_S2MM, P_MM2S_SR, P_S2MM_SR, P_BUSY, P_MAX_LENGTH, P_MODE, P_STATUS;
 };
 
+/**
+ * @brief Factory of the "axidma-loopback" driver type.
+ *
+ * A driver whose init failed is kept, so its records show the problem as an
+ * alarm.
+ */
 Driver* makeAxiDmaLoopback(const std::string& instance, const hal::DeviceDesc& device, std::string& error)
 {
     AxiDmaLoopback* d = new AxiDmaLoopback(instance, device);

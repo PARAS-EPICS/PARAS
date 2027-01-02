@@ -28,6 +28,7 @@ using parse::trim;
 
 namespace {
 
+/** @brief `message` prefixed with "line N: ". */
 std::string atLine(int line, const std::string& message)
 {
     return "line " + std::to_string(line) + ": " + message;
@@ -39,6 +40,7 @@ const char* const kSettingNames[] = { "Terminator", "InTerminator", "OutTerminat
                                       "ReadTimeout", "WriteTimeout", "LockTimeout", "PollPeriod", "MaxInput",
                                       "ExtraInput" };
 
+/** @brief True for a setting name (Terminator, ReplyTimeout, ...). */
 bool isSettingName(const std::string& name)
 {
     for(std::size_t k = 0; k < sizeof kSettingNames / sizeof kSettingNames[0]; ++k)
@@ -57,6 +59,11 @@ bool parseBytes(const std::string& value, std::string& out, std::string& error)
     return true;
 }
 
+/**
+ * @brief A setting that takes milliseconds.
+ *
+ * @return false with `error` when `value` is not a number
+ */
 bool parseMilliseconds(const std::string& name, const std::string& value, int& out, std::string& error)
 {
     if(parseInt(value, out))
@@ -518,6 +525,7 @@ bool ProtocolFile::build(const std::string& name, const std::vector<std::string>
     return true;
 }
 
+/** @brief The protocol names in the file. */
 std::vector<std::string> ProtocolFile::names() const
 {
     std::vector<std::string> names;
@@ -530,6 +538,7 @@ std::vector<std::string> ProtocolFile::names() const
 
 namespace {
 
+/** @brief True when `path` can be opened. */
 bool fileExists(const std::string& path)
 {
     std::ifstream f(path.c_str());

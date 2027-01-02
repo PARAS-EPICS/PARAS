@@ -16,6 +16,7 @@
 namespace paras {
 namespace {
 
+/** @brief `text` without leading and trailing blanks and tabs. */
 std::string trim(const std::string& text)
 {
     const std::string::size_type first = text.find_first_not_of(" \t");
@@ -50,6 +51,11 @@ bool parseWhole(const std::string& text, T& value)
 
 } // namespace
 
+/**
+ * @brief A CONSTANT link's value as a finite double.
+ *
+ * @return false when it is not one whole number
+ */
 bool parseConstantDouble(const std::string& text, double& value)
 {
     double parsed = 0.0;
@@ -59,6 +65,11 @@ bool parseConstantDouble(const std::string& text, double& value)
     return true;
 }
 
+/**
+ * @brief A CONSTANT link's value as a 32-bit integer (no fraction or exponent).
+ *
+ * @return false when it is not one or out of range
+ */
 bool parseConstantInt32(const std::string& text, int32_t& value)
 {
     if(text.find_first_of(".eE") != std::string::npos)

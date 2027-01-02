@@ -60,9 +60,14 @@ volatile unsigned g_irqDepth = 0;
  */
 const unsigned long kStormRunsPerTick = 20000;
 
+/**
+ * @brief A Region of memory-mapped registers at their physical address
+ *        (Xil_In32/Xil_Out32).
+ */
 class ZynqRegion : public Region
 {
 public:
+    /** @brief A region of `size` bytes at physical address `base`. */
     ZynqRegion(const std::string& name, uint64_t base, uint64_t size) : Region(name, base, size) {}
 
 protected:
@@ -76,9 +81,14 @@ protected:
     }
 };
 
+/**
+ * @brief An interrupt line of the ZynqMP GIC (through the Xilinx interrupt
+ *        controller driver).
+ */
 class ZynqInterrupt : public Interrupt
 {
 public:
+    /** @brief GIC line `number` at `priority`, edge- or level-triggered. */
     ZynqInterrupt(const std::string& name, unsigned number, unsigned priority, bool edge)
         : Interrupt(name, number), priority_(priority), edge_(edge), handler_(0), context_(0), count_(0),
           installed_(false) {}
@@ -114,6 +124,11 @@ public:
     unsigned long count() const override { return count_; }
 
 private:
+    /**
+     * @brief The handler installed in the GIC: counts the interrupt, detects an
+     *        interrupt storm (too many in one tick) and calls the driver's
+     *        handler.
+     */
     static void trampoline(void* ref)
     {
         ZynqInterrupt* self = static_cast<ZynqInterrupt*>(ref);
@@ -146,15 +161,19 @@ private:
     unsigned long stormRuns_ = 0;
 };
 
+/** @brief Event on a FreeRTOS binary semaphore. */
 class ZynqEvent : public Event
 {
 public:
+    /** @brief Creates the semaphore. */
     ZynqEvent() : sem_(xSemaphoreCreateBinary()) {}
+    /** @brief Deletes the semaphore. */
     ~ZynqEvent() override
     {
         if(sem_ != 0)
             vSemaphoreDelete(sem_);
     }
+    /** @brief True when the semaphore was created. */
     bool ok() const { return sem_ != 0; }
     void signalFromIsr() override
     {
@@ -173,11 +192,17 @@ private:
     SemaphoreHandle_t sem_;
 };
 
+/**
+ * @brief A DMA buffer in ordinary RAM, cache-line aligned; the caches are
+ *        cleaned or invalidated explicitly (syncForDevice()/syncForCpu()).
+ */
 class ZynqDmaBuffer : public DmaBuffer
 {
 public:
+    /** @brief `aligned` inside the allocation `raw`, `size` bytes. */
     ZynqDmaBuffer(uint8_t* raw, uint8_t* aligned, std::size_t size)
         : DmaBuffer(aligned, reinterpret_cast<uintptr_t>(aligned), size), raw_(raw) {}
+    /** @brief Frees the allocation. */
     ~ZynqDmaBuffer() override { std::free(raw_); }
 
     void syncForDevice(std::size_t offset, std::size_t length) override
@@ -192,6 +217,11 @@ public:
     }
 
 private:
+    /**
+     * @brief Round a range out to whole cache lines, clipped to the buffer.
+     *
+     * @return false when the range is empty or outside
+     */
     bool lines(std::size_t& offset, std::size_t& length) const
     {
         if(offset >= size() || length == 0)
@@ -214,20 +244,27 @@ private:
 class ZynqI2c : public I2cBus
 {
 public:
+    /** @brief Register offsets of the Cadence I2C controller. */
     enum
     {
         CR = 0x00, SR = 0x04, ADDR = 0x08, DATA = 0x0C, ISR = 0x10, XFER = 0x14, TO = 0x1C, IDR = 0x28
     };
+    /** @brief Control register bits. */
     enum
     {
         CR_RW = 1u << 0, CR_MS = 1u << 1, CR_NEA = 1u << 2, CR_ACKEN = 1u << 3, CR_CLR_FIFO = 1u << 6
     };
+    /** @brief Interrupt status bits. */
     enum
     {
         IS_COMP = 1u << 0, IS_NACK = 1u << 2, IS_TO = 1u << 3, IS_RX_OVF = 1u << 5, IS_TX_OVF = 1u << 6,
         IS_RX_UNF = 1u << 7, IS_ARB_LOST = 1u << 9, IS_ALL = 0x2FFu
     };
 
+    /**
+     * @brief The controller at `base`, clocked at `refHz`; picks the divisors
+     *        for the fastest SCL not above `busHz`.
+     */
     ZynqI2c(const std::string& name, UINTPTR base, uint32_t refHz, uint32_t busHz)
         : I2cBus(name), base_(base), mutex_(xSemaphoreCreateMutex()), divisors_(0), actualHz_(0)
     {
@@ -245,6 +282,7 @@ public:
         Xil_Out32(base_ + IDR, IS_ALL);
     }
 
+    /** @brief The SCL frequency actually set. */
     uint32_t actualHz() const { return actualHz_; }
 
     bool write(uint8_t address, const uint8_t* data, std::size_t length, std::string& error) override
@@ -277,13 +315,21 @@ public:
     }
 
 private:
+    /** @brief Holds the bus mutex for its scope. */
     struct Lock
     {
+        /** @brief Take the mutex. */
         explicit Lock(SemaphoreHandle_t m) : m_(m) { xSemaphoreTake(m_, portMAX_DELAY); }
+        /** @brief Give the mutex. */
         ~Lock() { xSemaphoreGive(m_); }
         SemaphoreHandle_t m_;
     };
 
+    /**
+     * @brief Check a transfer length (1..16).
+     *
+     * @return false with `error` otherwise
+     */
     bool check(std::size_t length, std::string& error)
     {
         if(length == 0 || length > kMaxTransfer)
@@ -338,8 +384,15 @@ private:
 
 namespace backend {
 
+/** @brief The backend's name. */
 const char* name() { return "zynqmp"; }
 
+/**
+ * @brief A region for a device's register range: the physical range must be
+ *        32-bit aligned and below 1 TiB.
+ *
+ * @return null with `error` otherwise
+ */
 Region* createRegion(const DeviceDesc& device, const std::string& key, uint64_t base, uint64_t size,
                      std::string& error)
 {
@@ -398,6 +451,7 @@ DmaBuffer* allocDmaBuffer(std::size_t size)
     return b;
 }
 
+/** @brief A new Event; null if the semaphore cannot be made. */
 Event* createEvent()
 {
     ZynqEvent* e = new (std::nothrow) ZynqEvent();

@@ -17,12 +17,17 @@ namespace clk104 {
 
 namespace {
 
+/**
+ * @brief Wait `us` microseconds (rounded up to whole milliseconds) for a chip
+ *        to settle.
+ */
 void settle(uint32_t us)
 {
     if(us != 0)
         pva::osal::sleepMilliseconds((us + 999u) / 1000u);
 }
 
+/** @brief `v` as hexadecimal with `width` digits. */
 std::string hex(unsigned v, int width)
 {
     char t[16];
@@ -98,12 +103,14 @@ bool Sc18is602::transfer(unsigned ss, const uint8_t* mosi, uint8_t* miso, std::s
 }
 
 /* ---- SDO mux ------------------------------------------------------------ */
+/** @brief Make the two mux bits GPIO outputs. */
 void SdoMux::init()
 {
     if(gpio_ != 0)
         gpio_->write32(4, ~(3u << shift_));             // the two mux bits are outputs
 }
 
+/** @brief Route the SDO of chip `input` to the bridge. */
 void SdoMux::select(unsigned input)
 {
     if(gpio_ != 0)
@@ -118,6 +125,11 @@ bool SpiChip::writeWord(uint32_t word, std::string& error)
     return bridge_->transfer(ss_, tx, 0, 3, error);
 }
 
+/**
+ * @brief Write every word of a register table, in order.
+ *
+ * @return false with `error` naming the word that failed
+ */
 bool SpiChip::writeTable(const uint32_t* words, std::size_t count, std::string& error)
 {
     for(std::size_t i = 0; i < count; ++i)
@@ -129,6 +141,10 @@ bool SpiChip::writeTable(const uint32_t* words, std::size_t count, std::string& 
     return true;
 }
 
+/**
+ * @brief Send a read command and take the 24-bit reply (SDO routed through the
+ *        mux).
+ */
 bool SpiChip::readWord(uint32_t command, uint32_t& reply, std::string& error)
 {
     mux_->select(muxInput_);
@@ -146,6 +162,7 @@ bool Lmk04828::reset(std::string& error)
     return writeWord(0x000080, error) && writeWord(0x000000, error);
 }
 
+/** @brief Read LMK04828 register `address` (8 bits). */
 bool Lmk04828::readRegister(uint16_t address, uint8_t& value, std::string& error)
 {
     uint32_t reply = 0;
@@ -176,6 +193,7 @@ bool Lmx2594::reset(std::string& error)
     return writeWord(0x000002, error) && writeWord(0x000000, error);
 }
 
+/** @brief Read LMX2594 register `address` (16 bits). */
 bool Lmx2594::readRegister(uint8_t address, uint16_t& value, std::string& error)
 {
     uint32_t reply = 0;
@@ -195,12 +213,14 @@ bool Lmx2594::locked(bool& isLocked, std::string& error)
 }
 
 /* ---- the card ----------------------------------------------------------- */
+/** @brief Not opened yet. */
 Board::Board()
     : bus_(0), gpio_(0), switch_(0), switchChannel_(5), bridge_(0), mux_(0), lmk_(0), lmxAdc_(0), lmxDac_(0),
       lmkReadback_(true)
 {
 }
 
+/** @brief Frees the chip objects. */
 Board::~Board()
 {
     delete lmk_;
@@ -303,6 +323,11 @@ bool Board::program(const uint32_t* lmk, std::size_t lmkCount, const uint32_t* l
     return true;
 }
 
+/**
+ * @brief Read the lock state of every PLL (LMK PLL1 and PLL2, both LMX).
+ *
+ * @return false with `error` when a chip cannot be read
+ */
 bool Board::lockStatus(Lock& lock, std::string& error)
 {
     lock = Lock();

@@ -32,6 +32,11 @@ using namespace paras::modbus;
 
 namespace {
 
+/**
+ * @brief Per-record data of a Modbus record: its parsed link, connection, the
+ *        poll block it reads from (inputs and output readbacks), the result of
+ *        its last write and its alarm.
+ */
 struct ModbusRecord
 {
     std::string name;
@@ -45,6 +50,7 @@ struct ModbusRecord
     std::string message;
     const char* raised;     ///< condition of the device alarm on the record
     int raisedSeverity = 0;
+    /** @brief No connection yet; a fresh write result. */
     ModbusRecord() : connection(0), block(0), write(std::make_shared<WriteResult>()),
                      severity(0), status(0), raised(0) {}
 };
@@ -116,6 +122,9 @@ double numericValue(const PVRecord& record)
     }
 }
 
+/**
+ * @brief Registers a value of the link's data type occupies (at least one).
+ */
 uint16_t registerCount(const Link& l)
 {
     return static_cast<uint16_t>(registersFor(l.type) ? registersFor(l.type) : 1);
@@ -123,12 +132,16 @@ uint16_t registerCount(const Link& l)
 
 } // namespace
 
+/**
+ * @brief True for the output record types (ao, bo, longout, mbbo, mbboDirect).
+ */
 bool DevModbus::isOutput() const
 {
     return kind_ == Ao || kind_ == Bo || kind_ == Longout || kind_ == Mbbo || kind_ == MbboDirect;
 }
 
 bool DevModbus::acceptsInputLink() const { return !isOutput(); }
+/** @brief Output records take an OUT link. */
 bool DevModbus::acceptsOutputLink() const { return isOutput(); }
 
 long DevModbus::init(int after)
@@ -145,6 +158,10 @@ void* DevModbus::createPrivateData(PVRecord& record)
     return m;
 }
 
+/**
+ * @brief Frees the record's data; the connection and poll blocks stay (shared
+ *        and never freed).
+ */
 void DevModbus::destroyPrivateData(void* data)
 {
     /* The connection task may still hold the shared write result and the

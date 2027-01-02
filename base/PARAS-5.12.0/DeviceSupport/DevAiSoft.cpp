@@ -16,10 +16,12 @@
 
 
 
+/** @brief Per-record data of Soft Channel ai: the last value read. */
 struct DevAiSoftPrivate
 {
     double value;
 
+    /** @brief Zero. */
     DevAiSoftPrivate()
         : value(0.0)
     {
@@ -27,6 +29,7 @@ struct DevAiSoftPrivate
 };
 
 
+/** @brief Nothing to set up. */
 DevAiSoft::DevAiSoft()
 {
 }
@@ -207,6 +210,7 @@ void* DevAiSoft::createPrivateData(PVRecord& record)
 }
 
 
+/** @brief Frees the per-record data made by createPrivateData(). */
 void DevAiSoft::destroyPrivateData(void* data)
 {
     DevAiSoftPrivate* privateData =

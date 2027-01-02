@@ -25,6 +25,10 @@
 
 namespace {
 
+/**
+ * @brief Per-record data of DTYP "Driver": the driver and parameter it is bound
+ *        to, and its alarm.
+ */
 struct DriverRecord
 {
     paras::Driver* driver = 0;
@@ -57,6 +61,7 @@ void setAlarm(DriverRecord& m, int severity, const char* status, const std::stri
         m.message = std::string(status) + ": " + message;
 }
 
+/** @brief The board and every driver, for the dbior-style report. */
 std::string driverReport()
 {
     return paras::hal::board().report() + paras::Driver::reportAll();
@@ -64,6 +69,7 @@ std::string driverReport()
 typedef std::string (*ReportFunction)();
 ReportFunction g_report = &driverReport;
 
+/** @brief The record's value as a number (double, integer or enum index). */
 double recordNumber(const PVRecord& record)
 {
     const PVValue::Node* v = record.value.find("value");
@@ -78,6 +84,9 @@ double recordNumber(const PVRecord& record)
     }
 }
 
+/**
+ * @brief A parameter snapshot as text (for stringin from a numeric parameter).
+ */
 std::string asText(const paras::Driver::Snapshot& s)
 {
     char b[40];
@@ -117,12 +126,14 @@ long DevDriver::init(int after)
     return 0;
 }
 
+/** @brief A new DriverRecord (bound at initRecord()). */
 void* DevDriver::createPrivateData(PVRecord& record)
 {
     (void)record;
     return new DriverRecord();
 }
 
+/** @brief Frees the DriverRecord. */
 void DevDriver::destroyPrivateData(void* data)
 {
     delete static_cast<DriverRecord*>(data);
@@ -262,6 +273,12 @@ long DevDriver::initRecord(PVRecord& record, void* privateData)
     return 0;
 }
 
+/**
+ * @brief SCAN "I/O Intr": the scan list of the record's parameter, requested
+ *        when the driver publishes a change.
+ *
+ * @return 0, or -1 for an output record or an unbound one
+ */
 long DevDriver::getIoIntInfo(int cmd, PVRecord& record, void* privateData, paras::IoScanList*& list)
 {
     (void)cmd;

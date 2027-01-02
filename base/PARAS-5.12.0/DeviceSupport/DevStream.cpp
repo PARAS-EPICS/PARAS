@@ -59,6 +59,11 @@ struct Outcome
 };
 
 
+/**
+ * @brief Per-record data of a "stream" record: its parsed link, protocol, port,
+ *        I/O Intr scan list, the value and alarm of the last run, and the
+ *        asynchronous completion.
+ */
 struct StreamRecord
 {
     std::string name;
@@ -102,7 +107,9 @@ struct StreamRecord
     const char* raised = 0;
     int raisedSeverity = 0;
 
+    /** @brief The data of record `n`. */
     explicit StreamRecord(const std::string& n) : name(n), scanList("stream " + n) {}
+    /** @brief Frees the mutex. */
     ~StreamRecord() { delete mutex; }
     StreamRecord(const StreamRecord&) = delete;
     StreamRecord& operator=(const StreamRecord&) = delete;
@@ -179,6 +186,7 @@ const Format* firstFormat(const std::vector<Command>& cmds, Command::Op op)
     return 0;
 }
 
+/** @brief The record's value as a number (double, integer or enum index). */
 double recordNumber(const PVRecord& record)
 {
     const PVValue::Node* v = record.value.find("value");
@@ -193,12 +201,14 @@ double recordNumber(const PVRecord& record)
     }
 }
 
+/** @brief The record's enum index (value.index), 0 when it has none. */
 int recordIndex(const PVRecord& record)
 {
     const PVValue::Node* v = record.value.find("value.index");
     return v != 0 && v->kind == PVValue::Kind::Int32 ? v->int32Value : 0;
 }
 
+/** @brief The record's value as text (stringin/stringout), or "". */
 std::string recordText(const PVRecord& record)
 {
     const PVValue::Node* v = record.value.find("value");
@@ -399,6 +409,11 @@ struct Run
     bool afterOut = false;              ///< the next "in" waits ReplyTimeout, else ReadTimeout
     Outcome result;
 
+    /**
+     * @brief One run of a protocol for record `rec`: `value` is what out
+     *        prints, `message` an unsolicited message for I/O Intr, `handlers`
+     *        whether @-handlers may run.
+     */
     Run(StreamRecord& rec, const Value& value, const std::string* message, bool handlers)
         : m(rec), settings(rec.protocol.settings), out(value), unsolicited(message), runHandlers(handlers) {}
 };
@@ -436,6 +451,10 @@ void fail(Run& r, const char* status, const std::string& detail, const std::vect
     }
 }
 
+/**
+ * @brief Make sure the port is connected, waiting at most `timeoutMs`; a
+ *        failure raises COMM.
+ */
 bool connect(Run& r, int timeoutMs)
 {
     std::string error;
@@ -686,6 +705,10 @@ void* DevStream::createPrivateData(PVRecord& record)
     return new StreamRecord(record.name);
 }
 
+/**
+ * @brief Nothing is freed: ports may still call back, and records live as long
+ *        as the IOC.
+ */
 void DevStream::destroyPrivateData(void* data)
 {
     /* Kept: the port's listener may still call back for an I/O Intr record,
@@ -957,6 +980,10 @@ bool DevStream::asynchronous(void* privateData) const
     return static_cast<StreamRecord*>(privateData)->port != 0;
 }
 
+/**
+ * @brief Keep the function that completes an asynchronous processing of this
+ *        record.
+ */
 void DevStream::setCompletion(void* privateData, const std::function<void()>& done)
 {
     static_cast<StreamRecord*>(privateData)->completion = done;

@@ -30,10 +30,16 @@
 
 #include "DeviceSupport.h"
 
+/**
+ * @brief Device support "Modbus": records read and write Modbus/TCP devices
+ *        through shared connections and poll blocks (docs/MODBUS.md).
+ */
 class DevModbus : public DeviceSupport
 {
 public:
+    /** @brief The record type this instance serves. */
     enum Kind { Ai, Ao, Bi, Bo, Longin, Longout, Mbbi, Mbbo, MbbiDirect, MbboDirect };
+    /** @brief Device support for record type `kind`. */
     explicit DevModbus(Kind kind) : kind_(kind) {}
 
     long init(int after) override;

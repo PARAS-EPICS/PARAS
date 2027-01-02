@@ -45,12 +45,20 @@ namespace modbus {
 /** @brief State of a poll block or of a write, as the records see it. */
 struct Status
 {
+    /**
+     * @brief The state of a poll block's data: not read yet, valid, or why not.
+     */
     enum Kind { Pending, Valid, NoConnection, Timeout, ModbusException, BadResponse };
     Kind kind;
     std::string detail;
+    /** @brief Not read yet. */
     Status() : kind(Pending) {}
 };
 
+/**
+ * @brief A block of coils or registers read together at one poll rate; the
+ *        records on it take their values from the data read.
+ */
 struct PollBlock
 {
     uint8_t unit;
@@ -68,6 +76,7 @@ struct PollBlock
     uint64_t updates;        ///< successful reads with changed data
     int64_t nextDueMs;
 
+    /** @brief Holding register 0, one register, every 100 ms, timeout 1 s. */
     PollBlock(const std::string& name)
         : unit(1), table(HoldingRegisters), address(0), count(1), pollMs(100), timeoutMs(1000),
           scanList(name), updates(0), nextDueMs(0) {}
@@ -78,9 +87,11 @@ struct WriteResult
 {
     Status status;
     uint64_t completed;
+    /** @brief Not completed. */
     WriteResult() : completed(0) {}
 };
 
+/** @brief Counters of one connection, for reports (Connection::allStats()). */
 struct ConnectionStats
 {
     std::string address;
@@ -90,6 +101,10 @@ struct ConnectionStats
     std::size_t blocks;
 };
 
+/**
+ * @brief One Modbus/TCP server (host:port) and its task: polls the blocks due,
+ *        sends the queued writes, reconnects when the connection drops.
+ */
 class Connection
 {
 public:
@@ -138,6 +153,7 @@ public:
     bool writeStatus(const WriteResult& result, uint64_t before, Status& status) const;
 
     bool connected() const;
+    /** @brief "host:port". */
     std::string address() const { return host_ + ":" + std::to_string(port_); }
 
 private:
@@ -152,6 +168,10 @@ private:
                   int timeoutMs, Response& response);
     void setBlockStatus(PollBlock& block, Status::Kind kind, const std::string& detail);
 
+    /**
+     * @brief A write waiting for the connection task: unit, table, address and
+     *        the registers (or the coil) to write.
+     */
     struct PendingWrite
     {
         uint8_t unit;

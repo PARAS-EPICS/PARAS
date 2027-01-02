@@ -36,7 +36,9 @@ namespace paras {
 class RfdcControl
 {
 public:
+    /** @brief Deleted by the clock driver. */
     virtual ~RfdcControl() {}
+    /** @brief The backend's name ("sim", ...), for reports. */
     virtual const char* name() const = 0;
     /**
      * @brief Start all ADC and DAC tiles at these sample rates; per-tile state
@@ -47,6 +49,10 @@ public:
     virtual bool multiTileSync(int target, int& adcLatency, int& dacLatency, std::string& error) = 0;
     /** @brief Reset the NCO phases of all channels on one SYSREF event. */
     virtual bool ncoSync(std::string& error) = 0;
+    /**
+     * @brief Stop the tiles (after a fault, or when the clocks are
+     *        reprogrammed).
+     */
     virtual void shutdown() = 0;
 };
 

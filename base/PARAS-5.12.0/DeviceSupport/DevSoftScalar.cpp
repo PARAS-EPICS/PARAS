@@ -45,6 +45,7 @@ void* DevSoftScalar::createPrivateData(PVRecord& record)
     return 0;
 }
 
+/** @brief No per-record data to free. */
 void DevSoftScalar::destroyPrivateData(void* data)
 {
     (void)data;

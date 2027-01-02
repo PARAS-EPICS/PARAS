@@ -52,6 +52,11 @@ struct PortStats
     std::string lastError;
 };
 
+/**
+ * @brief One TCP connection to a message-based device (or terminal server
+ *        port), shared by every record on it; a record takes it for the whole
+ *        protocol.
+ */
 class Port
 {
 public:
@@ -68,7 +73,9 @@ public:
 
     static std::vector<PortStats> allStats();
 
+    /** @brief The port's name (PARAS_STREAM_PORT_\<NAME>, or the address). */
     const std::string& name() const { return name_; }
+    /** @brief "host:port". */
     const std::string& address() const { return address_; }
 
     /**
@@ -91,6 +98,7 @@ public:
     void flushInput();
     bool write(const std::string& bytes, int timeoutMs, std::string& error);
 
+    /** @brief What readMessage() got. */
     enum ReadResult
     {
         Message,    ///< a complete message (terminator removed)
@@ -171,8 +179,11 @@ private:
 class PortOwner
 {
 public:
+    /** @brief Take `port`, waiting at most `timeoutMs` (LockTimeout). */
     PortOwner(Port& port, int timeoutMs) : port_(port), owned_(port.take(timeoutMs)) {}
+    /** @brief Give the port back if it was taken. */
     ~PortOwner() { if(owned_) port_.release(); }
+    /** @brief True when the port was taken. */
     bool owned() const { return owned_; }
 private:
     PortOwner(const PortOwner&);

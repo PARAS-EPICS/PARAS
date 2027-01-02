@@ -37,14 +37,18 @@ namespace parse {
 
 namespace {
 
+/** @brief True for white space. */
 bool isSpace(char c) { return std::isspace(static_cast<unsigned char>(c)) != 0; }
+/** @brief True for a decimal digit. */
 bool isDigit(char c) { return std::isdigit(static_cast<unsigned char>(c)) != 0; }
+/** @brief True for a letter, digit or underscore. */
 bool isNameChar(char c) { return std::isalnum(static_cast<unsigned char>(c)) != 0 || c == '_'; }
 
 } // namespace
 
 /* ---- Lexer ----------------------------------------------------------- */
 
+/** @brief Skip blanks, new lines (counted) and # comments. */
 void Lexer::skipSpace()
 {
     while(at < s.size())
@@ -65,12 +69,14 @@ void Lexer::skipSpace()
     }
 }
 
+/** @brief True at the end of the text (after blanks). */
 bool Lexer::end()
 {
     skipSpace();
     return at >= s.size();
 }
 
+/** @brief The next character after blanks, not consumed (0 at the end). */
 char Lexer::peek()
 {
     skipSpace();
@@ -209,6 +215,11 @@ const struct { const char* name; char byte; } kConstants[] = {
     { "US", 0x1F },  { "SP", 0x20 },  { "DEL", 0x7F },
 };
 
+/**
+ * @brief The byte of a named constant (CR, LF, NUL, ESC, ...).
+ *
+ * @return false for another word
+ */
 bool constantByte(const std::string& word, char& byte)
 {
     for(std::size_t k = 0; k < sizeof kConstants / sizeof kConstants[0]; ++k)
@@ -220,6 +231,7 @@ bool constantByte(const std::string& word, char& byte)
     return false;
 }
 
+/** @brief The value of a hexadecimal digit. */
 int hexDigit(char h)
 {
     return isDigit(h) ? h - '0' : std::tolower(static_cast<unsigned char>(h)) - 'a' + 10;

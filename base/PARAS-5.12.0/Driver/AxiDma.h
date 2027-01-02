@@ -58,11 +58,19 @@ const uint32_t SR_ERR_IRQ = 1u << 14;
 const uint32_t SR_ERRORS = SR_INT_ERR | SR_SLV_ERR | SR_DEC_ERR;
 const uint32_t SR_IRQS = SR_IOC_IRQ | SR_DLY_IRQ | SR_ERR_IRQ;
 
+/**
+ * @brief The two channels of an AXI DMA: memory to stream (MM2S) and stream to
+ *        memory (S2MM).
+ */
 enum Direction { MM2S = 0, S2MM = 1 };
 
 /** @brief Text for a DMASR value: "idle", "halted", "DMADecErr" ... */
 const char* statusText(uint32_t sr);
 
+/**
+ * @brief The registers of one AXI DMA (simple mode, no scatter-gather): reset,
+ *        start, status and interrupt handling of both channels.
+ */
 class Engine
 {
 public:
@@ -77,6 +85,10 @@ public:
      *        stream width).
      */
     uint32_t maxBytes() const { return maxBytes_; }
+    /**
+     * @brief The alignment of buffer addresses and lengths: the stream data
+     *        width in bytes.
+     */
     uint32_t alignBytes() const { return align_; }
 
     /**
@@ -84,6 +96,7 @@ public:
      *        it).
      */
     bool submit(Direction d, uint64_t busAddress, uint32_t bytes);
+    /** @brief The status register (DMASR) of channel `d`. */
     uint32_t status(Direction d) { return regs_->read32(base(d) + DMASR); }
     /**
      * @brief Read DMASR and acknowledge (write 1 to clear) its interrupt bits;
@@ -92,12 +105,17 @@ public:
      * Interrupt-handler safe.
      */
     uint32_t ackInterrupts(Direction d);
+    /** @brief True when channel `d` is idle or halted. */
     bool idle(Direction d) { return (status(d) & (SR_IDLE | SR_HALTED)) != 0; }
     /** @brief S2MM: bytes actually received (LENGTH after completion). */
     uint32_t received() { return regs_->read32(base(S2MM) + LENGTH); }
+    /** @brief The register region. */
     hal::Region* regs() const { return regs_; }
 
 private:
+    /**
+     * @brief The register offset of channel `d` (S2MM registers start at 0x30).
+     */
     static uint32_t base(Direction d) { return d == MM2S ? 0u : static_cast<uint32_t>(S2MM_OFFSET); }
     hal::Region* regs_;
     uint32_t maxBytes_, align_;

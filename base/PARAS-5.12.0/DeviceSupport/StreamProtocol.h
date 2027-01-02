@@ -48,6 +48,10 @@
 namespace paras {
 namespace stream {
 
+/**
+ * @brief One % conversion of an out or in string: its flags, width, precision
+ *        and conversion character.
+ */
 struct Format
 {
     char conversion = 0;           ///< 'f', 'd', ..., '{' enum, '<' checksum
@@ -67,6 +71,7 @@ struct Format
     bool isString() const;         ///< s and [...]
 };
 
+/** @brief A piece of an out or in string: literal bytes or a format. */
 struct Item
 {
     bool isFormat = false;
@@ -74,6 +79,10 @@ struct Item
     Format format;
 };
 
+/**
+ * @brief The settings in force for a protocol: terminators, timeouts and the
+ *        rest.
+ */
 struct Settings
 {
     std::string inTerminator, outTerminator;
@@ -88,14 +97,20 @@ struct Settings
     int maxInput = 0;              ///< 0: up to the terminator
 };
 
+/**
+ * @brief One command of a protocol: out, in, wait, event, connect or
+ *        disconnect.
+ */
 struct Command
 {
+    /** @brief Which command. */
     enum Op { Out, In, Wait, Event, Connect, Disconnect };
     Op op = Out;
     std::vector<Item> items;       ///< out, in
     int milliseconds = 0;          ///< wait, event, connect
 };
 
+/** @brief A parsed protocol: its name, settings, commands and @-handlers. */
 struct Protocol
 {
     std::string name;
@@ -124,6 +139,10 @@ public:
     std::vector<std::string> names() const;
 
 private:
+    /**
+     * @brief A protocol as read from the file: its text, the global settings
+     *        before it and its line.
+     */
     struct Entry
     {
         std::string body;          // between the braces

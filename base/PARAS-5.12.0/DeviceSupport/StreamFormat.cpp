@@ -47,6 +47,7 @@ std::string pad(const Format& f, const std::string& s, char fill = ' ')
     return f.left ? s + padding : padding + s;
 }
 
+/** @brief `u` in binary digits. */
 std::string binaryDigits(unsigned long long u)
 {
     std::string bits;
@@ -198,6 +199,12 @@ namespace {
  * to the characters taken. False with a message when the input does not
  * fit; `at` is the input from the current position, for that message. */
 
+/**
+ * @brief Read an integer conversion (%d %i %u %o %x %b) from `field`, checking
+ *        the sign and the digits for its base.
+ *
+ * @return false with `error` when the text does not match
+ */
 bool scanInteger(const Format& f, const std::string& field, const std::string& at, Value& got, std::size_t& used,
                  std::string& error)
 {

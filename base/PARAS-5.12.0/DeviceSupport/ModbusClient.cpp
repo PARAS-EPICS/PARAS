@@ -23,6 +23,7 @@ namespace modbus {
 
 namespace {
 
+/** @brief Monotonic milliseconds. */
 int64_t nowMs()
 {
     return static_cast<int64_t>(pva::osal::monotonicMilliseconds());
@@ -37,15 +38,21 @@ struct Registry
 {
     pva::osal::IMutex* mutex;
     std::vector<Connection*> connections;
+    /** @brief An empty registry with its mutex. */
     Registry() : mutex(pva::osal::createMutex()) {}
 };
 
+/** @brief The connections by host:port (never destroyed). */
 Registry& registry()
 {
     static Registry* r = new Registry();
     return *r;
 }
 
+/**
+ * @brief The read function code for a table (coils 1, discrete inputs 2,
+ *        holding registers 3, input registers 4).
+ */
 Function readFunction(Table table)
 {
     switch(table)
@@ -74,6 +81,11 @@ bool sendAll(pva::osal::ITcpSocket* s, const Frame& f)
     return true;
 }
 
+/**
+ * @brief Receive exactly `size` bytes.
+ *
+ * @return false when the connection closed or failed first
+ */
 bool receiveAll(pva::osal::ITcpSocket* s, uint8_t* data, std::size_t size)
 {
     std::size_t got = 0;
@@ -129,6 +141,10 @@ std::vector<ConnectionStats> Connection::allStats()
     return out;
 }
 
+/**
+ * @brief A connection to host:port, not yet connected; its task connects with a
+ *        growing back-off (from 500 ms).
+ */
 Connection::Connection(const std::string& host, uint16_t port)
     : host_(host), port_(port), mutex_(pva::osal::createMutex()), socket_(0), connected_(false),
       everAttempted_(false), transaction_(0), nextConnectMs_(0), backoffMs_(500)
@@ -252,6 +268,7 @@ bool Connection::writeStatus(const WriteResult& result, uint64_t before, Status&
     return result.completed != before;
 }
 
+/** @brief True while the TCP connection is up. */
 bool Connection::connected() const
 {
     pva::osal::LockGuard guard(*mutex_);
@@ -260,6 +277,10 @@ bool Connection::connected() const
 
 /* ---- Connection task -------------------------------------------------------------- */
 
+/**
+ * @brief Set a poll block's status (the mutex held); a change wakes its I/O
+ *        Intr records so the alarm shows at once.
+ */
 void Connection::setBlockStatus(PollBlock& b, Status::Kind kind, const std::string& detail)
 {
     /* Caller holds the mutex. A change of state processes I/O Intr records,

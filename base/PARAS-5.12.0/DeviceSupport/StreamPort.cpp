@@ -39,6 +39,7 @@ struct Registry
     std::map<std::string, Port*> ports;
 };
 
+/** @brief The ports by name and address (never destroyed). */
 Registry& registry()
 {
     static Registry r;
@@ -150,6 +151,7 @@ std::vector<PortStats> Port::allStats()
     return out;
 }
 
+/** @brief A port `name` for `address` (host:port), not connected yet. */
 Port::Port(const std::string& name, const std::string& address, const std::string& host, int tcpPort)
     : name_(name), address_(address), host_(host), tcpPort_(tcpPort), owner_(pva::osal::createMutex()),
       mutex_(pva::osal::createMutex())
@@ -178,6 +180,7 @@ bool Port::take(int timeoutMs)
     return owned;
 }
 
+/** @brief Give the port back after take(). */
 void Port::release()
 {
     owner_->unlock();
@@ -185,23 +188,27 @@ void Port::release()
 
 /* ---- State and statistics ------------------------------------------- */
 
+/** @brief True while the TCP connection is up. */
 bool Port::connected() const
 {
     LockGuard g(*mutex_);
     return connected_;
 }
 
+/** @brief Add one to a statistics counter. */
 void Port::count(uint64_t PortStats::*counter)
 {
     LockGuard g(*mutex_);
     ++(stats_.*counter);
 }
 
+/** @brief Count an input that did not match its protocol. */
 void Port::countMismatch()
 {
     count(&PortStats::mismatches);
 }
 
+/** @brief Remember the last error, for reports. */
 void Port::noteError(const std::string& error)
 {
     LockGuard g(*mutex_);
@@ -249,6 +256,7 @@ bool Port::ensureConnected(int timeoutMs, std::string& error)
     return true;
 }
 
+/** @brief Close and delete the socket. */
 void Port::closeSocket()
 {
     if(socket_ != 0)
@@ -262,6 +270,7 @@ void Port::closeSocket()
     connected_ = false;
 }
 
+/** @brief Close the connection (the protocol command disconnect). */
 void Port::disconnect()
 {
     closeSocket();
@@ -417,6 +426,11 @@ bool Port::submit(const std::function<void()>& job)
 
 /* ---- I/O Intr --------------------------------------------------------- */
 
+/**
+ * @brief Call `onMessage` with every message that arrives while nobody is
+ *        reading (I/O Intr records); starts the port's listener task on first
+ *        use.
+ */
 void Port::subscribe(const Listener& onMessage, const std::string& terminator, int pollMs)
 {
     bool start;

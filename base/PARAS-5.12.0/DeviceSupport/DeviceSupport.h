@@ -58,9 +58,22 @@ const long kDeviceReadRaw = 1;
  */
 const long kDevicePending = 2;
 
+/**
+ * @brief The base class of every device support (the EPICS dset): the code
+ *        selected by a record's DTYP that connects it to hardware, a driver or
+ *        another source.
+ *
+ * The IOC calls init(), createPrivateData() and initRecord() at iocInit, then
+ * read() or write() at each processing. Implementations are registered by
+ * record type and DTYP (DeviceSupportRegistry).
+ */
 class DeviceSupport
 {
 public:
+    /**
+     * @brief Device supports live as long as the process; deleted through this
+     *        class.
+     */
     virtual ~DeviceSupport() {}
 
     /**
@@ -165,8 +178,16 @@ public:
         return 0;
     }
 
+    /**
+     * @brief False when the implementation keeps no per-record data
+     *        (createPrivateData() is then not needed).
+     */
     virtual bool usesPrivateData() const { return true; }
 
+    /**
+     * @brief Free the per-record data made by createPrivateData() (the IOC
+     *        calls it when the record goes away).
+     */
     virtual void destroyPrivateData(void* data)
     {
         (void)data;
@@ -180,6 +201,10 @@ public:
      * otherwise silently ignore.
      */
     virtual bool acceptsInputLink() const { return false; }
+    /**
+     * @brief Whether this implementation interprets the record's OUT field (see
+     *        acceptsInputLink()).
+     */
     virtual bool acceptsOutputLink() const { return false; }
 
     /**
@@ -220,6 +245,11 @@ public:
         (void)privateData;
         return false;
     }
+    /**
+     * @brief Asynchronous device support: the function to call (from any task)
+     *        when the pending operation has finished, so the IOC completes the
+     *        processing.
+     */
     virtual void setCompletion(void* privateData, const std::function<void()>& done)
     {
         (void)privateData;

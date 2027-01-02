@@ -20,6 +20,10 @@
 
 #include "DevSoftScalar.h"
 
+/**
+ * @brief "Raw Soft Channel" for ai, mbbi and mbbiDirect: a CONSTANT INP sets
+ *        RVAL, and every processing hands RVAL to the record to convert.
+ */
 class DevInputRawSoft : public DevSoftScalar
 {
 public:
@@ -28,10 +32,17 @@ public:
     bool acceptsInputLink() const override { return true; }
 };
 
+/**
+ * @brief "Raw Soft Channel" for ao, mbbo and mbboDirect: the record computes
+ *        RVAL; with no output link there is nothing more to do.
+ */
 class DevOutputRawSoft : public DevSoftScalar
 {
 };
 
+/**
+ * @brief "Soft Channel" for mbbi: a CONSTANT INP sets the state index (0..15).
+ */
 class DevMbbiSoft : public DevSoftScalar
 {
 public:

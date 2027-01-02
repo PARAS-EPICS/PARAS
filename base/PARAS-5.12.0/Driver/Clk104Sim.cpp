@@ -32,16 +32,27 @@ const uint8_t kSwitch = 0x74;
 const uint8_t kBridge = 0x2F;
 const unsigned kSwitchChannel = 5;
 
+/** @brief True when `a` equals `b` within floating-point rounding. */
 bool same(double a, double b) { return std::fabs(a - b) <= 1e-9 * std::fabs(b) + 1e-12; }
 
+/**
+ * @brief Model of the LMK04828: its registers, and its PLLs computed from them.
+ */
 class Lmk
 {
 public:
+    /** @brief All registers 0. */
     Lmk() : regs_(0x2000, 0) {}
+    /** @brief All registers to 0. */
     void reset() { std::fill(regs_.begin(), regs_.end(), 0); }
+    /** @brief Register `a` (13-bit address). */
     uint8_t& r(unsigned a) { return regs_[a & 0x1FFFu]; }
+    /** @brief Register `a`, read-only. */
     uint8_t r(unsigned a) const { return regs_[a & 0x1FFFu]; }
 
+    /**
+     * @brief The PLL2 VCO frequency from the VCXO and the divider registers.
+     */
     double vco(double vcxo) const
     {
         const unsigned r2 = ((r(0x160) & 0xFu) << 8) | r(0x161);
@@ -54,12 +65,17 @@ public:
             return 0;
         return vcxo * (doubler ? 2 : 1) / r2 * p * n2;
     }
+    /** @brief True when the VCO is inside the selected VCO's range. */
     bool pll2(double vcxo) const
     {
         const double f = vco(vcxo);
         const unsigned mux = (r(0x138) >> 5) & 3u;     // 0 VCO0, 1 VCO1
         return mux == 1 ? (f >= 2920 && f <= 3080) : mux == 0 ? (f >= 2370 && f <= 2630) : false;
     }
+    /**
+     * @brief True when the selected CLKin, divided, matches the VCXO's phase
+     *        detector.
+     */
     bool pll1(double vcxo, const double clkin[3]) const
     {
         const unsigned sel = (r(0x147) >> 4) & 7u;     // CLKin_SEL_MODE: 0/1/2 = CLKin0/1/2 manual
@@ -72,6 +88,10 @@ public:
             return false;
         return same(clkin[sel] / r1, vcxo / n1);
     }
+    /**
+     * @brief The DCLKout0 frequency (to the LMX references), 0 when PLL2 is
+     *        unlocked.
+     */
     double output(double vcxo) const                   // DCLKout0 (to the LMX references)
     {
         if(!pll2(vcxo))
@@ -81,6 +101,7 @@ public:
             d = 32;
         return vco(vcxo) / d;
     }
+    /** @brief The SYSREF frequency, 0 when PLL2 is unlocked. */
     double sysref(double vcxo) const
     {
         const unsigned d = ((r(0x13A) & 0x1Fu) << 8) | r(0x13B);
@@ -91,18 +112,30 @@ private:
     std::vector<uint8_t> regs_;
 };
 
+/**
+ * @brief Model of an LMX2594: its registers, and lock after a calibration at
+ *        the current reference.
+ */
 class Lmx
 {
 public:
+    /** @brief All registers 0, not calibrated. */
     Lmx() : regs_(128, 0), calRef_(0), calVco_(0), calibrated_(false) {}
+    /** @brief All registers to 0, not calibrated. */
     void reset()
     {
         std::fill(regs_.begin(), regs_.end(), 0);
         calibrated_ = false;
     }
+    /** @brief Register `a` (7-bit address). */
     uint16_t& r(unsigned a) { return regs_[a & 0x7Fu]; }
+    /** @brief Register `a`, read-only. */
     uint16_t r(unsigned a) const { return regs_[a & 0x7Fu]; }
 
+    /**
+     * @brief The VCO frequency for reference `ref` from the R, pre-R,
+     *        multiplier, doubler and N registers.
+     */
     double vcoFor(double ref) const
     {
         const unsigned R = (r(11) >> 4) & 0xFFu, pre = r(12) & 0xFFFu, mult = (r(10) >> 7) & 0x1Fu;
@@ -112,16 +145,24 @@ public:
             return 0;
         return ref * (x2 ? 2 : 1) * mult / (pre * R) * n;
     }
+    /** @brief A calibration (R0 FCAL) at reference `ref`. */
     void calibrate(double ref)
     {
         calRef_ = ref;
         calVco_ = vcoFor(ref);
         calibrated_ = true;
     }
+    /**
+     * @brief True when calibrated at this reference and the VCO is in range
+     *        (7.5 to 15 GHz).
+     */
     bool locked(double ref) const
     {
         return calibrated_ && ref > 0 && same(ref, calRef_) && calVco_ >= 7500 && calVco_ <= 15000;
     }
+    /**
+     * @brief The output frequency (VCO / channel divider) when locked, else 0.
+     */
     double output(double ref) const
     {
         static const unsigned div[] = { 2, 4, 6, 8, 12, 16, 24, 32, 48, 64, 72, 96, 128, 192, 256, 384, 512, 768 };
@@ -137,9 +178,14 @@ private:
     bool calibrated_;
 };
 
+/**
+ * @brief Model of the CLK104 card: the GPIO mux, the I2C switch and SPI bridge,
+ *        and the three clock chips, with injectable references.
+ */
 class Card : public sim::Model, public sim::I2cModel, public clk104::SimCard
 {
 public:
+    /** @brief A card for device `d`; sim.clkinN_mhz sets the references. */
     explicit Card(const hal::DeviceDesc& d)
         : gpioData_(0), gpioTri_(0xFFFFFFFFu), switch_(0), bridgeConfig_(0), shift_(0), vcxo_(160), spiWords_(0)
     {
@@ -161,6 +207,7 @@ public:
 
     /** @brief AXI GPIO */
     uint32_t read32(uint32_t offset) override { return offset == 0 ? gpioData_ : offset == 4 ? gpioTri_ : 0; }
+    /** @brief A GPIO register write (mux data and tri-state). */
     void write32(uint32_t offset, uint32_t value) override
     {
         if(offset == 0)
@@ -192,6 +239,10 @@ public:
         }
         return true;                                    // other functions: accepted, no effect
     }
+    /**
+     * @brief An I2C read: the switch's channel register, or the bridge's SPI
+     *        reply.
+     */
     bool i2cRead(uint8_t address, uint8_t* data, std::size_t length) override
     {
         if(address == kSwitch)
@@ -206,6 +257,7 @@ public:
         return true;
     }
 
+    /** @brief The card's clocks, for the board report. */
     std::string report() const override
     {
         std::ostringstream o;
@@ -222,11 +274,15 @@ public:
         if(clkin < 3)
             clkin_[clkin] = mhz;
     }
+    /** @brief LMK PLL1 lock, from the model. */
     bool lmkPll1Locked() const override { return lmk_.pll1(vcxo_, clkin_); }
+    /** @brief LMK PLL2 lock, from the model. */
     bool lmkPll2Locked() const override { return lmk_.pll2(vcxo_); }
     double lmkOutputMhz() const override { return lmk_.output(vcxo_); }
+    /** @brief SYSREF frequency, from the model. */
     double sysrefMhz() const override { return lmk_.sysref(vcxo_); }
     double lmxOutputMhz(unsigned chip) const override { return chip < 2 ? lmx_[chip].output(lmk_.output(vcxo_)) : 0; }
+    /** @brief SPI words written so far. */
     unsigned long spiWords() const override { return spiWords_; }
 
 private:
@@ -297,6 +353,7 @@ private:
     unsigned long spiWords_;
 };
 
+/** @brief Factory of the "clk104" model. */
 sim::Model* makeCard(const hal::DeviceDesc& device, std::string& error)
 {
     (void)error;
@@ -305,6 +362,9 @@ sim::Model* makeCard(const hal::DeviceDesc& device, std::string& error)
 
 } // namespace
 
+/**
+ * @brief Make the "clk104" model available to board files (sim.model = clk104).
+ */
 void registerClk104SimModel()
 {
     sim::registerModel("clk104", &makeCard);
