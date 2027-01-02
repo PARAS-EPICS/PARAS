@@ -1,6 +1,6 @@
 paras site, assembled 2026-12-25 — what is in it
 
-base/        PARAS-5.11.0          (base/current -> PARAS-5.11.0)
+base/        PARAS-5.12.0          (base/current -> PARAS-5.12.0)
 thirdparty/  paras-thirdparty-1.0.3
 extensions/  paras-apps-1.1.1           Qt GUIs, ParasQt libraries, sims/
              paras-gateway-1.2.3        PVA/CA gateway
