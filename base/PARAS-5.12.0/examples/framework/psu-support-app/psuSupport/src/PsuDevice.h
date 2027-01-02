@@ -32,6 +32,10 @@ namespace pva { namespace osal { class IMutex; class ITcpSocket; } }
 
 namespace psu {
 
+/**
+ * @brief What one poll read from the supply: connected, current, voltage,
+ *        output state and identity.
+ */
 struct Readback
 {
     bool connected = false;
@@ -42,6 +46,11 @@ struct Readback
     std::string ident;
 };
 
+/**
+ * @brief One power supply on TCP (a SCPI-like text protocol): a task polls it
+ *        and keeps the latest readback; records read the readback and send
+ *        setpoints.
+ */
 class PsuPort
 {
 public:

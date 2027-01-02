@@ -21,6 +21,10 @@
 
 PARAS_USE_MODULE(psuSupport);
 
+/**
+ * @brief psuIoc: --port NAME=host:port defines a power-supply port, the other
+ *        arguments go to paras::iocMain() (st.cmd or .db files).
+ */
 int main(int argc, char** argv)
 {
     std::vector<char*> rest;

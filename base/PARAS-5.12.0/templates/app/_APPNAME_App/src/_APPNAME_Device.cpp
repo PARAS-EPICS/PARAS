@@ -14,12 +14,14 @@
 
 namespace _APPNAME_ {
 
+/** @brief A device named `name`. */
 Device::Device(const std::string& name)
     : name_(name),
       lock_(pva::osal::createMutex())
 {
 }
 
+/** @brief Frees the mutex. */
 Device::~Device()
 {
     delete lock_;

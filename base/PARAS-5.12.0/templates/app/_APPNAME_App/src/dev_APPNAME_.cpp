@@ -22,6 +22,10 @@
 
 namespace {
 
+/**
+ * @brief Per-record data: the device and channel from INP/OUT, and whether the
+ *        last I/O failed.
+ */
 struct Link
 {
     _APPNAME_::Device* device = nullptr;
@@ -29,6 +33,11 @@ struct Link
     bool failed = false;           ///< last I/O failed: INVALID alarm
 };
 
+/**
+ * @brief Parse "\@device channel" into `link`.
+ *
+ * @return false with an error logged
+ */
 bool parse(const PVRecord& record, const std::string& text, Link& link)
 {
     std::istringstream in(!text.empty() && text[0] == '@' ? text.substr(1) : text);
@@ -47,6 +56,7 @@ bool parse(const PVRecord& record, const std::string& text, Link& link)
 class Base : public DeviceSupport
 {
 public:
+    /** @brief binary: the record's value is an enum (bi, bo). */
     explicit Base(bool binary) : binary_(binary) {}
 
     void* createPrivateData(PVRecord&) override { return new Link(); }
@@ -66,9 +76,11 @@ protected:
     bool binary_;                  ///< bi/bo: value.index, else value
 };
 
+/** @brief Input device support (ai, bi): read the channel. */
 class DevIn : public Base
 {
 public:
+    /** @brief For bi when `binary`. */
     explicit DevIn(bool binary) : Base(binary) {}
     bool acceptsInputLink() const override { return true; }
 
@@ -90,9 +102,11 @@ public:
     }
 };
 
+/** @brief Output device support (ao, bo): write the channel. */
 class DevOut : public Base
 {
 public:
+    /** @brief For bo when `binary`. */
     explicit DevOut(bool binary) : Base(binary) {}
     bool acceptsOutputLink() const override { return true; }
 
@@ -117,6 +131,9 @@ public:
 
 /** @brief Used by _APPNAME_Module.cpp. */
 DeviceSupport* _APPNAME__devAi() { static DevIn  d(false); return &d; }
+/** @brief The ao device support. */
 DeviceSupport* _APPNAME__devAo() { static DevOut d(false); return &d; }
+/** @brief The bi device support. */
 DeviceSupport* _APPNAME__devBi() { static DevIn  d(true);  return &d; }
+/** @brief The bo device support. */
 DeviceSupport* _APPNAME__devBo() { static DevOut d(true);  return &d; }

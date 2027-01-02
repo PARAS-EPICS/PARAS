@@ -28,6 +28,7 @@
 
 namespace {
 
+/** @brief One sine generator's settings. */
 struct Generator
 {
     double amp = 1.0, period = 1.0, offset = 0.0;
@@ -36,6 +37,7 @@ struct Generator
 std::mutex g_lock;
 std::map<std::string, Generator> g_generators;   ///< by name
 
+/** @brief Monotonic time in seconds. */
 double nowSeconds()
 {
     using namespace std::chrono;
@@ -58,12 +60,20 @@ bool parseLink(const std::string& link, std::string& name, std::string& rest)
     return true;
 }
 
+/**
+ * @brief Per-record data: the generator's name and, for ao, the setting it
+ *        writes.
+ */
 struct Private
 {
     std::string generator;
     std::string parameter;   ///< ao: amp | period | offset
 };
 
+/**
+ * @brief DTYP "Sine Generator" for ai: the generator's value at the current
+ *        time.
+ */
 class DevSineAi : public DeviceSupport
 {
 public:
@@ -112,6 +122,10 @@ public:
     }
 };
 
+/**
+ * @brief DTYP "Sine Generator" for ao: writes amp, period or offset of a
+ *        generator.
+ */
 class DevSineAo : public DeviceSupport
 {
 public:
@@ -156,6 +170,10 @@ DevSineAo s_sineAo;
 
 } // namespace
 
+/**
+ * @brief Module sinegen 1.0.0: registers the two device supports and their
+ *        device() lines.
+ */
 PARAS_MODULE(sinegen, "1.0.0")
 {
     module.deviceSupport("devSineGenAi", &s_sineAi);

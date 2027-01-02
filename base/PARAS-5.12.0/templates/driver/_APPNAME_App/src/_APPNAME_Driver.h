@@ -76,6 +76,10 @@ const uint32_t STATUS_DATA_READY = 1u << 0;
 const uint32_t ID_VALUE = 0x00010000;      ///< what the sim model answers (version 1.0)
 }
 
+/**
+ * @brief The driver of this application's device: parameters, a data-ready
+ *        interrupt and a reading task.
+ */
 class Driver : public paras::Driver
 {
 public:

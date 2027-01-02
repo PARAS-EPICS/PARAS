@@ -211,6 +211,7 @@ bool Driver::writeInt32(int index, int32_t value, std::string& error)
     return paras::Driver::writeInt32(index, value, error);    // keep the value
 }
 
+/** @brief Read a data block into the WAVE and VALUE parameters. */
 void Driver::readBlock()
 {
     for(uint32_t k = 0; k < samples_; ++k)

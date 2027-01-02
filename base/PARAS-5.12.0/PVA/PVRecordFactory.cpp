@@ -310,7 +310,11 @@ bool createStructureArray(
 
     return true;
 }
-// ---- NTScalar<double> Used by: ai, ao ----
+// ---- NTScalar<double>: ai, ao ----
+/**
+ * @brief Field `name` of the record definition as a double, or `defaultValue`
+ *        when it is not set.
+ */
 double getDoubleField(
     const DBRecordDef& def,
     const std::string& name,

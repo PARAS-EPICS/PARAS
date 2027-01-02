@@ -19,6 +19,10 @@ namespace pva { namespace osal { class IMutex; } }
 
 namespace _APPNAME_ {
 
+/**
+ * @brief The device of this application: replace read() and write() with the
+ *        real I/O.
+ */
 class Device
 {
 public:

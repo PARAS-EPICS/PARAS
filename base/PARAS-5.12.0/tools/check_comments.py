@@ -4,7 +4,9 @@
 
 usage: tools/check_comments.py [--strict] [--list] [PATH...]
   PATH      files or folders (default: the current folder); build/, lib/,
-            include/ and thirdparty/ folders are skipped
+            include/ and thirdparty/ folders are skipped. The headers of the
+            PARAS base this tool belongs to are always read (not checked), so
+            overrides of its documented classes count as documented.
   --list    print every finding (default: a count per rule and per folder)
   --strict  exit 1 when anything is missing (CI uses this)
 
@@ -263,6 +265,13 @@ def main():
     listing = '--list' in args
     paths = [a for a in args if not a.startswith('--')] or ['.']
     per_rule, per_dir, total, nfiles = {}, {}, 0, 0
+    # PARAS base itself is always read (not reported), so a TOP's overrides of
+    # base classes (DeviceSupport, Driver, ...) count as documented.
+    base = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    wanted = set(os.path.abspath(f) for f in files(paths))
+    for f in files([base]):
+        if os.path.abspath(f) not in wanted and f.endswith(('.h', '.hpp')):
+            scan(f)
     pre = [(f, scan(f)) for f in files(paths)]
     for f, p in pre:
         nfiles += 1

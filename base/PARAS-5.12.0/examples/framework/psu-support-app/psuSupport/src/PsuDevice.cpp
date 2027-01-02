@@ -28,6 +28,7 @@ namespace {
 const int kConnectTimeoutMs = 1000;
 const int kReplyTimeoutMs = 1000;
 
+/** @brief The ports by name (they live as long as the process). */
 std::map<std::string, PsuPort*>& registry()
 {
     static std::map<std::string, PsuPort*> ports;   // lives for the process
@@ -35,6 +36,10 @@ std::map<std::string, PsuPort*>& registry()
 }
 } // namespace
 
+/**
+ * @brief A port to host:port polled every `pollMs` (at least 20 ms); not
+ *        started yet.
+ */
 PsuPort::PsuPort(const std::string& name, const std::string& host, uint16_t port, unsigned pollMs)
     : name_(name), host_(host), port_(port), pollMs_(pollMs < 20 ? 20 : pollMs),
       lock_(pva::osal::createMutex()), dataLock_(pva::osal::createMutex()), socket_(0),
@@ -42,6 +47,7 @@ PsuPort::PsuPort(const std::string& name, const std::string& host, uint16_t port
 {
 }
 
+/** @brief Closes the connection and frees the mutexes. */
 PsuPort::~PsuPort()
 {
     dropLocked();
@@ -49,6 +55,7 @@ PsuPort::~PsuPort()
     delete dataLock_;
 }
 
+/** @brief "host:port". */
 std::string PsuPort::address() const
 {
     std::ostringstream s;
@@ -73,9 +80,12 @@ Readback PsuPort::readback() const
     return data_;
 }
 
+/** @brief Polls done so far. */
 unsigned long PsuPort::polls() const { pva::osal::LockGuard g(*dataLock_); return polls_; }
+/** @brief Polls that failed. */
 unsigned long PsuPort::errors() const { pva::osal::LockGuard g(*dataLock_); return errors_; }
 
+/** @brief Close and delete the socket (the caller holds the lock). */
 void PsuPort::dropLocked()
 {
     if(socket_ != 0)
@@ -162,6 +172,11 @@ bool PsuPort::command(const std::string& cmd, std::string& reply, std::string& e
 }
 
 namespace {
+/**
+ * @brief A number at the start of `text`.
+ *
+ * @return false when there is none
+ */
 bool number(const std::string& text, double& out)
 {
     char* end = 0;
@@ -230,12 +245,14 @@ bool configurePort(const std::string& name, const std::string& host, uint16_t po
     return true;
 }
 
+/** @brief The port `name`, or null. */
 PsuPort* findPort(const std::string& name)
 {
     std::map<std::string, PsuPort*>::const_iterator it = registry().find(name);
     return it == registry().end() ? 0 : it->second;
 }
 
+/** @brief Every port. */
 std::vector<PsuPort*> allPorts()
 {
     std::vector<PsuPort*> out;

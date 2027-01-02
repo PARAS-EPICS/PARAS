@@ -23,6 +23,7 @@ namespace {
 int g_failures = 0;
 int g_checks = 0;
 
+/** @brief Count a check; print it when it fails. */
 void check(bool ok, const std::string& what)
 {
     ++g_checks;
@@ -58,11 +59,13 @@ const char* const kBoard =
     "sim.model = _APPNAME_-sim\n"
     "sim.period-ms = 60000\n";
 
+/** @brief The driver instance `name`. */
 _APPNAME_::Driver* get(const char* name)
 {
     return dynamic_cast<_APPNAME_::Driver*>(paras::Driver::find(name));
 }
 
+/** @brief A snapshot of parameter `param`. */
 paras::Driver::Snapshot snap(paras::Driver* d, const char* param)
 {
     paras::Driver::Snapshot s = paras::Driver::Snapshot();
@@ -70,6 +73,7 @@ paras::Driver::Snapshot snap(paras::Driver* d, const char* param)
     return s;
 }
 
+/** @brief Write `value` to parameter `param` as a record would. */
 bool write(paras::Driver* d, const char* param, int32_t value, std::string& error)
 {
     return d->writeInt32(d->findParam(param), value, error);
@@ -108,6 +112,7 @@ void acquire(_APPNAME_::Driver* d, const char* name, std::size_t samples, bool i
 
 } // namespace
 
+/** @brief The driver's tests on the simulated device. */
 int main()
 {
     std::string error;

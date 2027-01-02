@@ -43,12 +43,18 @@ static void onMm2s(void*)
     g_mm2sDone->signalFromIsr();
 }
 
+/** @brief S2MM interrupt handler: acknowledge and wake the test. */
 static void onS2mm(void*)
 {
     g_s2mmSr = g_dma->ackInterrupts(axidma::S2MM);
     g_s2mmDone->signalFromIsr();
 }
 
+/**
+ * @brief Print a failed step.
+ *
+ * @return 1
+ */
 static int fail(const char* step, const std::string& why)
 {
     std::printf("FAIL  %s: %s\r\n", step, why.c_str());
@@ -113,6 +119,10 @@ static int transfer(hal::DmaBuffer* tx, hal::DmaBuffer* rx, uint32_t words, uint
     return bad;
 }
 
+/**
+ * @brief A standalone AXI DMA loopback test through the HAL: board file and
+ *        device from the command line.
+ */
 int main(int argc, char** argv)
 {
     const char* boardFile = argc > 1 ? argv[1] : "board.hal";

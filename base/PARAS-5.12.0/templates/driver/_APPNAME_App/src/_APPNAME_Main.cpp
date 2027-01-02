@@ -13,6 +13,9 @@
 
 #include "_APPNAME_Driver.h"
 
+/**
+ * @brief The IOC program: paras::iocMain() after registering the driver type.
+ */
 int main(int argc, char** argv)
 {
     return paras::iocMain(argc, argv, [](paras::Ioc& ioc) {

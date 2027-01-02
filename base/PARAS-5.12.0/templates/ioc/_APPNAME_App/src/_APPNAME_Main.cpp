@@ -13,6 +13,7 @@
 
 // PARAS_USE_MODULE(myDevice);
 
+/** @brief The IOC program: paras::iocMain() (st.cmd or .db files). */
 int main(int argc, char** argv)
 {
     return paras::iocMain(argc, argv, [](paras::Ioc& ioc) {

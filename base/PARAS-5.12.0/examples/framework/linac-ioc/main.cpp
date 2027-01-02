@@ -16,6 +16,10 @@
 
 PARAS_USE_MODULE(sinegen);
 
+/**
+ * @brief linac-ioc: an IOC made with paras::Ioc in a few lines: the sinegen
+ *        module, db/linac.db, then the shell (--no-shell: run until stopped).
+ */
 int main(int argc, char** argv)
 {
     paras::IocConfig config = paras::IocConfig::fromEnvironment();

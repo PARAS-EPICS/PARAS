@@ -23,6 +23,7 @@ DeviceSupport* _APPNAME__devAo();
 DeviceSupport* _APPNAME__devBi();
 DeviceSupport* _APPNAME__devBo();
 
+/** @brief The module: registers this application's device supports. */
 PARAS_MODULE(_APPNAME_, APP_VERSION)
 {
     return module.deviceSupport("devAi_APPNAME_", _APPNAME__devAi()) &&

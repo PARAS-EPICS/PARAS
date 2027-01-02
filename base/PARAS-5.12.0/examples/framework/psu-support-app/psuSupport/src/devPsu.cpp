@@ -28,8 +28,16 @@
 
 namespace {
 
+/**
+ * @brief What a record reads or writes: current, voltage, setpoint, output
+ *        on/off, or the identity string.
+ */
 enum Param { CURR, VOLT, SETP, OUTP, IDN };
 
+/**
+ * @brief Per-record data: the port, the parameter and the alarm of the last
+ *        processing.
+ */
 struct PsuRecord
 {
     psu::PsuPort* port = 0;
@@ -69,6 +77,10 @@ bool parseLink(const PVRecord& record, const std::string& link, PsuRecord& p)
     return true;
 }
 
+/**
+ * @brief Set the record's alarm (the status is kept so the IOC can clear it
+ *        later).
+ */
 void setAlarm(PsuRecord& p, int severity, const char* status, const std::string& message)
 {
     p.severity = severity;
@@ -111,6 +123,9 @@ public:
     }
 };
 
+/**
+ * @brief DTYP "PSU" for input records (ai, bi, stringin): the latest readback.
+ */
 class DevPsuIn : public PsuBase
 {
 public:
@@ -144,6 +159,10 @@ public:
     }
 };
 
+/**
+ * @brief DTYP "PSU" for output records (ao, bo): a setpoint or output command
+ *        sent to the supply.
+ */
 class DevPsuOut : public PsuBase
 {
 public:
@@ -197,6 +216,10 @@ DevPsuOut s_psuOut;
 
 } // namespace
 
+/**
+ * @brief Module psuSupport 1.0.0: registers the two device supports and their
+ *        device() lines.
+ */
 PARAS_MODULE(psuSupport, "1.0.0")
 {
     module.deviceSupport("devPsuIn", &s_psuIn);

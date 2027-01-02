@@ -10,6 +10,7 @@
 
 PARAS_USE_MODULE(_APPNAME_);
 
+/** @brief The IOC program: paras::iocMain() with this application's module. */
 int main(int argc, char** argv)
 {
     return paras::iocMain(argc, argv, [](paras::Ioc& ioc) {
