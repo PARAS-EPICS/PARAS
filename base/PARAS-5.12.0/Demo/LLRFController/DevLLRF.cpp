@@ -42,6 +42,10 @@ namespace {
 
 /* ---- Diagnostics ------------------------------------------------------- */
 
+/**
+ * @brief The diagnostic values a record may read (latencies, frame counters,
+ *        settings).
+ */
 enum Diag
 {
     DIAG_NONE, DIAG_LAT_IRQ_TASK, DIAG_LAT_IRQ_TASK_MAX, DIAG_LAT_SCAN, DIAG_LAT_SCAN_MAX,
@@ -67,6 +71,7 @@ struct Latency
 {
     uint32_t last = 0;
     uint32_t max = 0;
+    /** @brief Record one latency in microseconds (last and maximum). */
     void add(uint32_t us)
     {
         last = us;
@@ -77,6 +82,10 @@ struct Latency
 
 /* ---- Shared context (one per controller) ---------------------------- */
 
+/**
+ * @brief One LLRF controller: its driver, the latest frame and the statistics,
+ *        shared by every record on it.
+ */
 struct Context
 {
     std::string device;
@@ -116,12 +125,14 @@ struct Context
     uint32_t hist[kHistBins] = {};
 };
 
+/** @brief The controllers by device name. */
 std::map<std::string, Context*>& contexts()
 {
     static std::map<std::string, Context*> m;
     return m;
 }
 
+/** @brief The mutex around contexts(). */
 pva::osal::IMutex* contextsMutex()
 {
     static pva::osal::IMutex* m = pva::osal::createMutex();
@@ -142,6 +153,7 @@ void onInterrupt(void* arg, uint64_t sequence, uint64_t irqMicros)
     c->irqEvent->signalFromIsr();
 }
 
+/** @brief Monotonic microseconds, 32 bits. */
 uint32_t nowMicros32()
 {
     return static_cast<uint32_t>(pva::osal::monotonicMicroseconds());
@@ -264,11 +276,20 @@ ReportFunction g_report = &llrfReport;
 
 /* ---- Per record --------------------------------------------------------- */
 
+/**
+ * @brief Which I/O Intr list a record joins: per frame, per waveform update or
+ *        per status change.
+ */
 enum Group { GROUP_NONE, GROUP_ACQ, GROUP_WAVE, GROUP_STATUS };
 
+/**
+ * @brief Per-record data of DTYP "LLRF": controller, target (register, waveform
+ *        or diagnostic), group and alarm.
+ */
 struct LLRFRecord
 {
     Context* ctx = 0;
+    /** @brief What the record reads or writes. */
     enum Target { REG, WAVE, DIAG } target = REG;
     llrf::Register reg = llrf::REG_COUNT;
     llrf::Channel channel = llrf::CH_PICKUP;
@@ -286,6 +307,7 @@ struct LLRFRecord
     int raisedSeverity = 0;
 };
 
+/** @brief Set the record's alarm (message: status and detail). */
 void setAlarm(LLRFRecord& m, int severity, const char* status, const std::string& detail)
 {
     m.severity = severity;
@@ -421,6 +443,7 @@ void measure(Context& c, const LLRFRecord& m)
 
 /* ---- Device support entry points ------------------------------------ */
 
+/** @brief init(0): register the LLRF report with the driver-report table. */
 long DevLLRF::init(int after)
 {
     if(after == 0)
@@ -428,12 +451,14 @@ long DevLLRF::init(int after)
     return 0;
 }
 
+/** @brief A new LLRFRecord. */
 void* DevLLRF::createPrivateData(PVRecord& record)
 {
     (void)record;
     return new LLRFRecord();
 }
 
+/** @brief Frees the LLRFRecord. */
 void DevLLRF::destroyPrivateData(void* data)
 {
     delete static_cast<LLRFRecord*>(data);
@@ -504,6 +529,11 @@ long DevLLRF::initRecord(PVRecord& record, void* privateData)
     return 0;
 }
 
+/**
+ * @brief SCAN "I/O Intr": the list of the record's group.
+ *
+ * @return -1 for a record with no group
+ */
 long DevLLRF::getIoIntInfo(int cmd, PVRecord& record, void* privateData, paras::IoScanList*& list)
 {
     (void)cmd;

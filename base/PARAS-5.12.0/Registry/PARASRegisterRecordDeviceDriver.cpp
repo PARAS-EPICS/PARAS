@@ -123,6 +123,7 @@ bool registerRecord(const char* recordType, RecordSupport* support)
                   "record support", recordType);
 }
 
+/** @brief Register a compiled-in device implementation, and log a failure. */
 bool registerDevice(const char* implementationName, DeviceSupport* support)
 {
     return report(DeviceImplementationRegistry::registerImplementation(

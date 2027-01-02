@@ -27,6 +27,7 @@ const unsigned kIfPeriodSamples = 64;   ///< IF: 64 cycles per 4096-sample frame
 /** @brief The "hardware" outranks every IOC task, as a real FPGA does. */
 const int kFpgaTaskPriority = pva::osal::kPriorityAcquisition + 5;
 
+/** @brief An angle in degrees folded into (-180, 180]. */
 double wrapDeg(double d)
 {
     while(d > 180.0) d -= 360.0;
@@ -60,6 +61,7 @@ bool registerFromName(const std::string& name, Register& reg)
     return false;
 }
 
+/** @brief The register's name, or "?". */
 const char* registerName(Register reg)
 {
     return reg > 0 && reg < REG_COUNT ? kRegisterNames[reg] : "?";
@@ -70,6 +72,11 @@ bool registerWritable(Register reg)
     return reg >= REG_CTRL_ENABLE && reg <= REG_DETUNE_SP;
 }
 
+/**
+ * @brief The channel named `name` (pickup, forward, reflected, reference).
+ *
+ * @return false for another name
+ */
 bool channelFromName(const std::string& name, Channel& ch)
 {
     for(int c = 0; c < CH_COUNT; ++c)
@@ -108,6 +115,10 @@ Driver* createDriver(const std::string& device, std::string& error)
 
 /* ---- Simulator ----------------------------------------------------- */
 
+/**
+ * @brief A simulated controller `name`: 50 % amplitude setpoint, FPGA version
+ *        1.3, not started.
+ */
 Simulator::Simulator(const std::string& name)
     : description_("simulated LLRF controller " + name),
       handler_(0), handlerArg_(0),
@@ -171,6 +182,7 @@ bool Simulator::start(std::string& error)
     return true;
 }
 
+/** @brief A register's current value (FAULT_RESET always reads 0). */
 bool Simulator::readRegister(Register reg, int32_t& value)
 {
     if(reg <= 0 || reg >= REG_COUNT)

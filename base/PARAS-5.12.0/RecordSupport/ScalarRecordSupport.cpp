@@ -11,6 +11,7 @@
 #include <cstdio>
 #include "../PVA/PVALog.h"
 
+/** @brief Record support for `recordType`. */
 ScalarRecordSupport::ScalarRecordSupport(const std::string& recordType)
     : recordType_(recordType)
 {

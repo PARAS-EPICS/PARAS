@@ -54,6 +54,11 @@ std::string formatUtc(const pva::osal::TimeStamp& t)
     return buf;
 }
 
+/**
+ * @brief A non-negative decimal integer (at most 18 digits).
+ *
+ * @return false otherwise
+ */
 bool parseNonNegative(const std::string& text, int64_t& value)
 {
     if(text.empty() || text.size() > 18) return false;
@@ -85,6 +90,10 @@ const char* typeName(PVATypeCode type)
     }
 }
 
+/**
+ * @brief Append the layout of a structure, one field per line, indented by
+ *        depth.
+ */
 void appendSchema(std::ostringstream& out, const TypeDef::Field* field,
                   const std::string& prefix, unsigned int depth)
 {
@@ -136,6 +145,7 @@ std::string nodeText(const PVValue::Node& node)
     return out.str();
 }
 
+/** @brief Append the leaf values of a value tree as path = value lines. */
 void appendValues(std::ostringstream& out, const PVValue::Node& node, const std::string& prefix)
 {
     if(node.kind == PVValue::Kind::Structure)
@@ -165,6 +175,7 @@ std::string periodText(unsigned int ms)
     return text + " second";
 }
 
+/** @brief A record's SCAN as text (period, I/O Intr, Event or Passive). */
 std::string scanText(const PARASRecordInstance& r)
 {
     switch(r.scanMode)
@@ -177,6 +188,7 @@ std::string scanText(const PARASRecordInstance& r)
     }
 }
 
+/** @brief `text` padded with spaces to `width` (or followed by one space). */
 std::string padRight(const std::string& text, size_t width)
 {
     return text.size() >= width ? text + " " : text + std::string(width - text.size(), ' ');
@@ -203,20 +215,24 @@ struct DblSummary
     size_t total, passive, ioIntr, unknown, pini;
     std::vector<std::pair<std::string, size_t> > periodic; ///< period -> count
     std::vector<std::pair<std::string, size_t> > event;    ///< EVNT -> count
+    /** @brief All counts 0. */
     DblSummary() : total(0), passive(0), ioIntr(0), unknown(0), pini(0) {}
 
+    /** @brief Count one more `key` in `v`. */
     static void bump(std::vector<std::pair<std::string, size_t> >& v, const std::string& key)
     {
         for(size_t i = 0; i < v.size(); ++i)
             if(v[i].first == key) { ++v[i].second; return; }
         v.push_back(std::make_pair(key, size_t(1)));
     }
+    /** @brief The sum of the counts in `v`. */
     static size_t sum(const std::vector<std::pair<std::string, size_t> >& v)
     {
         size_t n = 0;
         for(size_t i = 0; i < v.size(); ++i) n += v[i].second;
         return n;
     }
+    /** @brief The counts in `v` as "prefix key n, ...". */
     static std::string detail(const std::vector<std::pair<std::string, size_t> >& v,
                               const std::string& prefix)
     {
@@ -229,6 +245,7 @@ struct DblSummary
         return out;
     }
 
+    /** @brief Count record `r` in the summary (by SCAN, PINI, type). */
     void add(const PARASRecordInstance* r)
     {
         ++total;

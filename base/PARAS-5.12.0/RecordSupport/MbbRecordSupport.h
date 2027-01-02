@@ -39,6 +39,10 @@ int      mbbStateFromRaw(const PVRecord& record, uint32_t raw);
 
 } // namespace paras
 
+/**
+ * @brief The mbbi record: up to 16 states with their raw values, names and
+ *        severities.
+ */
 class MbbiRecordSupport : public RecordSupport
 {
 public:
@@ -54,6 +58,7 @@ public:
     }
 };
 
+/** @brief The mbbo record: a state written to the device as its raw value. */
 class MbboRecordSupport : public RecordSupport
 {
 public:
@@ -62,6 +67,7 @@ public:
     long write(PVRecord& record, DeviceSupport* device, void* data) override;
 };
 
+/** @brief The mbbiDirect record: a 32-bit value read as bits B0..B1F. */
 class MbbiDirectRecordSupport : public RecordSupport
 {
 public:
@@ -73,6 +79,7 @@ public:
     }
 };
 
+/** @brief The mbboDirect record: a 32-bit value written from bits B0..B1F. */
 class MbboDirectRecordSupport : public RecordSupport
 {
 public:

@@ -51,6 +51,9 @@ std::string Value::toString() const
     return buf;
 }
 
+/**
+ * @brief No units, precision -1, no limits (alarm limits NaN), no enum states.
+ */
 Display::Display()
     : units(), precision(-1), lowDisplay(0), highDisplay(0),
       lowAlarm(NAN), lowWarning(NAN), highWarning(NAN), highAlarm(NAN),
@@ -58,6 +61,11 @@ Display::Display()
 {
 }
 
+/**
+ * @brief The defaults (CA port 5064, PVA ports 5075/5076, automatic address
+ *        lists, default provider ca), this host's and user's names, then the
+ *        EPICS_CA_* and EPICS_PVA_* environment variables.
+ */
 Config::Config()
     : caAddressList(), caAutoAddressList(true), caServerPort(5064),
       caMaxSearchPeriod(5.0), connectionTimeout(30.0), hostName(), userName(),

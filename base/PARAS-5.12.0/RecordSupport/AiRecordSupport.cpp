@@ -27,6 +27,7 @@
 
 
 
+/** @brief Nothing to set up. */
 AiRecordSupport::AiRecordSupport()
 {
 }

@@ -71,12 +71,14 @@ const char* const kConditions[] = {
 const char* const kTypeNames[] = {
     "DBF_STRING", "DBF_SHORT", "DBF_FLOAT", "DBF_ENUM", "DBF_CHAR", "DBF_LONG", "DBF_DOUBLE" };
 
+/** @brief Monotonic time in seconds. */
 double now()
 {
     return std::chrono::duration<double>(
         std::chrono::steady_clock::now().time_since_epoch()).count();
 }
 
+/** @brief A CA header with every field given. */
 Header makeHeader(uint16_t cmd, uint32_t payload, uint16_t type, uint32_t count,
                   uint32_t p1, uint32_t p2)
 {
@@ -91,6 +93,10 @@ Header makeHeader(uint16_t cmd, uint32_t payload, uint16_t type, uint32_t count,
     return h;
 }
 
+/**
+ * @brief `text` with a terminating NUL, padded to 8 bytes; `size` gets the
+ *        padded size.
+ */
 std::string paddedText(const std::string& text, uint32_t& size)
 {
     size = pad8(static_cast<uint32_t>(text.size()) + 1);
@@ -99,6 +105,7 @@ std::string paddedText(const std::string& text, uint32_t& size)
     return out;
 }
 
+/** @brief An IPv4 address (host order) as dotted text. */
 std::string ipText(uint32_t ip)
 {
     char buf[20];
@@ -116,10 +123,19 @@ struct Circuit;
 // Context state
 // ===========================================================================
 
+/**
+ * @brief The Channel Access side of a Context: the search task and socket, the
+ *        channels and the circuits (TCP connections to servers).
+ */
 struct Context::Impl : std::enable_shared_from_this<Context::Impl>
 {
+    /**
+     * @brief A request waiting for its reply: metadata, get or put, and the
+     *        callback.
+     */
     struct Pending
     {
+        /** @brief What the request is. */
         enum Kind { META, GET, PUT } kind;
         uint32_t cid;
         GetCallback get;
@@ -163,6 +179,10 @@ struct Context::Impl : std::enable_shared_from_this<Context::Impl>
 // Circuit: one TCP connection to one server
 // ===========================================================================
 
+/**
+ * @brief One TCP connection to a CA server, shared by every channel on that
+ *        server; its own receive task.
+ */
 struct Circuit : std::enable_shared_from_this<Circuit>
 {
     std::weak_ptr<Context::Impl> ctx;
@@ -176,6 +196,7 @@ struct Circuit : std::enable_shared_from_this<Circuit>
     double lastReceive;
     bool echoSent;
 
+    /** @brief A circuit to address `a`, port `p` (connected by start()). */
     Circuit(const std::shared_ptr<Context::Impl>& c, const std::string& a, uint16_t p)
         : ctx(c), address(a), port(p), socket(osal::createTcpSocket()),
           sendMutex(osal::createMutex()), task(0), stopping(false), ready(false),
@@ -183,6 +204,7 @@ struct Circuit : std::enable_shared_from_this<Circuit>
     {
     }
 
+    /** @brief Closes the socket and joins the task. */
     ~Circuit()
     {
         delete task;
@@ -204,6 +226,11 @@ struct Circuit : std::enable_shared_from_this<Circuit>
         return true;
     }
 
+    /**
+     * @brief Receive exactly `len` bytes within `timeout` seconds.
+     *
+     * @return false when the connection closed, failed or timed out
+     */
     bool receiveAll(uint8_t* buf, std::size_t len, double timeout)
     {
         std::size_t got = 0;
@@ -241,9 +268,18 @@ struct Circuit : std::enable_shared_from_this<Circuit>
 // Channel
 // ===========================================================================
 
+/**
+ * @brief A CA channel: searched over UDP, then created on its server's circuit;
+ *        reconnects by itself.
+ */
 struct CAChannel : Channel, std::enable_shared_from_this<CAChannel>
 {
+    /** @brief Where the channel is in its life. */
     enum State { SEARCHING, CONNECTING, CONNECTED, CLOSED };
+    /**
+     * @brief One monitor: the events wanted, the callback, and whether
+     *        EVENT_ADD was sent on the current circuit.
+     */
     struct Sub
     {
         unsigned mask;
@@ -267,12 +303,17 @@ struct CAChannel : Channel, std::enable_shared_from_this<CAChannel>
     std::vector<ConnectionCallback> connectionCallbacks;
     std::map<uint32_t, Sub> subs;
 
+    /**
+     * @brief A channel `n` with client id `id` (the search starts when it is
+     *        added to the context).
+     */
     CAChannel(const std::shared_ptr<Context::Impl>& c, const std::string& n, uint32_t id)
         : ctx(c), name_(n), cid(id), state(SEARCHING), sid(0), native(DBR_DOUBLE), count(0),
           rights(0), display_(), circuit(), nextSearch(0), searchInterval(0.03)
     {
     }
 
+    /** @brief The PV name. */
     const std::string& name() const override { return name_; }
     bool connected() const override;
     std::size_t elementCount() const override;
@@ -317,6 +358,7 @@ struct CAChannel : Channel, std::enable_shared_from_this<CAChannel>
     }
 };
 
+/** @brief A CA monitor handle; cancel() sends EVENT_CANCEL. */
 struct CASubscription : Subscription
 {
     std::weak_ptr<Context::Impl> ctx;
@@ -324,13 +366,18 @@ struct CASubscription : Subscription
     uint32_t subid;
     std::atomic<bool> cancelled;
 
+    /** @brief A monitor of channel `ch` with subscription id `id`. */
     CASubscription(const std::shared_ptr<Context::Impl>& c, const std::shared_ptr<CAChannel>& ch,
                    uint32_t id)
         : ctx(c), channel(ch), subid(id), cancelled(false)
     {
     }
+    /** @brief Cancels the monitor. */
     ~CASubscription() { cancel(); }
 
+    /**
+     * @brief Stop the monitor: forget the callback and cancel it on the server.
+     */
     void cancel() override
     {
         if(cancelled.exchange(true))
@@ -352,6 +399,7 @@ struct CASubscription : Subscription
     }
 };
 
+/** @brief True while connected. */
 bool CAChannel::connected() const
 {
     std::shared_ptr<Context::Impl> c = ctx.lock();
@@ -368,6 +416,7 @@ std::size_t CAChannel::elementCount() const
     return state == CONNECTED ? count : 0;
 }
 
+/** @brief The native DBF type name, when connected. */
 std::string CAChannel::nativeType() const
 {
     std::shared_ptr<Context::Impl> c = ctx.lock();
@@ -376,6 +425,7 @@ std::string CAChannel::nativeType() const
     return (state == CONNECTED && native < 7) ? kTypeNames[native] : std::string();
 }
 
+/** @brief True when the server's access rights allow writes. */
 bool CAChannel::writable() const
 {
     std::shared_ptr<Context::Impl> c = ctx.lock();
@@ -540,6 +590,7 @@ void CAChannel::close()
 // Context::Impl
 // ===========================================================================
 
+/** @brief Opens the UDP socket and reads the address list from `c`. */
 Context::Impl::Impl(const Config& c)
     : config(c), mutex(osal::createMutex()), udp(osal::createUdpSocket()), searchTask(0),
       running(false), nextCid(1), nextIoid(1), nextSubid(1)
@@ -563,6 +614,7 @@ Context::Impl::Impl(const Config& c)
         searchTargets.push_back(std::make_pair(std::string("255.255.255.255"), config.caServerPort));
 }
 
+/** @brief Stops the tasks and closes every circuit. */
 Context::Impl::~Impl()
 {
     stop();
@@ -797,6 +849,7 @@ void Context::Impl::backToSearching(CAChannel& ch, std::vector<std::function<voi
         }
 }
 
+/** @brief A circuit connected: create every channel waiting for it. */
 void Context::Impl::circuitReady(Circuit* circuit)
 {
     osal::LockGuard lock(*mutex);
@@ -1077,12 +1130,14 @@ void Context::Impl::onMessage(Circuit* circuit, const Header& h, const uint8_t* 
 // Context
 // ===========================================================================
 
+/** @brief A client context with `config`; starts its tasks. */
 Context::Context(const Config& config)
     : impl_(new Impl(config))
 {
     impl_->start();
 }
 
+/** @brief Stops the context: channels close, callbacks stop. */
 Context::~Context()
 {
     close();

@@ -42,6 +42,11 @@ void paras_console_write(const char* text, unsigned length);
 namespace paras {
 namespace shell {
 
+/**
+ * @brief The IOC shell console on FreeRTOS: characters from
+ *        paras_console_read_char() (polled), output through
+ *        paras_console_write().
+ */
 class FreeRTOSConsole : public IConsole
 {
 public:

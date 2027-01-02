@@ -48,6 +48,10 @@ namespace paras { namespace shell { class CommandRegistry; } }
 
 namespace paras {
 
+/**
+ * @brief An IOC's settings: PVA and CA ports and limits, the board file, the
+ *        shell, and the start-up script options.
+ */
 struct IocConfig
 {
     /** @brief pvAccess TCP and UDP (search) ports. */
@@ -110,8 +114,14 @@ public:
      */
     bool loadBoard(const std::string& path);
 
-    // ---- 2. Records (before start) Databases accumulate and are initialized together by start(). macros: "P=LINAC:,R=CAV1" ($(P) and ${P} are replaced; $(X=default) gives a default). ----
-    // An undefined macro without default is an error.
+    // ---- 2. Records (before start) ----
+    /**
+     * @brief Databases accumulate and are initialized together by start().
+     *        macros: "P=LINAC:,R=CAV1" ($(P) and ${P} are replaced;
+     *        $(X=default) gives a default).
+     *
+     * An undefined macro without default is an error.
+     */
     bool loadDatabase(const std::string& path, const std::string& macros = std::string());
     bool loadDatabaseText(const std::string& text, const std::string& macros = std::string(),
                           const std::string& sourceName = "<text>");
@@ -166,10 +176,16 @@ public:
     shell::CommandRegistry& shellCommands();
 #endif
 
-    // ---- Start-up commands (st.cmd, before iocInit) EPICS lets an application's iocsh commands run anywhere in st.cmd; a PARAS start-up script runs only its own commands before iocInit (see ParasStartup.h). ----
-    // An application adds the commands that must run before iocInit here, e.g.
-    // a sequencer's seqLoad, which reads a definition and loads the records
-    // that publish it:
+    // ---- Start-up commands (st.cmd, before iocInit) ----
+    /**
+     * @brief EPICS lets an application's iocsh commands run anywhere in st.cmd;
+     *        a PARAS start-up script runs only its own commands before iocInit
+     *        (see ParasStartup.h).
+     *
+     * An application adds the commands that must run before iocInit here, e.g.
+     * a sequencer's seqLoad, which reads a definition and loads the records
+     * that publish it:
+     */
     //
     //     ioc.addStartupCommand("seqLoad", "seqLoad FILE [MACROS]",
     //         [](const std::vector<std::string>& args) { ... return 0; });

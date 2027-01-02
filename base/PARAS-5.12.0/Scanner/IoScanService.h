@@ -40,6 +40,7 @@ public:
      */
     explicit IoScanService(int priority = 0);
     ~IoScanService();
+    /** @brief The PARAS priority of this service's task. */
     int priority() const { return priority_; }
 
     /**
@@ -58,6 +59,10 @@ public:
     bool isRunning() const;
 
 private:
+    /**
+     * @brief One record on an I/O Intr list: the list, the record's name and
+     *        what to call to process it.
+     */
     struct Entry
     {
         IoScanList* list;

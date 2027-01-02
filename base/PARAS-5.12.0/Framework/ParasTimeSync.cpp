@@ -42,12 +42,14 @@ const int kPacketSize = 48;
 
 /* ---- helpers ------------------------------------------------------------- */
 
+/** @brief A big-endian 32-bit value. */
 uint32_t get32(const uint8_t* p)
 {
     return (static_cast<uint32_t>(p[0]) << 24) | (static_cast<uint32_t>(p[1]) << 16) |
            (static_cast<uint32_t>(p[2]) << 8) | static_cast<uint32_t>(p[3]);
 }
 
+/** @brief Store a 32-bit value big-endian. */
 void put32(uint8_t* p, uint32_t v)
 {
     p[0] = static_cast<uint8_t>(v >> 24);
@@ -56,6 +58,7 @@ void put32(uint8_t* p, uint32_t v)
     p[3] = static_cast<uint8_t>(v);
 }
 
+/** @brief A big-endian 64-bit value (an NTP timestamp). */
 uint64_t get64(const uint8_t* p) { return (static_cast<uint64_t>(get32(p)) << 32) | get32(p + 4); }
 
 /**
@@ -73,6 +76,10 @@ int64_t ntpToUnixNs(uint64_t ntp)
     return s * 1000000000LL + ns;
 }
 
+/**
+ * @brief Nanoseconds since the POSIX epoch as a TimeStamp (negative remainders
+ *        normalised).
+ */
 pva::osal::TimeStamp fromNs(int64_t ns)
 {
     int64_t s = ns / 1000000000LL;
@@ -85,6 +92,7 @@ pva::osal::TimeStamp fromNs(int64_t ns)
     return pva::osal::TimeStamp(s, static_cast<int32_t>(r));
 }
 
+/** @brief A TimeStamp as nanoseconds since the POSIX epoch. */
 int64_t toNs(const pva::osal::TimeStamp& t)
 {
     return t.secondsPastEpoch * 1000000000LL + t.nanoseconds;
@@ -126,6 +134,10 @@ bool parseServer(const std::string& text, std::string& address, uint16_t& port, 
     return true;
 }
 
+/**
+ * @brief The reference id of an SNTP reply as text: four ASCII letters for
+ *        stratum 0 and 1, an IPv4 address otherwise.
+ */
 std::string referenceText(const uint8_t* p, int stratum)
 {
     if(stratum == 1 || stratum == 0)
@@ -140,6 +152,10 @@ std::string referenceText(const uint8_t* p, int stratum)
     return b;
 }
 
+/**
+ * @brief The environment variable `name` as an integer of at least `minimum`,
+ *        or `fallback`.
+ */
 int envInt(const char* name, int fallback, int minimum)
 {
     const char* v = std::getenv(name);
@@ -159,6 +175,10 @@ uint32_t g_nonce = 0x5A3C0F1Eu;
 
 /* ---- state for ntpShow --------------------------------------------------- */
 
+/**
+ * @brief The SNTP client's state for ntpShow: server, period, counters and the
+ *        last result.
+ */
 struct State
 {
     pva::osal::IMutex* mutex = 0;
@@ -174,6 +194,7 @@ struct State
     std::string lastError;
 };
 
+/** @brief The state (made on first use). */
 State& state()
 {
     static State s;
@@ -182,10 +203,13 @@ State& state()
     return s;
 }
 
+/** @brief Holds the state mutex for its scope. */
 class Lock
 {
 public:
+    /** @brief Take the mutex. */
     Lock() : m_(state().mutex) { if(m_) m_->lock(); }
+    /** @brief Release the mutex. */
     ~Lock() { if(m_) m_->unlock(); }
 private:
     pva::osal::IMutex* m_;

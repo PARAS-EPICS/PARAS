@@ -32,11 +32,13 @@ static const char g_dbd[] = {
     0x00
 };
 
+/** @brief The database text built into the Zephyr image. */
 extern "C" const char *paras_zephyr_database_text(void)
 {
     return g_database;
 }
 
+/** @brief The DBD text built into the Zephyr image. */
 extern "C" const char *paras_zephyr_dbd_text(void)
 {
     return g_dbd;

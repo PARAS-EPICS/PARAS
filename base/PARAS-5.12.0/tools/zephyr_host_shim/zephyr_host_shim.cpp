@@ -18,6 +18,7 @@
 
 namespace {
 
+/** @brief Monotonic milliseconds. */
 int64_t nowMs()
 {
     timespec ts;
@@ -36,6 +37,7 @@ timespec deadlineIn(int64_t ms)
     return ts;
 }
 
+/** @brief A condition variable that waits against CLOCK_MONOTONIC. */
 void initMonotonicCond(pthread_cond_t* c)
 {
     pthread_condattr_t a;
@@ -49,6 +51,9 @@ thread_local k_tid_t t_current = nullptr;
 long g_liveStacks = 0;
 pthread_mutex_t g_initLock = PTHREAD_MUTEX_INITIALIZER;
 
+/**
+ * @brief The pthread entry of a shim thread: run the Zephyr entry function.
+ */
 void* threadMain(void* arg)
 {
     k_tid_t t = static_cast<k_tid_t>(arg);
@@ -61,9 +66,12 @@ void* threadMain(void* arg)
 
 extern "C" {
 
+/** @brief Ticks since start (1 tick = 1 ms here). */
 int64_t k_uptime_ticks(void) { return nowMs(); }
+/** @brief Milliseconds since start. */
 int64_t k_uptime_get(void) { return nowMs(); }
 
+/** @brief Sleep for `timeout` (K_FOREVER: until interrupted). */
 int32_t k_sleep(k_timeout_t timeout)
 {
     if(timeout.ticks > 0)
@@ -75,8 +83,10 @@ int32_t k_sleep(k_timeout_t timeout)
     return 0;
 }
 
+/** @brief Give up the CPU. */
 void k_yield(void) { sched_yield(); }
 
+/** @brief Lock a spinlock (a pthread mutex here, created on first use). */
 k_spinlock_key_t k_spin_lock(struct k_spinlock* l)
 {
     pthread_mutex_lock(&g_initLock);
@@ -87,8 +97,10 @@ k_spinlock_key_t k_spin_lock(struct k_spinlock* l)
     return k;
 }
 
+/** @brief Unlock a spinlock. */
 void k_spin_unlock(struct k_spinlock* l, k_spinlock_key_t) { pthread_mutex_unlock(&l->m); }
 
+/** @brief A recursive mutex, as k_mutex. */
 int k_mutex_init(struct k_mutex* m)
 {
     pthread_mutexattr_t a;
@@ -99,6 +111,11 @@ int k_mutex_init(struct k_mutex* m)
     return 0;
 }
 
+/**
+ * @brief Lock; K_NO_WAIT only tries.
+ *
+ * @return 0, or -EBUSY
+ */
 int k_mutex_lock(struct k_mutex* m, k_timeout_t timeout)
 {
     if(timeout.ticks == 0)
@@ -107,8 +124,14 @@ int k_mutex_lock(struct k_mutex* m, k_timeout_t timeout)
     return 0;
 }
 
+/**
+ * @brief Unlock.
+ *
+ * @return 0, or -EPERM
+ */
 int k_mutex_unlock(struct k_mutex* m) { return pthread_mutex_unlock(&m->m) == 0 ? 0 : -EPERM; }
 
+/** @brief A counting semaphore with `initial` count and `limit`. */
 int k_sem_init(struct k_sem* s, unsigned initial, unsigned limit)
 {
     pthread_mutex_init(&s->m, nullptr);
@@ -118,6 +141,7 @@ int k_sem_init(struct k_sem* s, unsigned initial, unsigned limit)
     return 0;
 }
 
+/** @brief Give: count up to the limit and wake a waiter. */
 void k_sem_give(struct k_sem* s)
 {
     pthread_mutex_lock(&s->m);
@@ -151,6 +175,7 @@ int k_sem_take(struct k_sem* s, k_timeout_t timeout)
     return 0;
 }
 
+/** @brief Set the count to 0. */
 void k_sem_reset(struct k_sem* s)
 {
     pthread_mutex_lock(&s->m);
@@ -158,6 +183,7 @@ void k_sem_reset(struct k_sem* s)
     pthread_mutex_unlock(&s->m);
 }
 
+/** @brief An empty FIFO. */
 void k_fifo_init(struct k_fifo* f)
 {
     pthread_mutex_init(&f->m, nullptr);
@@ -165,6 +191,7 @@ void k_fifo_init(struct k_fifo* f)
     f->head = f->tail = nullptr;
 }
 
+/** @brief Append `data` (its first word is used as the link, as in Zephyr). */
 void k_fifo_put(struct k_fifo* f, void* data)
 {
     pthread_mutex_lock(&f->m);
@@ -195,6 +222,10 @@ void* k_fifo_get(struct k_fifo* f, k_timeout_t timeout)
     return item;
 }
 
+/**
+ * @brief Create a thread running `entry(p1, p2, p3)`; started now when `delay`
+ *        is K_NO_WAIT, else by k_thread_start().
+ */
 k_tid_t k_thread_create(struct k_thread* t, k_thread_stack_t*, size_t,
                         k_thread_entry_t entry, void* p1, void* p2, void* p3,
                         int, uint32_t, k_timeout_t delay)
@@ -207,6 +238,7 @@ k_tid_t k_thread_create(struct k_thread* t, k_thread_stack_t*, size_t,
     return t;
 }
 
+/** @brief Start a thread created with a delay. */
 void k_thread_start(k_tid_t t)
 {
     if(t->started)
@@ -215,11 +247,13 @@ void k_thread_start(k_tid_t t)
     pthread_create(&t->th, nullptr, threadMain, t);
 }
 
+/** @brief Wait for a thread to end. */
 int k_thread_join(struct k_thread* t, k_timeout_t)
 {
     return t->started && pthread_join(t->th, nullptr) == 0 ? 0 : -EINVAL;
 }
 
+/** @brief Set a thread's name. */
 int k_thread_name_set(k_tid_t t, const char* name)
 {
     strncpy(t->name, name, sizeof(t->name) - 1);
@@ -227,14 +261,20 @@ int k_thread_name_set(k_tid_t t, const char* name)
     return 0;
 }
 
+/** @brief The calling shim thread. */
 k_tid_t k_current_get(void) { return t_current; }
 
+/**
+ * @brief Allocate a thread stack (counted, so tests can check stacks are
+ *        freed).
+ */
 k_thread_stack_t* k_thread_stack_alloc(size_t size, int)
 {
     __atomic_add_fetch(&g_liveStacks, 1, __ATOMIC_SEQ_CST);
     return static_cast<k_thread_stack_t*>(malloc(size));
 }
 
+/** @brief Free a thread stack. */
 int k_thread_stack_free(k_thread_stack_t* stack)
 {
     __atomic_sub_fetch(&g_liveStacks, 1, __ATOMIC_SEQ_CST);
@@ -246,6 +286,11 @@ long zshim_live_stacks(void) { return __atomic_load_n(&g_liveStacks, __ATOMIC_SE
 
 const struct device zshim_console_device = { "stdin" };
 
+/**
+ * @brief The console UART: one character from stdin if there is one.
+ *
+ * @return 0 with a character, -1 when none
+ */
 int uart_poll_in(const struct device*, unsigned char* c)
 {
     struct pollfd p = { 0, POLLIN, 0 };

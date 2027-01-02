@@ -160,7 +160,7 @@ static double valueOf(PARASIOC& ioc, const std::string& name)
     return node->float64Value;
 }
 
-/** @brief ---- 1. Initialization order ---- */
+// ---- 1. Initialization order ----
 static void testInitOrder()
 {
     resetTrace();
@@ -203,7 +203,7 @@ static void testInitOrder()
     std::puts("  init order: RSET init, DSET init(0), pass 0 x3, pass 1 x3, DSET init(1)");
 }
 
-/** @brief ---- 2. Forward links ---- */
+// ---- 2. Forward links ----
 static void testForwardLinks()
 {
     resetTrace();
@@ -248,7 +248,7 @@ static void testForwardLinks()
     std::puts("  forward links: passive targets, non-passive skipped, loops broken, PUT");
 }
 
-/** @brief ---- 3. Invalid forward links ---- */
+// ---- 3. Invalid forward links ----
 static void testInvalidForwardLinks()
 {
     const char* bad[] = { "MISSING", "B CA", "B.VAL", "B XYZ" };
@@ -265,7 +265,7 @@ static void testInvalidForwardLinks()
     std::puts("  invalid FLNK rejected: missing target, CA, field other than PROC, bad modifier");
 }
 
-/** @brief ---- 4. I/O Intr ---- */
+// ---- 4. I/O Intr ----
 static void testIoIntr()
 {
     resetTrace();
@@ -335,7 +335,7 @@ static void testIoIntr()
               "refused without support");
 }
 
-/** @brief ---- 5. Event scanning ---- */
+// ---- 5. Event scanning ----
 static void testEvents()
 {
     resetTrace();
@@ -361,7 +361,7 @@ static void testEvents()
     std::puts("  Event: postEvent processes every listener; EVNT required");
 }
 
-/** @brief ---- 6. SCAN parsing ---- */
+// ---- 6. SCAN parsing ----
 static void testScanParsing()
 {
     struct Case { const char* scan; bool ok; unsigned ms; PARASRecordInstance::ScanMode mode; };
@@ -394,7 +394,7 @@ static void testScanParsing()
     std::printf("  SCAN parsing strict%s\n", german ? " (also checked under de_DE)" : "");
 }
 
-/** @brief ---- 7. Failing DSET init(0) ---- */
+// ---- 7. Failing DSET init(0) ----
 static void testFailingDsetInit()
 {
     static TestDevice failing("failing", false, -1);
@@ -408,7 +408,7 @@ static void testFailingDsetInit()
     std::puts("  a failing DSET init(0) aborts loading");
 }
 
-/** @brief ---- 8. A refused write says why (DeviceSupport::writeError) ---- */
+// ---- 8. A refused write says why (DeviceSupport::writeError) ----
 class RefusingDevice : public DeviceSupport
 {
 public:

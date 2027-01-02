@@ -64,6 +64,11 @@ int g_unit = -1;
 bool g_quiet = false;
 unsigned long g_requests = 0, g_exceptions = 0, g_connections = 0;
 
+/**
+ * @brief A table name (HR, IR, COIL, DI, as in links).
+ *
+ * @return false for another name
+ */
 bool parseTable(const std::string& t, Table& table)
 {
     std::string u;
@@ -132,6 +137,11 @@ bool getValue(Table table, unsigned address, DataType type, WordOrder order, dou
     return true;
 }
 
+/**
+ * @brief Receive exactly `size` bytes.
+ *
+ * @return false when the client closed or an error occurred
+ */
 bool readExactly(int fd, uint8_t* data, std::size_t size)
 {
     std::size_t got = 0;
@@ -197,6 +207,7 @@ void serveClient(int fd, std::string peer)
         std::printf("client %s disconnected\n", peer.c_str()), std::fflush(stdout);
 }
 
+/** @brief A --ramp entry: which register (or bit) to change, and how often. */
 struct Ramp { Table table; unsigned address; int periodMs; };
 
 /**
@@ -306,6 +317,7 @@ void commandLoop()
     }
 }
 
+/** @brief Print the command line. */
 void usage()
 {
     std::fprintf(stderr,

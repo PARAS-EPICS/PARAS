@@ -63,6 +63,10 @@ std::string expandEnvironment(const std::string& text, std::vector<std::string>*
  */
 bool parseStartupLine(const std::string& line, std::vector<std::string>& arguments, std::string& error);
 
+/**
+ * @brief What the st.cmd runner calls back: making the IOC and the
+ *        application's own commands.
+ */
 struct StartupHooks
 {
     /**

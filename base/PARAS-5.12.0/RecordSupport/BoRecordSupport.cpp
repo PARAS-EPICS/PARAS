@@ -11,6 +11,7 @@
 #include "BinaryStateAlarm.h"
 
 namespace {
+/** @brief True when the bo value is an index 0 or 1 with two state names. */
 bool validBinaryValue(const PVRecord& record)
 {
     const PVValue::Node* value = record.value.find("value.index");

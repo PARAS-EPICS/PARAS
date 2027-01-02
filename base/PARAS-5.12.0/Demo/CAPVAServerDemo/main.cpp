@@ -65,6 +65,7 @@ namespace {
 uint16_t kPvaTcpPort = PARAS_PVA_TCP_PORT;
 uint16_t kPvaUdpPort = PARAS_PVA_UDP_PORT;
 
+/** @brief The CA settings chosen at build time (PARAS_CA_* macros). */
 paras::ca::CAServerConfig buildTimeConfig()
 {
     paras::ca::CAServerConfig c;
@@ -83,6 +84,10 @@ struct CaPvaIoc
     PVAServerDemo pva;
     paras::ca::CAServer ca;
 
+    /**
+     * @brief The PVA server (with database and IOC) and a CA server on the same
+     *        records.
+     */
     explicit CaPvaIoc(const paras::ca::CAServerConfig& config)
         : pva(), ca(pva.getDatabase(), pva.getPARASIOC(), config)
     {
@@ -163,6 +168,7 @@ namespace {
 
 std::atomic<bool> g_shutdown(false);
 
+/** @brief The environment variable `name` as a number, or `fallback`. */
 unsigned envNumber(const char* name, unsigned fallback)
 {
     const char* v = std::getenv(name);

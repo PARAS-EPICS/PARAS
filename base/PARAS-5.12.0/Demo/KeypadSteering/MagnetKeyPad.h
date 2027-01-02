@@ -41,6 +41,11 @@
 #include <pvxs/client.h>
 #include <pvxs/data.h>
 
+/**
+ * @brief Steers a magnet with the keyboard: keys held on the window move the X
+ *        and Y setpoints of a PARAS group PV (written together in one put, with
+ *        pvxs).
+ */
 class MagnetKeyPad : public QObject
 {
     Q_OBJECT
@@ -62,6 +67,7 @@ public:
         int repeatMs   = 200;            // step rate while keys are held
     };
 
+    /** @brief Keys and timing from `cfg`, filtering the keys of `window`. */
     explicit MagnetKeyPad(const Config& cfg, QWidget* window)
         : QObject(window), cfg_(cfg), window_(window),
           ctxt_(pvxs::client::Context::fromEnv())
@@ -109,9 +115,14 @@ public:
             .exec();
     }
 
+    /** @brief The status line to show in the window. */
     QLabel* statusLabel() const { return status_; }
 
 protected:
+    /**
+     * @brief Key presses and releases of the window; focus loss releases every
+     *        key.
+     */
     bool eventFilter(QObject* obj, QEvent* ev) override
     {
         if (ev->type() == QEvent::WindowDeactivate) { clearKeys(); return false; }
@@ -138,6 +149,7 @@ protected:
     }
 
 private slots:
+    /** @brief One step for the keys held. */
     void fireStep()
     {
         if (held_.isEmpty()) { repeat_.stop(); return; }
@@ -152,6 +164,7 @@ private slots:
     }
 
 private:
+    /** @brief True for one of the four steering keys. */
     bool isOurKey(int k) const {
         return k == cfg_.keyUpX || k == cfg_.keyDownX ||
                k == cfg_.keyUpY || k == cfg_.keyDownY;
@@ -172,6 +185,7 @@ private:
         return false;
     }
 
+    /** @brief Release every key and stop the timers. */
     void clearKeys() {
         held_.clear();
         repeat_.stop();
@@ -200,6 +214,7 @@ private:
         sendPending();
     }
 
+    /** @brief Send the queued setpoints, one put at a time. */
     void sendPending()
     {
         double x, y;

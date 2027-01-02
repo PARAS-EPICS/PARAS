@@ -7,17 +7,20 @@
 #include "PARASRegistry.h"
 #include "OSAL/OSALMutex.h"
 
+/** @brief The one registry of the process. */
 PARASRegistry& PARASRegistry::instance()
 {
     static PARASRegistry registry;
     return registry;
 }
 
+/** @brief An empty registry with its mutex. */
 PARASRegistry::PARASRegistry()
     : mutex_(pva::osal::createMutex())
 {
 }
 
+/** @brief Frees the mutex. */
 PARASRegistry::~PARASRegistry()
 {
     delete mutex_;
@@ -48,6 +51,11 @@ void* PARASRegistry::find(const std::string& registry,
     return it == rit->second.end() ? 0 : it->second;
 }
 
+/**
+ * @brief Remove `name` from table `registry`.
+ *
+ * @return false when it was not there
+ */
 bool PARASRegistry::remove(const std::string& registry,
                            const std::string& name)
 {

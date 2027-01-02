@@ -10,10 +10,12 @@
 #include "RecordSupportRegistry.h"
 #include "DeviceSupportRegistry.h"
 
+/** @brief A stand-in record support (only its address is registered). */
 class TestRecordSupport
 {
 };
 
+/** @brief A stand-in device support. */
 class TestDeviceSupport
 {
 };

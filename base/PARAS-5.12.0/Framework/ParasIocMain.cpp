@@ -24,6 +24,7 @@ namespace paras {
 
 namespace {
 
+/** @brief Print the command line of paras-ioc. */
 void usage(const char* prog)
 {
     std::printf("PARAS-FRAMEWORK %s IOC\n"
@@ -38,6 +39,7 @@ void usage(const char* prog)
                 PARAS_VERSION_TEXT, prog, prog);
 }
 
+/** @brief A database file from the command line and its macros (-m). */
 struct DbArg
 {
     std::string file;

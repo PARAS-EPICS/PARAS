@@ -39,6 +39,7 @@ IoScanService::IoScanService(int priority)
 {
 }
 
+/** @brief Stops the task and detaches the lists from its wake-up event. */
 IoScanService::~IoScanService()
 {
     stop();
@@ -160,6 +161,7 @@ void IoScanService::stop()
     running_ = false;
 }
 
+/** @brief True while the task runs. */
 bool IoScanService::isRunning() const
 {
     pva::osal::LockGuard lock(*mutex_);

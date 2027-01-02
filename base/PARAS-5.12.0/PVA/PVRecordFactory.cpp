@@ -310,7 +310,7 @@ bool createStructureArray(
 
     return true;
 }
-/** @brief ---- NTScalar\<double> Used by: ai, ao ---- */
+// ---- NTScalar<double> Used by: ai, ao ----
 double getDoubleField(
     const DBRecordDef& def,
     const std::string& name,

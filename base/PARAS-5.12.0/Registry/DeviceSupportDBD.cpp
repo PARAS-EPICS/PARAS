@@ -25,6 +25,10 @@
 #include "../PVA/PVALog.h"
 
 namespace {
+/**
+ * @brief One device() line: record type, link type, implementation name and
+ *        DTYP.
+ */
 struct Declaration
 {
     std::string recordType;
@@ -33,11 +37,20 @@ struct Declaration
     std::string dtypName;
 };
 
+/**
+ * @brief Reads the device() lines of .dbd text (other entries are skipped).
+ */
 class Parser
 {
 public:
+    /** @brief A parser of `text`. */
     explicit Parser(const std::string& text) : text_(text), pos_(0), line_(1) {}
 
+    /**
+     * @brief Read every device() declaration.
+     *
+     * @return false at the first syntax error (logged with its line)
+     */
     bool parse(std::vector<Declaration>& declarations)
     {
         while(true)
@@ -68,12 +81,14 @@ private:
     size_t pos_;
     int line_;
 
+    /** @brief Log `message` with the line and return false. */
     bool error(const std::string& message)
     {
         PVA_LOG(LogLevel::ERROR, "DBDParser: line %d: %s", line_, message.c_str());
         return false;
     }
 
+    /** @brief Skip blanks, new lines (counted) and # comments. */
     void skipSpaceAndComments()
     {
         while(pos_ < text_.size())
@@ -94,6 +109,7 @@ private:
         }
     }
 
+    /** @brief A name: letters, digits and underscore. */
     bool identifier(std::string& out)
     {
         skipSpaceAndComments();
@@ -111,6 +127,7 @@ private:
         return true;
     }
 
+    /** @brief A quoted DTYP name. */
     bool quoted(std::string& out)
     {
         skipSpaceAndComments();
@@ -135,6 +152,7 @@ private:
         return error("unterminated quoted DTYP name");
     }
 
+    /** @brief The next character must be `expected`. */
     bool expect(char expected)
     {
         skipSpaceAndComments();

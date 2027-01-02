@@ -13,6 +13,10 @@
 namespace paras {
 namespace shell {
 
+/**
+ * @brief A shell reading `console`, running commands from `registry`, with
+ *        `prompt`.
+ */
 IOCShell::IOCShell(IConsole& console, CommandRegistry& registry,
                    const std::string& prompt)
     : console_(console), registry_(registry), prompt_(prompt),
@@ -79,6 +83,7 @@ void IOCShell::registerBuiltins(const std::string& version)
     registry_.add(exitCommand, &ignored);
 }
 
+/** @brief Read and run lines until exit, end of input or shutdown. */
 void IOCShell::run()
 {
     running_ = true;
@@ -94,6 +99,11 @@ void IOCShell::run()
     if(inputEnded && shutdownHandler_) shutdownHandler_();
 }
 
+/**
+ * @brief Parse and run one line.
+ *
+ * @return false when the shell should stop
+ */
 bool IOCShell::executeLine(const std::string& line)
 {
     std::vector<std::string> args;
@@ -107,6 +117,11 @@ bool IOCShell::executeLine(const std::string& line)
     return execute(args) == 0;
 }
 
+/**
+ * @brief Run a parsed command.
+ *
+ * @return its result, or -1 for an unknown command
+ */
 int IOCShell::execute(const std::vector<std::string>& args)
 {
     const CommandInfo* command = registry_.find(args[0]);
@@ -120,8 +135,11 @@ int IOCShell::execute(const std::vector<std::string>& args)
     return command->handler(args, context);
 }
 
+/** @brief The function exit (or end of input) calls to shut the IOC down. */
 void IOCShell::setShutdownHandler(const std::function<void()>& handler) { shutdownHandler_ = handler; }
+/** @brief Stop the shell after the current line. */
 void IOCShell::requestExit() { running_ = false; }
+/** @brief True while the shell runs. */
 bool IOCShell::isRunning() const { return running_; }
 
 } // namespace shell

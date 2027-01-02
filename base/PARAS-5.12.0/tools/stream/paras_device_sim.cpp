@@ -95,6 +95,7 @@
 
 namespace {
 
+/** @brief Monotonic milliseconds. */
 long long nowMs()
 {
     return std::chrono::duration_cast<std::chrono::milliseconds>(
@@ -106,6 +107,10 @@ long long g_start = nowMs();
 
 /* ---- Common device frame -------------------------------------------------- */
 
+/**
+ * @brief One simulated device: its model, TCP port, listening socket and
+ *        clients; each model answers its own commands.
+ */
 struct Device
 {
     std::string model;
@@ -117,6 +122,7 @@ struct Device
     int delayMs = 0;
     unsigned long commands = 0, replies = 0, errors = 0;
 
+    /** @brief Models are deleted at exit. */
     virtual ~Device() {}
     /**
      * @brief Split the input into commands; true: one complete command in
@@ -126,6 +132,7 @@ struct Device
     /** @brief Reply to one command (no terminator); reply=false: none. */
     virtual std::string answer(const std::string& cmd, bool& reply) = 0;
     virtual std::string replyTerminator() const = 0;
+    /** @brief Let time pass (ramps); default nothing. */
     virtual void advance(double seconds) { (void)seconds; }
     virtual std::string state() const = 0;
     virtual bool control(const std::string& what, const std::string& rest) { (void)what; (void)rest; return false; }
@@ -148,10 +155,15 @@ bool splitLines(std::string& buffer, std::string& line)
     }
 }
 
+/** @brief True for on, 1 or yes. */
 bool onOff(const std::string& s) { return s == "on" || s == "1" || s == "yes"; }
 
 /* ---- Danfysik SYS-9100 -------------------------------------------------------- */
 
+/**
+ * @brief Danfysik SYS-9100 power supply (SYS9100.proto): current ramping to the
+ *        setpoint, power, remote/local and fault bits.
+ */
 struct Sys9100 : Device
 {
     double current = 0;          ///< A
@@ -163,6 +175,7 @@ struct Sys9100 : Device
     bool local = false;
     unsigned long faults = 0;    ///< fault bits of the status word
 
+    /** @brief The fault names of --fault and their status bits. */
     static const std::map<std::string, unsigned long>& faultBits()
     {
         static const std::map<std::string, unsigned long> m = {
@@ -173,6 +186,9 @@ struct Sys9100 : Device
         return m;
     }
 
+    /**
+     * @brief The 24-bit status word (power off, interlock, not ready, faults).
+     */
     unsigned long statusWord() const
     {
         unsigned long w = faults;
@@ -183,8 +199,10 @@ struct Sys9100 : Device
     }
 
     bool nextCommand(std::string& b, std::string& l) override { return splitLines(b, l); }
+    /** @brief Replies end with LF CR. */
     std::string replyTerminator() const override { return "\n\r"; }
 
+    /** @brief Ramp the current towards the setpoint (0 when off). */
     void advance(double s) override
     {
         const double target = on ? setpoint : 0.0;
@@ -241,6 +259,7 @@ struct Sys9100 : Device
         return std::string();
     }
 
+    /** @brief One status line for the console. */
     std::string state() const override
     {
         char b[200];
@@ -267,6 +286,10 @@ struct Sys9100 : Device
 
 /* ---- Delta PSC232 steerer ---------------------------------------------------- */
 
+/**
+ * @brief Delta PSC232 steerer supply (steerer.proto): current and voltage
+ *        setpoints into a resistive load, remote and shutdown.
+ */
 struct Psc232 : Device
 {
     double setI = 0, setV = 0, maxI = 10, maxV = 30;
@@ -277,8 +300,13 @@ struct Psc232 : Device
     int channel = 1;
 
     bool nextCommand(std::string& b, std::string& l) override { return splitLines(b, l); }
+    /** @brief Replies end with LF CR EOT. */
     std::string replyTerminator() const override { return "\n\r\x04"; }
 
+    /**
+     * @brief The output current: the set current, limited by the set voltage
+     *        over the load (0 when shut down).
+     */
     double outCurrent() const
     {
         if(rsd != 0) return 0;
@@ -317,6 +345,7 @@ struct Psc232 : Device
         return std::string();
     }
 
+    /** @brief One status line for the console. */
     std::string state() const override
     {
         char b[200];
@@ -328,6 +357,11 @@ struct Psc232 : Device
 
 /* ---- ':'-terminated controllers (fc.proto, beam.proto) ---------------------- */
 
+/**
+ * @brief Take the next ':'-terminated command from `buffer`.
+ *
+ * @return false when no complete command is there
+ */
 bool splitColon(std::string& buffer, std::string& line)
 {
     for(;;)
@@ -344,12 +378,17 @@ bool splitColon(std::string& buffer, std::string& line)
     }
 }
 
+/**
+ * @brief Faraday cup controller (fc.proto): cups moved in and out, and a beam
+ *        current.
+ */
 struct FaradayCup : Device
 {
     bool cupIn[10][10] = {};      ///< [channel A][cup F]
     long beam = 42357;
 
     bool nextCommand(std::string& b, std::string& l) override { return splitColon(b, l); }
+    /** @brief Replies end with ':'. */
     std::string replyTerminator() const override { return ":"; }
 
     std::string answer(const std::string& cmd, bool& reply) override
@@ -375,6 +414,7 @@ struct FaradayCup : Device
         return std::string();
     }
 
+    /** @brief The cups that are in, for the console. */
     std::string state() const override
     {
         std::string s = "cups in:";
@@ -391,11 +431,16 @@ struct FaradayCup : Device
     }
 };
 
+/**
+ * @brief BPM channel/gain selector (beam.proto): which BPM, gain and selector
+ *        each channel uses.
+ */
 struct Bpm : Device
 {
     std::map<std::string, std::string> selected;   ///< "A1C1" -> "B2G3S1"
 
     bool nextCommand(std::string& b, std::string& l) override { return splitColon(b, l); }
+    /** @brief Replies end with ':'. */
     std::string replyTerminator() const override { return ":"; }
 
     std::string answer(const std::string& cmd, bool& reply) override
@@ -412,6 +457,7 @@ struct Bpm : Device
         return std::string();
     }
 
+    /** @brief The selections, for the console. */
     std::string state() const override
     {
         std::string s = "selected:";
@@ -424,6 +470,7 @@ struct Bpm : Device
 
 std::vector<std::unique_ptr<Device>> g_devices;
 
+/** @brief The device listening on `port`, or null. */
 Device* byPort(int port)
 {
     for(auto& d : g_devices)
@@ -431,6 +478,7 @@ Device* byPort(int port)
     return 0;
 }
 
+/** @brief Close every client connection. */
 void dropAll()
 {
     for(auto& d : g_devices)
@@ -487,6 +535,7 @@ void control(const std::string& line)
     std::fflush(stdout);
 }
 
+/** @brief A new device of `model` (sys9100, psc232, fc, bpm), or null. */
 std::unique_ptr<Device> makeDevice(const std::string& model)
 {
     if(model == "sys9100") return std::unique_ptr<Device>(new Sys9100);
@@ -496,6 +545,11 @@ std::unique_ptr<Device> makeDevice(const std::string& model)
     return std::unique_ptr<Device>();
 }
 
+/**
+ * @brief Print the command line.
+ *
+ * @return `rc`
+ */
 int usage(const char* argv0, int rc)
 {
     std::fprintf(rc ? stderr : stdout,

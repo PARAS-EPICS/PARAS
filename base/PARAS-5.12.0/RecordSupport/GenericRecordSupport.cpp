@@ -8,6 +8,7 @@
 #include "DeviceSupport.h"
 #include "PVRecord.h"
 
+/** @brief Record support for `recordType`. */
 GenericRecordSupport::GenericRecordSupport(const std::string& recordType)
     : recordType_(recordType)
 {}

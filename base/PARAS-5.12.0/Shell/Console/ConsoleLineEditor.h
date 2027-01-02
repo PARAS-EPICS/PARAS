@@ -26,12 +26,17 @@
 namespace paras {
 namespace shell {
 
+/**
+ * @brief Builds lines from single characters (serial consoles): backspace,
+ *        CR/LF in any combination, a length limit and optional echo.
+ */
 class ConsoleLineEditor
 {
 public:
     explicit ConsoleLineEditor(std::size_t maxLength = 256, bool echo = false)
         : maxLength_(maxLength), echo_(echo), lastWasCR_(false), overflowed_(false) {}
 
+    /** @brief Echo typed characters back (for terminals that do not echo). */
     void setEcho(bool echo) { echo_ = echo; }
 
     /**

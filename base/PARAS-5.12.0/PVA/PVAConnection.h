@@ -205,15 +205,9 @@ public:
      */
     void setSearchIdentity(const uint8_t guid[12], uint16_t tcpPort);
 
+    // ---- Secure PVA (PARAS_PROTO_SPVA) ----
     /**
-     * @brief ---- Secure PVA (PARAS_PROTO_SPVA) Who the client is: before
-     *        handshake(), what the transport knows (peer address; TLS and the
-     *        verified certificate for a TLS connection). ---- In a Secure PVA
-     *        build the connection validation then adds the method the client
-     *        selected (x509, ca or anonymous) and its account.
-     *
-     * (Declared in every build so the class layout never depends on the
-     * configuration; only Secure PVA builds act on it.)
+     * @brief Who the client is: before handshake(), what the transport knows (peer address; TLS and the verified certificate for a TLS connection). In a Secure PVA build the connection validation then adds the method the client selected (x509, ca or anonymous) and its account.  (Declared in every build so the class layout never depends on the  configuration; only Secure PVA builds act on it.)
      */
     void setPeerCredentials(const paras::spva::PeerCredentials& peer) { peer_ = peer; }
     /**

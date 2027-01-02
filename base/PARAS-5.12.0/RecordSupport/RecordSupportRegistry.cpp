@@ -10,6 +10,11 @@
 #include "PARASRegistry.h"
 #include "PARASRegistryTypes.h"
 
+/**
+ * @brief Register `support` for record type `recordType`.
+ *
+ * @return false when the type is taken
+ */
 bool RecordSupportRegistry::registerSupport(
         const std::string& recordType,
         RecordSupport* support)
@@ -20,6 +25,7 @@ bool RecordSupportRegistry::registerSupport(
         static_cast<void*>(support));
 }
 
+/** @brief The record support for `recordType`, or null. */
 RecordSupport* RecordSupportRegistry::find(
         const std::string& recordType)
 {

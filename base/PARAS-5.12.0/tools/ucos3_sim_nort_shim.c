@@ -15,6 +15,10 @@
 #include <dlfcn.h>
 #include <pthread.h>
 #include <sys/resource.h>
+/**
+ * @brief getrlimit(): report RLIMIT_RTPRIO as unlimited, so the simulator
+ *        believes it may use real-time priorities.
+ */
 int getrlimit(__rlimit_resource_t r, struct rlimit *l) {
     static int (*real)(__rlimit_resource_t, struct rlimit*);
     if(!real) real = dlsym(RTLD_NEXT, "getrlimit");
@@ -22,6 +26,10 @@ int getrlimit(__rlimit_resource_t r, struct rlimit *l) {
     if(rc == 0 && r == RLIMIT_RTPRIO) l->rlim_cur = l->rlim_max = RLIM_INFINITY;
     return rc;
 }
+/**
+ * @brief pthread_attr_setinheritsched(): always inherit the caller's (normal)
+ *        scheduling instead of SCHED_RR.
+ */
 int pthread_attr_setinheritsched(pthread_attr_t *a, int s) {
     static int (*real)(pthread_attr_t*, int);
     if(!real) real = dlsym(RTLD_NEXT, "pthread_attr_setinheritsched");

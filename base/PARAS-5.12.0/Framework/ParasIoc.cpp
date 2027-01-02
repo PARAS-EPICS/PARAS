@@ -93,6 +93,10 @@ IocConfig::IocConfig()
 
 namespace {
 
+/**
+ * @brief The environment variable `name` as a number, or `fallback` when unset
+ *        or not a number.
+ */
 unsigned envNumber(const char* name, unsigned fallback)
 {
     const char* v = std::getenv(name);
@@ -200,20 +204,31 @@ void ModuleRegistrar::dbd(const std::string& text)
 
 /* ---- the IOC ---------------------------------------------------------------------- */
 
+/**
+ * @brief An IOC's parts: the configuration, the database, the IOC core and
+ *        monitor fan-out (inside the PVA server when PVA is built), the CA
+ *        server, the start-up commands and the state.
+ */
 struct Ioc::Impl
 {
     IocConfig config;
 #if PARAS_PROTO_PVA
     PVAServerDemo pva;                 ///< database, IOC core, monitor fan-out, PVA server
+    /** @brief The record database. */
     PVDatabase& db() { return pva.getDatabase(); }
+    /** @brief The IOC core (records, scanning, links). */
     PARASIOC& core() { return pva.getPARASIOC(); }
+    /** @brief The monitor fan-out (posts to every protocol). */
     MonitorFanout& fanout() { return pva.getMonitorFanout(); }
 #else
     PVDatabase database;
     PARASIOC ioc;
     MonitorFanout monitorFanout;
+    /** @brief The record database. */
     PVDatabase& db() { return database; }
+    /** @brief The IOC core (records, scanning, links). */
     PARASIOC& core() { return ioc; }
+    /** @brief The monitor fan-out (posts to every protocol). */
     MonitorFanout& fanout() { return monitorFanout; }
 #endif
 #if PARAS_PROTO_CA
@@ -231,17 +246,23 @@ struct Ioc::Impl
 #if PARAS_SHELL
         shell::CommandRegistry commands;
 #endif
+        /** @brief Not shutting down. */
         Shared() : shutdown(false) {}
     };
     std::shared_ptr<Shared> shared;
     std::vector<DBRecordDef> records;
     std::vector<std::string> modules;
+    /**
+     * @brief A start-up command registered with addStartupCommand(): its usage
+     *        text and handler.
+     */
     struct StartupEntry { std::string usage; Ioc::StartupCommand handler; };
     std::map<std::string, StartupEntry> startupCommands;
     std::string acfText;          ///< setAccessSecurityText()
     bool started;
     bool stopped;
 
+    /** @brief The parts for configuration `c` (servers not started). */
     explicit Impl(const IocConfig& c)
         : config(c),
 #if !PARAS_PROTO_PVA
@@ -415,6 +436,7 @@ Ioc::Ioc(const IocConfig& config) : impl_(new Impl(config))
 #endif
 }
 
+/** @brief Stops the IOC if it runs. */
 Ioc::~Ioc()
 {
     stop();
@@ -501,6 +523,12 @@ bool Ioc::loadBoard(const std::string& path)
 #endif
 }
 
+/**
+ * @brief Read the .db file `path`, expand `macros` ("P=X,R=Y") and add its
+ *        records.
+ *
+ * @return false when the file cannot be read or parsed
+ */
 bool Ioc::loadDatabase(const std::string& path, const std::string& macros)
 {
     std::ifstream file(path.c_str());
@@ -749,6 +777,7 @@ void Ioc::stop()
 #if OSAL_TARGET_OS == OSAL_OS_LINUX
 namespace {
 std::atomic<Ioc*> g_signalIoc(nullptr);
+/** @brief SIGINT/SIGTERM handler: ask the running IOC to shut down. */
 extern "C" void parasIocSignal(int)
 {
     if(Ioc* ioc = g_signalIoc.load())
@@ -812,8 +841,11 @@ int Ioc::run()
     return EXIT_SUCCESS;
 }
 
+/** @brief True after start() succeeded. */
 bool Ioc::started() const { return impl_->started; }
+/** @brief Number of records loaded. */
 std::size_t Ioc::recordCount() const { return impl_->records.size(); }
+/** @brief The configuration. */
 const IocConfig& Ioc::config() const { return impl_->config; }
 
 uint16_t Ioc::pvaTcpPort() const
@@ -834,8 +866,11 @@ uint16_t Ioc::caTcpPort() const
 #endif
 }
 
+/** @brief The IOC core. */
 PARASIOC& Ioc::core() { return impl_->core(); }
+/** @brief The record database. */
 PVDatabase& Ioc::database() { return impl_->db(); }
+/** @brief The monitor fan-out. */
 MonitorFanout& Ioc::monitors() { return impl_->fanout(); }
 #if PARAS_SHELL
 shell::CommandRegistry& Ioc::shellCommands() { return impl_->shared->commands; }

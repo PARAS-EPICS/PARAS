@@ -14,6 +14,11 @@ namespace {
 const char* const kRegistryName = "device-implementations";
 }
 
+/**
+ * @brief Register `implementation` under its code name.
+ *
+ * @return false for an empty name, a null implementation or a duplicate
+ */
 bool DeviceImplementationRegistry::registerImplementation(
         const std::string& name, DeviceSupport* implementation)
 {
@@ -23,6 +28,7 @@ bool DeviceImplementationRegistry::registerImplementation(
         kRegistryName, name, static_cast<void*>(implementation));
 }
 
+/** @brief The implementation with this code name, or null. */
 DeviceSupport* DeviceImplementationRegistry::find(const std::string& name)
 {
     return static_cast<DeviceSupport*>(

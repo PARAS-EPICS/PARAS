@@ -16,6 +16,7 @@
 #include <cstdio>
 #include <vector>
 
+/** @brief Database, IOC core and PVA server, not started. */
 PARASIOCDemo::PARASIOCDemo()
     : database(),
 	  ioc(database),
@@ -24,11 +25,13 @@ PARASIOCDemo::PARASIOCDemo()
 {
 }
 
+/** @brief Stops the server. */
 PARASIOCDemo::~PARASIOCDemo()
 {
     stop();
 }
 
+/** @brief Load the records of .db file `filename`. */
 bool PARASIOCDemo::loadDatabase(const char *filename)
 {
     return createRecordsFromDatabase(filename);
@@ -107,6 +110,7 @@ bool PARASIOCDemo::start(uint16_t tcpPort, uint16_t udpPort)
     return true;
 }
 
+/** @brief Serve clients until stop(). */
 void PARASIOCDemo::run()
 {
     if(!running)
@@ -115,6 +119,7 @@ void PARASIOCDemo::run()
     server.run();
 }
 
+/** @brief Close the server. */
 void PARASIOCDemo::stop()
 {
     if(!running)

@@ -66,27 +66,42 @@ const char* registerName(Register reg);
 /** @brief Writable from the IOC (the allowlist). */
 bool registerWritable(Register reg);
 
+/**
+ * @brief The four RF signals of a frame: pickup, forward, reflected and
+ *        reference.
+ */
 enum Channel { CH_PICKUP = 0, CH_FORWARD, CH_REFLECTED, CH_REFERENCE, CH_COUNT };
 bool channelFromName(const std::string& name, Channel& ch);
 
 const unsigned kSamples = 4096;      ///< per channel per frame
 const unsigned kFrameHz = 100;       ///< frames (interrupts) per second
 
+/**
+ * @brief One frame: sequence number, interrupt time and the samples of every
+ *        channel.
+ */
 struct Frame
 {
     uint64_t sequence;               ///< increments by one per frame
     uint64_t irqMicros;              ///< osal::monotonicMicroseconds() at the interrupt
     int16_t samples[CH_COUNT][kSamples];
+    /** @brief An empty frame. */
     Frame() : sequence(0), irqMicros(0) {}
 };
 
+/**
+ * @brief An LLRF controller: registers, one frame per interrupt, and an
+ *        interrupt handler.
+ */
 class Driver
 {
 public:
     /** @brief Called once per frame in interrupt context; must be ISR-safe. */
     typedef void (*InterruptHandler)(void* arg, uint64_t sequence, uint64_t irqMicros);
 
+    /** @brief Stops acquisition. */
     virtual ~Driver() {}
+    /** @brief What the controller is, for reports. */
     virtual const char* description() const = 0;
 
     /** @brief Set before start(). */
@@ -94,7 +109,17 @@ public:
     /** @brief Start acquisition (frames and interrupts). */
     virtual bool start(std::string& error) = 0;
 
+    /**
+     * @brief Read register `reg`.
+     *
+     * @return false for an unknown register
+     */
     virtual bool readRegister(Register reg, int32_t& value) = 0;
+    /**
+     * @brief Write register `reg`.
+     *
+     * @return false for a read-only or unknown register
+     */
     virtual bool writeRegister(Register reg, int32_t value) = 0;
 
     /**

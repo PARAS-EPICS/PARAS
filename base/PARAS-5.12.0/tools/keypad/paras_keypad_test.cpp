@@ -41,14 +41,20 @@ using paras::client::Value;
 
 namespace {
 
+/** @brief Monotonic milliseconds. */
 long long nowMs()
 {
     return std::chrono::duration_cast<std::chrono::milliseconds>(
         std::chrono::steady_clock::now().time_since_epoch()).count();
 }
 
+/** @brief A key press or release at time t (ms), from the test script. */
 struct Event { long t; bool press; char key; };
 
+/**
+ * @brief The test's settings: PV, keys, step, limits and timing (as
+ *        MagnetKeyPad).
+ */
 struct Config
 {
     std::string pv = "MAG01:XY";
@@ -76,10 +82,16 @@ struct KeyPad
     long long sentAt = 0;
     int puts = 0, failures = 0;
 
+    /** @brief Milliseconds since the test started. */
     long t() const { return static_cast<long>(nowMs() - t0); }
 
+    /** @brief True for one of the four steering keys. */
     bool ours(char k) const { return k == cfg.keyDownX || k == cfg.keyUpX || k == cfg.keyDownY || k == cfg.keyUpY; }
 
+    /**
+     * @brief A key went down or up: start stepping (after the coalesce delay)
+     *        or stop.
+     */
     void key(bool press, char k)
     {
         if(!ours(k)) return;
@@ -95,6 +107,7 @@ struct KeyPad
         }
     }
 
+    /** @brief Fire the coalesce and repeat timers that are due. */
     void timers()
     {
         const long long n = nowMs();
@@ -120,6 +133,7 @@ struct KeyPad
         }
     }
 
+    /** @brief One step for the keys held (both axes when both are held). */
     void fireStep()
     {
         if(held.empty()) { repeatActive = false; return; }
@@ -130,6 +144,10 @@ struct KeyPad
         if(!repeatActive) { repeatActive = true; nextRepeat = nowMs() + cfg.repeatMs; }
     }
 
+    /**
+     * @brief Move the setpoint by (dx, dy) steps, within the limits, and queue
+     *        the write.
+     */
     void step(int dx, int dy)
     {
         {
@@ -144,6 +162,10 @@ struct KeyPad
         sendPending();
     }
 
+    /**
+     * @brief Send the queued setpoints, one write at a time (the next waits for
+     *        the previous to finish).
+     */
     void sendPending()
     {
         double x, y;

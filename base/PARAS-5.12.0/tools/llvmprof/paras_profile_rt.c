@@ -33,6 +33,7 @@ int __llvm_profile_runtime = 0;
 
 #define DATA_RECORD_SIZE 64   /* sizeof(__llvm_profile_data) in LLVM 18 */
 
+/** @brief Bytes of padding to the next multiple of 8. */
 static uint64_t padTo8(uint64_t n) { return (8 - (n % 8)) % 8; }
 
 /**
@@ -107,4 +108,8 @@ __attribute__((constructor)) static void registerWriter(void) { atexit(writeProf
  *        without -mllvm -disable-vp=true: ignore the samples.
  */
 void __llvm_profile_instrument_target(uint64_t v, void* d, uint32_t i) { (void)v; (void)d; (void)i; }
+/**
+ * @brief Value profiling of memory operations: not collected (an empty hook, so
+ *        instrumented code links).
+ */
 void __llvm_profile_instrument_memop(uint64_t v, void* d, uint32_t i) { (void)v; (void)d; (void)i; }

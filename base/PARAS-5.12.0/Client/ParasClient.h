@@ -54,14 +54,22 @@ namespace client {
 class Value
 {
 public:
+    /** @brief What the value holds. */
     enum Kind { EMPTY, NUMBER, STRING, ENUM };
 
+    /** @brief An empty value. */
     Value() : kind_(EMPTY), numbers_(), strings_() {}
+    /** @brief One number. */
     Value(double v) : kind_(NUMBER), numbers_(1, v), strings_() {}
+    /** @brief One number (from an int). */
     Value(int v) : kind_(NUMBER), numbers_(1, v), strings_() {}
+    /** @brief One string. */
     Value(const std::string& v) : kind_(STRING), numbers_(), strings_(1, v) {}
+    /** @brief One string. */
     Value(const char* v) : kind_(STRING), numbers_(), strings_(1, v) {}
+    /** @brief An array of numbers. */
     explicit Value(const std::vector<double>& v) : kind_(NUMBER), numbers_(v), strings_() {}
+    /** @brief An array of strings. */
     explicit Value(const std::vector<std::string>& v) : kind_(STRING), numbers_(), strings_(v) {}
     static Value enumIndex(int index, const std::vector<std::string>& states = std::vector<std::string>())
     {
@@ -72,8 +80,11 @@ public:
         return v;
     }
 
+    /** @brief What the value holds. */
     Kind kind() const { return kind_; }
+    /** @brief True for an empty value (nothing was read). */
     bool empty() const { return kind_ == EMPTY; }
+    /** @brief Number of elements. */
     std::size_t size() const { return kind_ == STRING ? strings_.size() : numbers_.size(); }
 
     /**
@@ -85,6 +96,7 @@ public:
     std::string toString() const;
     /** @brief All elements. */
     const std::vector<double>& numbers() const { return numbers_; }
+    /** @brief All elements as strings (STRING and ENUM state names). */
     const std::vector<std::string>& strings() const { return strings_; }
     /**
      * @brief Enum: the state index and the state strings (from the channel's
@@ -99,19 +111,24 @@ private:
     std::vector<std::string> strings_;
 };
 
+/** @brief The alarm of a reading: severity, EPICS status code and its name. */
 struct Alarm
 {
     int severity;          ///< 0 NO_ALARM, 1 MINOR, 2 MAJOR, 3 INVALID
     int status;            ///< EPICS alarm condition (HIHI = 3, LINK = 14, ...)
     std::string message;   ///< condition name ("HIHI", "LINK", "UDF", ...)
+    /** @brief No alarm. */
     Alarm() : severity(0), status(0), message("NO_ALARM") {}
 };
 
+/** @brief The time stamp of a reading. */
 struct TimeStamp
 {
     int64_t secondsPastEpoch;   ///< POSIX epoch (1970-01-01 UTC)
     int32_t nanoseconds;
+    /** @brief Time zero. */
     TimeStamp() : secondsPastEpoch(0), nanoseconds(0) {}
+    /** @brief Seconds since the POSIX epoch, with the fraction. */
     double toDouble() const { return static_cast<double>(secondsPastEpoch) + nanoseconds * 1e-9; }
 };
 
@@ -186,6 +203,7 @@ public:
     Structure& setTypeId(const std::string& path, const std::string& typeId);
 
     struct Impl;
+    /** @brief The implementation (used by the protocol code). */
     std::shared_ptr<const Impl> impl() const { return impl_; }
     explicit Structure(const std::shared_ptr<Impl>& impl);
 private:
@@ -224,12 +242,17 @@ struct MonitorOptions
     unsigned queueSize = 0;
 };
 
+/**
+ * @brief The result of an operation: ok, the protocol's code and a message.
+ */
 struct Status
 {
     bool ok;
     int code;               ///< protocol status (CA: ECA code)
     std::string message;
+    /** @brief Success. */
     Status() : ok(true), code(1), message("Normal successful completion") {}
+    /** @brief A failure with `code` and `message`. */
     static Status error(int code, const std::string& message)
     {
         Status s;
@@ -260,7 +283,9 @@ typedef std::function<void(const Status&, const Structure&)> RpcCallback;
 class Subscription
 {
 public:
+    /** @brief Deleting the subscription cancels it. */
     virtual ~Subscription() {}
+    /** @brief Stop the monitor: no more callbacks after this returns. */
     virtual void cancel() = 0;
 };
 
@@ -290,16 +315,24 @@ struct ChannelSecurity
 class Channel
 {
 public:
+    /** @brief Deleting the channel closes it. */
     virtual ~Channel() {}
 
+    /** @brief The PV name. */
     virtual const std::string& name() const = 0;
+    /** @brief True while connected to a server. */
     virtual bool connected() const = 0;
     /**
      * @brief Native element count and type name ("DBF_DOUBLE", ...), when
      *        connected.
      */
     virtual std::size_t elementCount() const = 0;
+    /** @brief The native type name ("DBF_DOUBLE", ...), when connected. */
     virtual std::string nativeType() const = 0;
+    /**
+     * @brief True when the server allows writes (CA access rights; always true
+     *        for pvAccess).
+     */
     virtual bool writable() const = 0;
     /** @brief Metadata as of the last connection. */
     virtual Display display() const = 0;
@@ -364,6 +397,10 @@ public:
     }
 };
 
+/**
+ * @brief The client's settings: where to search (CA and pvAccess address lists
+ *        and ports), timeouts and Secure PVA (client keychain).
+ */
 struct Config
 {
     /**

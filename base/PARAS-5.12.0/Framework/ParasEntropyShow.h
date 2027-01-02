@@ -17,6 +17,10 @@ class CommandRegistry;
 }
 namespace entropy {
 
+/**
+ * @brief What entropyShow measured on raw words from the entropy source: the
+ *        share of 1 bits, the worst single bit and other simple statistics.
+ */
 struct EntropyStats
 {
     std::size_t words = 0;

@@ -11,6 +11,7 @@
 namespace paras {
 namespace shell {
 
+/** @brief A command name in lower case (commands match without case). */
 std::string normalizeCommandName(const std::string& name)
 {
     std::string result(name);
@@ -42,6 +43,7 @@ bool CommandRegistry::add(const CommandInfo& command, std::string* error)
     return true;
 }
 
+/** @brief The command `name`, or null. */
 const CommandInfo* CommandRegistry::find(const std::string& name) const
 {
     std::map<std::string, CommandInfo>::const_iterator it =
@@ -49,6 +51,7 @@ const CommandInfo* CommandRegistry::find(const std::string& name) const
     return it == commands_.end() ? 0 : &it->second;
 }
 
+/** @brief Every command, sorted by name. */
 std::vector<CommandInfo> CommandRegistry::list() const
 {
     std::vector<CommandInfo> result;

@@ -29,13 +29,17 @@
 extern "C" {
 #endif
 
-/** @brief ---- Time (1 tick = 1 ms) ---- */
+// ---- Time (1 tick = 1 ms) ----
+/** @brief A timeout in ticks (1 ms); -1 forever. */
 typedef struct { int64_t ticks; } k_timeout_t;      /* -1: forever */
 #define K_FOREVER  ((k_timeout_t){ -1 })
 #define K_NO_WAIT  ((k_timeout_t){ 0 })
+/** @brief A timeout of `t` ticks. */
 static inline k_timeout_t zshim_ticks(int64_t t) { k_timeout_t to; to.ticks = t; return to; }
 #define K_TICKS(t) zshim_ticks((int64_t)(t))
+/** @brief Milliseconds to ticks (1:1). */
 static inline uint64_t k_ms_to_ticks_ceil64(uint64_t ms) { return ms; }
+/** @brief Ticks to nanoseconds. */
 static inline uint64_t k_ticks_to_ns_floor64(uint64_t t) { return t * 1000000u; }
 int64_t k_uptime_ticks(void);
 int64_t k_uptime_get(void);
@@ -45,33 +49,45 @@ void k_yield(void);
 /* ---- Atomics ---- */
 typedef long atomic_t;
 #define ATOMIC_INIT(i) (i)
+/** @brief Atomic load. */
 static inline long atomic_get(const atomic_t* t) { return __atomic_load_n(t, __ATOMIC_SEQ_CST); }
+/** @brief Atomic store; returns the old value. */
 static inline long atomic_set(atomic_t* t, long v) { return __atomic_exchange_n(t, v, __ATOMIC_SEQ_CST); }
+/**
+ * @brief Atomic compare and swap.
+ *
+ * @return true when swapped
+ */
 static inline int atomic_cas(atomic_t* t, long oldv, long newv)
 {
     return __atomic_compare_exchange_n(t, &oldv, newv, 0, __ATOMIC_SEQ_CST, __ATOMIC_SEQ_CST);
 }
 
 /* ---- Spinlock ---- */
+/** @brief A spinlock (a pthread mutex). */
 struct k_spinlock { pthread_mutex_t m; int init; };
+/** @brief The key k_spin_lock() returns (unused). */
 typedef struct { int unused; } k_spinlock_key_t;
 k_spinlock_key_t k_spin_lock(struct k_spinlock* l);
 void k_spin_unlock(struct k_spinlock* l, k_spinlock_key_t key);
 
-/** @brief ---- Mutex (recursive, as k_mutex) ---- */
+// ---- Mutex (recursive, as k_mutex) ----
+/** @brief A recursive mutex. */
 struct k_mutex { pthread_mutex_t m; };
 int k_mutex_init(struct k_mutex* m);
 int k_mutex_lock(struct k_mutex* m, k_timeout_t timeout);
 int k_mutex_unlock(struct k_mutex* m);
 
 /* ---- Semaphore ---- */
+/** @brief A counting semaphore with a limit. */
 struct k_sem { pthread_mutex_t m; pthread_cond_t c; unsigned count; unsigned limit; };
 int k_sem_init(struct k_sem* s, unsigned initial, unsigned limit);
 void k_sem_give(struct k_sem* s);
 int k_sem_take(struct k_sem* s, k_timeout_t timeout);   /* 0, -EBUSY, -EAGAIN */
 void k_sem_reset(struct k_sem* s);
 
-/** @brief ---- FIFO (first word of each item reserved, as in Zephyr) ---- */
+// ---- FIFO (first word of each item reserved, as in Zephyr) ----
+/** @brief A FIFO of items linked through their first word. */
 struct k_fifo { pthread_mutex_t m; pthread_cond_t c; void* head; void* tail; };
 void k_fifo_init(struct k_fifo* f);
 void k_fifo_put(struct k_fifo* f, void* data);
@@ -80,6 +96,7 @@ void* k_fifo_get(struct k_fifo* f, k_timeout_t timeout);
 /* ---- Threads ---- */
 typedef char k_thread_stack_t;
 typedef void (*k_thread_entry_t)(void*, void*, void*);
+/** @brief A thread: pthread, entry point, arguments and name. */
 struct k_thread
 {
     pthread_t th;

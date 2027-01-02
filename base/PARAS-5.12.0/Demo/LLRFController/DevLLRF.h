@@ -50,10 +50,16 @@
 
 #include <string>
 
+/**
+ * @brief Device support DTYP "LLRF": records read and write a simulated (or
+ *        network) LLRF controller's registers, waveforms and diagnostics.
+ */
 class DevLLRF : public DeviceSupport
 {
 public:
+    /** @brief The record type this instance serves. */
     enum Kind { Ai, Ao, Bi, Bo, Longin, Longout, Waveform, NDArray };
+    /** @brief Device support for record type `kind`. */
     explicit DevLLRF(Kind kind) : kind_(kind) {}
 
     long init(int after) override;
@@ -65,11 +71,15 @@ public:
     long read(PVRecord& record, void* privateData) override;
     long write(PVRecord& record, void* privateData) override;
     int deviceAlarm(void* privateData, const char*& status, std::string& message) const override;
+    /** @brief Records take the frame's time stamp. */
     bool providesTimeStamp() const override { return true; }
+    /** @brief Input records take an INP link. */
     bool acceptsInputLink() const override { return !isOutput(); }
+    /** @brief Output records take an OUT link. */
     bool acceptsOutputLink() const override { return isOutput(); }
 
 private:
+    /** @brief True for ao, bo and longout. */
     bool isOutput() const { return kind_ == Ao || kind_ == Bo || kind_ == Longout; }
     Kind kind_;
 };

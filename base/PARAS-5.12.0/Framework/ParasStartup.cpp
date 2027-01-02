@@ -87,6 +87,7 @@ std::string expandEnvironment(const std::string& text, std::vector<std::string>*
 
 namespace {
 
+/** @brief `s` without leading and trailing blanks. */
 std::string trim(const std::string& s)
 {
     std::size_t b = 0, e = s.size();
@@ -205,12 +206,20 @@ bool parseStartupLine(const std::string& line, std::vector<std::string>& args, s
 #if PARAS_STARTUP_SCRIPTS
 namespace {
 
+/**
+ * @brief True for a \<name>_registerRecordDeviceDriver call (EPICS st.cmd;
+ *        accepted and ignored: PARAS registers at start).
+ */
 bool isRegisterCall(const std::string& name)
 {
     const std::string suffix = "_registerRecordDeviceDriver";
     return name.size() > suffix.size() && name.compare(name.size() - suffix.size(), suffix.size(), suffix) == 0;
 }
 
+/**
+ * @brief Runs st.cmd scripts line by line, creating the IOC when a command
+ *        first needs it.
+ */
 struct Runner
 {
     const StartupHooks& hooks;
@@ -218,8 +227,10 @@ struct Runner
     bool started;
     int depth;
 
+    /** @brief A runner with `h`; `i` receives the IOC it makes. */
     Runner(const StartupHooks& h, Ioc*& i) : hooks(h), ioc(i), started(false), depth(0) {}
 
+    /** @brief The IOC, made on first use. */
     Ioc* need()
     {
         if(ioc == 0)
@@ -227,12 +238,19 @@ struct Runner
         return ioc;
     }
 
+    /** @brief Print `where: what` and return false. */
     bool fail(const std::string& where, const std::string& what)
     {
         std::fprintf(stderr, "%s: %s\n", where.c_str(), what.c_str());
         return false;
     }
 
+    /**
+     * @brief Run every command of the script `path` (with < includes, at most
+     *        16 deep).
+     *
+     * @return false at the first failing command
+     */
     bool file(const std::string& path)
     {
         std::ifstream in(path.c_str());
@@ -254,6 +272,10 @@ struct Runner
         return ok;
     }
 
+    /**
+     * @brief Run one command line: expand $(VAR) (warning about unset ones),
+     *        parse it and dispatch.
+     */
     bool command(const std::string& where, const std::string& line)
     {
         std::vector<std::string> missing;

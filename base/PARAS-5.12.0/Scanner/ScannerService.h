@@ -36,6 +36,7 @@ public:
      * A MEDIUM or HIGH scanner with no records starts no task.
      */
     explicit ScannerService(unsigned int tickMs = 10, int priority = 0);
+    /** @brief The PARAS priority of this service's task. */
     int priority() const { return priority_; }
     ~ScannerService();
 
@@ -49,11 +50,16 @@ public:
     bool isRunning() const;
 
 private:
+    /**
+     * @brief One periodic entry: its period and elapsed time in ticks, and its
+     *        callback.
+     */
     struct Entry
     {
         unsigned int periodTicks;
         unsigned int elapsedTicks;
         std::function<void()> callback;
+        /** @brief An empty entry. */
         Entry() : periodTicks(0), elapsedTicks(0), callback() {}
     };
 

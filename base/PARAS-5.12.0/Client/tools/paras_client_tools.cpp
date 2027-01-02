@@ -44,11 +44,16 @@ namespace {
 
 std::atomic<bool> g_stop(false);
 
+/** @brief Ctrl-C: stop a monitor cleanly. */
 void onSignal(int)
 {
     g_stop = true;
 }
 
+/**
+ * @brief The command line of a tool: which tool, protocol, timeout, output
+ *        options and the arguments.
+ */
 struct Options
 {
     std::string tool;        ///< get, put, monitor, info, call
@@ -63,6 +68,10 @@ struct Options
 
 /* ---- formatting ---------------------------------------------------------------------- */
 
+/**
+ * @brief A number as the EPICS tools print it: whole numbers without decimals,
+ *        others in full (`precision` is not used); nan and inf as such.
+ */
 std::string number(double v, int precision)
 {
     char buf[64];
@@ -118,6 +127,10 @@ std::string valueText(const Value& v, const Display& d, bool array = false)
     }
 }
 
+/**
+ * @brief A time stamp as local date and time with milliseconds ("\<undefined>"
+ *        for none).
+ */
 std::string timeText(const TimeStamp& t)
 {
     if(t.secondsPastEpoch <= 0)
@@ -132,12 +145,14 @@ std::string timeText(const TimeStamp& t)
     return out;
 }
 
+/** @brief "NO_ALARM", "MINOR", "MAJOR" or "INVALID". */
 const char* severityText(int s)
 {
     static const char* names[] = {"NO_ALARM", "MINOR", "MAJOR", "INVALID"};
     return s >= 0 && s < 4 ? names[s] : "UNKNOWN";
 }
 
+/** @brief An alarm as "SEVERITY STATUS" (empty when there is none). */
 std::string alarmText(const Alarm& a)
 {
     if(a.severity == 0)
@@ -174,6 +189,7 @@ void printReading(const Options& o, const std::string& name, const Data& d, bool
 
 /* ---- channels -------------------------------------------------------------------------- */
 
+/** @brief `name` with the protocol prefix ("pva://X"), unless it has one. */
 std::string qualified(const Options& o, const std::string& name)
 {
     if(name.find("://") != std::string::npos)
@@ -188,6 +204,11 @@ std::string bare(const std::string& name)
     return p == std::string::npos ? name : name.substr(p + 3);
 }
 
+/**
+ * @brief Wait until `done` is true or `seconds` pass.
+ *
+ * @return true when done
+ */
 bool waitFor(const std::function<bool()>& done, double seconds)
 {
     const auto end = std::chrono::steady_clock::now() + std::chrono::duration<double>(seconds);
@@ -200,6 +221,11 @@ bool waitFor(const std::function<bool()>& done, double seconds)
     return true;
 }
 
+/**
+ * @brief Wait for `ch` to connect.
+ *
+ * @return false after `timeout` seconds
+ */
 bool connect(const std::shared_ptr<Channel>& ch, double timeout)
 {
     return waitFor([&]() { return ch->connected(); }, timeout);
@@ -260,6 +286,11 @@ bool getNow(const std::shared_ptr<Channel>& ch, double timeout, Data& out, Statu
 
 /* ---- tools ------------------------------------------------------------------------------- */
 
+/**
+ * @brief pget / caget-style: read each PV once and print it.
+ *
+ * @return the exit status
+ */
 int toolGet(Context& ctx, const Options& o)
 {
     std::vector<std::shared_ptr<Channel> > chans;
@@ -658,6 +689,7 @@ int toolCall(Context& ctx, const Options& o)
 
 /* ---- command line ------------------------------------------------------------------------ */
 
+/** @brief Print the usage of tool `o.tool`. */
 void usage(const Options& o, const char* prog)
 {
     const bool pva = o.protocol == "pva";
@@ -715,6 +747,10 @@ bool selectTool(const std::string& word, Options& o)
 
 } // namespace
 
+/**
+ * @brief The client tools in one program; the name it is called by (or the
+ *        first argument) picks the tool: get, put, monitor, info, call.
+ */
 int main(int argc, char** argv)
 {
     Options o;

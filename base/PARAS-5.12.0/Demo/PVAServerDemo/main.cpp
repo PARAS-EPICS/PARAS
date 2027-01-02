@@ -129,11 +129,9 @@ static void startIOCShell(PVAServerDemo *server)
 #endif /* PARAS_SHELL */
 
 
+// ---- FreeRTOS PVA application task ----
 /**
- * @brief ---- FreeRTOS PVA application task ---- This task is created before
- *        the scheduler starts.
- *
- * Its code executes after vTaskStartScheduler().
+ * @brief This task is created before the scheduler starts.  Its code executes after vTaskStartScheduler().
  */
 static void PVAApplicationTask(void *pvParameter)
 {

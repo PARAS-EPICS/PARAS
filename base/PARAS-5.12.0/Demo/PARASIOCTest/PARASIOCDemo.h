@@ -9,6 +9,9 @@
 #include "PARASIOC.h"
 #include "IOC/IProcessVariable.h"
 
+/**
+ * @brief A minimal IOC for tests: a database, the IOC core and a PVA server.
+ */
 class PARASIOCDemo
 {
 public:

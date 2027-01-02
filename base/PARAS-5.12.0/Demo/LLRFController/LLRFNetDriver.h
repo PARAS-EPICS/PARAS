@@ -48,6 +48,10 @@
 
 namespace llrf {
 
+/**
+ * @brief An LLRF controller reached over TCP (frames and registers from a
+ *        remote simulator).
+ */
 class NetDriver : public Driver
 {
 public:
@@ -61,6 +65,7 @@ public:
     static bool parseDevice(const std::string& device, std::string& host,
                             uint16_t& port, std::string& error);
 
+    /** @brief "net ..." with the address. */
     const char* description() const { return description_.c_str(); }
     void setInterruptHandler(InterruptHandler handler, void* arg);
     bool start(std::string& error);

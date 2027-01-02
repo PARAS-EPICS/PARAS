@@ -9,6 +9,10 @@
 
 #include <stdint.h>
 
+/**
+ * @brief One clock plan: its name, RF and reference frequencies, converter
+ *        rates and SYSREF, and the register tables of the three clock chips.
+ */
 typedef struct {
     const char *name;
     double f_rf_mhz;          /* 0: bench plan, 10 MHz reference (INTERNAL) */

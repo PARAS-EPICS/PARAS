@@ -21,6 +21,7 @@ namespace shell {
 class IConsole
 {
 public:
+    /** @brief Deleted through this interface. */
     virtual ~IConsole() {}
     /** @brief Returns false on end-of-input or permanent console failure. */
     virtual bool readLine(std::string& line) = 0;

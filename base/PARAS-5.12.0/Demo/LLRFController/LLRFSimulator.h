@@ -41,12 +41,17 @@
 
 namespace llrf {
 
+/**
+ * @brief A simulated LLRF controller: a cavity model driven by the registers,
+ *        100 frames per second from a timer task.
+ */
 class Simulator : public Driver
 {
 public:
     explicit Simulator(const std::string& name);
     ~Simulator();
 
+    /** @brief "simulated LLRF controller \<name>". */
     const char* description() const { return description_.c_str(); }
     void setInterruptHandler(InterruptHandler handler, void* arg);
     bool start(std::string& error);

@@ -52,6 +52,7 @@
 namespace paras
 {
 
+/** @brief Which limit alarm is active, if any. */
 enum class ValueAlarmLevel
 {
     None,
@@ -61,6 +62,10 @@ enum class ValueAlarmLevel
     Low
 };
 
+/**
+ * @brief The limit alarm settings of a record: the four limits (NaN: not set),
+ *        their severities and the hysteresis.
+ */
 struct ValueAlarmLimits
 {
     double lolo;        /* NaN = not configured */
@@ -73,6 +78,7 @@ struct ValueAlarmLimits
     int hihiSeverity;
     double hysteresis;  /* negative or NaN treated as 0 */
 
+    /** @brief No limits, no severities, no hysteresis. */
     ValueAlarmLimits()
         : lolo(std::numeric_limits<double>::quiet_NaN()),
           low(std::numeric_limits<double>::quiet_NaN()),
@@ -83,6 +89,9 @@ struct ValueAlarmLimits
     {}
 };
 
+/**
+ * @brief The outcome of a limit check: level, severity, status and message.
+ */
 struct ValueAlarmResult
 {
     ValueAlarmLevel level;
@@ -91,6 +100,7 @@ struct ValueAlarmResult
     const char* message;
 };
 
+/** @brief "HIHI", "LOLO", "HIGH", "LOW" or "NO_ALARM". */
 inline const char* valueAlarmMessage(ValueAlarmLevel level)
 {
     switch(level)
@@ -103,6 +113,10 @@ inline const char* valueAlarmMessage(ValueAlarmLevel level)
     }
 }
 
+/**
+ * @brief The pvAccess alarm status for a level (value alarms are DEVICE, as
+ *        QSRV; the condition is in the message).
+ */
 inline int valueAlarmStatus(ValueAlarmLevel level)
 {
     switch(level)
@@ -195,6 +209,7 @@ inline ValueAlarmResult selectValueAlarm(double value,
  * PVRecord adapter (NTScalar valueAlarm / alarm fields)
  * ------------------------------------------------------------------- */
 
+/** @brief The number at `path` (double or int32), or `fallback`. */
 inline double alarmDouble(
     const PVRecord& record,
     const char* path,
@@ -213,6 +228,7 @@ inline double alarmDouble(
     }
 }
 
+/** @brief The int32 at `path`, or `fallback`. */
 inline int alarmInt(
     const PVRecord& record,
     const char* path,
@@ -224,6 +240,7 @@ inline int alarmInt(
         ? n->int32Value : fallback;
 }
 
+/** @brief The bool at `path` (false when missing). */
 inline bool alarmBool(
     const PVRecord& record,
     const char* path)

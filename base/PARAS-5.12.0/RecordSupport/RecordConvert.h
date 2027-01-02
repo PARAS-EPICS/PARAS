@@ -29,6 +29,9 @@
 
 namespace paras {
 
+/**
+ * @brief The LINR menu: no conversion, slope (ESLO/EOFF) or linear (EGUF/EGUL).
+ */
 enum Linr { LINR_NO_CONVERSION = 0, LINR_SLOPE = 1, LINR_LINEAR = 2 };
 
 /**

@@ -63,6 +63,7 @@
 
 namespace {
 
+/** @brief The CA settings chosen at build time (PARAS_CA_* macros). */
 paras::ca::CAServerConfig buildTimeConfig()
 {
     paras::ca::CAServerConfig c;
@@ -72,6 +73,7 @@ paras::ca::CAServerConfig buildTimeConfig()
     return c;
 }
 
+/** @brief A CA-only IOC: database, IOC core, monitor fan-out and CA server. */
 struct CaIoc
 {
     PVDatabase database;
@@ -79,6 +81,7 @@ struct CaIoc
     paras::MonitorFanout fanout;
     paras::ca::CAServer server;
 
+    /** @brief The parts, with the CA server configured by `config`. */
     explicit CaIoc(const paras::ca::CAServerConfig& config)
         : database(), ioc(database), fanout(), server(database, ioc, config)
     {
@@ -168,6 +171,7 @@ namespace {
 
 std::atomic<bool> g_shutdown(false);
 
+/** @brief The environment variable `name` as a number, or `fallback`. */
 unsigned envNumber(const char* name, unsigned fallback)
 {
     const char* v = std::getenv(name);

@@ -113,7 +113,9 @@ public:
 
     /** @brief Used by the framework. */
     ModuleRegistrar(Ioc& ioc, const std::string& moduleName);
+    /** @brief The DBD texts the module added. */
     const std::vector<std::string>& dbdTexts() const { return dbd_; }
+    /** @brief False when the module failed to register something. */
     bool ok() const { return ok_; }
 
 private:

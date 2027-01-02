@@ -61,6 +61,10 @@
 
 namespace {
 
+/**
+ * @brief The simulated power supply: current and setpoint (ppm of full scale),
+ *        on/off, polarity, slew rate and status bits.
+ */
 struct Supply
 {
     double current = 0;          ///< ppm
@@ -73,6 +77,7 @@ struct Supply
     std::string address = "0";
 };
 
+/** @brief Command-line settings: port, bind address, quiet. */
 struct Options
 {
     int port = 4001;
@@ -85,12 +90,17 @@ bool g_mute = false, g_garbage = false;
 int g_delayMs = 0;
 unsigned long g_commands = 0, g_replies = 0, g_errors = 0;
 
+/** @brief Monotonic milliseconds. */
 long long nowMs()
 {
     return std::chrono::duration_cast<std::chrono::milliseconds>(
         std::chrono::steady_clock::now().time_since_epoch()).count();
 }
 
+/**
+ * @brief Move the current towards the setpoint (0 when off) by the slew rate
+ *        over `seconds`.
+ */
 void advance(double seconds)
 {
     const double target = g_ps.on ? static_cast<double>(g_ps.setpoint) : 0.0;
@@ -101,6 +111,7 @@ void advance(double seconds)
         g_ps.current += target > g_ps.current ? step : -step;
 }
 
+/** @brief The 24 status bits as the supply reports them (S1 reply). */
 std::string statusString()
 {
     bool s[24];
@@ -116,6 +127,7 @@ std::string statusString()
     return out;
 }
 
+/** @brief `v` as six digits, clamped to 0..1000000. */
 std::string six(long v)
 {
     char b[16];
@@ -270,6 +282,7 @@ void control(const std::string& line, std::vector<int>& clients)
  *        writes its counts).
  */
 static volatile sig_atomic_t g_stop = 0;
+/** @brief SIGINT/SIGTERM: stop the main loop. */
 static void onStop(int) { g_stop = 1; }
 
 int main(int argc, char** argv)

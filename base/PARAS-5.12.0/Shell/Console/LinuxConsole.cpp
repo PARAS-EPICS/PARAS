@@ -17,6 +17,7 @@ bool LinuxConsole::readLine(std::string& line)
     return static_cast<bool>(std::getline(std::cin, line));
 }
 
+/** @brief Write `text` to stdout under the log mutex. */
 void LinuxConsole::write(const std::string& text)
 {
     pva::osal::LogGuard lock(g_logMutex);

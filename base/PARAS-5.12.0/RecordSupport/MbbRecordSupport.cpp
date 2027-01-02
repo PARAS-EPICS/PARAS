@@ -40,12 +40,14 @@ int severityOf(const PVRecord& record, const char* field)
     return 0;
 }
 
+/** @brief The state index (value.index), or -1. */
 int32_t indexOf(const PVRecord& record)
 {
     const PVValue::Node* n = record.value.find("value.index");
     return (n != nullptr && n->kind == PVValue::Kind::Int32) ? n->int32Value : -1;
 }
 
+/** @brief The integer value, or 0. */
 int32_t intValueOf(const PVRecord& record)
 {
     const PVValue::Node* n = record.value.find("value");
@@ -99,6 +101,10 @@ uint32_t mbbMask(const PVRecord& record)
     return 0xFFFFFFFFu;
 }
 
+/**
+ * @brief True when any state value field (ZRVL..FFVL) is set, so RVAL maps to
+ *        states through them.
+ */
 bool mbbStateValuesDefined(const PVRecord& record)
 {
     for(int k = 0; k < 16; ++k)
@@ -107,6 +113,7 @@ bool mbbStateValuesDefined(const PVRecord& record)
     return false;
 }
 
+/** @brief The raw value of state `index` (its ZRVL..FFVL field). */
 uint32_t mbbStateValue(const PVRecord& record, int index)
 {
     if(index < 0 || index > 15)

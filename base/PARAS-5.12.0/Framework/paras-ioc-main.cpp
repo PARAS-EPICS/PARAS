@@ -7,6 +7,7 @@
  */
 #include "ParasIoc.h"
 
+/** @brief paras-ioc: the generic IOC program (paras::iocMain()). */
 int main(int argc, char** argv)
 {
     return paras::iocMain(argc, argv);

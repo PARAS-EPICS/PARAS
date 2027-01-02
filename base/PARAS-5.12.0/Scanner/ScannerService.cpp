@@ -35,6 +35,7 @@ ScannerService::ScannerService(unsigned int tickMs, int priority)
 {
 }
 
+/** @brief Stops the task, then frees the task, timer and mutex. */
 ScannerService::~ScannerService()
 {
     stop();
@@ -71,6 +72,11 @@ bool ScannerService::registerPeriodic(
     return true;
 }
 
+/**
+ * @brief Stop scanning the entry `name`.
+ *
+ * @return false when it was not registered
+ */
 bool ScannerService::unregister(const std::string& name)
 {
     if(mutex_ == 0)
@@ -119,6 +125,7 @@ bool ScannerService::start()
     return true;
 }
 
+/** @brief Stop the task and wait for it. */
 void ScannerService::stop()
 {
     if(!started_)
@@ -134,6 +141,7 @@ void ScannerService::stop()
     started_ = false;
 }
 
+/** @brief True while the task runs. */
 bool ScannerService::isRunning() const
 {
     if(mutex_ == 0)

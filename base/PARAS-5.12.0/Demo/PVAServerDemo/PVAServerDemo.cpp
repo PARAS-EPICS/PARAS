@@ -28,6 +28,7 @@ namespace
 class DemoAddService : public IRpcService
 {
 public:
+    /** @brief PARAS:DEMO:ADD: the sum of the arguments a and b. */
     bool call(const PVValue& args, TypeDef& type, PVValue& result, std::string& error) override
     {
         std::string a, b;
@@ -90,11 +91,13 @@ PVAServerDemo::PVAServerDemo()
     RpcServiceRegistry::registerService("PARAS:DEMO:ADD", &demoAdd);
 }
 
+/** @brief Stops the servers. */
 PVAServerDemo::~PVAServerDemo()
 {
     stop();
 }
 
+/** @brief Load the records of .db file `filename`. */
 bool PVAServerDemo::loadDatabase(const char *filename)
 {
     return createRecordsFromDatabase(filename);
@@ -210,6 +213,7 @@ bool PVAServerDemo::start(uint16_t tcpPort, uint16_t udpPort)
     return true;
 }
 
+/** @brief Serve clients until stop(). */
 void PVAServerDemo::run()
 {
     if(!running)

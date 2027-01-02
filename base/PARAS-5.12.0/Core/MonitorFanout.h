@@ -34,6 +34,10 @@
 
 namespace paras {
 
+/**
+ * @brief Sends every record change to all the protocol servers that want it
+ *        (PVA and CA monitors).
+ */
 class MonitorFanout
 {
 public:
@@ -57,6 +61,7 @@ public:
     void publish(const std::string& name, const TypeDef& type,
                  const PVValue& value, uint64_t sequence, uint16_t eventMask) const;
 
+    /** @brief Number of listeners. */
     std::size_t listenerCount() const { return listeners_.size(); }
 
 private:

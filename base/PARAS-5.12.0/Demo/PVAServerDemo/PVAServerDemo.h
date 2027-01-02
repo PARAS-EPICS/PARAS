@@ -14,6 +14,10 @@
 #include "PARASIOC.h"
 #include "MonitorFanout.h"
 
+/**
+ * @brief The demo IOC: parses a .db, loads the records into the IOC in the
+ *        iocInit order and serves them over pvAccess.
+ */
 class PVAServerDemo
 {
 public:
@@ -33,7 +37,9 @@ public:
     bool start(uint16_t tcpPort = 5075, uint16_t udpPort = 5076);
     void run();
     void stop();
+    /** @brief The IOC core. */
     PARASIOC& getPARASIOC() { return parasIOC; }
+    /** @brief The record database. */
     PVDatabase& getDatabase() { return database; }
     /**
      * @brief Monitor events of the IOC (EPICS semantics: MDEL/ADEL, alarm).

@@ -302,10 +302,7 @@ public:
     }
 
 private:
-    /**
-     * @brief ---- interrupt handlers (ISR context: registers, atomics, events
-     *        only) ----
-     */
+    // ---- interrupt handlers (ISR context: registers, atomics, events only) ----
     static void onMm2s(void* self)
     {
         AxiDmaLoopback* d = static_cast<AxiDmaLoopback*>(self);

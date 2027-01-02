@@ -10,6 +10,7 @@
 #include "PVRecord.h"
 #include "RecordConvert.h"
 #include "ValueAlarmSupport.h"
+/** @brief Record support for output type `type`. */
 OutputRecordSupport::OutputRecordSupport(const std::string& type) : recordType_(type) {}
 long OutputRecordSupport::initRecord(PVRecord& record, int pass)
 {

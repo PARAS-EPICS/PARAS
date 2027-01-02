@@ -104,6 +104,7 @@ using pvawire::WireField;
 // Structure (pvAccess values of any type)
 // ===========================================================================
 
+/** @brief A Structure's data: its layout (from the server) and its value. */
 struct Structure::Impl
 {
     std::shared_ptr<WireField> type;
@@ -127,6 +128,7 @@ bool debugEnabled()
 }
 #define PVA_CLIENT_DEBUG(...) do { if(debugEnabled()) { std::fprintf(stderr, "[paras pva client] " __VA_ARGS__); std::fputc('\n', stderr); } } while(0)
 
+/** @brief Monotonic time in seconds. */
 double now()
 {
     using namespace std::chrono;
@@ -185,6 +187,7 @@ bool splitPath(const std::string& path, std::vector<Step>& steps)
     return true;
 }
 
+/** @brief The member `name` of a structure description, or null. */
 const WireField* member(const WireField& f, const std::string& name)
 {
     for(std::size_t i = 0; i < f.fields.size(); ++i)
@@ -237,6 +240,7 @@ bool locate(const WireField* type, const PVValue::Node* node, const std::string&
     return true;
 }
 
+/** @brief Bytes per element of a pvData array type code. */
 unsigned elementWidth(uint8_t code)
 {
     switch(code)
@@ -279,6 +283,7 @@ bool isEnum(const PVValue::Node& node)
     return node.kind == PVValue::Kind::Structure && node.children.count("index") && node.children.count("choices");
 }
 
+/** @brief A scalar node as a number (bool, integer or double; 0 otherwise). */
 double scalarNumber(const PVValue::Node& n)
 {
     switch(n.kind)
@@ -388,6 +393,7 @@ std::string fieldTypeName(const WireField& f)
 
 // ---- JSON ----------------------------------------------------------------
 
+/** @brief Append `s` as a JSON string (quoted and escaped). */
 void jsonString(std::string& out, const std::string& s)
 {
     out += '"';
@@ -415,6 +421,7 @@ void jsonString(std::string& out, const std::string& s)
     out += '"';
 }
 
+/** @brief Append `v` as a JSON number (null when not finite). */
 void jsonNumber(std::string& out, double v)
 {
     if(!std::isfinite(v))
@@ -535,12 +542,21 @@ void jsonNode(std::string& out, const WireField* type, const PVValue::Node& n)
 struct Out
 {
     std::vector<uint8_t> b;
+    /** @brief Append one byte. */
     void u8(uint8_t v) { b.push_back(v); }
+    /** @brief Append a 16-bit value, little-endian. */
     void u16(uint16_t v) { u8(v & 0xFF); u8(v >> 8); }
+    /** @brief Append a 32-bit value, little-endian. */
     void u32(uint32_t v) { for(int i = 0; i < 4; ++i) u8(static_cast<uint8_t>(v >> (8 * i))); }
+    /** @brief Append a 64-bit value, little-endian. */
     void u64(uint64_t v) { for(int i = 0; i < 8; ++i) u8(static_cast<uint8_t>(v >> (8 * i))); }
+    /** @brief Append a double, little-endian. */
     void f64(double v) { uint64_t u; std::memcpy(&u, &v, 8); u64(u); }
+    /** @brief Append a float, little-endian. */
     void f32(float v) { uint32_t u; std::memcpy(&u, &v, 4); u32(u); }
+    /**
+     * @brief Append a pvData size (one byte below 254, else 0xFE and 4 bytes).
+     */
     void size(std::size_t n)
     {
         if(n < 254)
@@ -551,7 +567,9 @@ struct Out
             u32(static_cast<uint32_t>(n));
         }
     }
+    /** @brief Append a pvData string. */
     void str(const std::string& s) { size(s.size()); b.insert(b.end(), s.begin(), s.end()); }
+    /** @brief Append raw bytes. */
     void bytes(const std::vector<uint8_t>& v) { b.insert(b.end(), v.begin(), v.end()); }
 };
 
@@ -709,6 +727,10 @@ bool encodeData(Out& o, const WireField& f, const PVValue::Node* n)
 
 // ---- Partial decoding (monitor and get updates) -----------------------------
 
+/**
+ * @brief Number of BitSet bits a field uses: 1 for a leaf, 1 plus its members'
+ *        for a structure.
+ */
 std::size_t bitCount(const WireField& f)
 {
     if(f.code != 0x80)
@@ -719,11 +741,13 @@ std::size_t bitCount(const WireField& f)
     return n;
 }
 
+/** @brief Bit `k` of a received BitSet. */
 bool bitAt(const std::vector<uint8_t>& bits, std::size_t k)
 {
     return k / 8 < bits.size() && ((bits[k / 8] >> (k % 8)) & 1);
 }
 
+/** @brief True when any bit from `from` to `to` (exclusive) is set. */
 bool anyBit(const std::vector<uint8_t>& bits, std::size_t from, std::size_t to)
 {
     for(std::size_t k = from; k < to; ++k)
@@ -780,6 +804,11 @@ bool fieldOffset(const WireField& f, const std::vector<Step>& steps, std::size_t
 
 // ---- Reading helpers --------------------------------------------------------
 
+/**
+ * @brief One byte.
+ *
+ * @return false when the data ended
+ */
 bool readByte(BufferReader& in, uint8_t& v) { return in.readBytes(&v, 1); }
 
 /** @brief A pvAccess status: OK (0xFF) or type, message and call tree. */
@@ -802,6 +831,11 @@ bool readStatus(BufferReader& in, Status& st)
     return true;
 }
 
+/**
+ * @brief A BitSet from a message: its size, then the bytes.
+ *
+ * @return false when the data ended or the size is impossible
+ */
 bool readBits(BufferReader& in, std::vector<uint8_t>& bits)
 {
     int64_t n = 0;
@@ -872,7 +906,9 @@ Data makeData(const std::shared_ptr<WireField>& type, const PVValue::Node& node)
 
 // ---- Structure methods --------------------------------------------------------
 
+/** @brief An empty structure. */
 Structure::Structure() : impl_() {}
+/** @brief A structure with data `impl`. */
 Structure::Structure(const std::shared_ptr<Impl>& impl) : impl_(impl) {}
 
 Structure Structure::create(const std::string& typeId)
@@ -885,6 +921,7 @@ Structure Structure::create(const std::string& typeId)
     return Structure(impl);
 }
 
+/** @brief True when the structure has no layout (nothing received or set). */
 bool Structure::empty() const { return !impl_ || !impl_->type; }
 
 std::string Structure::typeId(const std::string& path) const
@@ -913,6 +950,7 @@ std::vector<std::string> Structure::fieldNames(const std::string& path) const
     return names;
 }
 
+/** @brief True when the structure has a field at `path`. */
 bool Structure::has(const std::string& path) const
 {
     const WireField* t = 0;
@@ -1135,10 +1173,19 @@ const uint32_t kReceiveBufferSize = 1u << 20;
 
 } // namespace
 
+/**
+ * @brief The pvAccess side of a Context: searches, the channels and the
+ *        circuits (TCP or TLS connections to servers), and Secure PVA.
+ */
 struct Context::PVAImpl : std::enable_shared_from_this<Context::PVAImpl>
 {
+    /**
+     * @brief A request waiting for its INIT or reply: its kind, ids, received
+     *        type, callbacks and what to send.
+     */
     struct Request
     {
+        /** @brief What the request is. */
         enum Kind { META, GET, PUT, MONITOR, RPC } kind;
         uint32_t cid;
         uint32_t subid;
@@ -1151,6 +1198,7 @@ struct Context::PVAImpl : std::enable_shared_from_this<Context::PVAImpl>
         std::vector<std::pair<std::string, Value> > putFields;   ///< multi-field put
         Structure rpcArguments;
         unsigned queueSize;      ///< MONITOR: record[queueSize] (0: not sent)
+        /** @brief A GET request with no ids yet. */
         Request() : kind(GET), cid(0), subid(0), initDone(false), queueSize(0) {}
     };
 
@@ -1179,6 +1227,7 @@ struct Context::PVAImpl : std::enable_shared_from_this<Context::PVAImpl>
     bool tlsActive;
     std::map<std::string, std::string> warned;                     ///< circuit key -> last warning
 
+    /** @brief True when TLS is in use for this context. */
     bool tlsOn() const { return tlsActive; }
     /**
      * @brief One line on stderr when the reason a server cannot be used
@@ -1213,6 +1262,10 @@ namespace {
 
 typedef Context::PVAImpl Impl;
 
+/**
+ * @brief One TCP or TLS connection to a pvAccess server, shared by every
+ *        channel on it; its own receive task.
+ */
 struct PVACircuit : std::enable_shared_from_this<PVACircuit>
 {
     std::weak_ptr<Impl> ctx;
@@ -1248,6 +1301,10 @@ struct PVACircuit : std::enable_shared_from_this<PVACircuit>
     std::shared_ptr<paras::spva::CertStatusMonitor::Watch> statusWatch;
 #endif
 
+    /**
+     * @brief A circuit to `a`, port `p`, over TLS when `t` (connected by
+     *        start()).
+     */
     PVACircuit(const std::shared_ptr<Impl>& c, const std::string& a, uint16_t p, bool t)
         : ctx(c), address(a), port(p), tls(t), key((t ? "tls/" : "") + a + ":" + std::to_string(p)),
           plain(osal::createTcpSocket()), socket(plain), sendMutex(osal::createMutex()),
@@ -1270,6 +1327,7 @@ struct PVACircuit : std::enable_shared_from_this<PVACircuit>
 #endif
     }
 
+    /** @brief Closes the socket and joins the task. */
     ~PVACircuit()
     {
         delete task;
@@ -1282,6 +1340,11 @@ struct PVACircuit : std::enable_shared_from_this<PVACircuit>
         delete sendMutex;
     }
 
+    /**
+     * @brief Send one message: an 8-byte header (little-endian) and `payload`.
+     *
+     * @return false when the connection failed
+     */
     bool send(uint8_t command, const std::vector<uint8_t>& payload)
     {
         uint8_t head[8] = { 0xCA, 2, 0x00, command, 0, 0, 0, 0 };
@@ -1302,6 +1365,12 @@ struct PVACircuit : std::enable_shared_from_this<PVACircuit>
         return true;
     }
 
+    /**
+     * @brief Receive exactly `len` bytes; `idleAllowed` lets a quiet connection
+     *        wait (echoes keep it alive).
+     *
+     * @return false when the connection closed or failed
+     */
     bool receiveAll(uint8_t* buf, std::size_t len, bool idleAllowed)
     {
         std::size_t got = 0;
@@ -1341,9 +1410,18 @@ struct PVACircuit : std::enable_shared_from_this<PVACircuit>
     bool clientCertificate(const std::shared_ptr<Impl>& c) const;
 };
 
+/**
+ * @brief A pvAccess channel: searched over UDP, then created on its server's
+ *        circuit; reconnects by itself.
+ */
 struct PVAChannel : Channel, std::enable_shared_from_this<PVAChannel>
 {
+    /** @brief Where the channel is in its life. */
     enum State { SEARCHING, CONNECTING, CONNECTED, CLOSED };
+    /**
+     * @brief One monitor: its callback, the queue size asked for, its id on the
+     *        current circuit and the complete value kept up to date.
+     */
     struct Sub
     {
         MonitorCallback callback;
@@ -1367,16 +1445,19 @@ struct PVAChannel : Channel, std::enable_shared_from_this<PVAChannel>
     std::vector<ConnectionCallback> connectionCallbacks;
     std::map<uint32_t, Sub> subs;
 
+    /** @brief A channel `n` with client id `id`. */
     PVAChannel(const std::shared_ptr<Impl>& c, const std::string& n, uint32_t id)
         : ctx(c), name_(n), cid(id), state(SEARCHING), sid(0), circuit(), nextSearch(0),
           searchInterval(0.03), type(), meta(), connectionCallbacks(), subs()
     {
     }
 
+    /** @brief The PV name. */
     const std::string& name() const override { return name_; }
     bool connected() const override;
     std::size_t elementCount() const override;
     std::string nativeType() const override;
+    /** @brief Always true: pvAccess reports refused writes per put. */
     bool writable() const override { return true; }
     Display display() const override;
     void onConnection(const ConnectionCallback& callback) override;
@@ -1392,14 +1473,24 @@ struct PVAChannel : Channel, std::enable_shared_from_this<PVAChannel>
     void rpc(const Structure& arguments, const RpcCallback& callback) override;
 };
 
+/**
+ * @brief A pvAccess monitor handle; cancel() destroys the request on the
+ *        server.
+ */
 struct PVASubscription : Subscription
 {
     std::weak_ptr<Impl> ctx;
     std::weak_ptr<PVAChannel> channel;
     uint32_t subid;
+    /** @brief A monitor of channel `ch` with subscription id `id`. */
     PVASubscription(const std::shared_ptr<Impl>& c, const std::shared_ptr<PVAChannel>& ch, uint32_t id)
         : ctx(c), channel(ch), subid(id) {}
+    /** @brief Cancels the monitor. */
     ~PVASubscription() { cancel(); }
+    /**
+     * @brief Stop the monitor: forget the callback and destroy the request on
+     *        the server.
+     */
     void cancel() override
     {
         std::shared_ptr<Impl> c = ctx.lock();
@@ -1462,6 +1553,7 @@ ChannelSecurity PVAChannel::security() const
     return circuit->security;
 }
 
+/** @brief True while connected. */
 bool PVAChannel::connected() const
 {
     std::shared_ptr<Impl> c = ctx.lock();
@@ -1479,6 +1571,10 @@ std::size_t PVAChannel::elementCount() const
     return meta.value.empty() ? 1 : std::max<std::size_t>(1, meta.value.kind() == Value::ENUM ? 1 : meta.value.size());
 }
 
+/**
+ * @brief The type of the value field, when connected ("double",
+ *        "epics:nt/NTEnum:1.0" ...).
+ */
 std::string PVAChannel::nativeType() const
 {
     std::shared_ptr<Impl> c = ctx.lock();
@@ -1682,6 +1778,10 @@ void PVAChannel::close()
 // Context::PVAImpl
 // ===========================================================================
 
+/**
+ * @brief Opens the UDP socket and reads the address list and TLS settings from
+ *        `c`.
+ */
 Context::PVAImpl::PVAImpl(const Config& c)
     : config(c), mutex(osal::createMutex()), udp(osal::createUdpSocket()), udpPort(0), searchTask(0),
       running(false), nextCid(1), nextIoid(1), nextSubid(1), searchSequence(1)
@@ -1735,6 +1835,10 @@ Context::PVAImpl::PVAImpl(const Config& c)
     }
 }
 
+/**
+ * @brief Print `text` on stderr, once per `key` until the text changes (empty
+ *        text: the problem is gone).
+ */
 void Context::PVAImpl::warn(const std::string& key, const std::string& text)
 {
     {
@@ -1749,6 +1853,7 @@ void Context::PVAImpl::warn(const std::string& key, const std::string& text)
     std::fprintf(stderr, "paras client: %s\n", text.c_str());
 }
 
+/** @brief Stops the tasks and closes every circuit. */
 Context::PVAImpl::~PVAImpl()
 {
     stop();
@@ -1973,6 +2078,7 @@ std::shared_ptr<PVACircuit> Context::PVAImpl::circuitFor(const std::string& addr
     return c;
 }
 
+/** @brief Send CREATE_CHANNEL for `ch` on its circuit. */
 void Context::PVAImpl::sendCreate(PVAChannel& ch)
 {
     Out o;
@@ -2008,6 +2114,9 @@ void Context::PVAImpl::startRequest(PVAChannel& ch, uint32_t ioid, const Request
     ch.circuit->send(cmd, o.b);
 }
 
+/**
+ * @brief Send the MONITOR INIT of every monitor of `ch` (after it connected).
+ */
 void Context::PVAImpl::subscribeAll(PVAChannel& ch)
 {
     for(std::map<uint32_t, PVAChannel::Sub>::iterator it = ch.subs.begin(); it != ch.subs.end(); ++it)
@@ -2073,6 +2182,7 @@ void Context::PVAImpl::backToSearching(PVAChannel& ch, std::vector<std::function
         }
 }
 
+/** @brief A circuit connected: create every channel waiting for it. */
 void Context::PVAImpl::circuitReady(PVACircuit* circuit)
 {
     osal::LockGuard lock(*mutex);
@@ -2442,6 +2552,7 @@ void Context::PVAImpl::onMessage(PVACircuit* circuit, uint8_t command, const std
 
 namespace {
 
+/** @brief True when this client presents a certificate on TLS connections. */
 bool PVACircuit::clientCertificate(const std::shared_ptr<Impl>& c) const
 {
 #if PARAS_SPVA_CLIENT
@@ -2772,6 +2883,7 @@ std::shared_ptr<Context::PVAImpl> pvaStart(const Config& config)
     return impl;
 }
 
+/** @brief A pvAccess channel `name` of context `impl`. */
 std::shared_ptr<Channel> pvaChannel(const std::shared_ptr<Context::PVAImpl>& impl, const std::string& name)
 {
     std::shared_ptr<PVAChannel> ch;
@@ -2787,12 +2899,14 @@ std::shared_ptr<Channel> pvaChannel(const std::shared_ptr<Context::PVAImpl>& imp
     return ch;
 }
 
+/** @brief Stop the pvAccess side of a context. */
 void pvaStop(const std::shared_ptr<Context::PVAImpl>& impl)
 {
     if(impl)
         impl->stop();
 }
 
+/** @brief How this client uses TLS, for logs ("off" when no context). */
 std::string pvaTlsDescription(const std::shared_ptr<Context::PVAImpl>& impl)
 {
     return impl ? impl->tlsState : std::string("off");

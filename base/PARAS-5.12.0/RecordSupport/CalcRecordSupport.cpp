@@ -20,6 +20,7 @@
 namespace {
 
 
+/** @brief The record's current value as a double. */
 double currentValue(const PVRecord& record)
 {
     const PVValue::Node* n = record.value.find("value");
@@ -29,12 +30,14 @@ double currentValue(const PVRecord& record)
     return 0.0;
 }
 
+/** @brief Read the inputs A..L from the record's fields. */
 void loadArgs(const PVRecord& record, double* args)
 {
     for(int k = 0; k < 12; ++k)
         args[k] = paras::fieldNumber(record, std::string(1, static_cast<char>('A' + k)), 0.0);
 }
 
+/** @brief Write the inputs A..L back (an expression may assign them). */
 void storeArgs(PVRecord& record, const double* args)
 {
     /* Assignments (A:=...) change the inputs, as in EPICS. */
@@ -46,6 +49,11 @@ void storeArgs(PVRecord& record, const double* args)
     }
 }
 
+/**
+ * @brief Compile expression field `field` (CALC or OCAL) into `e`.
+ *
+ * @return false with an error logged when it is not valid
+ */
 bool compileField(const PVRecord& record, const char* field, paras::CalcExpression& e)
 {
     std::string error;
@@ -58,6 +66,7 @@ bool compileField(const PVRecord& record, const char* field, paras::CalcExpressi
     return true;
 }
 
+/** @brief Raise INVALID/CALC (the expression failed). */
 void setCalcAlarm(PVRecord& record)
 {
     record.value.setInt32("alarm.severity", 3);

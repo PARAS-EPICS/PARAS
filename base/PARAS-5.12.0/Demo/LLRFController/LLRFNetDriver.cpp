@@ -44,11 +44,13 @@ uint32_t getU32(const uint8_t* p)
            (static_cast<uint32_t>(p[2]) << 16) | (static_cast<uint32_t>(p[3]) << 24);
 }
 
+/** @brief A little-endian 16-bit value. */
 uint16_t getU16(const uint8_t* p)
 {
     return static_cast<uint16_t>(p[0] | (p[1] << 8));
 }
 
+/** @brief Store a 32-bit value little-endian. */
 void putU32(uint8_t* p, uint32_t v)
 {
     p[0] = static_cast<uint8_t>(v);
@@ -126,6 +128,7 @@ NetDriver::NetDriver(const std::string& device)
     regs_[REG_PHASE_ROTATION] = 37000;     // compensates the model's -37 deg cable
 }
 
+/** @brief Stops the receive task and closes the connection. */
 NetDriver::~NetDriver()
 {
     running_ = false;
@@ -169,6 +172,7 @@ bool NetDriver::start(std::string& error)
     return true;
 }
 
+/** @brief A register, as last received. */
 bool NetDriver::readRegister(Register reg, int32_t& value)
 {
     if(reg <= 0 || reg >= REG_COUNT)
@@ -178,6 +182,7 @@ bool NetDriver::readRegister(Register reg, int32_t& value)
     return true;
 }
 
+/** @brief Write a register to the remote controller (and keep it). */
 bool NetDriver::writeRegister(Register reg, int32_t value)
 {
     if(!registerWritable(reg))
@@ -237,6 +242,11 @@ void NetDriver::run()
     }
 }
 
+/**
+ * @brief Receive exactly `size` bytes while running.
+ *
+ * @return false when the connection closed or the driver stops
+ */
 bool NetDriver::readExact(pva::osal::ITcpSocket& socket, uint8_t* data, std::size_t size)
 {
     std::size_t got = 0;

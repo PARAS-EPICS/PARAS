@@ -29,6 +29,10 @@ class RecordSupport
 {
 public:
 
+    /**
+     * @brief Record supports live as long as the process; deleted through this
+     *        class.
+     */
     virtual ~RecordSupport() {}
 
     /**

@@ -24,9 +24,14 @@
 
 #include <string>
 
+/**
+ * @brief The calc and calcout records: evaluate CALC on the inputs A..L (and,
+ *        for calcout, OCAL and the output options).
+ */
 class CalcRecordSupport : public RecordSupport
 {
 public:
+    /** @brief calc (`output` false) or calcout (`output` true). */
     explicit CalcRecordSupport(bool output) : output_(output) {}
     long initRecord(PVRecord& record, int pass) override;
     long process(PVRecord& record, DeviceSupport* device, void* data) override;
@@ -43,6 +48,10 @@ private:
 class LinkRecordSupport : public RecordSupport
 {
 public:
+    /**
+     * @brief Record support for the link-only types (fanout, dfanout, seq)
+     *        named `type`.
+     */
     explicit LinkRecordSupport(const std::string& type) : type_(type) {}
     long initRecord(PVRecord& record, int pass) override;
     long process(PVRecord& record, DeviceSupport* device, void* data) override;

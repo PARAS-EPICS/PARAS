@@ -24,6 +24,9 @@
 namespace paras {
 namespace shell {
 
+/**
+ * @brief What a command gets besides its arguments: where to write its output.
+ */
 struct CommandContext
 {
     std::function<void(const std::string&)> write;
@@ -32,6 +35,7 @@ struct CommandContext
 typedef std::function<int(const std::vector<std::string>&,
                           const CommandContext&)> CommandHandler;
 
+/** @brief A shell command: name, usage, description and handler. */
 struct CommandInfo
 {
     std::string name;
