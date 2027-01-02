@@ -342,6 +342,9 @@ Region* createRegion(const DeviceDesc& device, const std::string& key, uint64_t 
     return new (std::nothrow) ZynqRegion(device.name + "/" + key, base, size);
 }
 
+// A GIC interrupt line. irq.priority must allow FreeRTOS API calls from the
+// handler (up to 30; the tick uses 31 - 1); irq.trigger is "level"
+// (default) or "edge".
 Interrupt* createInterrupt(const DeviceDesc& device, const std::string& line, unsigned number, std::string& error)
 {
     uint64_t priority = kDefaultPriority;
@@ -363,6 +366,8 @@ Interrupt* createInterrupt(const DeviceDesc& device, const std::string& line, un
                                             static_cast<unsigned>(priority), edge);
 }
 
+// A cache-line aligned buffer for DMA, flushed so no dirty cache lines are
+// left over it.
 DmaBuffer* allocDmaBuffer(std::size_t size)
 {
     if(size == 0)
@@ -393,6 +398,8 @@ Event* createEvent()
 
 bool inInterrupt() { return g_irqDepth != 0; }
 
+// A PS I2C controller (I2C0 or I2C1), with its reference and bus clock
+// (<key>.ref_hz, <key>.hz; defaults as on the ZCU216 and BZ10V2).
 I2cBus* createI2c(const DeviceDesc& device, const std::string& key, unsigned controller, std::string& error)
 {
     static ZynqI2c* controllers[2] = { 0, 0 };

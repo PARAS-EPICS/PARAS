@@ -3,6 +3,8 @@
 // record's value tree.
 #include "PVValueConverter.h"
 
+// Copy every part of an NTScalar (value, alarm, timeStamp, display with
+// form, control, valueAlarm) into the value tree.
 bool PVValueConverter::fromNTScalar(
     const NTScalar& v,
     PVValue& value)

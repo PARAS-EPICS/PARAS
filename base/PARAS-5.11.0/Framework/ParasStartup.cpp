@@ -42,6 +42,8 @@ extern char** environ;
 
 namespace paras {
 
+// Expand $(NAME) and ${NAME} (with an optional default: $(NAME=default))
+// from the environment; names not set are listed in missing.
 std::string expandEnvironment(const std::string& text, std::vector<std::string>* missing)
 {
     std::string out;

@@ -8,6 +8,9 @@
 namespace paras {
 namespace shell {
 
+// Split a shell line into words at whitespace; quotes group words and a
+// backslash escapes the next character. An unclosed quote or a trailing
+// backslash is an error.
 bool parseCommandLine(const std::string& line,
                       std::vector<std::string>& arguments,
                       std::string& error)

@@ -16,6 +16,8 @@ static uint32_t get32(const uint8_t* p)
     return (p[0]<<24)|(p[1]<<16)|(p[2]<<8)|p[3];
 }
 
+// Check and decode an 8-byte header: magic 0xCA, version, flags, command,
+// size.
 bool PVAParser::parseHeader(const uint8_t* pkt,
                             size_t len,
                             PVAHeader& h)
@@ -33,6 +35,8 @@ bool PVAParser::parseHeader(const uint8_t* pkt,
     return true;
 }
 
+// Decode a beacon, little-endian as PARAS sends them. Not part of the
+// build: PVABeacon::deserialize() is the live decoder.
 bool PVAParser::parseBeacon(const uint8_t* pkt,
                             size_t len,
                             PVABeacon& b)
@@ -65,6 +69,7 @@ bool PVAParser::parseBeacon(const uint8_t* pkt,
     return true;
 }
 
+// Dump a beacon (DEBUG).
 void PVAParser::print(PVABeacon& b) const
 {
     PVA_LOG(LogLevel::INFO,"\n===== PVA Beacon =====\n");

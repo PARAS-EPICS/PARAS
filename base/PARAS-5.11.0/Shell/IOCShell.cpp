@@ -15,6 +15,7 @@ IOCShell::IOCShell(IConsole& console, CommandRegistry& registry,
       version_("unknown"), running_(false), shutdownHandler_()
 {}
 
+// The built-in commands: help [command], version, exit.
 void IOCShell::registerBuiltins(const std::string& version)
 {
     version_ = version;

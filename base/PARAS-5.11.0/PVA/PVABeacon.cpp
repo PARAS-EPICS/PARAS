@@ -17,6 +17,7 @@
 #include <stdio.h>
 #include <string.h>
 
+// An empty beacon: header 0xCA version 2, from server.
 PVABeacon::PVABeacon()
 {
     memset(guid,0,sizeof(guid));
@@ -121,6 +122,7 @@ bool PVABeacon::addressIsSender() const
     return memcmp(serverAddress, mappedAny, sizeof(mappedAny)) == 0;
 }
 
+// Dump the beacon (DEBUG).
 void PVABeacon::print() const
 {
     PVA_LOG(LogLevel::INFO,"\n===== PVA Beacon =====\n");

@@ -32,6 +32,10 @@ int __llvm_profile_runtime = 0;
 
 static uint64_t padTo8(uint64_t n) { return (8 - (n % 8)) % 8; }
 
+/*
+ * Write the coverage profile at exit, to LLVM_PROFILE_FILE (%p: the process
+ * id), default default-%p.profraw.
+ */
 static void writeProfile(void)
 {
     const char* pattern = getenv("LLVM_PROFILE_FILE");

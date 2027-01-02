@@ -52,6 +52,8 @@ bool todIsSet()
 
 } // namespace
 
+// The time from the registered provider, else the RTEMS real-time clock
+// (no valid time until the time of day has been set).
 bool getCurrentTime(TimeStamp& now)
 {
     rtems_interrupt_lock_context lockContext;

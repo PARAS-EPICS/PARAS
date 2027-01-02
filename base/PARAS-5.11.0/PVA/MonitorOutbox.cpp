@@ -31,6 +31,11 @@ bool MonitorOutbox::valid() const
     return mutex_ != nullptr && wakeup_ != nullptr && sendDone_ != nullptr;
 }
 
+// Queue an update for one monitor. If a newer value was already queued or
+// sent, this update's changed fields are merged into the newest pending
+// one (or carried to the next), because a partial changed set (a PUT)
+// must not be lost. A full queue merges into its last entry: the newest
+// value always gets through.
 void MonitorOutbox::post(const MonitorKey& key,
                          const TypeDef& type,
                          const PVValue& value,
@@ -100,6 +105,8 @@ void MonitorOutbox::post(const MonitorKey& key,
     wakeup_->signal();
 }
 
+// Drop a monitor's slot; if a send of it is under way, wait until it is
+// finished.
 void MonitorOutbox::forget(const MonitorKey& key)
 {
     if(!valid())
@@ -119,6 +126,8 @@ void MonitorOutbox::forget(const MonitorKey& key)
     }
 }
 
+// The sender's next update, round-robin over the monitors, one per monitor
+// per turn, so one deep queue cannot starve the others.
 bool MonitorOutbox::next(Update& update)
 {
     if(!valid())

@@ -502,6 +502,8 @@ double eval(const CalcNode& n, double* args, double val)
 CalcExpression::CalcExpression() : root_(), ok_(false) {}
 CalcExpression::~CalcExpression() {}
 
+// Compile an expression into a tree; an empty expression is the constant 0.
+// A syntax error is returned in error.
 bool CalcExpression::compile(const std::string& text, std::string& error)
 {
     error.clear();

@@ -434,6 +434,8 @@ void dropAll()
     }
 }
 
+// A command on the simulator's standard input: get, stats, drop (close
+// every client), log, mute, delay, unsolicited, quit.
 void control(const std::string& line)
 {
     std::istringstream in(line);

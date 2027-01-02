@@ -32,6 +32,8 @@ ScannerService::~ScannerService()
     delete mutex_;
 }
 
+// Add a periodic callback (a record's scan). The period is rounded up to
+// whole ticks; only before start(), and one entry per name.
 bool ScannerService::registerPeriodic(
     const std::string& name,
     unsigned int periodMs,
@@ -62,6 +64,7 @@ bool ScannerService::unregister(const std::string& name)
     return entries_.erase(name) != 0;
 }
 
+// Start the task, if any record scans at this priority.
 bool ScannerService::start()
 {
     if(started_ || timer_ == 0 || mutex_ == 0)

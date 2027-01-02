@@ -123,6 +123,8 @@ void k_sem_give(struct k_sem* s)
     pthread_mutex_unlock(&s->m);
 }
 
+// Host stand-in for Zephyr's k_sem_take (with K_NO_WAIT, K_FOREVER or a
+// timeout), so the Zephyr OSAL can be tested on Linux.
 int k_sem_take(struct k_sem* s, k_timeout_t timeout)
 {
     pthread_mutex_lock(&s->m);
@@ -170,6 +172,7 @@ void k_fifo_put(struct k_fifo* f, void* data)
     pthread_mutex_unlock(&f->m);
 }
 
+// Host stand-in for k_fifo_get.
 void* k_fifo_get(struct k_fifo* f, k_timeout_t timeout)
 {
     pthread_mutex_lock(&f->m);

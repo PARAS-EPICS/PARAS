@@ -135,6 +135,8 @@ long MbbiRecordSupport::initRecord(PVRecord& record, int pass)
     return 0;
 }
 
+// Read RVAL, mask and shift it, find the matching state; an unknown value
+// keeps VAL and raises the UNSV alarm.
 long MbbiRecordSupport::process(PVRecord& record, DeviceSupport* device, void* data)
 {
     if(device == nullptr)

@@ -755,6 +755,8 @@ void PARASIOC::workerLoop()
     }
 }
 
+// Start the IOC worker task ("PARASLinks"): CP/CPP link processing and
+// delayed seq/calcout outputs run there, not in the caller.
 bool PARASIOC::startWorker()
 {
     if(workerRunning_.load())
@@ -774,6 +776,7 @@ bool PARASIOC::startWorker()
     return true;
 }
 
+// Stop and join the worker.
 void PARASIOC::stopWorker()
 {
     if(!workerRunning_.load())

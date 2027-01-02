@@ -96,6 +96,7 @@ Field* parentOf(TypeDef& type, const std::string& path, std::string& leaf)
     return at;
 }
 
+// The comma-separated trigger list of a group member (Q:group "+trigger").
 std::vector<std::string> splitTriggers(const std::string& text)
 {
     std::vector<std::string> out;
@@ -142,6 +143,8 @@ void copyLeaf(const PARASIOC::GroupMember& m, const PVRecord& member, PVValue& g
     }
 }
 
+// Whether two value nodes hold the same value (a group update only posts
+// what changed).
 bool nodesEqual(const PVValue::Node& a, const PVValue::Node& b)
 {
     if(a.kind != b.kind)

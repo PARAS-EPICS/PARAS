@@ -26,6 +26,8 @@ const int kPvaStatusDriver    = 2;
 const int kPvaStatusRecord    = 3;
 const int kPvaStatusUndefined = 6;
 
+// An EPICS alarm condition (READ, HIHI, UDF ...) as the pvAccess
+// alarm.status code.
 inline int pvaAlarmStatus(const std::string& condition)
 {
     if(condition.empty() || condition == "NO_ALARM")

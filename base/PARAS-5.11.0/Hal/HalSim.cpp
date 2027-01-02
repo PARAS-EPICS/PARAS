@@ -86,6 +86,8 @@ State& state()
 
 thread_local bool t_inInterrupt = false;
 
+// Whether any simulated interrupt is pending (enabled, asserted, with a
+// handler) or any timer is due; next is the earliest future timer.
 bool pendingLocked(State& s, Clock::time_point now, Clock::time_point& next, bool& haveNext)
 {
     haveNext = false;
@@ -422,6 +424,7 @@ Model* modelOf(const std::string& device)
     return it == s.modelsByDevice.end() ? 0 : it->second.model;
 }
 
+// Wait until no simulated work is due and no interrupt pending (tests).
 bool idle(uint32_t timeoutMs)
 {
     State& s = state();
@@ -563,6 +566,9 @@ Interrupt* createInterrupt(const DeviceDesc& device, const std::string& line, un
     return new sim::SimInterrupt(device.name + (line.empty() ? "" : "." + line), number);
 }
 
+// A simulated DMA buffer with its own bus address, a 4 KiB guard gap
+// between buffers, and different garbage on each side so stale data shows
+// as a mismatch.
 DmaBuffer* allocDmaBuffer(std::size_t size)
 {
     if(size == 0)

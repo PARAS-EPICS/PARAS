@@ -159,6 +159,9 @@ bool PARAS_loadDeviceSupportDBD(const std::string& filename)
     return PARAS_loadDeviceSupportDBDText(contents.str(), filename);
 }
 
+// Load device() declarations: pass 1 validates every one (record support
+// exists, no duplicate mapping) without touching the live registry, pass 2
+// applies them. An empty DBD is valid (a build with no device supports).
 bool PARAS_loadDeviceSupportDBDText(const std::string& text, const std::string& sourceName)
 {
     const std::string& filename = sourceName;

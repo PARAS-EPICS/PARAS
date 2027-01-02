@@ -62,6 +62,8 @@ size_t BitSet::size() const
     return words.size() * 64;
 }
 
+// The bytes needed up to the highest set bit (0 for an empty set): what
+// goes on the wire.
 size_t BitSet::byteSize() const
 {
     if(words.empty())

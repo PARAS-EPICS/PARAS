@@ -38,6 +38,8 @@ struct PsuRecord
     std::string message;
 };
 
+// The link: "@<port> <param>", param one of CURR VOLT SETP OUTP IDN; the
+// port must be configured (psu::configurePort or --port).
 bool parseLink(const PVRecord& record, const std::string& link, PsuRecord& p)
 {
     std::istringstream in(link.size() > 0 && link[0] == '@' ? link.substr(1) : link);

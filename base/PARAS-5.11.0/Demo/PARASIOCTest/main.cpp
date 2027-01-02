@@ -22,6 +22,8 @@ extern "C" {
 #include "FreeRTOSNetworkSupport.h"
 
 
+// FreeRTOS: wait for the network, then load the database and run the
+// server.
 static void PARASApplicationTask(void *pvParameter)
 {
     PARASIOCDemo *demo =

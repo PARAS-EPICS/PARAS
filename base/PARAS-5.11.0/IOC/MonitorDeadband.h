@@ -89,6 +89,8 @@ namespace detail {
 
 enum ValueShape { SHAPE_NUMBER, SHAPE_ENUM, SHAPE_TEXT, SHAPE_ALWAYS };
 
+// What the deadband can compare: a number (MDEL/ADEL apply), a text (any
+// change), or other shapes (arrays, unions: always post).
 inline ValueShape shapeOf(const PVValue& v, double& number, std::string& text)
 {
     const PVValue::Node* n = v.find("value");

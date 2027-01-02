@@ -170,6 +170,8 @@ struct KeyPad
     }
 };
 
+// The test script: events "TIME_MS:+KEY" (press) or "TIME_MS:-KEY"
+// (release), separated by spaces.
 bool parseScript(const std::string& text, std::vector<Event>& out)
 {
     std::istringstream in(text);

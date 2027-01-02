@@ -25,6 +25,7 @@ RecordSupport* RecordSupportRegistry::find(
             recordType));
 }
 
+// Every registered record support (their init runs at iocInit).
 std::vector<RecordSupport*> RecordSupportRegistry::all()
 {
     std::vector<RecordSupport*> result;

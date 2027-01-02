@@ -71,6 +71,8 @@ void taskEntry(void* argument)
     /* Return: the kernel deletes this task. */
 }
 
+// Free the stacks of tasks that have ended, once uC/OS-III no longer uses
+// them (after two passes).
 void reapFinishedTasks()
 {
     TaskBlock* toFree = 0;

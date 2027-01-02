@@ -127,6 +127,9 @@ public:
         return true;
     }
 
+// Wait at most a short time for a client (select), so the server can stop
+// without closing the socket under another thread. A timeout or EINTR is
+// not an error: nullptr, and the caller loops.
 ITcpSocket* accept() override
 {
     // Bounded wait lets the server stop cleanly without relying on closing

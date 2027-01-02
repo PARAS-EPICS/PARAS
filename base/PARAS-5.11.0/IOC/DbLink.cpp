@@ -36,6 +36,9 @@ bool parseNumber(const std::string& t, double& v)
 
 } // namespace
 
+// A database link "REC[.FIELD] [PP|NPP|CA|CP|CPP] [MS|NMS|MSS|MSI]"; the
+// field defaults to VAL. MSS and MSI act as MS for now (to-do). JSON links
+// are refused.
 bool parseDbLink(const std::string& raw, DbLink& out, std::string& error)
 {
     out = DbLink();

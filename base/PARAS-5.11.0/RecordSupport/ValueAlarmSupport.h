@@ -248,6 +248,7 @@ inline bool alarmNumericValue(const PVRecord& record, double& value)
     }
 }
 
+// The alarm limits and severities of a record's valueAlarm structure.
 inline ValueAlarmLimits readValueAlarmLimits(const PVRecord& record)
 {
     const double nan = std::numeric_limits<double>::quiet_NaN();

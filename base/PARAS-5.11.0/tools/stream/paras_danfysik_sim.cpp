@@ -211,6 +211,8 @@ std::string answer(const std::string& line, bool& reply)
     return "?";
 }
 
+// A command on the simulator's standard input: get, interlock (a trip
+// switches the supply off), mute, drop, stats, quit.
 void control(const std::string& line, std::vector<int>& clients)
 {
     char what[64] = {}, onoff[16] = {};

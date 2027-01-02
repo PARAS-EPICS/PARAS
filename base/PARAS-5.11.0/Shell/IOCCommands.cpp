@@ -62,6 +62,7 @@ bool parseNonNegative(const std::string& text, int64_t& value)
     return true;
 }
 
+// A type code as the shell prints it (struct, int32, float64 ...).
 const char* typeName(PVATypeCode type)
 {
     switch(type)
@@ -95,6 +96,7 @@ void appendSchema(std::ostringstream& out, const TypeDef::Field* field,
 
 
 
+// A value node as one line of text for dbpr/dbgf (arrays as their size).
 std::string nodeText(const PVValue::Node& node)
 {
     std::ostringstream out;
@@ -258,6 +260,9 @@ struct DblSummary
 
 } // anonymous namespace
 
+// The IOC's shell commands: pvlist, pvinfo, dbl, dbpr, dbgf, dbgrep,
+// timeShow, timeSet, dbtr, postEvent, listRPC, dbior. Each collects what it
+// needs under the record lock and prints only after the lock is released.
 void registerIOCCommands(CommandRegistry& registry, PARASIOC& ioc)
 {
     CommandInfo list;

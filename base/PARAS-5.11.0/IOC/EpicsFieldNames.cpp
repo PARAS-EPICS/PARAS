@@ -65,6 +65,8 @@ void bits(Names& n)
 
 typedef std::map<std::string, Names> Table;
 
+// The EPICS field names of each record type (VAL INP EGU HOPR ...), as
+// dbpr, dbgf and CA use them.
 Table makeTable()
 {
     Table t;

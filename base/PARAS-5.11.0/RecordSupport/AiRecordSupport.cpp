@@ -24,6 +24,7 @@ AiRecordSupport::AiRecordSupport()
 {
 }
 
+// Two-pass init as in EPICS; the checks are done by the common code.
 long AiRecordSupport::initRecord(
     PVRecord& record,
     int pass)
@@ -43,6 +44,8 @@ long AiRecordSupport::initRecord(
 
     return 0;
 }
+// Read through the device support; a raw reading left in RVAL is
+// converted (RecordConvert.h), then the value alarms are checked.
 long AiRecordSupport::process(PVRecord& record,
                               DeviceSupport* deviceSupport,
                               void* devicePrivate)

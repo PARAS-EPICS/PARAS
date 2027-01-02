@@ -26,6 +26,7 @@ bool validTime(const TimeStamp& t)
 }
 }
 
+// The time from the registered provider, else CLOCK_REALTIME.
 bool getCurrentTime(TimeStamp& now)
 {
     TimeProvider provider;

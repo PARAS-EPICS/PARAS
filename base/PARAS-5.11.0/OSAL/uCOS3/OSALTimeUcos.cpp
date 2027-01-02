@@ -63,6 +63,9 @@ uint64_t ticks64Locked()
 
 } // namespace
 
+// The time from the registered provider, else the calibrated clock (the
+// time set last plus the ticks since); on the POSIX simulator the host
+// clock.
 bool getCurrentTime(TimeStamp& now)
 {
     TimeProvider provider;

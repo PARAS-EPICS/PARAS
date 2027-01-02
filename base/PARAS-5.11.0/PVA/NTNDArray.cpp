@@ -34,6 +34,9 @@ void addTime(TypeDef& t, TypeDef::Field* parent, const char* name)
 
 } // namespace
 
+// The NTNDArray type (epics:nt/NTNDArray:1.0): value (a union of typed
+// arrays), codec, sizes, dimension[], uniqueId, timestamps, attribute[],
+// alarm.
 void buildType(TypeDef& t)
 {
     t = TypeDef(Struct, "epics:nt/NTNDArray:1.0");
@@ -87,6 +90,7 @@ void buildType(TypeDef& t)
 }
 
 namespace {
+// An empty value for a field of that type, recursively.
 void initNode(const TypeDef::Field& field, PVValue::Node& node)
 {
     node = PVValue::Node();
@@ -171,6 +175,8 @@ std::size_t dimensionProduct(const PVValue& value)
     return product;
 }
 
+// Fill an NTNDArray value from one frame: data, codec, sizes and
+// dimensions.
 bool setFrame(PVValue& v, const Frame& f)
 {
     const char* member = unionMember(f.elementCode);

@@ -36,6 +36,8 @@ void PVASearchResponse::clear()
 }
 
 
+// Decode a SEARCH_RESPONSE: GUID, sequence id, server address and port,
+// protocol, found flag, and the search ids answered.
 bool PVASearchResponse::deserialize(BufferReader& in)
 {
 
@@ -148,6 +150,8 @@ bool PVASearchResponse::deserialize(BufferReader& in)
     return in.good();
 }
 
+// Encode a SEARCH_RESPONSE (the payload first, then the header with its
+// size).
 bool PVASearchResponse::serialize(BufferWriter& out) const
 {
     /*
@@ -320,6 +324,7 @@ bool PVASearchResponse::isProtocolSupported(
     return protocol == supported;
 }
 
+// Dump the response (DEBUG).
 void PVASearchResponse::print() const
 {
     PVA_LOG(LogLevel::DEBUG,"\n");

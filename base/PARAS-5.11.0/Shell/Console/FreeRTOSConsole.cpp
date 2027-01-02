@@ -106,6 +106,9 @@ FreeRTOSConsole::FreeRTOSConsole(unsigned pollMs)
 {
 }
 
+// A line from the console UART, echoed and edited by the line editor;
+// longer lines are cut at 256 characters. At the end of input a last unterminated line is
+// still returned.
 bool FreeRTOSConsole::readLine(std::string& line)
 {
     std::string echo;
@@ -139,6 +142,8 @@ bool FreeRTOSConsole::readLine(std::string& line)
     }
 }
 
+// Output under the log lock (prompts and log lines never interleave), with
+// CR LF line ends for serial terminals.
 void FreeRTOSConsole::write(const std::string& text)
 {
     /* Same lock as PVA_LOG, so prompts and log lines do not interleave. */

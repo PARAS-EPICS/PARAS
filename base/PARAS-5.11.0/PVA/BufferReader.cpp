@@ -78,6 +78,8 @@ uint32_t BufferReader::get32()
 
     return v;
 }
+// A 32-bit value in the given byte order (0 and a failed state past the
+// end).
 uint32_t BufferReader::get32(Endian endian)
 {
     if(endian == Endian::Little)
@@ -158,6 +160,7 @@ bool BufferReader::readU64(uint64_t& value)
     return good();
 }
 
+// Copy len bytes, or fail without reading past the end.
 bool BufferReader::readBytes(void* dst,
                              size_t len)
 {

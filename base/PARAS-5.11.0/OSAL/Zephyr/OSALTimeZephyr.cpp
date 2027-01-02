@@ -52,6 +52,8 @@ uint64_t monotonicNanoseconds()
 
 } // namespace
 
+// The time from the registered provider, else the calibrated offset on the
+// uptime.
 bool getCurrentTime(TimeStamp& now)
 {
     k_spinlock_key_t key = k_spin_lock(&g_timeLock);

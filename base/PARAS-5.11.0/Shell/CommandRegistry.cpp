@@ -13,6 +13,8 @@ std::string normalizeCommandName(const std::string& name)
     return result;
 }
 
+// Add a command; a name and a handler are required, and a name (case
+// does not matter) can be registered once.
 bool CommandRegistry::add(const CommandInfo& command, std::string* error)
 {
     const std::string key = normalizeCommandName(command.name);

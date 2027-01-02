@@ -5,6 +5,8 @@
 // ai or ao.
 #include "NTScalarType.h"
 
+// The NTScalar type, with the optional parts (display, form, control,
+// valueAlarm) as asked.
 TypeDef NTScalarType::build(
     bool display,
     bool form,
