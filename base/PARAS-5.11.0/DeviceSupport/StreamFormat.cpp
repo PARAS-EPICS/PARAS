@@ -149,6 +149,8 @@ bool formatValue(const Format& f, const Value& v, std::string& out, std::string&
     return false;
 }
 
+// An out message: literal text and the value formatted by each
+// conversion; %< adds a checksum over what comes before it.
 bool buildMessage(const std::vector<Item>& items, const Value& value, std::string& out, std::string& error)
 {
     out.clear();
@@ -218,6 +220,7 @@ bool scanInteger(const Format& f, const std::string& field, const std::string& a
     return true;
 }
 
+// Read a number for a %f/%e/%g conversion.
 bool scanDouble(const Format& f, const std::string& field, const std::string& at, Value& got, std::size_t& used,
                 std::string& error)
 {
@@ -333,6 +336,9 @@ bool scanEnum(const Format& f, const std::string& at, Value& got, std::size_t& u
 
 } // namespace
 
+// Read one conversion from the input, as scanf does: numbers and words may
+// follow spaces; %c, %r, %[ and %{ take the input exactly. With '?' the
+// field may be absent (value 0 or empty).
 bool scanValue(const Format& f, const std::string& in, std::size_t& pos, Value& v, std::string& error)
 {
     /* Numbers and words may follow spaces, as in scanf; %c, %r, %[ and
@@ -402,6 +408,8 @@ bool scanValue(const Format& f, const std::string& in, std::size_t& pos, Value& 
     return true;
 }
 
+// Match an in message: literal text exactly, each conversion read, a
+// checksum checked. Extra input is an error when extraInputError.
 bool matchMessage(const std::vector<Item>& items, const std::string& input, bool extraInputError,
                   Value& value, bool& stored, std::string& error)
 {

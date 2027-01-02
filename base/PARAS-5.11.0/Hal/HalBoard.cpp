@@ -24,6 +24,8 @@ std::string trim(const std::string& s)
     return s.substr(b, e - b);
 }
 
+// A board-file number (decimal or 0x hex); negative text is refused (strtoull
+// would read "-1" as 2^64-1) and out is left unchanged on error.
 bool parseNumber(const std::string& text, uint64_t& out)
 {
     const std::string t = trim(text);
@@ -169,6 +171,7 @@ Region* Board::region(const std::string& name, std::string& error, const std::st
     return r;
 }
 
+// The I2C bus of a device: its "<key> = <controller>" entry.
 I2cBus* Board::i2c(const std::string& name, std::string& error, const std::string& key)
 {
     const std::string id = name + "/" + key;
@@ -193,6 +196,8 @@ I2cBus* Board::i2c(const std::string& name, std::string& error, const std::strin
     return bus;
 }
 
+// The interrupt of a device: "irq = <number>", or "irq.<line>" for one of
+// several lines.
 Interrupt* Board::interrupt(const std::string& name, const std::string& line, std::string& error)
 {
     const std::string key = line.empty() ? "irq" : "irq." + line;
@@ -223,6 +228,8 @@ const char* Board::backend() const
     return backend::name();
 }
 
+// The shell's HAL report: the backend, every device with its compatible
+// string, its register regions (base, size, faults) and interrupts (count).
 std::string Board::report() const
 {
     std::ostringstream out;

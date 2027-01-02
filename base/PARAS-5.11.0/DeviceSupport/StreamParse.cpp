@@ -94,6 +94,7 @@ std::string Lexer::word()
     return s.substr(begin, at - begin);
 }
 
+// A quoted string of a protocol file; an escaped quote does not end it.
 bool Lexer::quoted(std::string& out, std::string& error)
 {
     skipSpace();
@@ -117,6 +118,8 @@ bool Lexer::quoted(std::string& out, std::string& error)
     return true;
 }
 
+// A { ... } block up to its matching brace (braces in strings and comments
+// do not count).
 bool Lexer::block(std::string& out, std::string& error)
 {
     int depth = 1;
@@ -153,6 +156,7 @@ bool Lexer::block(std::string& out, std::string& error)
     return false;
 }
 
+// One statement up to its ';' (a ';' in a string does not end it).
 bool Lexer::statement(std::string& out, std::string& error)
 {
     const std::size_t begin = at;
@@ -217,6 +221,8 @@ int hexDigit(char h)
 
 } // namespace
 
+// A StreamDevice escape: \xHH, \ooo octal, or the character itself (\\ \"
+// \$ \% ...).
 bool escape(const std::string& s, std::size_t& i, std::string& out, std::string& error)
 {
     if(i + 1 >= s.size())
@@ -515,6 +521,8 @@ bool parseQuoted(const std::string& text, std::size_t& i, bool formats, std::vec
 
 } // namespace
 
+// The argument of out/in: strings, bytes by number (13, 0x0D, 015) or by
+// name (CR, LF, STX ...), and, when formats is true, %-conversions.
 bool parseExpression(const std::string& text, bool formats, std::vector<Item>& items, std::string& error)
 {
     std::size_t i = 0;

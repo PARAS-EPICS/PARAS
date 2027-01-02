@@ -193,6 +193,8 @@ const std::vector<std::string>* choices(const PVValue& v)
     return (n != 0 && n->kind == PVValue::Kind::StringArray) ? &n->stringArrayValue : 0;
 }
 
+// How the record's value is served over CA: double, integer, enum, string
+// or array, from the shape of its value field.
 RecordKind classify(const PVRecord& record)
 {
     const PVValue::Node* n = record.value.find("value");
@@ -280,6 +282,9 @@ void fillCommon(const PVRecord& r, const std::string& rtyp, DbrSource& s)
     s.className = rtyp;
 }
 
+// The value and its metadata (alarm, time, units, limits, enum strings)
+// for a DBR reply. Without PREC, a number put to a string record is
+// formatted with 6 digits, as EPICS dbConvert does (3.25 -> "3.250000").
 void fillValue(const PVRecord& r, RecordKind kind, DbrSource& s)
 {
     const PVValue& v = r.value;
@@ -450,6 +455,11 @@ CARecordView::CARecordView(PVDatabase& database, PARASIOC& ioc)
 {
 }
 
+// What a channel name is: "REC" or "REC.VAL" the value, "REC.FIELD" one
+// field. An App record type serves its own fields (bpm.KX), as EPICS CA
+// serves every field. Writable: VAL, PROC, calc A..L (processing the
+// record, as pp(TRUE)), SELN, DOn and DLYn of fanout/dfanout/seq, and the
+// bits of mbbo/mbbiDirect.
 bool CARecordView::describe(const std::string& channelName, ChannelInfo& out) const
 {
     std::string record = channelName;
@@ -550,6 +560,7 @@ bool CARecordView::describe(const std::string& channelName, ChannelInfo& out) co
     return ok;
 }
 
+// Read a channel under the record lock; returns the ECA status.
 uint32_t CARecordView::read(const ChannelInfo& ch, DbrSource& out) const
 {
     out = DbrSource();
@@ -581,6 +592,8 @@ uint32_t CARecordView::replyCount(const ChannelInfo& ch, const DbrSource& src,
     return 1;
 }
 
+// A CA put, converted to the field's type (numbers truncate to integers as
+// dbConvert does); calc A..L and mbboDirect.Bn process the record.
 uint32_t CARecordView::write(const ChannelInfo& ch, uint16_t type, uint32_t count,
                              const uint8_t* payload, std::size_t len) const
 {

@@ -186,6 +186,8 @@ private:
     pva::osal::IMutex* m_;
 };
 
+// Keep the outcome of one SNTP exchange for ntpShow (successes, failures
+// in a row, the last offset and error).
 void record(bool ok, const SntpResult& r, bool set, const std::string& error)
 {
     Lock l;
@@ -210,6 +212,9 @@ void record(bool ok, const SntpResult& r, bool set, const std::string& error)
     }
 }
 
+// Keep the clock in step: ask the server every periodS seconds; after a
+// failure retry sooner (10 s) but never faster than the period. Changes
+// of state (lost, answering again) are logged once.
 void updateLoop(std::string server, int periodS)
 {
     bool failing = false;
@@ -391,6 +396,10 @@ bool syncOnce(const std::string& server, int timeoutMs, SntpResult& result, bool
     return true;
 }
 
+// At IOC start: with EPICS_TS_NTP_INET set, get the time from that server
+// (retrying up to PARAS_NTP_WAIT s for the first answer, the link may
+// still be coming up) and keep it in step every PARAS_NTP_PERIOD s. On an
+// OS that keeps its own clock nothing is set.
 void startFromEnvironment()
 {
     const char* env = std::getenv("EPICS_TS_NTP_INET");
@@ -461,6 +470,7 @@ void startFromEnvironment()
     delete task;
 }
 
+// ntpShow: the server, the last answer and offset, and the update period.
 std::string report()
 {
     Lock l;
@@ -490,6 +500,8 @@ std::string report()
 
 /* Shell commands: ntpShow, ntpSync [address[:port]]. */
 #if PARAS_SHELL
+// Shell commands ntpShow (status) and ntpSync [address[:port]] (set the
+// clock now).
 void registerCommands(shell::CommandRegistry& registry)
 {
     shell::CommandInfo show;

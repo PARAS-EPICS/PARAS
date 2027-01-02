@@ -247,6 +247,8 @@ uint32_t dbrPayloadSize(uint16_t type, uint32_t count)
     return pad8(dbrValueOffset(type) + count * dbrElementSize(type));
 }
 
+// Encode a reply in the DBR type the client asked for: the metadata block
+// of its family, then count values converted to the type.
 uint32_t encodeDbr(uint16_t type, const DbrSource& src, uint32_t count,
                    uint8_t* out)
 {
@@ -314,6 +316,7 @@ uint32_t encodeDbr(uint16_t type, const DbrSource& src, uint32_t count,
     return ECA_NORMAL;
 }
 
+// Decode a DBR payload (the client side), mirroring encodeDbr.
 uint32_t decodeDbr(uint16_t type, uint32_t count, const uint8_t* payload,
                    std::size_t len, DbrSource& out)
 {
@@ -404,6 +407,8 @@ uint32_t decodeDbr(uint16_t type, uint32_t count, const uint8_t* payload,
     return ECA_NORMAL;
 }
 
+// Decode a put's values. libca sends one DBR_STRING as just its text and
+// NUL padded to 8 bytes, so the last string may be shorter than 40 bytes.
 uint32_t decodePut(uint16_t type, uint32_t count,
                    const uint8_t* payload, std::size_t len,
                    const DbrSource& target, DbrPut& out)
@@ -477,6 +482,9 @@ uint32_t decodePut(uint16_t type, uint32_t count,
     return ECA_NORMAL;
 }
 
+// A number as DBR_STRING text: NaN/Inf spelled out, integer types without
+// decimals (truncated), doubles with PREC digits (%f below 1e7, else %e),
+// or %g without a precision.
 std::string formatNumber(double value, uint16_t nativeType, int precision)
 {
     char buf[64];

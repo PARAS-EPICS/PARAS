@@ -39,6 +39,8 @@ IoScanService::~IoScanService()
     delete mutex_;
 }
 
+// Put a record on an I/O Intr list served by this task (priority). Only
+// before start(), and one entry per record.
 bool IoScanService::add(IoScanList* list,
                         const std::string& recordName,
                         const std::function<void()>& callback)
@@ -65,6 +67,7 @@ bool IoScanService::add(IoScanList* list,
     return true;
 }
 
+// Take a record off its list (only while stopped).
 bool IoScanService::remove(const std::string& recordName)
 {
     pva::osal::LockGuard lock(*mutex_);
@@ -91,6 +94,8 @@ bool IoScanService::remove(const std::string& recordName)
     return false;
 }
 
+// Start the task, if any record is I/O-scanned at this priority. A request
+// made before the task existed is served at once.
 bool IoScanService::start()
 {
     pva::osal::LockGuard lock(*mutex_);
@@ -117,6 +122,7 @@ bool IoScanService::start()
     return true;
 }
 
+// Stop and join the task.
 void IoScanService::stop()
 {
     pva::osal::ITask* task = nullptr;
@@ -143,6 +149,10 @@ bool IoScanService::isRunning() const
     return running_;
 }
 
+// The task: process the records of every list marked pending, then wait
+// for the next scanIoRequest(). Lists are checked before each wait, so a
+// request made before the first wait (an interrupt during start-up) is not
+// lost.
 void IoScanService::run()
 {
     /* Check the lists before each wait, not after: a request made before

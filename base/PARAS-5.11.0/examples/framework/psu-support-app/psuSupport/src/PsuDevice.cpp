@@ -83,6 +83,7 @@ void PsuPort::dropLocked()
     pending_.clear();
 }
 
+// Connect if not connected (under the port lock).
 bool PsuPort::ensureConnectedLocked(std::string& error)
 {
     if(socket_ != 0)
@@ -99,6 +100,8 @@ bool PsuPort::ensureConnectedLocked(std::string& error)
     return true;
 }
 
+// Send one command line and read its reply line. "ERR ..." is a device
+// error; a closed connection or no reply in time drops the connection.
 bool PsuPort::transactLocked(const std::string& cmd, std::string& reply, std::string& error)
 {
     if(!ensureConnectedLocked(error))
@@ -159,6 +162,9 @@ bool number(const std::string& text, double& out)
 }
 } // namespace
 
+// The poll task: *IDN? once per connection, then the readbacks (MEAS:CURR?,
+// MEAS:VOLT?, OUTP?, CURR?) every pollMs; each round triggers the I/O Intr
+// records.
 void PsuPort::pollLoop()
 {
     bool identRead = false;
@@ -228,6 +234,7 @@ std::vector<PsuPort*> allPorts()
     return out;
 }
 
+// psuIoc --port NAME=host:port[,pollMs]: one port from the command line.
 bool configurePortSpec(const std::string& spec, std::string& error)
 {
     const std::size_t eq = spec.find('=');

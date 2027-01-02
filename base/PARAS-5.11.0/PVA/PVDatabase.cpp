@@ -16,6 +16,7 @@ PVDatabase::~PVDatabase()
 }
 
 
+// Add a record; a second record of the same name is refused.
 bool PVDatabase::add(PVRecord record)
 {
     pva::osal::LockGuard lock(*mutex_);
@@ -72,6 +73,9 @@ const PVRecord* PVDatabase::find(const std::string& name) const
 }
 
 
+// Run fn with several records locked at once. Locks are taken in name
+// order (so two callers can never deadlock) and released in reverse, also
+// if fn throws.
 bool PVDatabase::withRecords(
     const std::vector<std::string>& names,
     const std::function<void(const std::vector<const PVRecord*>&)>& fn) const
@@ -110,6 +114,9 @@ bool PVDatabase::withRecords(
     return true;
 }
 
+// Run fn with one record locked. The database lock is released before the
+// record's own lock is taken; records are never removed, so the reference
+// stays valid.
 bool PVDatabase::withRecord(
     const std::string& name,
     const std::function<void(PVRecord&)>& fn)
@@ -141,6 +148,7 @@ bool PVDatabase::withRecord(
 }
 
 
+// The same, read-only.
 bool PVDatabase::withRecord(
     const std::string& name,
     const std::function<void(const PVRecord&)>& fn) const

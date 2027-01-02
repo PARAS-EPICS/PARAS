@@ -145,6 +145,10 @@ void DevModbus::destroyPrivateData(void* data)
     delete static_cast<ModbusRecord*>(data);
 }
 
+// Parse the link, check it fits the record type (bit tables for bi/bo,
+// float types for ai/ao ...), register the poll block. Outputs read the
+// device once at start (bounded; quick when the device is down) so they
+// start from its value.
 long DevModbus::initRecord(PVRecord& record, void* privateData)
 {
     ModbusRecord& m = *static_cast<ModbusRecord*>(privateData);
@@ -260,6 +264,9 @@ long DevModbus::getIoIntInfo(int cmd, PVRecord&, void* privateData, paras::IoSca
     return 0;
 }
 
+// From the latest poll: bits and integers as RVAL (converted by the
+// record), floats as VAL. On an error the value stays and the alarm says
+// why.
 long DevModbus::read(PVRecord& record, void* privateData)
 {
     ModbusRecord& m = *static_cast<ModbusRecord*>(privateData);
@@ -299,6 +306,8 @@ long DevModbus::read(PVRecord& record, void* privateData)
     return kDeviceReadRaw;
 }
 
+// Encode and queue the write, then wait for the device's answer (bounded)
+// so the alarm describes this write.
 long DevModbus::write(PVRecord& record, void* privateData)
 {
     ModbusRecord& m = *static_cast<ModbusRecord*>(privateData);
@@ -369,6 +378,8 @@ long DevModbus::write(PVRecord& record, void* privateData)
     return 0;
 }
 
+// The alarm of the last read or write (UDF, READ, WRITE, TIMEOUT, COMM,
+// all INVALID), and clearing it once the device answers again.
 int DevModbus::deviceAlarm(void* privateData, const char*& status, std::string& message) const
 {
     ModbusRecord& m = *static_cast<ModbusRecord*>(privateData);

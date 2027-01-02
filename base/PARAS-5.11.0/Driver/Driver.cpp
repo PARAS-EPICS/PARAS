@@ -307,6 +307,7 @@ bool Driver::writeFloat64Array(int index, const std::vector<double>& value, std:
     return true;
 }
 
+// A copy of one parameter (value, alarm, time) under the driver's lock.
 bool Driver::snapshot(int index, Snapshot& out) const
 {
     LockGuard g(*mutex_);
@@ -338,6 +339,8 @@ IoScanList* Driver::scanList(int index)
     return p->list;
 }
 
+// Every parameter of this instance, with value and alarm, for the shell's
+// driver report.
 std::string Driver::report() const
 {
     std::ostringstream o;
@@ -412,6 +415,8 @@ void Driver::add(Driver* driver)
     r.drivers[driver->name()] = driver;
 }
 
+// Create a driver instance from a registered type (a board file's "driver
+// =" entry). An instance name can be used once.
 Driver* Driver::create(const std::string& type, const std::string& instance, const hal::DeviceDesc& device,
                        std::string& error)
 {
@@ -532,6 +537,8 @@ std::string Driver::reportAll()
 /* ---- board ----------------------------------------------------------------- */
 void registerBuiltinDrivers();     // DriverBuiltins.cpp
 
+// The board file when the startup script loads none: PARAS_BOARD, else
+// /paras/board.hal if it exists.
 bool loadDefaultBoard(std::string& error)
 {
     registerBuiltinDrivers();

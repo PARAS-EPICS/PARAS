@@ -112,6 +112,7 @@ bool setValue(Table table, unsigned address, double value, DataType type, WordOr
     return true;
 }
 
+// A value of the server's data model, decoded as the given type.
 bool getValue(Table table, unsigned address, DataType type, WordOrder order, double& value)
 {
     DataModel& m = *g_model;
@@ -142,6 +143,8 @@ bool readExactly(int fd, uint8_t* data, std::size_t size)
     return true;
 }
 
+// One client connection: answer each request from the data model. While
+// muted (mute on), requests are swallowed and the client times out.
 void serveClient(int fd, std::string peer)
 {
     for(;;)
@@ -191,6 +194,8 @@ void serveClient(int fd, std::string peer)
 
 struct Ramp { Table table; unsigned address; int periodMs; };
 
+// --ramp: add 1 to a register (or toggle a bit) every period, so inputs
+// change over time.
 void rampLoop(std::vector<Ramp> ramps)
 {
     std::vector<std::chrono::steady_clock::time_point> next(ramps.size(), std::chrono::steady_clock::now());
@@ -214,6 +219,8 @@ void rampLoop(std::vector<Ramp> ramps)
     }
 }
 
+// Commands on standard input, for scripted tests: set, get, mute on|off,
+// drop (close every client), stats, quit.
 void commandLoop()
 {
     std::string line;

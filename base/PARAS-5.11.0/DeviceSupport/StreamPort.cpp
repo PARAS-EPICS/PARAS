@@ -87,6 +87,8 @@ bool Port::parseAddress(const std::string& spec, std::string& host, int& port, s
     return true;
 }
 
+// The port of a link: a name defined with streamPort (no ':'), or a
+// host:port address. One Port per name or address, shared by its records.
 Port* Port::get(const std::string& spec, std::string& error)
 {
     /* A name has no ':' (an address always has one). */
@@ -119,6 +121,7 @@ Port* Port::get(const std::string& spec, std::string& error)
     return p;
 }
 
+// Counters of every port, for the stream report.
 std::vector<PortStats> Port::allStats()
 {
     std::vector<PortStats> out;
@@ -270,6 +273,7 @@ void Port::flushInput()
         closeSocket();   // closed meanwhile: the write that follows reports it
 }
 
+// Send a whole message within timeoutMs.
 bool Port::write(const std::string& bytes, int timeoutMs, std::string& error)
 {
     if(socket_ == 0)
@@ -294,6 +298,9 @@ bool Port::write(const std::string& bytes, int timeoutMs, std::string& error)
     return true;
 }
 
+// Read one message: wait up to firstMs for its start, then up to nextMs
+// between bytes. It ends at the terminator or, without one, at a pause.
+// Bytes after it are kept for the next read.
 Port::ReadResult Port::read(const std::string& terminator, int firstMs, int nextMs, int maxInput,
                             std::string& message, std::string& error)
 {

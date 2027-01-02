@@ -600,6 +600,7 @@ bool linkWords(const std::string& link, std::vector<std::string>& words, std::st
 
 } // namespace
 
+// The link: "@<file> <protocol>[(args)] <port>", as StreamDevice.
 bool DevStream::parseLink(const std::string& link, std::string& file, std::string& protocol,
                           std::vector<std::string>& args, std::string& port, std::string& error)
 {
@@ -680,6 +681,9 @@ bool DevStream::prepare(void* privateData, std::string& path, std::string& error
     return m.port != 0;
 }
 
+// Load the protocol, open the port, and run @init if the protocol has it:
+// an output then starts from the device's value (bumpless) and is defined
+// (UDF cleared). A failing @init is logged; the record keeps its value.
 long DevStream::initRecord(PVRecord& record, void* privateData)
 {
     StreamRecord& m = *static_cast<StreamRecord*>(privateData);
@@ -835,6 +839,8 @@ RunResult run(StreamRecord& m, PVRecord::AsyncPhase phase, const Value& out, Out
 
 } // namespace
 
+// An input record: run the protocol and store the value. On an error the
+// value stays and the alarm says why.
 long DevStream::read(PVRecord& record, void* privateData)
 {
     StreamRecord& m = *static_cast<StreamRecord*>(privateData);
@@ -865,6 +871,8 @@ long DevStream::read(PVRecord& record, void* privateData)
     return rc;
 }
 
+// An output record: run the protocol with the value. An output protocol
+// may read back (out "WA %d"; in "%d";): that value is kept.
 long DevStream::write(PVRecord& record, void* privateData)
 {
     StreamRecord& m = *static_cast<StreamRecord*>(privateData);
