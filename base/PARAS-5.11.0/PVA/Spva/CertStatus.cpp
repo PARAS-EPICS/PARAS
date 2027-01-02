@@ -109,6 +109,9 @@ std::string StatusReport::describe() const
     return text + ")";
 }
 
+// Check a DER OCSP response for cert: parse it, verify its signature (by the
+// issuer or a certificate the issuer made for OCSP signing, chained to the
+// trust anchors), and find the entry for this certificate.
 OcspResult checkOcsp(const std::vector<uint8_t>& der, X509* cert, X509* issuer, X509_STORE* trust)
 {
     OcspResult result;
@@ -174,6 +177,10 @@ OcspResult checkOcsp(const std::vector<uint8_t>& der, X509* cert, X509* issuer, 
     return result;
 }
 
+// Turn a status PV's state text and its OCSP response into GOOD, BAD or
+// UNKNOWN. REVOKED and EXPIRED are believed as they come (closing is the
+// safe side); VALID counts as GOOD only with a signed, current OCSP "good";
+// a PENDING-type state wins over an OCSP "good".
 StatusReport classify(const std::string& stateText, const OcspResult& ocsp, int64_t now, int64_t notAfter)
 {
     StatusReport report;
@@ -255,6 +262,9 @@ StatusReport classify(const std::string& stateText, const OcspResult& ocsp, int6
     return report;
 }
 
+// Re-evaluate a report as time passes: past the certificate's notAfter it
+// is BAD (EXPIRED); a GOOD whose OCSP validity has run out (beyond the
+// allowed clock skew) becomes UNKNOWN until a fresh status arrives.
 StatusReport age(const StatusReport& report, int64_t now, int64_t notAfter)
 {
     StatusReport aged = report;

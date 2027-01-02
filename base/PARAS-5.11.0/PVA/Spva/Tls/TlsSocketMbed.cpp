@@ -39,6 +39,7 @@ int sendToBuffer(void* context, const unsigned char* data, std::size_t size)
     return static_cast<int>(size);
 }
 
+// mbedTLS read callback: hand over bytes already received from the network.
 int receiveFromBuffer(void* context, unsigned char* data, std::size_t size)
 {
     MbedSession* session = static_cast<MbedSession*>(context);
@@ -167,6 +168,7 @@ void TlsSocket::feed(const uint8_t* raw, int count)
     mbed_->in.append(reinterpret_cast<const char*>(raw), static_cast<std::size_t>(count));
 }
 
+// Decrypt what is buffered: data, "need more bytes", or closed.
 TlsSocket::ReadResult TlsSocket::readLocked(uint8_t* data, std::size_t size, int& count)
 {
     int n;
@@ -196,6 +198,9 @@ bool TlsSocket::connectHandshake(int, std::string& error)
     return false;
 }
 
+// Server side of the handshake, within timeoutMs. With an optional client
+// certificate, a certificate that was sent must still verify (as the
+// OpenSSL build does with SSL_VERIFY_PEER).
 bool TlsSocket::acceptHandshake(int timeoutMs, std::string& error)
 {
     const uint64_t deadline = pva::osal::monotonicMilliseconds() +
@@ -294,6 +299,8 @@ X509* TlsSocket::peerIssuer() const
     return nullptr;
 }
 
+// After the handshake: the peer's certificate, if any, becomes the
+// connection's credentials (subject, issuer, serial) for the access rules.
 void TlsSocket::readCertificate()
 {
     credentials_.isTLS = true;
@@ -327,6 +334,7 @@ void TlsSocket::readCertificate()
     }
 }
 
+// Encrypt and send all of it, or fail.
 int TlsSocket::send(const uint8_t* data, std::size_t size)
 {
     if(size == 0)
@@ -357,6 +365,8 @@ int TlsSocket::send(const uint8_t* data, std::size_t size)
     return static_cast<int>(done);
 }
 
+// Return decrypted bytes, reading from the network as needed with the
+// wrapped socket's receive timeout.
 int TlsSocket::receive(uint8_t* data, std::size_t size)
 {
     uint8_t raw[kChunk];
@@ -390,6 +400,7 @@ int TlsSocket::receive(uint8_t* data, std::size_t size)
     }
 }
 
+// The same with its own timeout: 0 if nothing arrived, -1 if closed.
 int TlsSocket::receiveFor(uint8_t* data, std::size_t size, int timeoutMs)
 {
     if(data == nullptr || size == 0)

@@ -138,6 +138,8 @@ bool mbedClockValid()
     return pva::osal::getCurrentTime(now) && now.secondsPastEpoch > 1577836800;
 }
 
+// Once per process: set up mbedTLS (PSA crypto and the random generator,
+// seeded from the platform entropy source, which must answer first).
 bool mbedInit(std::string& error)
 {
     pva::osal::LockGuard lock(mbedLock());

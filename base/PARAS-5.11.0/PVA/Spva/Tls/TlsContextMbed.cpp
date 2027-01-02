@@ -219,6 +219,8 @@ TlsContext* TlsContext::create(const TlsServerConfig& config, std::string& error
     return context;
 }
 
+// mbedTLS build: read the keychain (key, our certificate, intermediates,
+// trust anchors) and set the TLS 1.3 profile and client-certificate policy.
 bool TlsContext::load(std::string& error)
 {
     if(!mbedInit(error))
@@ -398,6 +400,7 @@ bool TlsContext::load(std::string& error)
     return true;
 }
 
+// Wrap an accepted TCP connection in a new TLS session (handshake later).
 TlsSocket* TlsContext::wrap(pva::osal::ITcpSocket* accepted)
 {
     MbedSession* session = new MbedSession(mbed_);

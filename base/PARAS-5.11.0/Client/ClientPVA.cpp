@@ -138,6 +138,8 @@ struct Step
     std::size_t index;
 };
 
+// Split a field path such as "alarm.severity" or "arr[2].x" into steps:
+// a member name, optionally with an array index.
 bool splitPath(const std::string& path, std::vector<Step>& steps)
 {
     steps.clear();
@@ -239,6 +241,7 @@ unsigned elementWidth(uint8_t code)
     }
 }
 
+// One element of a raw array as a double, by its pvAccess type code.
 double rawElement(uint8_t code, const uint8_t* p)
 {
     switch(code)
@@ -278,6 +281,8 @@ double scalarNumber(const PVValue::Node& n)
     }
 }
 
+// A value node as the client API's Value (the type says signed or unsigned
+// and the width).
 Value nodeValue(const WireField* type, const PVValue::Node& n)
 {
     switch(n.kind)
@@ -326,6 +331,8 @@ Value nodeValue(const WireField* type, const PVValue::Node& n)
     }
 }
 
+// The pvData name of a scalar type code ("boolean", "int", "double" ...),
+// as pvinfo prints it.
 std::string scalarTypeName(uint8_t code)
 {
     switch(code)
@@ -346,6 +353,7 @@ std::string scalarTypeName(uint8_t code)
     }
 }
 
+// The pvData name of any type code ("structure", "union[]" ...).
 std::string fieldTypeName(const WireField& f)
 {
     switch(f.code)
@@ -407,6 +415,8 @@ void jsonNumber(std::string& out, double v)
     out += buf;
 }
 
+// A value as JSON (paras-get -json): structures as objects, arrays as
+// arrays, non-finite numbers as null.
 void jsonNode(std::string& out, const WireField* type, const PVValue::Node& n)
 {
     switch(n.kind)
@@ -548,6 +558,7 @@ void writeQueuedRequest(Out& o, unsigned queueSize)
     o.str(std::to_string(queueSize));
 }
 
+// Write a number as the given scalar type (a put).
 bool encodeNumber(Out& o, uint8_t code, double v)
 {
     switch(code)
@@ -636,6 +647,8 @@ bool encodeDesc(Out& o, const WireField& f)
     return (f.code & 0x18) == 0 || (f.code & 0x18) == 0x08;
 }
 
+// Write the value of one field in the server's type; a field the caller
+// did not set is sent with its default.
 bool encodeData(Out& o, const WireField& f, const PVValue::Node* n)
 {
     static const PVValue::Node empty;
@@ -858,6 +871,7 @@ std::string Structure::typeId(const std::string& path) const
     return t->id;
 }
 
+// The member names of the structure at path, in type order.
 std::vector<std::string> Structure::fieldNames(const std::string& path) const
 {
     std::vector<std::string> names;
@@ -933,6 +947,9 @@ std::shared_ptr<WireField> cloneType(const std::shared_ptr<WireField>& f)
 
 } // namespace
 
+// Set the field at path, creating the structure members (and type) on the
+// way as needed. A Structure shared with another copy is copied first, so
+// values behave like values.
 Structure& Structure::set(const std::string& path, const Value& value)
 {
     std::vector<Step> steps;
@@ -1032,6 +1049,7 @@ Structure& Structure::set(const std::string& path, const Value& value)
     return *this;
 }
 
+// Set the type id ("epics:nt/NTScalar:1.0" ...) of the structure at path.
 Structure& Structure::setTypeId(const std::string& path, const std::string& typeId)
 {
     if(empty())
@@ -1453,6 +1471,8 @@ void PVAChannel::onConnection(const ConnectionCallback& callback)
         callback(true);
 }
 
+// Start a GET; the callback gets the value or the server's error. On a
+// channel that is not connected it is called at once with an error.
 void PVAChannel::get(const GetCallback& callback)
 {
     std::shared_ptr<Impl> c = ctx.lock();
@@ -1474,6 +1494,7 @@ void PVAChannel::get(const GetCallback& callback)
     callback(Status::error(-1, "channel not connected"), Data());
 }
 
+// PUT of the "value" field.
 bool PVAChannel::put(const Value& value, const PutCallback& callback)
 {
     std::shared_ptr<Impl> c = ctx.lock();
@@ -1490,6 +1511,7 @@ bool PVAChannel::put(const Value& value, const PutCallback& callback)
     return true;
 }
 
+// PUT of several named fields in one request.
 bool PVAChannel::putFields(const std::vector<std::pair<std::string, Value> >& fields, const PutCallback& callback)
 {
     std::shared_ptr<Impl> c = ctx.lock();
@@ -1511,6 +1533,8 @@ std::shared_ptr<Subscription> PVAChannel::monitor(unsigned mask, const MonitorCa
     return monitor(mask, callback, MonitorOptions());
 }
 
+// A subscription with the requested queue size. It lives as long as the
+// returned Subscription; if the channel reconnects, it is started again.
 std::shared_ptr<Subscription> PVAChannel::monitor(unsigned, const MonitorCallback& callback,
                                                   const MonitorOptions& options)
 {
@@ -1540,6 +1564,7 @@ std::shared_ptr<Subscription> PVAChannel::monitor(unsigned, const MonitorCallbac
     return std::shared_ptr<Subscription>(new PVASubscription(c, shared_from_this(), subid));
 }
 
+// RPC with the given arguments (pvcall); an error at once if not connected.
 void PVAChannel::rpc(const Structure& arguments, const RpcCallback& callback)
 {
     std::shared_ptr<Impl> c = ctx.lock();
@@ -1560,6 +1585,8 @@ void PVAChannel::rpc(const Structure& arguments, const RpcCallback& callback)
     callback(Status::error(-1, "channel not connected"), Structure());
 }
 
+// Close the channel: DESTROY_CHANNEL to the server if connected, and drop
+// its requests. The object is released after the lock, never under it.
 void PVAChannel::close()
 {
     std::shared_ptr<Impl> c = ctx.lock();
@@ -1677,6 +1704,7 @@ Context::PVAImpl::~PVAImpl()
     delete mutex;
 }
 
+// Open the UDP socket for searches and start the search task.
 void Context::PVAImpl::start()
 {
     if(udp == 0)
@@ -1704,6 +1732,8 @@ void Context::PVAImpl::start()
         running.store(false);
 }
 
+// Stop the search task, then every circuit's task (sockets shut down
+// first, so no task stays blocked in a receive).
 void Context::PVAImpl::stop()
 {
     if(!running.exchange(false))
@@ -1734,6 +1764,10 @@ void Context::PVAImpl::stop()
     }
 }
 
+// The search task: receive search responses, and send the searches that
+// are due. Each unanswered search doubles the channel's interval, up to
+// EPICS_CA_MAX_SEARCH_PERIOD, as EPICS clients do. Circuits that died are
+// joined here, outside the lock.
 void Context::PVAImpl::searchLoop()
 {
     std::vector<uint8_t> buf(65536);
@@ -1769,6 +1803,9 @@ void Context::PVAImpl::searchLoop()
     }
 }
 
+// Send the due names, as many per datagram as fit, to every target:
+// EPICS_PVA_ADDR_LIST entries and, with EPICS_PVA_AUTO_ADDR_LIST, the
+// broadcast address (flag bit 7 marks a unicast search).
 void Context::PVAImpl::sendSearches(const std::vector<std::shared_ptr<PVAChannel> >& due)
 {
     std::size_t next = 0;
@@ -1811,6 +1848,9 @@ void Context::PVAImpl::sendSearches(const std::vector<std::shared_ptr<PVAChannel
     }
 }
 
+// A search response: each named channel that is still searching gets the
+// server's address and a circuit (TLS when the server offers "tls" and
+// this client has TLS; TCP otherwise, unless the client is TLS-only).
 void Context::PVAImpl::onDatagram(const uint8_t* data, int len, const char* from)
 {
     if(len < 8 || data[0] != 0xCA || data[3] != CMD_SEARCH_RESPONSE)
@@ -1839,6 +1879,8 @@ void Context::PVAImpl::onDatagram(const uint8_t* data, int len, const char* from
     }
 }
 
+// One circuit (TCP connection) per server address and protocol, shared by
+// all its channels, as in EPICS.
 std::shared_ptr<PVACircuit> Context::PVAImpl::circuitFor(const std::string& address, uint16_t port, bool tls)
 {
     const std::string key = (tls ? "tls/" : "") + address + ":" + std::to_string(port);
@@ -1870,6 +1912,8 @@ void Context::PVAImpl::sendCreate(PVAChannel& ch)
     ch.circuit->send(CMD_CREATE_CHANNEL, o.b);
 }
 
+// Record the request and send its INIT (with the pvRequest: the fields and
+// options; empty for RPC).
 void Context::PVAImpl::startRequest(PVAChannel& ch, uint32_t ioid, const Request& r)
 {
     requests[ioid] = r;
@@ -1907,6 +1951,8 @@ void Context::PVAImpl::subscribeAll(PVAChannel& ch)
     }
 }
 
+// Fail every request of a channel. The callbacks are collected in calls and
+// run after the lock is released, so user code never runs under it.
 void Context::PVAImpl::failRequests(uint32_t cid, const std::string& why, std::vector<std::function<void()> >& calls)
 {
     for(std::map<uint32_t, Request>::iterator it = requests.begin(); it != requests.end();)
@@ -1928,6 +1974,8 @@ void Context::PVAImpl::failRequests(uint32_t cid, const std::string& why, std::v
     }
 }
 
+// A channel whose circuit went away searches again after delay; its user
+// is told it disconnected.
 void Context::PVAImpl::backToSearching(PVAChannel& ch, std::vector<std::function<void()> >& calls, double delay)
 {
     const bool wasConnected = ch.state == PVAChannel::CONNECTED;
@@ -1955,6 +2003,7 @@ void Context::PVAImpl::circuitReady(PVACircuit* circuit)
             sendCreate(*it->second);
 }
 
+// A circuit closed: every channel on it goes back to searching.
 void Context::PVAImpl::circuitDown(PVACircuit* circuit, const std::string& reason)
 {
     std::vector<std::function<void()> > calls;
@@ -1975,6 +2024,9 @@ void Context::PVAImpl::circuitDown(PVACircuit* circuit, const std::string& reaso
         calls[i]();
 }
 
+// One message from a server, by command: channel created or destroyed, the
+// INIT and data replies of GET/PUT/MONITOR/RPC/GET_FIELD, and errors. As
+// everywhere in this file, callbacks are collected and run after the lock.
 void Context::PVAImpl::onMessage(PVACircuit* circuit, uint8_t command, const std::vector<uint8_t>& payload)
 {
     std::vector<std::function<void()> > calls;
@@ -2318,6 +2370,8 @@ bool PVACircuit::clientCertificate(const std::shared_ptr<Impl>& c) const
 #endif
 }
 
+// Secure PVA: TLS on the new connection, with this client's certificate if
+// configured, and the server's certificate checked.
 bool PVACircuit::startTls(const std::shared_ptr<Impl>& c)
 {
 #if PARAS_SPVA_CLIENT
@@ -2423,6 +2477,10 @@ bool PVACircuit::startTls(const std::shared_ptr<Impl>& c)
 #endif
 }
 
+// A circuit's task: connect, the handshake (byte order, validation, with
+// the authentication method), then read messages until the connection
+// closes. An echo probe is sent at 60 % of the connection timeout when the
+// server has been silent.
 void PVACircuit::run()
 {
     std::shared_ptr<Impl> c = ctx.lock();

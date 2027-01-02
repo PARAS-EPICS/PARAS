@@ -195,6 +195,9 @@ TlsContext* TlsContext::create(const TlsServerConfig& config, std::string& error
     return context;
 }
 
+// OpenSSL build: read the keychain (key, our certificate, intermediates,
+// trust anchors) and set the profile: TLS 1.3, no session tickets, no early
+// data, client-certificate policy from the options.
 bool TlsContext::load(std::string& error)
 {
     Keychain keychain;
@@ -334,6 +337,9 @@ TlsClientContext* TlsClientContext::create(const std::string& keychain, const st
     return context;
 }
 
+// The client side: trust anchors from the keychain, and our certificate
+// only if it verifies against them (a server would check the same). No
+// session resumption or early data.
 bool TlsClientContext::load(const std::string& path, const std::string& passwordFile, std::string& error)
 {
     Keychain keychain;

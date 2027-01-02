@@ -116,6 +116,9 @@ std::string serialText(X509* cert)
     return text;
 }
 
+// The key id of the certificate's issuer: the issuer's subject key id, or
+// without the issuer the certificate's authority key id (decoded by hand
+// so OpenSSL 1.1.1 works too).
 std::string issuerKeyId(X509* cert, X509* issuer)
 {
     if(issuer != nullptr)
@@ -148,6 +151,9 @@ std::string commonName(X509* cert)
     return cn.empty() ? std::string() : cn.front();
 }
 
+// What the server needs from a certificate: subject, issuer, serial and
+// the name of its status PV (CERT:STATUS:<issuer>:<serial>), used for the
+// peer's credentials and our own identity.
 CertificateSummary summarizeCertificate(X509* cert, X509* issuer)
 {
     CertificateSummary summary;

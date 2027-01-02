@@ -102,6 +102,7 @@ CertStatusMonitor::CertStatusMonitor(X509_STORE* trust)
         X509_STORE_up_ref(trust_);
 }
 
+// Stop and join the freshness task before the entries go.
 CertStatusMonitor::~CertStatusMonitor()
 {
     stopping_ = true;
@@ -137,6 +138,11 @@ std::size_t CertStatusMonitor::activeMonitors() const
 }
 
 std::shared_ptr<CertStatusMonitor::Watch>
+// Watch one certificate's status PV; connections with the same certificate
+// share one entry. The client context is created on first use from the
+// EPICS_PVA_* environment (EPICS_PVA_ADDR_LIST should name PVACMS where
+// broadcasts do not reach it), over plain pvAccess: the content is trusted
+// by its OCSP signature, not by the transport.
 CertStatusMonitor::watch(const std::string& pv, X509* cert, X509* issuer, const Listener& listener)
 {
     std::shared_ptr<Entry> entry;
@@ -216,6 +222,9 @@ CertStatusMonitor::watch(const std::string& pv, X509* cert, X509* issuer, const 
     return handle;
 }
 
+// Every 100 ms: age each entry's last report (a status can go stale
+// without any message), tell listeners when the class changes, and drop
+// entries unused for a minute, here rather than in a client callback.
 void CertStatusMonitor::freshnessLoop()
 {
     while(!stopping_)

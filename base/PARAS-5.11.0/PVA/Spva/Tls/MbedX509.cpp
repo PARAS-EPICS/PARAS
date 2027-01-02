@@ -135,6 +135,8 @@ std::string mbedCommonName(const mbedtls_x509_name* name)
     return cn.empty() ? std::string() : cn.front();
 }
 
+// What the server needs from a certificate: subject, issuer and serial,
+// used for the peer's credentials and our own identity.
 MbedCertificateSummary summarizeMbedCertificate(const mbedtls_x509_crt* cert)
 {
     MbedCertificateSummary summary;
