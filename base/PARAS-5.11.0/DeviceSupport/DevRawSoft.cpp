@@ -13,6 +13,8 @@
 #include <cstdlib>
 #include <string>
 
+// Raw Soft Channel: INP must be a CONSTANT (decimal or 0x hex, as EPICS
+// accepts for raw values), which becomes RVAL.
 long DevInputRawSoft::initRecord(PVRecord& record, void* privateData)
 {
     const long status = DevSoftScalar::initRecord(record, privateData);

@@ -38,6 +38,9 @@ Engine::Engine(hal::Region* regs, uint32_t lengthWidth, uint32_t dataWidthBits)
     maxBytes_ = ((1u << lengthWidth) - 1) & ~(align_ - 1);
 }
 
+// Reset the AXI DMA core (either channel's reset bit resets both) and wait
+// for it, sleeping rather than spinning; then start both channels with
+// their interrupts enabled or not and stale interrupt bits cleared.
 bool Engine::reset(bool interrupts, uint32_t timeoutUs)
 {
     /* The reset bit of either channel resets the whole core. */

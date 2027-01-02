@@ -87,6 +87,10 @@ std::string asText(const paras::Driver::Snapshot& s)
 
 } // namespace
 
+// Device support init: before the records (after 0) load the board file
+// (PARAS_BOARD or /paras/board.hal) and add the driver report; after them,
+// start the drivers (on their own task, so a slow driver start does not
+// hold up iocInit).
 long DevDriver::init(int after)
 {
     std::string error;
@@ -408,6 +412,8 @@ long DevDriver::write(PVRecord& record, void* privateData)
     return 0;
 }
 
+// The alarm of the record's driver parameter, and the clearing of one this
+// support raised before once the parameter is good again.
 int DevDriver::deviceAlarm(void* privateData, const char*& status, std::string& message) const
 {
     DriverRecord& m = *static_cast<DriverRecord*>(privateData);

@@ -55,6 +55,8 @@ bool needsExtendedHeader(const Header& h)
     return h.payloadSize > kMaxSmallPayload || h.dataCount > kMaxSmallCount;
 }
 
+// A CA header: 16 bytes, or the extended form (payload size and count in
+// 32 bits) when they do not fit 16 bits and the peer supports it.
 std::size_t encodeHeader(const Header& h, uint16_t peerMinor, uint8_t* out)
 {
     store16(out, h.command);

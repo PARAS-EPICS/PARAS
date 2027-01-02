@@ -18,6 +18,8 @@ namespace ca {
 using shell::CommandContext;
 using shell::CommandInfo;
 
+// Shell commands casr [level] (CA server report; level 1 lists channels)
+// and catrace [0|1] (log searches, connections, channel creations).
 void registerCACommands(shell::CommandRegistry& registry, CAServer& server)
 {
     std::string error;

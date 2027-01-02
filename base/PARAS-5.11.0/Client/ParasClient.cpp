@@ -23,6 +23,8 @@ double Value::toDouble() const
     return numbers_.empty() ? 0.0 : numbers_[0];
 }
 
+// The value as text: a string as it is, an enum as its choice, a number
+// (the first element of an array) with %g.
 std::string Value::toString() const
 {
     if(kind_ == STRING)

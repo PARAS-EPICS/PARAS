@@ -22,6 +22,8 @@
 
 namespace paras {
 
+// Register the driver types compiled into this build (AXI DMA, Clk104 ...,
+// each behind its PARAS_DRIVER_* option); once.
 void registerBuiltinDrivers()
 {
     static bool done = false;

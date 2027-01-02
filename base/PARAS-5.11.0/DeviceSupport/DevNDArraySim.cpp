@@ -62,6 +62,7 @@ void DevNDArraySim::destroyPrivateData(void* data)
     delete static_cast<SimState*>(data);
 }
 
+// Needs DIMS (the image size); pre-encodes a strip of pixel values.
 long DevNDArraySim::initRecord(PVRecord& record, void* privateData)
 {
     SimState* state = static_cast<SimState*>(privateData);
@@ -79,6 +80,9 @@ long DevNDArraySim::initRecord(PVRecord& record, void* privateData)
     return state->dims.empty() ? -1 : 0;   // the simulation needs DIMS
 }
 
+// A new frame: a gradient moving 4 levels per frame (element (x, y) has
+// level (x + y + 4 * frame) & 0xFF). Each row is copied from the
+// pre-encoded strip, which makes a 640x480 image about 8 times faster.
 long DevNDArraySim::read(PVRecord& record, void* privateData)
 {
     SimState* s = static_cast<SimState*>(privateData);

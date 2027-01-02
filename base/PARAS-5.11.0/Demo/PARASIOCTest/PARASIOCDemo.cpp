@@ -29,6 +29,7 @@ bool PARASIOCDemo::loadDatabase(const char *filename)
     return createRecordsFromDatabase(filename);
 }
 
+// Parse the .db and create the records in the EPICS iocInit order.
 bool PARASIOCDemo::createRecordsFromDatabase(
     const char* filename)
 {
@@ -66,6 +67,8 @@ bool PARASIOCDemo::createRecordsFromDatabase(
 }
 
 
+// Open the PVA UDP and TCP sockets; without the scanner, PINI records are
+// processed here.
 bool PARASIOCDemo::start(uint16_t tcpPort, uint16_t udpPort)
 {
     if(!server.open(udpPort))

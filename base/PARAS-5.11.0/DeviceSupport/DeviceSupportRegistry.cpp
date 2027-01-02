@@ -46,6 +46,8 @@ DeviceSupport* DeviceSupportRegistry::find(
             makeKey(recordType, deviceType)));
 }
 
+// Every registered device support (the IOC calls each one's init before
+// and after the records).
 std::vector<DeviceSupport*> DeviceSupportRegistry::all()
 {
     std::vector<DeviceSupport*> result;

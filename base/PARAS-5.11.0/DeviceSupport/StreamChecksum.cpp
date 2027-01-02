@@ -87,6 +87,9 @@ uint32_t negated(uint32_t s)
 
 } // namespace
 
+// The checksums of StreamDevice's %<...>: sum/sum8/16/32, xor, nsum,
+// negsum/lrc, hexlrc, crc8, ccitt16, crc16, modbus (from 0xFFFF, sent low
+// byte first) ...; bytes is its size on the wire.
 bool checksum(const std::string& name, const std::string& data, uint32_t& sum, int& bytes)
 {
     Bytes d = reinterpret_cast<Bytes>(data.data());

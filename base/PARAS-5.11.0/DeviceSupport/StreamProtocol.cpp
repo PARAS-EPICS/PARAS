@@ -449,6 +449,7 @@ bool ProtocolFile::parse(const std::string& text, std::string& error)
     return parseSettings(settings, check, error);
 }
 
+// Read and parse a StreamDevice protocol file.
 bool ProtocolFile::load(const std::string& path, std::string& error)
 {
     std::ifstream in(path.c_str(), std::ios::binary);

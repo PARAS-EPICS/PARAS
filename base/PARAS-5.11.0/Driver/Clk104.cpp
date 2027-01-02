@@ -202,6 +202,11 @@ Board::~Board()
     delete switch_;
 }
 
+// Open the card from its board-file entry: the GPIO that selects the SPI
+// data-out mux (first: in sim builds its model is also the card's I2C
+// side), the I2C bus, the I2C switch ("switch = <address> <channel>",
+// default 0x74 5) and the SC18IS602 I2C-to-SPI bridge ("bridge", default
+// 0x2F).
 bool Board::open(const std::string& device, std::string& error)
 {
     hal::Board& b = hal::board();
