@@ -33,6 +33,7 @@ static int failures = 0;
 #define CHECK(cond) do { if(!(cond)) { ++failures; \
     std::printf("FAIL %s:%d: %s\n", __FILE__, __LINE__, #cond); std::fflush(stdout); } } while(0)
 
+/** @brief Poll `condition` until true or `seconds` pass. */
 template<typename F>
 static bool waitFor(F condition, double seconds)
 {
@@ -46,6 +47,11 @@ static bool waitFor(F condition, double seconds)
     return condition();
 }
 
+/**
+ * @brief Put `v` and wait for the answer.
+ *
+ * @return true on success
+ */
 static bool putNow(const std::shared_ptr<client::Channel>& ch, const client::Value& v)
 {
     std::mutex m;

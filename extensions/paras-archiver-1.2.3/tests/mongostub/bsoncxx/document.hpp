@@ -7,7 +7,9 @@
 #pragma once
 #include <string>
 namespace bsoncxx { namespace document {
+/** @brief MongoDB driver stub: view. */
 class view {};
+/** @brief MongoDB driver stub: value. */
 class value { public: bsoncxx::document::view view() const; };
 /** @brief As in bsoncxx: a view, or a value owned by the call. */
 class view_or_value

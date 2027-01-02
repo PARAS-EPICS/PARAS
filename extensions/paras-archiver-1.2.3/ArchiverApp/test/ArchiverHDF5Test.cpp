@@ -32,6 +32,7 @@ static int failures = 0;
 #define CHECK(cond) do { if(!(cond)) { ++failures; \
     std::printf("FAIL %s:%d: %s\n", __FILE__, __LINE__, #cond); std::fflush(stdout); } } while(0)
 
+/** @brief Every document of the JSON-lines files in `dir`. */
 static std::vector<JsonValue> readDocuments(const std::string& dir)
 {
     std::vector<JsonValue> out;
@@ -53,6 +54,7 @@ static std::vector<JsonValue> readDocuments(const std::string& dir)
     return out;
 }
 
+/** @brief The number of rows of a dataset. */
 static hsize_t rowsOf(const std::string& file, const std::string& dataset)
 {
     hsize_t dims[2] = {0, 0};
@@ -70,6 +72,7 @@ static hsize_t rowsOf(const std::string& file, const std::string& dataset)
     return dims[0];
 }
 
+/** @brief One row of a 2-D dataset. */
 static std::vector<double> rowOf(const std::string& file, const std::string& dataset, hsize_t row, hsize_t points)
 {
     std::vector<double> out(points, -1.0);
@@ -84,6 +87,7 @@ static std::vector<double> rowOf(const std::string& file, const std::string& dat
     return out;
 }
 
+/** @brief A whole 8-bit column. */
 static std::vector<uint8_t> column8(const std::string& file, const std::string& dataset)
 {
     const hsize_t n = rowsOf(file, dataset);
@@ -95,6 +99,7 @@ static std::vector<uint8_t> column8(const std::string& file, const std::string& 
     return out;
 }
 
+/** @brief A whole 16-bit column. */
 static std::vector<int16_t> column16(const std::string& file, const std::string& dataset)
 {
     const hsize_t n = rowsOf(file, dataset);
@@ -139,6 +144,7 @@ static void appendUncommittedRow(const std::string& file, const std::string& gro
     H5Fclose(f);
 }
 
+/** @brief A hybrid storage with the metadata in files in `meta`. */
 static std::unique_ptr<Storage> open(const StorageConfig& sc, const std::string& meta)
 {
     std::string error;
@@ -147,6 +153,7 @@ static std::unique_ptr<Storage> open(const StorageConfig& sc, const std::string&
     return s;
 }
 
+/** @brief The HDF5 test in `dir`, with or without waveform references. */
 static void run(const std::string& dir, bool references)
 {
     if(std::system(("rm -rf '" + dir + "' && mkdir -p '" + dir + "'").c_str()) != 0) { CHECK(false); return; }

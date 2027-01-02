@@ -31,6 +31,7 @@ struct Uri
     uint16_t port;
     std::string path;            ///< without the leading '/'
     std::map<std::string, std::string> query;
+    /** @brief An empty URI. */
     Uri() : scheme(), user(), password(), hasPassword(false), host(), port(0), path(), query() {}
 };
 
@@ -47,6 +48,7 @@ public:
 
     bool open(const std::string& host, uint16_t port, int timeoutMs, std::string& error);
     void close();
+    /** @brief True while connected. */
     bool isOpen() const { return socket_ != 0; }
 
     bool sendAll(const std::string& data, std::string& error);
@@ -54,6 +56,7 @@ public:
     bool readExact(std::size_t n, std::string& out, std::string& error);
     /** @brief Up to and including "\\r\\n" (returned without it). */
     bool readLine(std::string& line, std::string& error);
+    /** @brief The timeout of later reads and writes. */
     void setTimeoutMs(int ms) { timeoutMs_ = ms; }
 
 private:

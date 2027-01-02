@@ -104,6 +104,10 @@ struct StorageConfig
     std::size_t batchSize;
     double flushSeconds;
     std::size_t maxQueue;      ///< documents waiting for the writer; beyond: oldest dropped
+    /**
+     * @brief The defaults: daily files in ./archive, database paras_archive, a
+     *        1 s flush of at most 500 samples, a 1 GiB spool.
+     */
     StorageConfig()
         : type("files"), uri(), password(), database("paras_archive"), collection("samples"), prefix("paras"),
           directory("archive"), metadata("mongodb"), waveformFile("waveforms.h5"), waveformReferences(false),
@@ -112,6 +116,10 @@ struct StorageConfig
           batchSize(500), flushSeconds(1.0), maxQueue(200000) {}
 };
 
+/**
+ * @brief The archiver's configuration file: its name, the default protocol and
+ *        queue size, the storage, the PVs and the MASAR service.
+ */
 struct Config
 {
     std::string name;          ///< this archiver, stored in every document's meta
@@ -137,6 +145,7 @@ struct Config
      *        description.
      */
     std::map<std::string, std::pair<std::string, std::string> > groupInfo;
+    /** @brief Defaults: name paras-archiver, protocol pva, queue size 8. */
     Config() : name("paras-archiver"), defaultProtocol("pva"), defaultQueueSize(8), storage(), pvs(), masarService("PARAS:ARCHIVE"), groups(), groupInfo() {}
 };
 
@@ -158,13 +167,19 @@ bool parseConfig(const std::string& text, Config& config, std::string& error);
 class Storage
 {
 public:
+    /** @brief Closes the storage. */
     virtual ~Storage() {}
+    /**
+     * @brief Store a batch of archive documents completely, or report failure
+     *        (nothing stored).
+     */
     virtual bool write(const std::vector<std::string>& documents, std::string& error) = 0;
     /**
      * @brief Samples in binary form (no JSON on the way): DBLayer stores take
      *        them directly; the default writes their archive documents.
      */
     virtual bool writeSamples(const std::vector<db::Sample>& samples, std::string& error);
+    /** @brief What and where the storage is, for logs. */
     virtual std::string describe() const = 0;
 };
 

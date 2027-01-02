@@ -42,8 +42,13 @@ namespace archiver {
 
 typedef std::map<std::string, std::string> QueryArgs;
 
+/**
+ * @brief What a query returned: samples, snapshots, names, groups, an id or
+ *        text.
+ */
 struct QueryResult
 {
+    /** @brief Which member holds the answer. */
     enum Kind { SAMPLES, SNAPSHOTS, NAMES, GROUPS, ID, TEXT };
     Kind kind;
     std::string function;                ///< canonical name of the function that ran
@@ -55,6 +60,7 @@ struct QueryResult
     std::map<std::string, std::vector<std::string> > groups;
     std::map<std::string, std::pair<std::string, std::string> > groupInfo;   ///< system, description
     std::string text;                    ///< ID: the id; TEXT: the text
+    /** @brief An empty text result. */
     QueryResult() : kind(TEXT), function(), samples(), missing(), snapshot(), snapshots(), names(), groups(), groupInfo(),
                     text() {}
 };

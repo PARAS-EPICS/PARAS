@@ -28,6 +28,7 @@
 namespace paras {
 namespace archiver {
 
+/** @brief A run to export: name, comment, author, time range and PVs. */
 struct RunRequest
 {
     std::string name;            ///< letters, digits, . _ -
@@ -37,15 +38,18 @@ struct RunRequest
     db::TimeNs end;
     std::vector<std::string> pvs;
     std::string directory;       ///< where the data goes ("" = \<runs_directory>/\<name>)
+    /** @brief An empty request. */
     RunRequest() : name(), comment(), author(), start(0), end(0), pvs(), directory() {}
 };
 
+/** @brief What a saved run holds: its description and size. */
 struct RunInfo
 {
     std::string name, comment, author, directory, created, start, end;
     std::size_t pvs;
     uint64_t events;
     uint64_t bytes;
+    /** @brief An empty run. */
     RunInfo() : name(), comment(), author(), directory(), created(), start(), end(), pvs(0), events(0), bytes(0) {}
 };
 

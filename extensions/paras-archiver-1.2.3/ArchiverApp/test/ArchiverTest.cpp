@@ -30,6 +30,7 @@ static int failures = 0;
 #define CHECK(cond) do { if(!(cond)) { ++failures; \
     std::printf("FAIL %s:%d: %s\n", __FILE__, __LINE__, #cond); std::fflush(stdout); } } while(0)
 
+/** @brief Poll `condition` until true or `seconds` pass. */
 template<typename F>
 static bool waitFor(F condition, double seconds)
 {
@@ -82,7 +83,9 @@ public:
         }
         return out;
     }
+    /** @brief The number of documents. */
     std::size_t size() { std::lock_guard<std::mutex> lock(m); return docs.size(); }
+    /** @brief A copy of the documents. */
     std::vector<std::string> raw() { std::lock_guard<std::mutex> lock(m); return docs; }
 
     std::mutex m;
@@ -90,6 +93,7 @@ public:
     bool fail = false;
 };
 
+/** @brief True when a document has the value `v`. */
 static bool hasValue(const std::vector<JsonValue>& docs, double v)
 {
     for(const JsonValue& d : docs)
@@ -98,6 +102,11 @@ static bool hasValue(const std::vector<JsonValue>& docs, double v)
     return false;
 }
 
+/**
+ * @brief Put `v` and wait for the answer.
+ *
+ * @return true on success
+ */
 static bool putNow(const std::shared_ptr<client::Channel>& ch, const client::Value& v)
 {
     std::mutex m;
@@ -109,6 +118,7 @@ static bool putNow(const std::shared_ptr<client::Channel>& ch, const client::Val
     return ok;
 }
 
+/** @brief The entries of a directory. */
 static std::vector<std::string> listDir(const std::string& path)
 {
     std::vector<std::string> out;

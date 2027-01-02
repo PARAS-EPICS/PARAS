@@ -8,6 +8,7 @@
 #include <cstdint>
 #include <bsoncxx/document.hpp>
 namespace mongocxx { namespace options {
+/** @brief MongoDB driver stub: find. */
 class find
 {
 public:

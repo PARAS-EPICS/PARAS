@@ -59,8 +59,13 @@ const TimeNs kTimeMin = INT64_MIN;
 const TimeNs kTimeMax = INT64_MAX;
 
 /* ---- One archived event ---------------------------------------------------- */
+/**
+ * @brief One archived event of one PV: value (number, string, enum or array),
+ *        alarm, time and where it came from.
+ */
 struct Sample
 {
+    /** @brief What the value is. */
     enum Kind { NONE, NUMBER, STRING, ENUM };
 
     std::string pv;
@@ -93,12 +98,15 @@ struct Sample
     std::string structureJson;   ///< complete pvAccess value as JSON, "" if not stored
     std::string waveformRefJson; ///< hybrid storage: reference to the HDF5 row, "" if none
 
+    /** @brief An empty "value" event. */
     Sample()
         : pv(), protocol(), archiver(), event("value"), acquisition(), time(0), iocTime(false), receivedMs(0),
           kind(NONE), array(false), numbers(), elementType(), strings(), enumIndex(0), enumChoice(), hasAlarm(false),
           severity(0), status(0), message(), typeId(), structureJson(), waveformRefJson() {}
 
+    /** @brief True for a value event (not connect/disconnect). */
     bool isValue() const { return event == "value"; }
+    /** @brief True for a numeric array. */
     bool isWaveform() const { return kind == NUMBER && array; }
     /** @brief Number of elements of the value (0 without a value). */
     std::size_t count() const;
@@ -147,6 +155,10 @@ bool parseTime(const std::string& text, TimeNs& out, std::string& error);
 std::string formatTime(TimeNs t);
 
 // ---- MASAR-style snapshots ----
+/**
+ * @brief What identifies a snapshot: id, name, comment, author, creation time
+ *        and the time it shows.
+ */
 struct SnapshotInfo
 {
     std::string id;              ///< unique, chosen by the store when empty on save
@@ -156,9 +168,11 @@ struct SnapshotInfo
     TimeNs created;              ///< when it was saved
     TimeNs at;                   ///< the archive time the values belong to
     std::size_t count;           ///< number of PVs
+    /** @brief An empty snapshot description. */
     SnapshotInfo() : id(), name(), comment(), author(), created(0), at(0), count(0) {}
 };
 
+/** @brief A MASAR snapshot: its description and one value per PV. */
 struct Snapshot
 {
     SnapshotInfo info;
@@ -173,6 +187,7 @@ std::string encodeSnapshot(const Snapshot& snapshot);
 bool decodeSnapshot(const std::string& json, Snapshot& snapshot, std::string& error);
 
 /* ---- Queries --------------------------------------------------------------------- */
+/** @brief A history query: PV, time range, how many, values only. */
 struct HistoryQuery
 {
     std::string pv;
@@ -180,13 +195,21 @@ struct HistoryQuery
     TimeNs end;                  ///< inclusive
     std::size_t limit;           ///< most samples returned (oldest first); 0: no limit
     bool valuesOnly;             ///< skip connection events
+    /** @brief All time, at most 10000 events, every kind. */
     HistoryQuery() : pv(), start(kTimeMin), end(kTimeMax), limit(10000), valuesOnly(false) {}
 };
 
 /* ---- The store ---------------------------------------------------------------------- */
+/**
+ * @brief An archive database: writes samples, answers history and value-at-time
+ *        queries, and keeps MASAR snapshots.
+ *
+ * One implementation per backend (files, PostgreSQL, Redis, MongoDB, chunks).
+ */
 class IArchiveStore
 {
 public:
+    /** @brief Closes the connection. */
     virtual ~IArchiveStore() {}
 
     /**
@@ -212,6 +235,11 @@ public:
     virtual bool writeDocuments(const std::vector<std::string>& documents, std::string& error);
 
     /* -- Reading -- */
+    /**
+     * @brief Every PV the archive holds.
+     *
+     * @return false with `error` when the store cannot be read
+     */
     virtual bool listPVs(std::vector<std::string>& pvs, std::string& error) = 0;
     /** @brief Events of one PV in [start, end], oldest first. */
     virtual bool history(const HistoryQuery& query, std::vector<Sample>& out, std::string& error) = 0;
@@ -236,6 +264,7 @@ public:
     virtual bool saveSnapshot(const Snapshot& snapshot, std::string& id, std::string& error) = 0;
     /** @brief Newest first; `name` filters by name ("" = all). */
     virtual bool listSnapshots(const std::string& name, std::vector<SnapshotInfo>& out, std::string& error) = 0;
+    /** @brief The snapshot `id`; found=false if there is none. */
     virtual bool loadSnapshot(const std::string& id, Snapshot& out, bool& found, std::string& error) = 0;
 
     /* -- Housekeeping -- */
@@ -265,9 +294,14 @@ struct StageConfig
     std::string directory;
     std::string partition;       ///< "hour", "day", "month" or "none" (one partition: runs)
     double retentionDays;        ///< delete partitions older than this (0: keep); last stage typically
+    /** @brief A stage keeping hourly partitions for ever. */
     StageConfig() : name(), directory(), partition("hour"), retentionDays(0) {}
 };
 
+/**
+ * @brief Where and how a store keeps its data: type, URI, names, timeouts and
+ *        the chunk stages.
+ */
 struct StoreConfig
 {
     std::string type;            ///< "files", "postgresql", "redis", "mongodb"
@@ -285,6 +319,7 @@ struct StoreConfig
     std::string catalog;         ///< chunks: snapshots and run catalogue (default \<last stage>/catalog)
     double moveGraceSeconds;     ///< chunks: a partition is moved this long after it ended
     bool fsync;                  ///< chunks: fsync every batch (default: flush only)
+    /** @brief The defaults: files in ./archive, database paras_archive. */
     StoreConfig()
         : type("files"), uri(), password(), database("paras_archive"), collection("samples"), prefix("paras"),
           directory("archive"),

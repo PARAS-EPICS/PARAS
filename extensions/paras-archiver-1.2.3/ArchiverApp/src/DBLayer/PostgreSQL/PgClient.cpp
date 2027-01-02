@@ -36,6 +36,7 @@ void putInt32(std::string& out, uint32_t v)
     out += static_cast<char>(v & 0xff);
 }
 
+/** @brief A big-endian 32-bit value at `at`. */
 uint32_t getInt32(const std::string& s, std::size_t at)
 {
     return (static_cast<uint32_t>(static_cast<unsigned char>(s[at])) << 24) |
@@ -44,11 +45,13 @@ uint32_t getInt32(const std::string& s, std::size_t at)
            static_cast<uint32_t>(static_cast<unsigned char>(s[at + 3]));
 }
 
+/** @brief A big-endian 16-bit value at `at`. */
 uint16_t getInt16(const std::string& s, std::size_t at)
 {
     return static_cast<uint16_t>((static_cast<unsigned char>(s[at]) << 8) | static_cast<unsigned char>(s[at + 1]));
 }
 
+/** @brief Append `s` and its terminating NUL. */
 void putCString(std::string& out, const std::string& s)
 {
     out += s;
@@ -139,6 +142,9 @@ bool PgClient::identifier(const std::string& name, std::string& quoted)
     }
 }
 
+/**
+ * @brief An ErrorResponse body as text (severity, code, message, detail, hint).
+ */
 std::string PgClient::errorText(const std::string& body)
 {
     std::string severity, code, message, detail, hint;
@@ -165,6 +171,7 @@ std::string PgClient::errorText(const std::string& body)
     return out;
 }
 
+/** @brief Send one protocol message (type, length, body). */
 bool PgClient::sendMessage(char type, const std::string& body, std::string& error)
 {
     std::string m;
@@ -174,6 +181,11 @@ bool PgClient::sendMessage(char type, const std::string& body, std::string& erro
     return net_.sendAll(m, error);
 }
 
+/**
+ * @brief Read one protocol message.
+ *
+ * @return false with `error`
+ */
 bool PgClient::readMessage(char& type, std::string& body, std::string& error)
 {
     std::string head;
@@ -499,6 +511,7 @@ bool PgClient::query(const std::string& sql, std::vector<PgResult>& results, std
     }
 }
 
+/** @brief Run `sql` and ignore the rows. */
 bool PgClient::exec(const std::string& sql, std::string& error)
 {
     std::vector<PgResult> ignored;

@@ -74,6 +74,7 @@ void usage(FILE* f)
         "Times: 2026-12-06T08:15:30Z, 2026-12-06 14:00:00+05:30, 1765000000, now, now-10m, -3600\n");
 }
 
+/** @brief A value as JSON, cut to 60 characters. */
 std::string shortValue(const db::Sample& s)
 {
     std::string v = s.valueJson();
@@ -84,6 +85,7 @@ std::string shortValue(const db::Sample& s)
     return v;
 }
 
+/** @brief Print samples (and the snapshot header) as a table. */
 void printSamples(const QueryResult& r)
 {
     if(!r.snapshot.id.empty())
@@ -104,6 +106,7 @@ void printSamples(const QueryResult& r)
         std::printf("%-32s *** no archived value\n", r.missing[i].c_str());
 }
 
+/** @brief Print a query result. */
 void printResult(const QueryResult& r)
 {
     switch(r.kind)

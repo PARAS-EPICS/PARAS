@@ -52,6 +52,11 @@ bool makeDirectories(const std::string& path, std::string& error)
     return true;
 }
 
+/**
+ * @brief Write or append `text` to `path`.
+ *
+ * @return false with `error`
+ */
 bool writeFile(const std::string& path, const std::string& text, bool append, std::string& error)
 {
     FILE* f = std::fopen(path.c_str(), append ? "a" : "w");
@@ -69,6 +74,7 @@ bool writeFile(const std::string& path, const std::string& text, bool append, st
     return ok;
 }
 
+/** @brief The files in `directory` ending in `suffix`, sorted. */
 std::vector<std::string> listFiles(const std::string& directory, const std::string& suffix)
 {
     std::vector<std::string> out;
@@ -86,6 +92,7 @@ std::vector<std::string> listFiles(const std::string& directory, const std::stri
     return out;
 }
 
+/** @brief Time order. */
 bool sampleOrder(const Sample& a, const Sample& b)
 {
     return a.time < b.time;
@@ -101,6 +108,7 @@ bool sampleOrder(const Sample& a, const Sample& b)
 class FileStore : public IArchiveStore
 {
 public:
+    /** @brief A files store in `c.directory`. */
     explicit FileStore(const StoreConfig& c) : directory_(c.directory) {}
 
     std::string describe() const override { return "files in " + directory_; }
@@ -236,6 +244,11 @@ public:
     }
 
 private:
+    /**
+     * @brief A whole file into `text`.
+     *
+     * @return false when it cannot be read
+     */
     static bool readFile(const std::string& path, std::string& text)
     {
         std::ifstream in(path.c_str());

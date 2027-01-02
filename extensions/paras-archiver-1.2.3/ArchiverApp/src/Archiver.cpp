@@ -42,6 +42,7 @@ double wallClock()
     return duration_cast<duration<double> >(system_clock::now().time_since_epoch()).count();
 }
 
+/** @brief Monotonic time in seconds. */
 double steadyClock()
 {
     using namespace std::chrono;
@@ -107,6 +108,7 @@ void jsonDate(std::string& out, int64_t milliseconds)
     out += "\"}}";
 }
 
+/** @brief Append a client value as JSON (number, string, enum or array). */
 void jsonValue(std::string& out, const client::Value& v)
 {
     switch(v.kind())
@@ -178,6 +180,11 @@ bool makeDirectories(const std::string& path, std::string& error)
     return true;
 }
 
+/**
+ * @brief Append lines[from, to) to the file `path`.
+ *
+ * @return false with `error` when it cannot be written
+ */
 bool appendLines(const std::string& path, const std::vector<std::string>& lines, std::size_t from,
                  std::size_t to, std::string& error)
 {
@@ -275,6 +282,10 @@ std::string makeDocument(const Config& config, const PVConfig& pv, const std::st
 // Archiver
 // ===========================================================================
 
+/**
+ * @brief One archived PV: its configuration, client channel and monitor,
+ *        connection state and the last value (for deadbands and scans).
+ */
 struct Archiver::Channel
 {
     PVConfig pv;
@@ -286,10 +297,15 @@ struct Archiver::Channel
     int lastSeverity;
     double nextScan;
     std::string elementType;            ///< native element type code (under mutex_)
+    /** @brief Not connected, no value yet. */
     Channel() : pv(), channel(), subscription(), connected(false), hasLast(false), lastValue(0),
                 lastSeverity(0), nextScan(0), elementType() {}
 };
 
+/**
+ * @brief An archiver with `config`, writing to `storage`, reading PVs through a
+ *        client context with `clientConfig`.
+ */
 Archiver::Archiver(const Config& config, std::unique_ptr<Storage> storage, const client::Config& clientConfig)
     : config_(config), storage_(std::move(storage)), context_(new client::Context(clientConfig)), channels_(),
       mutex_(), queue_(), stats_(), spoolSequence_(0), spoolCount_(0), running_(false), writerStop_(false),
@@ -305,6 +321,7 @@ Archiver::Archiver(const Config& config, std::unique_ptr<Storage> storage, const
     }
 }
 
+/** @brief Stops the archiver. */
 Archiver::~Archiver()
 {
     stop();
@@ -416,6 +433,7 @@ void Archiver::stop()
         writer_.join();                     // stores (or spools) what is left
 }
 
+/** @brief A copy of the counters. */
 Statistics Archiver::statistics() const
 {
     std::lock_guard<std::mutex> lock(mutex_);
@@ -555,6 +573,12 @@ void Archiver::writerLoop()
     }
 }
 
+/**
+ * @brief Write one batch to the storage; a failure spools it to disk for later
+ *        replay.
+ *
+ * @return true when it was stored
+ */
 bool Archiver::flushBatch(std::vector<db::Sample>& batch)
 {
     std::string error;
@@ -577,6 +601,7 @@ bool Archiver::flushBatch(std::vector<db::Sample>& batch)
     return false;
 }
 
+/** @brief The spool files waiting for replay, oldest first. */
 std::vector<std::string> Archiver::spoolFiles() const
 {
     std::vector<std::string> files;

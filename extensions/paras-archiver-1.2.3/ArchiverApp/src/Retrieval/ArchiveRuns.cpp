@@ -23,6 +23,10 @@ namespace archiver {
 
 namespace {
 
+/**
+ * @brief True for a run name: 1-128 letters, digits, . _ - and not starting
+ *        with a dot.
+ */
 bool validName(const std::string& n)
 {
     if(n.empty() || n.size() > 128 || n[0] == '.')
@@ -33,6 +37,7 @@ bool validName(const std::string& n)
     return true;
 }
 
+/** @brief True when `path` exists. */
 bool exists(const std::string& path)
 {
     struct stat st;
@@ -66,6 +71,11 @@ void walk(const std::string& dir, const std::string& rel, std::vector<std::strin
     std::sort(files.begin(), files.end());
 }
 
+/**
+ * @brief Write `text` to `path` through a temporary file and rename.
+ *
+ * @return false with `error`
+ */
 bool writeText(const std::string& path, const std::string& text, std::string& error)
 {
     const std::string tmp = path + ".tmp";
@@ -80,12 +90,14 @@ bool writeText(const std::string& path, const std::string& text, std::string& er
     return true;
 }
 
+/** @brief The string `k` of `o`, or "". */
 std::string text(const JsonValue& o, const char* k)
 {
     const JsonValue* v = o.get(k);
     return v != 0 && v->type == JsonValue::STRING ? v->text : std::string();
 }
 
+/** @brief The number `k` of `o`, or 0. */
 double number(const JsonValue& o, const char* k)
 {
     const JsonValue* v = o.get(k);
@@ -238,6 +250,11 @@ bool saveRun(db::IArchiveStore& source, const std::string& runsDir, const RunReq
     return true;
 }
 
+/**
+ * @brief The runs in `runsDir`, from their run.json files.
+ *
+ * @return false with `error`
+ */
 bool listRuns(const std::string& runsDir, std::vector<RunInfo>& runs, std::string& error)
 {
     runs.clear();

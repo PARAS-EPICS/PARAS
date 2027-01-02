@@ -117,6 +117,7 @@ void jsonEncode(std::string& out, const JsonValue& v)
     }
 }
 
+/** @brief A JSON value as text. */
 std::string jsonText(const JsonValue& v)
 {
     std::string out;
@@ -363,11 +364,13 @@ bool readValue(const JsonValue& v, Sample& s, std::string& error)
     return false;
 }
 
+/** @brief The string of a JSON value, or "". */
 std::string textOf(const JsonValue* v)
 {
     return v != 0 && v->type == JsonValue::STRING ? v->text : std::string();
 }
 
+/** @brief The number of a JSON value as an int, or `fallback`. */
 int intOf(const JsonValue* v, int fallback)
 {
     double n;
@@ -543,6 +546,11 @@ std::string encodeDocument(const Sample& s)
     return out;
 }
 
+/**
+ * @brief Decode a parsed archive document into `s`.
+ *
+ * @return false with `error` when it is not one
+ */
 static bool decodeParsed(const JsonValue& root, Sample& s, std::string& error)
 {
     if(root.type != JsonValue::OBJECT)
@@ -623,6 +631,7 @@ bool decodeDocument(const std::string& json, Sample& s, std::string& error)
 
 // ---- Snapshots ---------------------------------------------------------------------------
 
+/** @brief A snapshot as JSON. */
 std::string encodeSnapshot(const Snapshot& snap)
 {
     std::string out = "{\"id\":";
@@ -661,6 +670,7 @@ std::string encodeSnapshot(const Snapshot& snap)
     return out;
 }
 
+/** @brief A time from `nsKey` (nanoseconds) or `isoKey` (ISO 8601). */
 static int64_t snapshotTime(const JsonValue& root, const char* nsKey, const char* isoKey)
 {
     double n;
@@ -679,6 +689,11 @@ static int64_t snapshotTime(const JsonValue& root, const char* nsKey, const char
     return v != 0 && extendedNumber(*v, n) && std::isfinite(n) ? static_cast<int64_t>(n) : 0;
 }
 
+/**
+ * @brief A snapshot from JSON.
+ *
+ * @return false with `error`
+ */
 bool decodeSnapshot(const std::string& json, Snapshot& snap, std::string& error)
 {
     JsonValue root;
@@ -726,6 +741,7 @@ bool decodeSnapshot(const std::string& json, Snapshot& snap, std::string& error)
 
 // ---- Time --------------------------------------------------------------------------------
 
+/** @brief The current time in nanoseconds since the POSIX epoch. */
 TimeNs nowNs()
 {
     using namespace std::chrono;

@@ -35,12 +35,14 @@ struct Backend
 const bool kPostgres = true;
 #else
 const bool kPostgres = false;
+/** @brief PostgreSQL is not built in: always fails. */
 std::unique_ptr<IArchiveStore> createPostgresStoreMissing(const StoreConfig&, std::string&) { return std::unique_ptr<IArchiveStore>(); }
 #endif
 #ifdef PARAS_DB_WITH_REDIS
 const bool kRedis = true;
 #else
 const bool kRedis = false;
+/** @brief Redis is not built in: always fails. */
 std::unique_ptr<IArchiveStore> createRedisStoreMissing(const StoreConfig&, std::string&) { return std::unique_ptr<IArchiveStore>(); }
 #endif
 #ifdef PARAS_WITH_MONGO
@@ -100,6 +102,10 @@ std::vector<std::string> availableBackends()
     return out;
 }
 
+/**
+ * @brief True when the storage type `type` is built in (postgres and postgresql
+ *        are the same).
+ */
 bool backendAvailable(const std::string& type)
 {
     const std::string t = type == "postgres" ? std::string("postgresql") : type;

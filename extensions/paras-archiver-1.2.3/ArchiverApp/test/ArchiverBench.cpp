@@ -28,6 +28,7 @@
 using namespace paras;
 using namespace paras::archiver;
 
+/** @brief A storage that only counts what it gets. */
 class CountingStorage : public Storage
 {
 public:
@@ -40,6 +41,7 @@ public:
     std::string describe() const override { return "memory (count only)"; }
 };
 
+/** @brief CPU time used, in seconds. */
 static double cpuSeconds()
 {
     return static_cast<double>(std::clock()) / CLOCKS_PER_SEC;

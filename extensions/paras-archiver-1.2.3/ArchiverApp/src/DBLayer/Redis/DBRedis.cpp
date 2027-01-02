@@ -55,9 +55,17 @@ struct StreamId
 {
     uint64_t ms;
     uint64_t seq;
+    /** @brief ID 0-0. */
     StreamId() : ms(0), seq(0) {}
+    /** @brief ID `m`-`s`. */
     StreamId(uint64_t m, uint64_t s) : ms(m), seq(s) {}
+    /** @brief The ID as "\\<ms>-\\<seq>". */
     std::string text() const { return std::to_string(ms) + "-" + std::to_string(seq); }
+    /**
+     * @brief Parse "\\<ms>-\\<seq>".
+     *
+     * @return false when it is not an ID
+     */
     static bool parse(const std::string& t, StreamId& id)
     {
         const std::size_t dash = t.find('-');
@@ -86,6 +94,7 @@ std::string packDoubles(const std::vector<double>& v)
     return out;
 }
 
+/** @brief Unpack little-endian doubles (8 bytes each). */
 void unpackDoubles(const std::string& s, std::vector<double>& v)
 {
     v.resize(s.size() / 8);
@@ -98,6 +107,7 @@ void unpackDoubles(const std::string& s, std::vector<double>& v)
     }
 }
 
+/** @brief `t` in ms, rounded down (also for negative times). */
 int64_t floorMs(TimeNs t)
 {
     int64_t q = t / 1000000;
@@ -106,9 +116,14 @@ int64_t floorMs(TimeNs t)
     return q;
 }
 
+/**
+ * @brief The Redis store: one stream per PV (entry ID = time in ms), snapshots
+ *        in hashes.
+ */
 class RedisStore : public IArchiveStore
 {
 public:
+    /** @brief A store for `c` on the server `uri` (connects on first use). */
     RedisStore(const StoreConfig& c, const Uri& uri) : config_(c), uri_(uri), client_(), lastIds_()
     {
         password_ = !config_.password.empty() ? config_.password : uri_.password;
@@ -389,9 +404,16 @@ public:
     }
 
 private:
+    /** @brief The server port (default 6379). */
     uint16_t port() const { return uri_.port != 0 ? uri_.port : 6379; }
+    /** @brief The stream key of PV `pv`: \\<prefix>:s:\\<pv>. */
     std::string streamKey(const std::string& pv) const { return config_.prefix + ":s:" + pv; }
 
+    /**
+     * @brief Drop the connection after an error.
+     *
+     * @return false
+     */
     bool fail()
     {
         lastIds_.clear();
@@ -399,6 +421,11 @@ private:
         return false;
     }
 
+    /**
+     * @brief Connect and authenticate if not connected.
+     *
+     * @return false with `error`
+     */
     bool ready(std::string& error)
     {
         if(client_.isOpen())
@@ -432,6 +459,12 @@ private:
         return true;
     }
 
+    /**
+     * @brief Send one command and read its reply; a failure drops the
+     *        connection.
+     *
+     * @return false with `error`
+     */
     bool command(const RespCommand& c, RespReply& r, std::string& error)
     {
         if(!ready(error))
@@ -446,6 +479,7 @@ private:
         return true;
     }
 
+    /** @brief The XADD command that stores `s` with the ID `id`. */
     RespCommand xadd(const Sample& s, const StreamId& id) const
     {
         RespCommand c{"XADD", streamKey(s.pv)};
@@ -566,6 +600,11 @@ private:
 
 } // namespace
 
+/**
+ * @brief Create a Redis store.
+ *
+ * @return null with `error`
+ */
 std::unique_ptr<IArchiveStore> createRedisStore(const StoreConfig& config, std::string& error)
 {
     const std::string text = config.uri.empty() ? std::string("redis://localhost:6379/0") : config.uri;

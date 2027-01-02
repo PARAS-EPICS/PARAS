@@ -22,6 +22,7 @@ namespace {
 const uint8_t kInt32 = 0x22;
 const uint8_t kInt64 = 0x23;
 
+/** @brief The bytes of `v`, little-endian. */
 template<class T> std::vector<uint8_t> littleEndian(const std::vector<T>& v)
 {
     std::vector<uint8_t> out(v.size() * sizeof(T));
@@ -44,16 +45,19 @@ struct Table
     TypeDef type;
     TypeDef::Field* value;
     std::vector<std::string> labels;
+    /** @brief An empty NTTable. */
     Table() : type(Struct, "epics:nt/NTTable:1.0"), value(0), labels()
     {
         type.addField(type.root(), StringArray, "labels");
         value = type.addStruct(type.root(), "value");
     }
+    /** @brief Add a column. */
     void column(PVATypeCode code, const std::string& name)
     {
         type.addField(value, code, name);
         labels.push_back(name);
     }
+    /** @brief Finish the table type and set its labels into `out`. */
     void finish(TypeDef& outType, PVValue& out)
     {
         type.assignOffsets();
@@ -62,6 +66,7 @@ struct Table
     }
 };
 
+/** @brief Samples as an NTTable. */
 void sampleTable(const QueryResult& r, TypeDef& outType, PVValue& out)
 {
     Table t;
@@ -139,6 +144,7 @@ void sampleTable(const QueryResult& r, TypeDef& outType, PVValue& out)
     out.setStringArray("value.protocol", protocol);
 }
 
+/** @brief Snapshot descriptions as an NTTable. */
 void snapshotTable(const QueryResult& r, TypeDef& outType, PVValue& out)
 {
     Table t;
@@ -165,6 +171,7 @@ void snapshotTable(const QueryResult& r, TypeDef& outType, PVValue& out)
     out.setRawArray("value.count", kInt32, littleEndian(count));
 }
 
+/** @brief Groups and their PVs as an NTTable. */
 void groupTable(const QueryResult& r, TypeDef& outType, PVValue& out)
 {
     Table t;
@@ -205,11 +212,13 @@ const std::vector<std::string>& serviceArgumentNames()
     return names;
 }
 
+/** @brief A service on `store`. */
 ArchiveService::ArchiveService(const Config& config, std::unique_ptr<db::IArchiveStore> store)
     : config_(config), store_(std::move(store)), mutex_(pva::osal::createMutex())
 {
 }
 
+/** @brief Frees the mutex. */
 ArchiveService::~ArchiveService()
 {
     delete mutex_;

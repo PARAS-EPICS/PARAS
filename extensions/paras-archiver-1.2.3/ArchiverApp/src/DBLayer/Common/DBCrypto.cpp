@@ -18,7 +18,9 @@ namespace crypto {
 
 namespace {
 
+/** @brief Rotate left by `n` bits. */
 inline uint32_t rotl(uint32_t x, unsigned n) { return (x << n) | (x >> (32 - n)); }
+/** @brief Rotate right by `n` bits. */
 inline uint32_t rotr(uint32_t x, unsigned n) { return (x >> n) | (x << (32 - n)); }
 
 } // namespace
@@ -142,6 +144,7 @@ std::string sha256(const std::string& data)
     return out;
 }
 
+/** @brief HMAC-SHA-256 of `data` with `keyIn` (raw bytes). */
 std::string hmacSha256(const std::string& keyIn, const std::string& data)
 {
     std::string key = keyIn.size() > 64 ? sha256(keyIn) : keyIn;
@@ -175,6 +178,7 @@ std::string pbkdf2Sha256(const std::string& password, const std::string& salt, u
 
 // ---- base64 ----------------------------------------------------------------------
 
+/** @brief `data` as base64 with padding. */
 std::string base64Encode(const std::string& data)
 {
     static const char* table = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
@@ -202,6 +206,11 @@ std::string base64Encode(const std::string& data)
     return out;
 }
 
+/**
+ * @brief Decode base64 `text`.
+ *
+ * @return false when it is not base64
+ */
 bool base64Decode(const std::string& text, std::string& out)
 {
     out.clear();
@@ -261,6 +270,7 @@ std::string randomBytes(std::size_t count)
     return out;
 }
 
+/** @brief `bytes` as lower-case hex. */
 std::string toHex(const std::string& bytes)
 {
     static const char* digits = "0123456789abcdef";

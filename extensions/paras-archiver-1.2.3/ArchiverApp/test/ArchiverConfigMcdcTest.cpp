@@ -23,6 +23,7 @@ static int g_checks = 0, g_failures = 0;
 #define CHECK(cond) do { ++g_checks; if(!(cond)) { ++g_failures; \
     std::printf("FAIL %s:%d: %s\n", __FILE__, __LINE__, #cond); } } while(0)
 
+/** @brief True when the configuration `text` is accepted. */
 static bool ok(const std::string& text)
 {
     Config c;
@@ -30,7 +31,9 @@ static bool ok(const std::string& text)
     return parseConfig(text, c, e);
 }
 
+/** @brief A configuration with the PV entry `pv`. */
 static std::string withPv(const std::string& pv) { return "{\"pvs\": [" + pv + "]}"; }
+/** @brief A configuration with the storage members `st` and one PV. */
 static std::string withStorage(const std::string& st) { return "{\"storage\": {" + st + "}, \"pvs\": [\"A\"]}"; }
 
 int main()

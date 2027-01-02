@@ -18,14 +18,17 @@ namespace archiver {
 
 namespace {
 
+/** @brief The state of one put, shared with its callback. */
 struct Pending
 {
     std::mutex m;
     bool done;
     client::Status status;
+    /** @brief Not done. */
     Pending() : m(), done(false), status() {}
 };
 
+/** @brief Monotonic time in seconds. */
 double steadySeconds()
 {
     using namespace std::chrono;
@@ -34,6 +37,7 @@ double steadySeconds()
 
 } // namespace
 
+/** @brief An outcome as text. */
 const char* outcomeName(RestoreResult::Outcome o)
 {
     switch(o)

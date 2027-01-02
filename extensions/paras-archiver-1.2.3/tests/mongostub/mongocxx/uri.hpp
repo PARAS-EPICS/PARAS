@@ -6,4 +6,5 @@
  */
 #pragma once
 #include <string>
+/** @brief MongoDB driver stub: uri. */
 namespace mongocxx { class uri { public: explicit uri(const std::string& text); }; }

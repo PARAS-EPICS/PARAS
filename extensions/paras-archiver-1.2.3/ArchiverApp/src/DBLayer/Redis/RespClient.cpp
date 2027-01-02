@@ -12,6 +12,11 @@
 namespace paras {
 namespace db {
 
+/**
+ * @brief Connect to `host`:`port`.
+ *
+ * @return false with `error`
+ */
 bool RespClient::connect(const std::string& host, uint16_t port, int timeoutMs, std::string& error)
 {
     if(!net_.open(host, port, timeoutMs, error))

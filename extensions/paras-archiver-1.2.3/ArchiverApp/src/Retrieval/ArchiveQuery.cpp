@@ -40,6 +40,11 @@ std::string arg(const QueryArgs& args, const char* name, const std::string& fall
     return it == args.end() || it->second.empty() ? fallback : it->second;
 }
 
+/**
+ * @brief The time argument `name`, or `fallback` when absent.
+ *
+ * @return false with `error` when it is not a time
+ */
 bool timeArg(const QueryArgs& args, const char* name, db::TimeNs fallback, db::TimeNs& out, std::string& error)
 {
     const std::string text = arg(args, name);
@@ -56,6 +61,7 @@ bool timeArg(const QueryArgs& args, const char* name, db::TimeNs fallback, db::T
     return true;
 }
 
+/** @brief Split a comma- or space-separated list of names. */
 void splitNames(const std::string& text, std::vector<std::string>& out)
 {
     std::string current;
@@ -75,6 +81,7 @@ void splitNames(const std::string& text, std::vector<std::string>& out)
 
 } // namespace
 
+/** @brief The kind of a sample as text ("number", "string", ...). */
 const char* kindName(const db::Sample& s)
 {
     switch(s.kind)
@@ -308,6 +315,7 @@ bool runQuery(db::IArchiveStore& store, const Config& config, const std::string&
     return true;
 }
 
+/** @brief A sample as JSON. */
 std::string sampleJson(const db::Sample& s)
 {
     using db::jsonQuote;
@@ -351,6 +359,7 @@ std::string sampleJson(const db::Sample& s)
     return out;
 }
 
+/** @brief A snapshot description as JSON. */
 std::string snapshotInfoJson(const db::SnapshotInfo& i)
 {
     using db::jsonQuote;
@@ -482,12 +491,14 @@ std::string textOf(const JsonValue& o, const char* key)
     return v != 0 && v->type == JsonValue::STRING ? v->text : std::string();
 }
 
+/** @brief The number `key` of `o`, or `fallback`. */
 double numberOf(const JsonValue& o, const char* key, double fallback)
 {
     const JsonValue* v = o.get(key);
     return v != 0 && v->type == JsonValue::NUMBER ? v->number : fallback;
 }
 
+/** @brief The time `key` of `o` (ns or ISO text), or 0. */
 db::TimeNs timeOf(const JsonValue& o, const char* key)
 {
     db::TimeNs t = 0;
@@ -498,6 +509,11 @@ db::TimeNs timeOf(const JsonValue& o, const char* key)
     return t;
 }
 
+/**
+ * @brief A sample from a JSON row.
+ *
+ * @return false with `error`
+ */
 bool rowToSample(const JsonValue& row, db::Sample& s, std::string& error)
 {
     s = db::Sample();
@@ -532,6 +548,7 @@ bool rowToSample(const JsonValue& row, db::Sample& s, std::string& error)
     return true;
 }
 
+/** @brief A snapshot description from JSON. */
 db::SnapshotInfo infoOf(const JsonValue& o)
 {
     db::SnapshotInfo i;
@@ -545,6 +562,7 @@ db::SnapshotInfo infoOf(const JsonValue& o)
     return i;
 }
 
+/** @brief The strings of a JSON array. */
 void stringList(const JsonValue* v, std::vector<std::string>& out)
 {
     if(v != 0)

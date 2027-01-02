@@ -16,6 +16,7 @@ namespace archiver {
 
 namespace {
 
+/** @brief Monotonic time in seconds. */
 double steadySeconds()
 {
     using namespace std::chrono;
@@ -24,6 +25,10 @@ double steadySeconds()
 
 } // namespace
 
+/**
+ * @brief A client of RPC service `service` over `context`; each call waits at
+ *        most `timeoutSeconds`.
+ */
 ArchiveRpcClient::ArchiveRpcClient(client::Context& context, const std::string& service, double timeoutSeconds)
     : context_(context), service_(service), timeout_(timeoutSeconds), channel_()
 {

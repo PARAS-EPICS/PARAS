@@ -20,6 +20,7 @@ namespace {
 class DBStorage : public Storage
 {
 public:
+    /** @brief A Storage on a DBLayer store (takes it over). */
     explicit DBStorage(std::unique_ptr<db::IArchiveStore> store) : store_(std::move(store)) {}
     bool write(const std::vector<std::string>& documents, std::string& error) override
     {
@@ -81,6 +82,7 @@ std::unique_ptr<Storage> makeFileStorage(const std::string& directory)
     return makeDBStorage(db::createStore(storeConfig(c, "files"), error));
 }
 
+/** @brief True when the MongoDB backend is built in. */
 bool mongoAvailable()
 {
     return db::backendAvailable("mongodb");

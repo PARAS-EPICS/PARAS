@@ -57,6 +57,7 @@ static Sample scalar(const std::string& pv, TimeNs t, double v, int severity = 0
     return s;
 }
 
+/** @brief A waveform sample of `n` points. */
 static Sample waveform(const std::string& pv, TimeNs t, std::size_t n, double scale)
 {
     Sample s = scalar(pv, t, 0);
@@ -74,6 +75,7 @@ static Sample waveform(const std::string& pv, TimeNs t, std::size_t n, double sc
     return s;
 }
 
+/** @brief True for equal arrays (NaN equals NaN). */
 static bool sameNumbers(const std::vector<double>& a, const std::vector<double>& b)
 {
     if(a.size() != b.size())
@@ -95,6 +97,7 @@ static bool sameNumbers(const std::vector<double>& a, const std::vector<double>&
 
 // ---- Unit tests ---------------------------------------------------------------------
 
+/** @brief SHA/MD5/HMAC/base64 known answers. */
 static void testCrypto()
 {
     using namespace paras::db::crypto;
@@ -113,6 +116,7 @@ static void testCrypto()
     CHECK(randomBytes(18).size() == 18 && randomBytes(18) != randomBytes(18));
 }
 
+/** @brief URI parsing. */
 static void testUri()
 {
     Uri u;
@@ -127,6 +131,7 @@ static void testUri()
     CHECK(redactUri("redis://h:6379/0") == "redis://h:6379/0");
 }
 
+/** @brief Time parsing and formatting. */
 static void testTime()
 {
     TimeNs t;
@@ -146,6 +151,7 @@ static void testTime()
     CHECK(parseTime(formatTime(T0), back, err) && back == T0);
 }
 
+/** @brief Document encode/decode round trips. */
 static void testCodec()
 {
     std::string err;
@@ -233,6 +239,10 @@ static void testCodec()
 
 static std::string suiteName;
 
+/**
+ * @brief The checks every store must pass (write, history, latest, valuesAt,
+ *        snapshots).
+ */
 static void conformance(IArchiveStore& store, bool exactNonFinite)
 {
     std::string err;
@@ -381,6 +391,7 @@ static void conformance(IArchiveStore& store, bool exactNonFinite)
 }
 
 
+/** @brief The number of files under `dir` ending in `suffix`. */
 static std::size_t countFiles(const std::string& dir, const std::string& suffix)
 {
     std::string cmd = "find '" + dir + "' -name '*" + suffix + "' 2>/dev/null | wc -l";
@@ -395,6 +406,7 @@ static std::size_t countFiles(const std::string& dir, const std::string& suffix)
     return n;
 }
 
+/** @brief The chunk store: shapes, partitions, stages and retention. */
 static void testChunks(const std::string& scratch)
 {
     std::string err;
@@ -509,6 +521,7 @@ static void testChunks(const std::string& scratch)
     std::printf("  %-12s %s\n", "chunks-stages", "checked");
 }
 
+/** @brief A store on a dead server must fail cleanly, not hang. */
 static void runNetworkFailure(const std::string& type, const std::string& uri)
 {
     StoreConfig c;
@@ -527,6 +540,7 @@ static void runNetworkFailure(const std::string& type, const std::string& uri)
     CHECK(!st->listPVs(pvs, err));
 }
 
+/** @brief Run the conformance checks on one store. */
 static void runSuite(const std::string& name, const StoreConfig& c, bool exactNonFinite)
 {
     suiteName = name;

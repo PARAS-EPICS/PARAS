@@ -27,20 +27,25 @@
 namespace paras {
 namespace archiver {
 
+/** @brief How to restore: protocol, timeout, dry run. */
 struct RestoreOptions
 {
     std::string protocol;        ///< "" = each sample's own protocol; "ca" or "pva" for all
     double timeoutSeconds;       ///< connect + put, for all PVs together
     bool dryRun;                 ///< connect and check, write nothing
+    /** @brief Each sample's protocol, 5 s, write. */
     RestoreOptions() : protocol(), timeoutSeconds(5.0), dryRun(false) {}
 };
 
+/** @brief What happened to one PV. */
 struct RestoreResult
 {
     std::string pv;
     std::string value;           ///< the value written (JSON)
+    /** @brief Written, checked (dry run), skipped or failed. */
     enum Outcome { WRITTEN, CHECKED, SKIPPED, FAILED } outcome;
     std::string message;
+    /** @brief A failure with no message. */
     RestoreResult() : pv(), value(), outcome(FAILED), message() {}
 };
 

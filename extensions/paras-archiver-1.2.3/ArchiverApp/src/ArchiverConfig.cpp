@@ -38,6 +38,11 @@ bool readText(const JsonValue& o, const char* key, std::string& out, std::string
     return true;
 }
 
+/**
+ * @brief The number `key` of object `o`, if present.
+ *
+ * @return false with `error` (at `where`) when it is not a number
+ */
 bool readNumber(const JsonValue& o, const char* key, double& out, std::string& error, const std::string& where)
 {
     const JsonValue* v = o.get(key);
@@ -52,6 +57,11 @@ bool readNumber(const JsonValue& o, const char* key, double& out, std::string& e
     return true;
 }
 
+/**
+ * @brief The flag `key` of object `o`, if present.
+ *
+ * @return false with `error` when it is not true/false
+ */
 bool readFlag(const JsonValue& o, const char* key, bool& out, std::string& error, const std::string& where)
 {
     const JsonValue* v = o.get(key);

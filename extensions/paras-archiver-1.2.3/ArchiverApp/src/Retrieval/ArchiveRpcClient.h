@@ -26,6 +26,10 @@
 namespace paras {
 namespace archiver {
 
+/**
+ * @brief Calls the archive RPC service (PVA RPC): history, values at a time,
+ *        snapshots.
+ */
 class ArchiveRpcClient
 {
 public:

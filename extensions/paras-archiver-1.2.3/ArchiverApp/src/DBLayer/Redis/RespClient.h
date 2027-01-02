@@ -19,24 +19,31 @@
 namespace paras {
 namespace db {
 
+/** @brief A Redis reply (RESP2). */
 struct RespReply
 {
+    /** @brief The reply type. */
     enum Type { NIL, STATUS, ERROR, INTEGER, BULK, ARRAY };
     Type type;
     std::string text;              ///< STATUS, ERROR, BULK
     long long integer;             ///< INTEGER
     std::vector<RespReply> items;  ///< ARRAY
+    /** @brief A nil reply. */
     RespReply() : type(NIL), text(), integer(0), items() {}
+    /** @brief True for an error reply. */
     bool isError() const { return type == ERROR; }
 };
 
 typedef std::vector<std::string> RespCommand;
 
+/** @brief A minimal Redis client: sends commands, reads RESP replies. */
 class RespClient
 {
 public:
     bool connect(const std::string& host, uint16_t port, int timeoutMs, std::string& error);
+    /** @brief Close the connection. */
     void close() { net_.close(); }
+    /** @brief True while connected. */
     bool isOpen() const { return net_.isOpen(); }
 
     /**

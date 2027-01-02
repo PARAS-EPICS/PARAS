@@ -97,6 +97,10 @@ std::string encodeName(const std::string& pv)
     return out;
 }
 
+/**
+ * @brief A name with its %XX escapes decoded (the reverse of the directory-name
+ *        encoding).
+ */
 std::string decodeName(const std::string& s)
 {
     std::string out;
@@ -188,6 +192,7 @@ bool partitionRange(const std::string& name, TimeNs& start, TimeNs& end)
 
 // ---- files -----------------------------------------------------------------------------
 
+/** @brief Create `path` and its parents (mkdir -p). */
 bool makeDirs(const std::string& path, std::string& error)
 {
     std::string partial = path[0] == '/' ? "/" : "";
@@ -208,6 +213,7 @@ bool makeDirs(const std::string& path, std::string& error)
     return true;
 }
 
+/** @brief The entries of `dir` (without . and ..). */
 std::vector<std::string> listDir(const std::string& dir)
 {
     std::vector<std::string> out;
@@ -222,6 +228,7 @@ std::vector<std::string> listDir(const std::string& dir)
     return out;
 }
 
+/** @brief The size of a file, or -1. */
 off_t fileSize(const std::string& path)
 {
     struct stat st;
@@ -249,6 +256,7 @@ bool writeAll(int fd, const char* data, std::size_t n)
     return true;
 }
 
+/** @brief Read exactly `n` bytes at `offset` (pread, retrying short reads). */
 bool readAt(int fd, char* data, std::size_t n, off_t offset)
 {
     while(n > 0)
@@ -267,6 +275,11 @@ bool readAt(int fd, char* data, std::size_t n, off_t offset)
     return true;
 }
 
+/**
+ * @brief A whole file into `out`.
+ *
+ * @return false when it cannot be read
+ */
 bool readFile(const std::string& path, std::string& out)
 {
     std::ifstream in(path.c_str(), std::ios::binary);
@@ -292,6 +305,7 @@ template<class T> void putLE(char* p, T v)
         p[b] = static_cast<char>((bits >> (8 * b)) & 0xff);
 }
 
+/** @brief A little-endian value of type T from `p`. */
 template<class T> T getLE(const char* p)
 {
     uint64_t bits = 0;
@@ -315,6 +329,7 @@ template<class T> T clampInt(double v)
     return static_cast<T>(v < lo ? lo : (v > hi ? hi : std::llround(v)));
 }
 
+/** @brief Pack `n` values of element type `t` little-endian into `out`. */
 void encodeElements(const std::string& t, const std::vector<double>& v, std::size_t n, char* out)
 {
     const std::size_t size = elementSize(t);
@@ -335,6 +350,7 @@ void encodeElements(const std::string& t, const std::vector<double>& v, std::siz
     }
 }
 
+/** @brief Unpack `n` little-endian values of element type `t` into `v`. */
 void decodeElements(const std::string& t, const char* in, std::size_t n, std::vector<double>& v)
 {
     const std::size_t size = elementSize(t);
@@ -374,6 +390,10 @@ bool parseShapeFile(const std::string& file, std::string& part, std::string& ety
     return elementSize(etype) > 0 && n > 0;
 }
 
+/**
+ * @brief "NO_ALARM" for severity and status 0, otherwise "" (the chunk files
+ *        keep only the numbers).
+ */
 std::string alarmMessage(int severity, int status)
 {
     if(severity == 0 && status == 0)
@@ -395,6 +415,10 @@ struct ShapeFiles
     std::size_t n;
 };
 
+/**
+ * @brief One time partition of one PV in one stage: its directory, range and
+ *        shape files (or JSON lines).
+ */
 struct Partition
 {
     std::string dir;         ///< \<stage>/pv/\<PV>
@@ -422,15 +446,21 @@ bool readIndex(const ShapeFiles& sh, std::string& idx, std::size_t& count)
 
 // ---- writer handles -------------------------------------------------------------------------
 
+/**
+ * @brief The open .dat/.idx pair of one shape being written, with its record
+ *        size and count.
+ */
 struct OpenShape
 {
     int dat, idx;
     std::size_t record;      ///< bytes per data record
     std::size_t count;       ///< records committed
     double lastUse;
+    /** @brief Not open. */
     OpenShape() : dat(-1), idx(-1), record(0), count(0), lastUse(0) {}
 };
 
+/** @brief Monotonic time in seconds. */
 double steadyNow()
 {
     using namespace std::chrono;
@@ -466,9 +496,18 @@ int openLocked(const std::string& path, std::string& error, int flags = O_RDWR)
 
 // ---- the store -----------------------------------------------------------------------------
 
+/**
+ * @brief The "chunks" store: waveforms and scalars in fixed-size binary records
+ *        per PV, shape and time partition, moved between stages (hot to cold)
+ *        and expired by maintain().
+ */
 class ChunkStore : public IArchiveStore
 {
 public:
+    /**
+     * @brief A chunk store per `c`; it opens its catalog store if one is
+     *        configured.
+     */
     explicit ChunkStore(const StoreConfig& c) : config_(c), open_(), catalog_(), infoWritten_()
     {
         std::string err;
@@ -478,6 +517,7 @@ public:
         catalog_ = createFileStore(cat, err);
     }
 
+    /** @brief Closes every open file. */
     ~ChunkStore() override { closeAll(); }
 
     std::string describe() const override
@@ -757,8 +797,10 @@ public:
     }
 
 private:
+    /** @brief What a PV's info.json records. */
     struct Info { std::string protocol, archiver, typeId; };
 
+    /** @brief The info of PV `pv` from the first stage that has it. */
     Info readInfo(const std::string& pv)
     {
         Info info;
@@ -781,6 +823,9 @@ private:
         return info;
     }
 
+    /**
+     * @brief Write the info.json of a PV directory once per protocol and type.
+     */
     void writeInfo(const std::string& dir, const Sample& s)
     {
         const std::string key = dir + "|" + s.protocol + "|" + s.typeId;
@@ -801,6 +846,12 @@ private:
         infoWritten_.insert(key);
     }
 
+    /**
+     * @brief The open files of one shape, opening (and creating) them if
+     *        needed.
+     *
+     * @return null with `error` on failure
+     */
     OpenShape* openShape(const std::string& dir, const std::string& base, const std::string& etype, const Sample& s,
                          std::string& error)
     {
@@ -840,6 +891,7 @@ private:
         return &(open_[base] = f);
     }
 
+    /** @brief Close the files of one shape. */
     void closeShape(const std::string& base)
     {
         std::map<std::string, OpenShape>::iterator it = open_.find(base);
@@ -870,6 +922,7 @@ private:
         }
     }
 
+    /** @brief Close every open shape. */
     void closeAll()
     {
         for(std::map<std::string, OpenShape>::iterator it = open_.begin(); it != open_.end(); ++it)
@@ -1008,6 +1061,7 @@ private:
         return true;
     }
 
+    /** @brief Call `f` with each line of a JSON-lines file. */
     template<class F> static void readJsonl(const std::string& path, F f)
     {
         std::ifstream in(path.c_str());
@@ -1104,6 +1158,7 @@ private:
         }
     }
 
+    /** @brief All entries of `dir`, with their full paths. */
     static std::vector<std::string> listDirAll(const std::string& dir)
     {
         std::vector<std::string> out;
@@ -1251,6 +1306,11 @@ private:
 
 } // namespace
 
+/**
+ * @brief Create a chunk store; without stages it gets one default stage.
+ *
+ * @return null with `error` on failure
+ */
 std::unique_ptr<IArchiveStore> createChunkStore(const StoreConfig& configIn, std::string& error)
 {
     StoreConfig c = configIn;

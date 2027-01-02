@@ -23,6 +23,7 @@
 namespace paras {
 namespace db {
 
+/** @brief The rows of a query, as text. */
 struct PgResult
 {
     std::vector<std::string> columns;
@@ -31,14 +32,21 @@ struct PgResult
     std::string command;          ///< "INSERT 0 12", "SELECT 3", ...
 };
 
+/**
+ * @brief A minimal PostgreSQL client (protocol 3, simple query,
+ *        cleartext/MD5/SCRAM-SHA-256 authentication).
+ */
 class PgClient
 {
 public:
+    /** @brief Not connected. */
     PgClient() : net_(), serverVersion_() {}
 
     bool connect(const std::string& host, uint16_t port, const std::string& user, const std::string& password,
                  const std::string& database, int timeoutMs, std::string& error);
+    /** @brief Close the connection. */
     void close() { net_.close(); }
+    /** @brief True while connected. */
     bool isOpen() const { return net_.isOpen(); }
 
     /**
@@ -50,6 +58,7 @@ public:
      */
     bool query(const std::string& sql, std::vector<PgResult>& results, std::string& error);
     bool exec(const std::string& sql, std::string& error);
+    /** @brief The server_version the server reported. */
     const std::string& serverVersion() const { return serverVersion_; }
 
     /** @brief SQL literal E'...' for any text (NUL characters are dropped). */

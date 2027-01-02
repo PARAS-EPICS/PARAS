@@ -42,6 +42,7 @@
 namespace paras { namespace client { class Context; } }
 namespace paras { namespace archiver { class ArchiveRpcClient; } }
 
+/** @brief A Qt client of the archive RPC service, for MASAR GUIs. */
 class ParasArchiveClient : public QObject
 {
     Q_OBJECT
@@ -93,6 +94,7 @@ public:
      */
     Q_INVOKABLE QVariantList liveValues(const QStringList& pvs, const QStringList& protocols = QStringList());
 
+    /** @brief The error of the last failed call. */
     QString lastError() const { return lastError_; }
 
 signals:

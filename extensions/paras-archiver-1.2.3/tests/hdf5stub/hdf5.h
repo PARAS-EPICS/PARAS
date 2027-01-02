@@ -25,8 +25,11 @@ typedef int htri_t;
 typedef unsigned long long hsize_t;
 typedef long long hssize_t;
 
+/** @brief HDF5 stub: H5F_scope_t. */
 typedef enum H5F_scope_t { H5F_SCOPE_LOCAL = 0, H5F_SCOPE_GLOBAL = 1 } H5F_scope_t;
+/** @brief HDF5 stub: H5S_seloper_t. */
 typedef enum H5S_seloper_t { H5S_SELECT_NOOP = -1, H5S_SELECT_SET = 0 } H5S_seloper_t;
+/** @brief HDF5 stub: H5T_str_t. */
 typedef enum H5T_str_t { H5T_STR_NULLTERM = 0, H5T_STR_NULLPAD = 1, H5T_STR_SPACEPAD = 2 } H5T_str_t;
 typedef herr_t (*H5E_auto2_t)(hid_t stack, void* client_data);
 
@@ -52,7 +55,9 @@ hid_t H5Gcreate2(hid_t loc, const char* name, hid_t lcpl, hid_t gcpl, hid_t gapl
 hid_t H5Gopen2(hid_t loc, const char* name, hid_t gapl);
 herr_t H5Gclose(hid_t group_id);
 htri_t H5Lexists(hid_t loc, const char* name, hid_t lapl);
+/** @brief HDF5 stub: H5_index_t. */
 typedef enum H5_index_t { H5_INDEX_UNKNOWN = -1, H5_INDEX_NAME = 0, H5_INDEX_CRT_ORDER = 1 } H5_index_t;
+/** @brief HDF5 stub: H5_iter_order_t. */
 typedef enum H5_iter_order_t { H5_ITER_UNKNOWN = -1, H5_ITER_INC = 0, H5_ITER_DEC = 1, H5_ITER_NATIVE = 2 } H5_iter_order_t;
 ssize_t H5Lget_name_by_idx(hid_t loc, const char* group_name, H5_index_t idx_type, H5_iter_order_t order, hsize_t n,
                            char* name, size_t size, hid_t lapl);

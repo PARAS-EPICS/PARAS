@@ -36,6 +36,7 @@ static std::atomic<bool> stopRequested(false);
  */
 static void onSignal(int) { stopRequested.store(true); }
 
+/** @brief Print the command line and the storage types built in. */
 static void usage()
 {
     std::fprintf(stderr, "usage: paras-archiver --config FILE [--status-seconds N] [--status-file FILE]\n  storage types built in:");

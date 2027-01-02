@@ -59,11 +59,13 @@ mongocxx::instance& driver()
     return instance;
 }
 
+/** @brief An Extended JSON date of `ms`. */
 std::string dateJson(int64_t ms)
 {
     return "{\"$date\":{\"$numberLong\":\"" + std::to_string(ms) + "\"}}";
 }
 
+/** @brief `t` in ms, rounded down (also for negative times). */
 int64_t floorMs(TimeNs t)
 {
     int64_t q = t / 1000000;
@@ -72,14 +74,20 @@ int64_t floorMs(TimeNs t)
     return q;
 }
 
+/** @brief A BSON document as relaxed Extended JSON. */
 std::string relaxed(bsoncxx::document::view v)
 {
     return bsoncxx::to_json(v, bsoncxx::ExtendedJsonMode::k_relaxed);
 }
 
+/**
+ * @brief The MongoDB store: one document per sample in a collection, snapshots
+ *        in their own collection.
+ */
 class MongoStore : public IArchiveStore
 {
 public:
+    /** @brief A store for `c` on the server `uri` (connects on first use). */
     MongoStore(const StoreConfig& c, const mongocxx::uri& uri)
         : config_(c), client_(uri), prepared_(false), skipped_(0) {}
 
@@ -301,6 +309,12 @@ private:
         return false;
     }
 
+    /**
+     * @brief Run a find with `filter`, `sort` and `limit` and decode the
+     *        documents.
+     *
+     * @return false with `error`
+     */
     bool find(const std::string& filter, const std::string& sort, std::size_t limit, std::vector<Sample>& out,
               std::string& error)
     {
@@ -360,6 +374,11 @@ private:
 
 } // namespace
 
+/**
+ * @brief Create a MongoDB store (default URI mongodb://localhost).
+ *
+ * @return null with `error`
+ */
 std::unique_ptr<IArchiveStore> createMongoStore(const StoreConfig& config, std::string& error)
 {
     StoreConfig c = config;
@@ -386,6 +405,9 @@ std::unique_ptr<IArchiveStore> createMongoStore(const StoreConfig& config, std::
 namespace paras {
 namespace db {
 
+/**
+ * @brief This build has no MongoDB driver: always fails with an explanation.
+ */
 std::unique_ptr<IArchiveStore> createMongoStore(const StoreConfig&, std::string& error)
 {
     error = "this program was built without the MongoDB C++ driver (mongocxx); "

@@ -16,6 +16,7 @@ namespace db {
 
 namespace {
 
+/** @brief `s` with its %XX escapes decoded. */
 std::string percentDecode(const std::string& s)
 {
     std::string out;
@@ -135,11 +136,17 @@ std::string redactUri(const std::string& text)
  */
 NetConnection::NetConnection() : socket_(0), buffer_(), position_(0), timeoutMs_(10000) {}
 
+/** @brief Closes the connection. */
 NetConnection::~NetConnection()
 {
     close();
 }
 
+/**
+ * @brief Connect to `host`:`port` within `timeoutMs`.
+ *
+ * @return false with `error`
+ */
 bool NetConnection::open(const std::string& host, uint16_t port, int timeoutMs, std::string& error)
 {
     close();
@@ -163,6 +170,7 @@ bool NetConnection::open(const std::string& host, uint16_t port, int timeoutMs, 
     return true;
 }
 
+/** @brief Close the connection (harmless if closed). */
 void NetConnection::close()
 {
     if(socket_ != 0)
@@ -175,6 +183,11 @@ void NetConnection::close()
     position_ = 0;
 }
 
+/**
+ * @brief Send all of `data`.
+ *
+ * @return false with `error` (the connection is then closed)
+ */
 bool NetConnection::sendAll(const std::string& data, std::string& error)
 {
     if(socket_ == 0)

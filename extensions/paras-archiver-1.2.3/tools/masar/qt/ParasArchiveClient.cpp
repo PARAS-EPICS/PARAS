@@ -20,6 +20,7 @@
 
 using paras::archiver::QueryArgs;
 
+/** @brief A client of `service` with `timeoutSeconds` per call. */
 ParasArchiveClient::ParasArchiveClient(const QString& service, double timeoutSeconds, QObject* parent)
     : QObject(parent), context_(new paras::client::Context()),
       rpc_(new paras::archiver::ArchiveRpcClient(*context_, service.toStdString(), timeoutSeconds)),
@@ -27,12 +28,18 @@ ParasArchiveClient::ParasArchiveClient(const QString& service, double timeoutSec
 {
 }
 
+/** @brief Closes the client. */
 ParasArchiveClient::~ParasArchiveClient()
 {
     rpc_.reset();
     context_->close();
 }
 
+/**
+ * @brief Call `function` with `args`.
+ *
+ * @return false with lastError() on failure
+ */
 bool ParasArchiveClient::call(const QString& function, const QVariantMap& args, QVariantMap& result)
 {
     QueryArgs a;
@@ -59,6 +66,7 @@ bool ParasArchiveClient::call(const QString& function, const QVariantMap& args, 
     return true;
 }
 
+/** @brief The archived PVs matching `pattern`. */
 QStringList ParasArchiveClient::listPVs(const QString& pattern)
 {
     QVariantMap r;
@@ -66,6 +74,7 @@ QStringList ParasArchiveClient::listPVs(const QString& pattern)
                ? r.value(QStringLiteral("names")).toStringList() : QStringList();
 }
 
+/** @brief The configured groups and their PVs. */
 QVariantMap ParasArchiveClient::listGroups()
 {
     QVariantMap r;
@@ -82,6 +91,10 @@ QVariantList ParasArchiveClient::history(const QString& pv, const QString& start
     return call(QStringLiteral("history"), args, r) ? r.value(QStringLiteral("samples")).toList() : QVariantList();
 }
 
+/**
+ * @brief The samples of a result plus a "missing" row for each PV with no
+ *        value.
+ */
 static QVariantList withMissing(const QVariantMap& r)
 {
     QVariantList rows = r.value(QStringLiteral("samples")).toList();
@@ -92,6 +105,7 @@ static QVariantList withMissing(const QVariantMap& r)
     return rows;
 }
 
+/** @brief The values of `pvs` (or group `group`) at a time. */
 QVariantList ParasArchiveClient::valuesAt(const QString& group, const QStringList& pvs, const QString& at)
 {
     QVariantMap r;
@@ -100,6 +114,11 @@ QVariantList ParasArchiveClient::valuesAt(const QString& group, const QStringLis
     return call(QStringLiteral("valuesAt"), args, r) ? withMissing(r) : QVariantList();
 }
 
+/**
+ * @brief Save a snapshot.
+ *
+ * @return its id, or "" on failure
+ */
 QString ParasArchiveClient::saveSnapshot(const QString& group, const QStringList& pvs, const QString& at,
                                          const QString& comment, const QString& author, const QString& name)
 {
@@ -129,6 +148,7 @@ QVariantList ParasArchiveClient::listConfigs(const QString& system, const QStrin
     return call(QStringLiteral("listGroups"), args, r) ? r.value(QStringLiteral("configs")).toList() : QVariantList();
 }
 
+/** @brief The values of snapshot `id`. */
 QVariantList ParasArchiveClient::retrieveSnapshot(const QString& id)
 {
     QVariantMap r;
@@ -168,6 +188,7 @@ QVariantList ParasArchiveClient::restore(const QVariantList& rows, bool dryRun, 
     return out;
 }
 
+/** @brief A client value as a QVariant. */
 static QVariant toVariant(const paras::client::Value& v)
 {
     switch(v.kind())

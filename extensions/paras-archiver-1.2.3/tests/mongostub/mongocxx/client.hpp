@@ -16,12 +16,16 @@
 #include <mongocxx/uri.hpp>
 namespace mongocxx {
 namespace result {
+/** @brief MongoDB driver stub: insert_many. */
 class insert_many { public: std::int32_t inserted_count() const; };
+/** @brief MongoDB driver stub: insert_one. */
 class insert_one {};
 }
+/** @brief MongoDB driver stub: cursor. */
 class cursor
 {
 public:
+    /** @brief MongoDB driver stub: iterator. */
     class iterator
     {
     public:
@@ -32,6 +36,7 @@ public:
     iterator begin();
     iterator end();
 };
+/** @brief MongoDB driver stub: collection. */
 class collection
 {
 public:
@@ -43,6 +48,7 @@ public:
     std::optional<result::insert_one> insert_one(bsoncxx::document::view_or_value document);
     void drop();
 };
+/** @brief MongoDB driver stub: database. */
 class database
 {
 public:
@@ -51,6 +57,7 @@ public:
     collection operator[](const std::string& name) const;
     void drop();
 };
+/** @brief MongoDB driver stub: client. */
 class client
 {
 public:

@@ -31,27 +31,41 @@ typedef long long qint64;
 class QObject; class QWidget; class QString; class QVariant; class QByteArray;
 
 namespace Qt {
+/** @brief Qt stub: GlobalColor. */
 enum GlobalColor { black, white, red, darkGreen };
+/** @brief Qt stub: Orientation. */
 enum Orientation { Horizontal = 1, Vertical = 2 };
+/** @brief Qt stub: ItemDataRole. */
 enum ItemDataRole { DisplayRole = 0, UserRole = 0x0100 };
+/** @brief Qt stub: ItemFlag. */
 enum ItemFlag { ItemIsSelectable = 1, ItemIsEditable = 2, ItemIsUserCheckable = 16, ItemIsEnabled = 32 };
+/** @brief Qt stub: operator|. */
 inline ItemFlag operator|(ItemFlag a, ItemFlag b) { return ItemFlag(int(a) | int(b)); }
+/** @brief Qt stub: CheckState. */
 enum CheckState { Unchecked = 0, PartiallyChecked = 1, Checked = 2 };
+/** @brief Qt stub: SortOrder. */
 enum SortOrder { AscendingOrder, DescendingOrder };
+/** @brief Qt stub: DateFormat. */
 enum DateFormat { TextDate, ISODate, ISODateWithMs = 9 };
+/** @brief Qt stub: CaseSensitivity. */
 enum CaseSensitivity { CaseInsensitive, CaseSensitive };
+/** @brief Qt stub: CursorShape. */
 enum CursorShape { ArrowCursor, WaitCursor = 3 };
 }
 
+/** @brief Qt stub: QChar. */
 class QChar
 {
 public:
     QChar(); QChar(char c); QChar(int c);
     bool operator==(QChar o) const; bool operator!=(QChar o) const;
 };
+/** @brief Qt stub: QLatin1Char. */
 class QLatin1Char { public: explicit QLatin1Char(char c); operator QChar() const; };
+/** @brief Qt stub: QLatin1String. */
 class QLatin1String { public: explicit QLatin1String(const char* s); };
 
+/** @brief Qt stub: QString. */
 class QString
 {
 public:
@@ -84,6 +98,7 @@ QString operator+(const QString& a, QChar b);
 QString operator+(QChar a, const QString& b);
 QString operator+(const QString& a, const char* b);
 
+/** @brief Qt stub: T. */
 template<class T> class QList
 {
 public:
@@ -96,6 +111,7 @@ public:
 };
 template<class T> using QVector = QList<T>;
 
+/** @brief Qt stub: QStringList. */
 class QStringList : public QList<QString>
 {
 public:
@@ -104,20 +120,25 @@ public:
     QStringList& operator<<(const QString& s); QStringList& operator+=(const QStringList& s);
 };
 
+/** @brief Qt stub: K. */
 template<class K, class V> class QMap
 {
 public:
     QMap(); QMap(std::initializer_list<std::pair<K, V> > l);
     V value(const K& k, const V& d = V()) const; void insert(const K& k, const V& v); bool contains(const K& k) const;
     V& operator[](const K& k);
+    /** @brief Qt stub: const_iterator. */
     struct const_iterator { const K& key() const; const V& value() const; const_iterator& operator++();
                             bool operator!=(const const_iterator&) const; };
     const_iterator constBegin() const; const_iterator constEnd() const;
 };
+/** @brief Qt stub: T. */
 template<class T> class QSet { public: void insert(const T& v); QList<T> values() const; };
 
+/** @brief Qt stub: QMetaType. */
 class QMetaType { public: enum Type { Double = 6, QString = 10, QVariantMap = 8, QVariantList = 9 }; };
 
+/** @brief Qt stub: QVariant. */
 class QVariant
 {
 public:
@@ -132,6 +153,7 @@ public:
 typedef QList<QVariant> QVariantList;
 typedef QMap<QString, QVariant> QVariantMap;
 
+/** @brief Qt stub: QByteArray. */
 class QByteArray
 {
 public:
@@ -141,6 +163,7 @@ public:
 
 QString qEnvironmentVariable(const char* name);
 
+/** @brief Qt stub: QDateTime. */
 class QDateTime
 {
 public:
@@ -148,7 +171,9 @@ public:
     QDateTime addDays(qint64 d) const; QDateTime toUTC() const; QString toString(Qt::DateFormat f) const;
 };
 
+/** @brief Qt stub: QMetaObjectConnection. */
 struct QMetaObjectConnection {};
+/** @brief Qt stub: QObject. */
 class QObject
 {
 public:
@@ -170,7 +195,9 @@ public:
 template<class T> T qobject_cast(QObject* o);
 
 class QJsonValue;
+/** @brief Qt stub: QJsonParseError. */
 class QJsonParseError { public: QString errorString() const; };
+/** @brief Qt stub: QJsonObject. */
 class QJsonObject
 {
 public:
@@ -178,30 +205,38 @@ public:
     QVariantMap toVariantMap() const; static QJsonObject fromVariantMap(const QVariantMap& m);
     void insert(const QString& k, const QJsonValue& v);
 };
+/** @brief Qt stub: QJsonArray. */
 class QJsonArray
 {
 public:
     QJsonArray(); QJsonArray(std::initializer_list<QJsonValue> l); void append(const QJsonValue& v);
 };
+/** @brief Qt stub: QJsonValue. */
 class QJsonValue
 {
 public:
     QJsonValue(); QJsonValue(const QString& s); QJsonValue(const QJsonObject& o); QJsonValue(const QJsonArray& a);
     QJsonValue(double d); static QJsonValue fromVariant(const QVariant& v);
 };
+/** @brief Qt stub: QJsonDocument. */
 class QJsonDocument
 {
 public:
+    /** @brief Qt stub: JsonFormat. */
     enum JsonFormat { Indented, Compact };
     QJsonDocument(); explicit QJsonDocument(const QJsonObject& o); explicit QJsonDocument(const QJsonArray& a);
     static QJsonDocument fromJson(const QByteArray& b, QJsonParseError* e = nullptr);
     bool isObject() const; QJsonObject object() const; QByteArray toJson(JsonFormat f = Indented) const;
 };
 
+/** @brief Qt stub: QIODevice. */
 class QIODevice { public: enum OpenModeFlag { ReadOnly = 1, WriteOnly = 2, Text = 16 }; };
+/** @brief Qt stub: operator|. */
 inline QIODevice::OpenModeFlag operator|(QIODevice::OpenModeFlag a, QIODevice::OpenModeFlag b)
 { return QIODevice::OpenModeFlag(int(a) | int(b)); }
+/** @brief Qt stub: QFile. */
 class QFile : public QIODevice { public: explicit QFile(const QString& path); bool open(OpenModeFlag m); };
+/** @brief Qt stub: QTextStream. */
 class QTextStream
 {
 public:
@@ -210,7 +245,9 @@ public:
     QTextStream& operator<<(const QByteArray& s); QTextStream& operator<<(char c);
 };
 
+/** @brief Qt stub: QRegularExpressionMatch. */
 class QRegularExpressionMatch { public: bool hasMatch() const; };
+/** @brief Qt stub: QRegularExpression. */
 class QRegularExpression
 {
 public:
@@ -219,12 +256,18 @@ public:
     QRegularExpressionMatch match(const QString& s) const;
 };
 
+/** @brief Qt stub: QColor. */
 class QColor { public: QColor(int r, int g, int b); };
+/** @brief Qt stub: QBrush. */
 class QBrush { public: QBrush(const QColor& c); QBrush(Qt::GlobalColor c); };
+/** @brief Qt stub: QIcon. */
 class QIcon {};
+/** @brief Qt stub: QKeySequence. */
 class QKeySequence { public: explicit QKeySequence(const QString& s); };
+/** @brief Qt stub: QThread. */
 class QThread { public: static void msleep(unsigned long ms); };
 
+/** @brief Qt stub: QCoreApplication. */
 class QCoreApplication : public QObject
 {
 public:
@@ -232,18 +275,21 @@ public:
     static void setApplicationName(const QString& s); static void setApplicationVersion(const QString& s);
     static QString applicationDirPath(); static void processEvents(); static int exec();
 };
+/** @brief Qt stub: QApplication. */
 class QApplication : public QCoreApplication
 {
 public:
     QApplication(int& argc, char** argv);
     static void setOverrideCursor(Qt::CursorShape c); static void restoreOverrideCursor();
 };
+/** @brief Qt stub: QCommandLineOption. */
 class QCommandLineOption
 {
 public:
     QCommandLineOption(const QStringList& names, const QString& description, const QString& valueName = QString(),
                        const QString& defaultValue = QString());
 };
+/** @brief Qt stub: QCommandLineParser. */
 class QCommandLineParser
 {
 public:
@@ -253,7 +299,9 @@ public:
 };
 
 // ---- widgets ----
+/** @brief Qt stub: QLayout. */
 class QLayout { public: void setContentsMargins(int, int, int, int); };
+/** @brief Qt stub: QWidget. */
 class QWidget : public QObject
 {
 public:
@@ -261,59 +309,75 @@ public:
     void setWindowTitle(const QString& s); void resize(int w, int h); void show(); void setEnabled(bool b);
     void setToolTip(const QString& s);
 };
+/** @brief Qt stub: QBoxLayout. */
 class QBoxLayout : public QLayout
 {
 public:
     void addWidget(QWidget* w, int stretch = 0); void addLayout(QLayout* l, int stretch = 0);
 };
+/** @brief Qt stub: QVBoxLayout. */
 class QVBoxLayout : public QBoxLayout { public: QVBoxLayout(); explicit QVBoxLayout(QWidget* parent); };
+/** @brief Qt stub: QHBoxLayout. */
 class QHBoxLayout : public QBoxLayout { public: QHBoxLayout(); explicit QHBoxLayout(QWidget* parent); };
+/** @brief Qt stub: QFormLayout. */
 class QFormLayout : public QLayout
 {
 public:
     QFormLayout(); explicit QFormLayout(QWidget* parent);
     void addRow(const QString& label, QWidget* field); void addRow(QWidget* w);
 };
+/** @brief Qt stub: QLabel. */
 class QLabel : public QWidget { public: explicit QLabel(QWidget* parent = nullptr); void setText(const QString& s); };
+/** @brief Qt stub: QAbstractButton. */
 class QAbstractButton : public QWidget
 {
 public:
     using QWidget::QWidget; bool isChecked() const; void setShortcut(const QKeySequence& k);
     void clicked(bool checked = false); void toggled(bool checked);
 };
+/** @brief Qt stub: QPushButton. */
 class QPushButton : public QAbstractButton { public: QPushButton(const QString& text, QWidget* parent = nullptr); };
+/** @brief Qt stub: QCheckBox. */
 class QCheckBox : public QAbstractButton { public: QCheckBox(const QString& text, QWidget* parent = nullptr); };
+/** @brief Qt stub: QLineEdit. */
 class QLineEdit : public QWidget
 {
 public:
+    /** @brief Qt stub: EchoMode. */
     enum EchoMode { Normal, Password };
     explicit QLineEdit(QWidget* parent = nullptr); QLineEdit(const QString& text, QWidget* parent = nullptr);
     QString text() const; void setPlaceholderText(const QString& s); void returnPressed();
 };
+/** @brief Qt stub: QComboBox. */
 class QComboBox : public QWidget
 {
 public:
     explicit QComboBox(QWidget* parent = nullptr);
     void addItem(const QString& s); void clear(); QString currentText() const; void currentTextChanged(const QString& s);
 };
+/** @brief Qt stub: QDateTimeEdit. */
 class QDateTimeEdit : public QWidget
 {
 public:
     QDateTimeEdit(const QDateTime& dt, QWidget* parent = nullptr);
     void setDisplayFormat(const QString& f); void setCalendarPopup(bool b); QDateTime dateTime() const;
 };
+/** @brief Qt stub: QSpinBox. */
 class QSpinBox : public QWidget
 {
 public:
     explicit QSpinBox(QWidget* parent = nullptr);
     void setRange(int lo, int hi); void setValue(int v); int value() const; void setSuffix(const QString& s);
 };
+/** @brief Qt stub: QTextBrowser. */
 class QTextBrowser : public QWidget { public: explicit QTextBrowser(QWidget* parent = nullptr); void setHtml(const QString& s); };
+/** @brief Qt stub: QSplitter. */
 class QSplitter : public QWidget
 {
 public:
     QSplitter(Qt::Orientation o, QWidget* parent = nullptr); void addWidget(QWidget* w); void setStretchFactor(int i, int f);
 };
+/** @brief Qt stub: QTabWidget. */
 class QTabWidget : public QWidget
 {
 public:
@@ -322,17 +386,23 @@ public:
     void setCurrentIndex(int i); void setCurrentWidget(QWidget* w); int count() const; QWidget* widget(int i) const;
     void removeTab(int i); void tabCloseRequested(int index);
 };
+/** @brief Qt stub: QHeaderView. */
 class QHeaderView { public: void setStretchLastSection(bool b); void setDefaultSectionSize(int s); };
+/** @brief Qt stub: QAbstractItemView. */
 class QAbstractItemView : public QWidget
 {
 public:
     using QWidget::QWidget;
+    /** @brief Qt stub: SelectionBehavior. */
     enum SelectionBehavior { SelectItems, SelectRows };
+    /** @brief Qt stub: SelectionMode. */
     enum SelectionMode { NoSelection, SingleSelection, ExtendedSelection = 3 };
+    /** @brief Qt stub: EditTrigger. */
     enum EditTrigger { NoEditTriggers = 0 };
     void setSelectionBehavior(SelectionBehavior b); void setSelectionMode(SelectionMode m);
     void setEditTriggers(EditTrigger t);
 };
+/** @brief Qt stub: QTableWidgetItem. */
 class QTableWidgetItem
 {
 public:
@@ -341,6 +411,7 @@ public:
     QString text() const; int column() const; void setFlags(Qt::ItemFlag f); void setCheckState(Qt::CheckState s);
     Qt::CheckState checkState() const; void setForeground(const QBrush& b); void setBackground(const QBrush& b);
 };
+/** @brief Qt stub: QTableWidget. */
 class QTableWidget : public QAbstractItemView
 {
 public:
@@ -353,32 +424,40 @@ public:
     bool isRowHidden(int r) const; void setRowHidden(int r, bool hide);
     void itemSelectionChanged(); void cellDoubleClicked(int r, int c);
 };
+/** @brief Qt stub: QDialog. */
 class QDialog : public QWidget
 {
 public:
+    /** @brief Qt stub: DialogCode. */
     enum DialogCode { Rejected, Accepted };
     explicit QDialog(QWidget* parent = nullptr); int exec(); void accept(); void reject();
 };
+/** @brief Qt stub: QDialogButtonBox. */
 class QDialogButtonBox : public QWidget
 {
 public:
+    /** @brief Qt stub: StandardButton. */
     enum StandardButton { Ok = 0x400, Cancel = 0x400000 };
     QDialogButtonBox(int buttons, QWidget* parent = nullptr); void accepted(); void rejected();
 };
+/** @brief Qt stub: QMessageBox. */
 class QMessageBox
 {
 public:
+    /** @brief Qt stub: StandardButton. */
     enum StandardButton { NoButton = 0, Yes = 0x4000, No = 0x10000 };
     static StandardButton warning(QWidget* p, const QString& t, const QString& m);
     static StandardButton information(QWidget* p, const QString& t, const QString& m);
     static StandardButton question(QWidget* p, const QString& t, const QString& m);
 };
+/** @brief Qt stub: QInputDialog. */
 class QInputDialog
 {
 public:
     static QString getText(QWidget* p, const QString& title, const QString& label, QLineEdit::EchoMode mode,
                            const QString& text, bool* ok);
 };
+/** @brief Qt stub: QFileDialog. */
 class QFileDialog
 {
 public:

@@ -72,9 +72,13 @@ class H5Handle
 {
 public:
     H5Handle(hid_t id = -1, herr_t (*closeFn)(hid_t) = 0) : id_(id), close_(closeFn) {}
+    /** @brief Closes the HDF5 object if open. */
     ~H5Handle() { if(id_ >= 0 && close_) close_(id_); }
+    /** @brief The HDF5 id. */
     operator hid_t() const { return id_; }
+    /** @brief True for an open object. */
     bool valid() const { return id_ >= 0; }
+    /** @brief The HDF5 id. */
     hid_t get() const { return id_; }
 private:
     hid_t id_;
@@ -83,6 +87,7 @@ private:
     H5Handle& operator=(const H5Handle&);
 };
 
+/** @brief Append `value` as a quoted JSON string. */
 void quoteJson(std::string& out, const std::string& value)
 {
     out += '"';
@@ -99,6 +104,7 @@ void quoteJson(std::string& out, const std::string& value)
     out += '"';
 }
 
+/** @brief Append a JSON value as text. */
 void encodeJson(std::string& out, const JsonValue& v)
 {
     switch(v.type)
@@ -119,6 +125,7 @@ void encodeJson(std::string& out, const JsonValue& v)
     }
 }
 
+/** @brief A 64-bit FNV-1a hash of a document (its waveform id). */
 uint64_t hashDocument(const std::string& s)
 {
     uint64_t h = 1469598103934665603ULL;
@@ -126,9 +133,11 @@ uint64_t hashDocument(const std::string& s)
     return h;
 }
 
+/** @brief `id` as 16 hex digits. */
 std::string hexId(uint64_t id)
 { std::ostringstream s; s << std::hex << std::setw(16) << std::setfill('0') << id; return s.str(); }
 
+/** @brief A PV name made safe as an HDF5 group name (%-encoded). */
 std::string encodePath(const std::string& value)
 {
     static const char* hex = "0123456789ABCDEF";
@@ -143,6 +152,7 @@ std::string encodePath(const std::string& value)
     return out.empty() ? std::string("unnamed") : out;
 }
 
+/** @brief Whether `path` exists in `loc` (HDF5 errors silenced). */
 htri_t linkExists(hid_t loc, const std::string& path)
 {
     htri_t result = 0;
@@ -150,6 +160,7 @@ htri_t linkExists(hid_t loc, const std::string& path)
     return result;
 }
 
+/** @brief Create group `path` if it does not exist. */
 bool ensureGroup(hid_t file, const std::string& path, std::string& error)
 {
     if(linkExists(file, path) > 0) return true;
@@ -158,6 +169,7 @@ bool ensureGroup(hid_t file, const std::string& path, std::string& error)
     return true;
 }
 
+/** @brief Create the directory of `file` if needed. */
 bool ensureParentDirectory(const std::string& file, std::string& error)
 {
     const std::string::size_type slash = file.find_last_of('/');
@@ -184,9 +196,11 @@ bool ensureParentDirectory(const std::string& file, std::string& error)
     return true;
 }
 
+/** @brief The member `key` of an object value, or null. */
 const JsonValue* nested(const JsonValue* v, const char* key)
 { return v && v->type == JsonValue::OBJECT ? v->get(key) : 0; }
 
+/** @brief A document's time (t.$date) in nanoseconds. */
 int64_t timestampNs(const JsonValue& doc)
 {
     const JsonValue* t = doc.get("t");
@@ -222,8 +236,10 @@ struct Stream
     uint64_t nextSequence;
     std::unordered_map<std::string, hsize_t> recentIds;   ///< event id -> row
     std::deque<std::string> recentOrder;                  ///< oldest first
+    /** @brief Not open. */
     Stream() : points(0), rows(0), samples(-1), timestamps(-1), sampleCount(-1),
                sequence(-1), acquisition(-1), eventIds(-1), severity(-1), status(-1), commit(-1), nextSequence(0) {}
+    /** @brief Closes the datasets. */
     ~Stream()
     {
         if(samples >= 0) H5Dclose(samples);
@@ -258,6 +274,10 @@ bool createExtendible1D(hid_t group, const char* name, hid_t type, hsize_t chunk
     return true;
 }
 
+/**
+ * @brief Open or create the datasets of PV `pv` for waveforms of `points`
+ *        points.
+ */
 bool createStream(hid_t file, const std::string& pv, std::size_t points,
                   std::map<std::string, std::unique_ptr<Stream> >& streams,
                   std::string& error)
@@ -399,6 +419,7 @@ bool createStream(hid_t file, const std::string& pv, std::size_t points,
     return true;
 }
 
+/** @brief Append one value to a 1-D dataset at `row`. */
 bool append1D(hid_t dataset, hsize_t row, hid_t memType, const void* value)
 {
     hsize_t dims[1] = {row + 1};
@@ -468,8 +489,13 @@ bool appendStream(hid_t file, Stream& s, const std::vector<double>& samples, int
     return true;
 }
 
+/** @brief Create the directory of `file` if needed. */
 bool ensureParent(const std::string& file, std::string& error) { return ensureParentDirectory(file, error); }
 
+/**
+ * @brief Remember that document `id` is at `row` (recent ids, to skip
+ *        duplicates on replay).
+ */
 void rememberId(Stream& s, const std::string& id, hsize_t row)
 {
     if(s.recentIds.insert(std::make_pair(id, row)).second)
@@ -483,17 +509,25 @@ void rememberId(Stream& s, const std::string& id, hsize_t row)
     }
 }
 
+/** @brief A JSON string value. */
 JsonValue textValue(const std::string& text)
 { JsonValue v; v.type = JsonValue::STRING; v.text = text; return v; }
 
+/** @brief A JSON number value. */
 JsonValue numberValue(double number)
 { JsonValue v; v.type = JsonValue::NUMBER; v.number = number; return v; }
 
+/**
+ * @brief Hybrid storage: waveforms into HDF5, everything else (and references
+ *        to the waveforms) into the metadata store.
+ */
 class HybridStorage : public Storage
 {
 public:
+    /** @brief Waveforms per `c`, other documents to `metadata`. */
     HybridStorage(const StorageConfig& c, std::unique_ptr<Storage> metadata)
         : config_(c), metadata_(std::move(metadata)), file_(-1) {}
+    /** @brief Flushes and closes the file. */
     ~HybridStorage() { closeFile(); }
 
     /**
@@ -598,6 +632,7 @@ public:
     }
 
 private:
+    /** @brief Open (or create) the waveform file. */
     bool openFile(std::string& error)
     {
         if(file_ >= 0) return true;
@@ -610,6 +645,7 @@ private:
         if(!ensureGroup(file_, "/waveforms", error)) return false;
         return true;
     }
+    /** @brief Flush and close the waveform file. */
     void closeFile()
     {
         streams_.clear();
@@ -681,7 +717,9 @@ std::string decodePath(const std::string& value)
 class WaveformFile
 {
 public:
+    /** @brief A reader of the waveform file at `path` (opened on use). */
     explicit WaveformFile(const std::string& path) : path_(path), file_(-1) {}
+    /** @brief Closes the file. */
     ~WaveformFile() { if(file_ >= 0) H5Fclose(file_); }
 
     /** @brief False with `error` if the file exists but cannot be opened. */
@@ -699,6 +737,7 @@ public:
         return true;
     }
 
+    /** @brief The names inside HDF5 group `group`. */
     std::vector<std::string> children(const std::string& group)
     {
         std::vector<std::string> out;
@@ -716,6 +755,7 @@ public:
         return out;
     }
 
+    /** @brief The PVs that have waveforms. */
     std::vector<std::string> pvs()
     {
         std::vector<std::string> out;
@@ -727,6 +767,7 @@ public:
 
     /** @brief Committed rows of one PV: (time, group, row). */
     struct Row { int64_t time; std::string group; hsize_t row; };
+    /** @brief Every stored row of PV `pv` (all lengths), in time order. */
     bool rows(const std::string& pv, std::vector<Row>& out, std::string& error)
     {
         const std::string base = "/waveforms/" + encodePath(pv);
@@ -749,6 +790,7 @@ public:
         return true;
     }
 
+    /** @brief The waveform sample at row `r` of PV `pv`. */
     bool sample(const std::string& pv, const Row& r, db::Sample& s, std::string& error)
     {
         H5Handle data(H5Dopen2(file_, (r.group + "/samples").c_str(), H5P_DEFAULT), H5Dclose);
@@ -809,6 +851,7 @@ public:
     }
 
 private:
+    /** @brief A whole 1-D dataset. */
     template<class T> bool read1D(const std::string& path, hid_t type, std::vector<T>& out, std::string& error)
     {
         out.clear();
@@ -834,6 +877,11 @@ private:
         return true;
     }
 
+    /**
+     * @brief One element of a 1-D dataset.
+     *
+     * @return false when it does not exist
+     */
     bool readOne(const std::string& path, hid_t type, hsize_t row, void* value)
     {
         if(linkExists(file_, path) <= 0)
@@ -858,6 +906,10 @@ private:
 class HybridReader : public db::IArchiveStore
 {
 public:
+    /**
+     * @brief Reads waveforms from the HDF5 file and everything else from
+     *        `metadata`.
+     */
     HybridReader(const StorageConfig& c, std::unique_ptr<db::IArchiveStore> metadata)
         : file_(c.waveformFile), metadata_(std::move(metadata)) {}
 
@@ -964,6 +1016,7 @@ private:
 
 } // namespace
 
+/** @brief True: this build has HDF5. */
 bool hdf5Available() { return true; }
 
 std::unique_ptr<db::IArchiveStore> makeHybridReader(const StorageConfig& config,
@@ -992,6 +1045,7 @@ std::unique_ptr<Storage> makeHybridStorageWith(const StorageConfig& config, std:
 
 #else
 
+/** @brief False: this build has no HDF5. */
 bool hdf5Available() { return false; }
 std::unique_ptr<db::IArchiveStore> makeHybridReader(const StorageConfig&, std::unique_ptr<db::IArchiveStore>,
                                                    std::string& error)

@@ -44,6 +44,10 @@ namespace pva { namespace osal { class IMutex; } }
 namespace paras {
 namespace archiver {
 
+/**
+ * @brief The archive RPC service: answers history, valuesAt and snapshot calls
+ *        from a store as NTTables.
+ */
 class ArchiveService : public IRpcService
 {
 public:

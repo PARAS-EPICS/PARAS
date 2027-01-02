@@ -50,6 +50,7 @@ const char* const kColumns =
     "pv, t_ns, event, acquisition, protocol, archiver, kind, is_array, value_num, value_array, value_json, "
     "severity, status, message, type_id, structure, waveform_ref, received_ms, ioc_time";
 
+/** @brief A double as an SQL literal (NaN and infinities quoted). */
 std::string floatLiteral(double v)
 {
     return std::isfinite(v) ? numberText(v) : (std::isnan(v) ? "'NaN'" : (v > 0 ? "'Infinity'" : "'-Infinity'"));
@@ -70,6 +71,11 @@ std::string arrayLiteral(const std::vector<double>& values)
     return out;
 }
 
+/**
+ * @brief Parse a PostgreSQL float array "{1,2,3}".
+ *
+ * @return false when it is not one
+ */
 bool parseArray(const std::string& text, std::vector<double>& out)
 {
     out.clear();
@@ -98,6 +104,7 @@ bool parseArray(const std::string& text, std::vector<double>& out)
     return true;
 }
 
+/** @brief A PostgreSQL float text (NaN and infinities included). */
 double parseFloat(const std::string& text)
 {
     if(text == "NaN")
@@ -109,6 +116,7 @@ double parseFloat(const std::string& text)
     return std::strtod(text.c_str(), 0);
 }
 
+/** @brief A time as an SQL timestamptz literal (UTC, microseconds). */
 std::string timestampLiteral(TimeNs t)
 {
     char buf[64];
@@ -118,9 +126,17 @@ std::string timestampLiteral(TimeNs t)
     return buf;
 }
 
+/**
+ * @brief The PostgreSQL store (optionally TimescaleDB): a samples table, a PV
+ *        table and a snapshot table, over its own wire-protocol client.
+ */
 class PostgresStore : public IArchiveStore
 {
 public:
+    /**
+     * @brief A store for `c` on the server `uri`, with the samples table
+     *        `table` (connects on first use).
+     */
     PostgresStore(const StoreConfig& c, const Uri& uri, const std::string& table)
         : config_(c), uri_(uri), table_(table), pvsTable_(), snapsTable_(), indexName_(), client_(), prepared_(false)
     {
@@ -334,7 +350,9 @@ public:
     }
 
 private:
+    /** @brief The server port (default 5432). */
     uint16_t port() const { return uri_.port != 0 ? uri_.port : 5432; }
+    /** @brief The base name of the tables. */
     std::string tableBase() const { return config_.collection; }
 
     /**
@@ -351,6 +369,11 @@ private:
             prepared_ = false;
     }
 
+    /**
+     * @brief Run `sql`, connecting first if needed.
+     *
+     * @return false with `error`
+     */
     bool run(const std::string& sql, std::vector<PgResult>& r, std::string& error)
     {
         if(!ready(error))
@@ -541,6 +564,12 @@ private:
 
 } // namespace
 
+/**
+ * @brief Create a PostgreSQL store (default
+ *        postgresql://localhost/\\<database>).
+ *
+ * @return null with `error`
+ */
 std::unique_ptr<IArchiveStore> createPostgresStore(const StoreConfig& config, std::string& error)
 {
     const std::string text = config.uri.empty() ? std::string("postgresql://localhost/") + config.database : config.uri;

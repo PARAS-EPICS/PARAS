@@ -5,4 +5,5 @@
  *        tests.
  */
 #pragma once
+/** @brief MongoDB driver stub: insert. */
 namespace mongocxx { namespace options { class insert { public: insert& ordered(bool); }; } }
