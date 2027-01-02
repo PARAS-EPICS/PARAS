@@ -1,4 +1,8 @@
 // SPDX-License-Identifier: LicenseRef-PARAS
+// bi and bo record support: ZNAM/ONAM choices, INP constants, bo writes
+// through device support, only 0 and 1 accepted as initial values (a bad
+// VAL is an init error, never an exception), and a client cannot redefine
+// ZNAM/ONAM by a put.
 #include "PARASRegisterRecordDeviceDriver.h"
 #include "DeviceImplementationRegistry.h"
 #include "DeviceSupportRegistry.h"

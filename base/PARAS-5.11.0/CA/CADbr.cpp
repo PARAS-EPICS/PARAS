@@ -1,4 +1,9 @@
 // SPDX-License-Identifier: LicenseRef-PARAS
+// DBR encoding and decoding (CADbr.h): value offsets and element sizes of
+// the db_access.h structs (the tables below), conversion between the
+// record's type and the DBR type the client asked for (saturating, as
+// EPICS does, when a number does not fit), and the STS/TIME/GR/CTRL
+// metadata blocks.
 #include "CADbr.h"
 #include "CAWire.h"
 

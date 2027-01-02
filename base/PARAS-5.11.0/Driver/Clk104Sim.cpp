@@ -1,4 +1,12 @@
 // SPDX-License-Identifier: LicenseRef-PARAS
+// Simulation model of the CLK104 clock card ("clk104" in a board file), so
+// the Clk104 driver runs without hardware. Like the card, it sits behind an
+// I2C switch (0x74, channel 5) and an I2C-to-SPI bridge (0x2F); SPI slave
+// selects reach the LMK04828 jitter cleaner and the two LMX2594
+// synthesizers (ADC and DAC clocks). The model keeps their registers and
+// computes what the card would do: LMK PLL1 lock (input CLKin selected),
+// PLL2 lock (VCO in range), output and SYSREF frequencies, LMX output after
+// calibration. Shown by the shell's HAL report.
 #include "Clk104Sim.h"
 
 #include "HalSim.h"

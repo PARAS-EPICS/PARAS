@@ -1,4 +1,9 @@
 // SPDX-License-Identifier: LicenseRef-PARAS
+// Record support for mbbi, mbbo, mbbiDirect and mbboDirect (header for the
+// fields). mbbi/mbbo: the raw value is masked and shifted (MASK from NOBT
+// when not set, SHFT), then matched against ZRVL..FFVL to give the state;
+// each state has its severity (ZRSV..FFSV), an unknown state UNSV, and a
+// change of state COSV. The Direct records expose the bits B0..B1F.
 #include "MbbRecordSupport.h"
 
 #include "DeviceSupport.h"

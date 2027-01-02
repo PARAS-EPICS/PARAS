@@ -1,4 +1,7 @@
 // SPDX-License-Identifier: LicenseRef-PARAS
+// Record support for calc and calcout: compile CALC (and OCAL) once at
+// init with CalcEngine, then each process evaluates it on A..L (the steps
+// are listed above CalcRecordSupport::process below).
 #include "CalcRecordSupport.h"
 
 #include "CalcEngine.h"

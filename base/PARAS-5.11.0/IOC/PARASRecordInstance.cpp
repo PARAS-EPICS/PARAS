@@ -1,4 +1,7 @@
 // SPDX-License-Identifier: LicenseRef-PARAS
+// PARASRecordInstance (PARASRecordInstance.h): the IOC's run-time state of
+// one record. Its destructor gives the device support's private data back
+// to that support (destroyPrivateData).
 #include "PARASRecordInstance.h"
 #include "DeviceSupport.h"
 

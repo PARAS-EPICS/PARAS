@@ -1,4 +1,7 @@
 /* SPDX-License-Identifier: LicenseRef-PARAS */
+// Linux socket constructors (OSALSocket.h). createLinuxTcpSocket(fd) wraps
+// an accepted connection's fd; with -1 the socket is created when it is
+// first used (listen or connect).
 #ifndef PVA_OSAL_SOCKET_LINUX_H
 #define PVA_OSAL_SOCKET_LINUX_H
 

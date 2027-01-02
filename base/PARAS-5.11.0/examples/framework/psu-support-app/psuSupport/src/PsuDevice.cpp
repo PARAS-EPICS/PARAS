@@ -1,4 +1,10 @@
 // SPDX-License-Identifier: LicenseRef-PARAS
+// PsuDevice implementation (protocol in PsuDevice.h). Each port has one
+// poll task that owns the TCP connection: it reads the readbacks every
+// pollMs, reconnects after an error (and asks *IDN? again), and keeps the
+// latest readback under a lock. Records read that copy and never wait for
+// the network; commands (setpoint, output on/off) are sent on the same
+// connection under the port lock.
 #include "PsuDevice.h"
 
 #include <IOC/IoScan.h>

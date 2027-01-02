@@ -1,4 +1,8 @@
 // SPDX-License-Identifier: LicenseRef-PARAS
+// Modbus TCP connections (ModbusClient.h): one task per host:port sends
+// queued writes, then reads every poll block that is due, and calls
+// scanIoRequest() on blocks whose data or state changed. On an error it
+// disconnects, marks every block's status, and reconnects later.
 #include "ModbusClient.h"
 
 #include "OSALMutex.h"

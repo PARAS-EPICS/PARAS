@@ -1,4 +1,14 @@
 /* SPDX-License-Identifier: LicenseRef-PARAS */
+// The IOC shell's command table. A command is a name, a usage line, a
+// one-line description (shown by help) and a handler called with the
+// parsed words (argv[0] is the command) and a context whose write() prints
+// to the console that ran it. The handler's return value is the command's
+// status (0 for success). Modules
+// add their own commands at start-up; for example:
+//
+//   registry.add({"psuShow", "psuShow [port]", "Show PSU ports",
+//                 [](const std::vector<std::string>& argv,
+//                    const CommandContext& ctx) { ctx.write("...\n"); return 0; }});
 #ifndef PARAS_SHELL_COMMAND_REGISTRY_H
 #define PARAS_SHELL_COMMAND_REGISTRY_H
 

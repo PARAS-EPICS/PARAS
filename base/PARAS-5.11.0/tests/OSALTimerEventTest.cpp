@@ -1,4 +1,7 @@
 // SPDX-License-Identifier: LicenseRef-PARAS
+// OSAL timer: a one-shot expires after about its delay, a periodic one
+// fires repeatedly, and stop() wakes a task blocked in wait() (wait then
+// returns false).
 #include "OSALTimerEvent.h"
 
 #include <chrono>

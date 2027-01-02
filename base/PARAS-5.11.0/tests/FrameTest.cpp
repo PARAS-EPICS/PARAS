@@ -1,4 +1,8 @@
 // SPDX-License-Identifier: LicenseRef-PARAS
+// Frames sent by many threads at once on one connection are never
+// interleaved: 1200 threads send a PUT response each over a socket that
+// takes only 3 bytes per send; every frame must arrive whole (header 0xCA
+// 0x02, size 6) and every request id exactly once.
 #include "PVA/PVAConnection.h"
 #include <algorithm>
 #include <cassert>

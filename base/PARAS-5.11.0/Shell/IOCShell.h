@@ -1,4 +1,9 @@
 /* SPDX-License-Identifier: LicenseRef-PARAS */
+// IOCShell: the prompt loop. run() reads a line from the console, splits it
+// (CommandParser.h), looks up the first word in the registry and calls the
+// handler, until exit. Built-in commands: help, version, exit (which also
+// runs the shutdown handler). executeLine() runs one line without the
+// loop (used by the tests).
 #ifndef PARAS_IOC_SHELL_H
 #define PARAS_IOC_SHELL_H
 

@@ -1,4 +1,8 @@
 // SPDX-License-Identifier: LicenseRef-PARAS
+// Modbus frames and data types (ModbusProtocol.h): request builders,
+// response parsing (with exception codes), the server side used by the test
+// server (serve), 16/32/64-bit and float encodings in each word order, and
+// the record link syntax (@host[:port] ...).
 #include "ModbusProtocol.h"
 
 #include <cmath>

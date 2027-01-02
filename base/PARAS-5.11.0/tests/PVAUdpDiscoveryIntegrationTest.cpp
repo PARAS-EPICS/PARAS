@@ -1,4 +1,9 @@
 // SPDX-License-Identifier: LicenseRef-PARAS
+// PVA UDP discovery over real sockets: a search for existing and missing
+// names answers only the existing ones (with the TCP port actually open),
+// a server ping (pvlist) answers with no channels, an empty search without
+// "reply required" gets no answer, and beacons carry the GUID, TCP port
+// and protocol and decode again.
 #include "PVA/PVAUDP.h"
 #include "PVA/PVASearchRequest.h"
 #include "PVA/PVASearchResponse.h"

@@ -1,4 +1,9 @@
 // SPDX-License-Identifier: LicenseRef-PARAS
+// Monitor registry: START twice gives one registration and one initial
+// event; a stopped monitor receives nothing; a restart sends a fresh initial
+// event; DESTROY removes the channel's and the global state; the same PV
+// and request id on another connection is a separate entry; nothing is left
+// registered at the end.
 #include "PVA/PVAConnection.h"
 #include "PVA/BufferWriter.h"
 #include "PVA/Serialization.h"

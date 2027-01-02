@@ -1,4 +1,9 @@
 // SPDX-License-Identifier: LicenseRef-PARAS
+// MonitorFanout: the IOC has one monitor-event publisher; the fanout takes
+// that slot (attach) and hands every event (record name, type, value,
+// sequence number, DBE event mask) to each listener added, in order. This
+// is how the PVA server and the CA server both receive every record update
+// when an IOC serves both protocols.
 #include "MonitorFanout.h"
 
 namespace paras {
