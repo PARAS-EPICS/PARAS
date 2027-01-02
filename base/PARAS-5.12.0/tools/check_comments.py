@@ -13,7 +13,8 @@ Rules checked:
   R2  every class, struct, union and enum has a Doxygen comment just above it
   R3  every function definition (body in the file) has a Doxygen comment just
       above it (/** ... */ or /// lines), or its declaration in a header has
-      one (Doxygen joins the two). Comments inside function bodies stay plain
+      one (Doxygen joins the two), or it overrides a documented function of
+      a base class (Doxygen copies that documentation). Comments inside function bodies stay plain
       // comments and are not checked.
 """
 import os, re, sys
@@ -125,15 +126,20 @@ class Scope:
                 k = self.kind()
                 if self.decl_level() and self.start is not None:
                     text = ' '.join(self.pending.split())[:100]
+                    cls = next((x for x in reversed(self.names[:len(self.stack)]) if x), '')
                     if k == 'type':
-                        self.found.append(('R2', self.start, text))
+                        self.found.append(('R2', self.start, text, cls))
                     elif k == 'body' and '(' in self.pending:
-                        self.found.append(('R3', self.start, text))
+                        self.found.append(('R3', self.start, text, cls))
                 nm = ''
                 if k == 'type':
                     mm = re.search(r'\b(?:class|struct|union)\s+(?:\w+\s+)*?(\w+)\s*(?:final\s*)?(?::[^{]*)?$',
                                    self.pending.strip())
                     nm = mm.group(1) if mm else ''
+                    bm = re.search(r'\b' + re.escape(nm) + r'\s*(?:final\s*)?:(?!:)(.*)$', self.pending.strip(), re.S) if nm else None
+                    if bm:
+                        bases = re.findall(r'(?:public|protected|private|virtual|\s|,|^)+([\w:]+)\s*(?:<[^{]*?>)?', bm.group(1))
+                        BASES.setdefault(nm, set()).update(b.split('::')[-1] for b in bases if b)
                 self.stack.append('body' if k in ('body', 'init') else k)
                 del self.names[len(self.stack) - 1:]
                 self.names += [''] * (len(self.stack) - 1 - len(self.names)) + [nm]
@@ -177,6 +183,8 @@ def documented(lines, at):
 
 
 DOCUMENTED = set()      # (class, function) documented at a declaration
+BASES = {}              # class -> its base classes (for overrides: Doxygen copies
+                        # the base class's documentation to an override)
 
 
 def scan(path):
@@ -193,7 +201,23 @@ def scan(path):
         trailing = end < len(lines) and '///<' in lines[end]
         if documented(lines, ln) or trailing:
             DOCUMENTED.add((cls, fn))
+    for rule, ln, text, cls in sc.found:
+        if rule == 'R3' and documented(lines, ln):
+            dn = definition_name(text)
+            if dn:
+                DOCUMENTED.add((dn[0] or cls, dn[1]))
     return txt, lines, sc
+
+
+def inherited(cls, fn, seen=None):
+    """Is `fn` documented in class `cls` or in one of its base classes?"""
+    seen = seen or set()
+    if cls in seen:
+        return False
+    seen.add(cls)
+    if (cls, fn) in DOCUMENTED:
+        return True
+    return any(inherited(b, fn, seen) for b in BASES.get(cls, ()))
 
 
 def definition_name(text):
@@ -211,8 +235,9 @@ def check_file(path, pre):
     m = re.search(r'/\*\*(?:(?!\*/).)*@file\b(?:(?!\*/).)*\*/', head, re.S)
     if not m or '@brief' not in m.group(0):
         out.append(('R1', 1, 'no /** @file ... @brief ... */ block at the top'))
-    for rule, ln, text in sc.found:
-        if rule == 'R3' and definition_name(text) in DOCUMENTED:
+    for rule, ln, text, cls in sc.found:
+        dn = definition_name(text) if rule == 'R3' else None
+        if dn and (dn in DOCUMENTED or inherited(dn[0] or cls, dn[1])):
             continue
         if not documented(lines, ln):
             out.append((rule, ln + 1, text))

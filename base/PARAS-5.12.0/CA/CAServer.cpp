@@ -43,6 +43,7 @@ const unsigned    kBeaconMaxMs   = 15000;
 const unsigned    kReapEveryMs   = 500;    ///< closed circuits are freed this often
 const std::size_t kReceiveChunk  = 4096;
 
+/** @brief A header with every field given. */
 Header makeHeader(uint16_t command, uint32_t payload, uint16_t type,
                   uint32_t count, uint32_t p1, uint32_t p2)
 {
@@ -70,6 +71,10 @@ void appendHeader(std::vector<uint8_t>& out, const Header& h)
 // Circuit: one TCP client
 // ===========================================================================
 
+/**
+ * @brief One client's TCP connection (a CA "virtual circuit"): a receive task
+ *        for requests and an event task for monitor updates.
+ */
 class CACircuit
 {
 public:
@@ -79,18 +84,28 @@ public:
     bool start();
     void shutdown();            ///< any thread: unblock receive, stop tasks
     void join();                ///< reaper thread, after shutdown() or death
+    /**
+     * @brief True once the connection has ended (peer closed, error or
+     *        shutdown).
+     */
     bool dead() const { return dead_.load(); }
     /**
      * @brief start() has returned and the receive task has ended: join() will
      *        not block, and no other task is still setting the circuit up.
      */
     bool finished() const { return ready_.load() && (receiveDone_.load() || !receiveStarted_); }
+    /** @brief start() has returned: from now the reaper may join the tasks. */
     void setReady() { ready_.store(true); }
     void notify(const std::string& record, uint16_t eventMask);
     void report(int level, unsigned index, std::string& out) const;
+    /** @brief The circuit's number, for logs. */
     void setId(unsigned id) { id_ = id; }
 
 private:
+    /**
+     * @brief One monitor (EVENT_ADD): its DBR type and count, the events the
+     *        client wants (DBE_* mask) and those raised since the last update.
+     */
     struct Subscription
     {
         uint16_t type;
@@ -98,6 +113,10 @@ private:
         uint16_t mask;      // what the client asked for (DBE_*)
         uint16_t pending;   // events raised since the last send
     };
+    /**
+     * @brief One channel the client created: its id, the name it asked for,
+     *        what it resolved to and its monitors.
+     */
     struct Channel
     {
         uint32_t cid;
@@ -105,6 +124,10 @@ private:
         ChannelInfo info;
         std::map<uint32_t, Subscription> subs;
     };
+    /**
+     * @brief One monitor update to send, copied out under the lock so the send
+     *        happens without it.
+     */
     struct Work
     {
         uint32_t sid, subId;
@@ -158,6 +181,10 @@ private:
     std::string hostName_, userName_;
 };
 
+/**
+ * @brief A circuit on an accepted `socket` (taken over); start() starts its
+ *        tasks.
+ */
 CACircuit::CACircuit(CAServer& server, pva::osal::ITcpSocket* socket)
     : server_(server), view_(server.view()), socket_(socket),
       receiveTask_(0), eventTask_(0),
@@ -171,6 +198,10 @@ CACircuit::CACircuit(CAServer& server, pva::osal::ITcpSocket* socket)
 {
 }
 
+/**
+ * @brief Frees the tasks, closes and deletes the socket, frees the mutexes and
+ *        the event.
+ */
 CACircuit::~CACircuit()
 {
     delete receiveTask_;
@@ -287,6 +318,12 @@ void CACircuit::notify(const std::string& record, uint16_t eventMask)
 
 // ---- Sending ---------------------------------------------------------------
 
+/**
+ * @brief Send one message (header and payload, padded to 8 bytes) under the
+ *        send mutex.
+ *
+ * @return false when the connection failed
+ */
 bool CACircuit::send(const Header& h, const uint8_t* payload, uint32_t payloadSize)
 {
     uint8_t head[kExtendedHeaderSize];
@@ -341,6 +378,11 @@ void CACircuit::sendError(const Header& request, uint32_t cid, uint32_t eca,
 
 // ---- Receive task -----------------------------------------------------------
 
+/**
+ * @brief The receive task: read requests, split them into messages (the
+ *        extended header for large ones) and handle each, until the client goes
+ *        or the server stops.
+ */
 void CACircuit::receiveLoop()
 {
     std::vector<uint8_t> buf;
@@ -446,6 +488,11 @@ bool CACircuit::handle(const Header& h, const uint8_t* payload)
     }
 }
 
+/**
+ * @brief Copy the channel with server id `sid`.
+ *
+ * @return false when there is none
+ */
 bool CACircuit::findChannel(uint32_t sid, Channel& out)
 {
     pva::osal::LockGuard lock(*stateMutex_);
@@ -673,6 +720,7 @@ void CACircuit::onEventCancel(const Header& h)
     send(makeHeader(CMD_EVENT_ADD, 0, h.dataType, h.dataCount, sid, subId), 0, 0);
 }
 
+/** @brief CLEAR_CHANNEL: forget the channel and its monitors, and confirm. */
 void CACircuit::onClearChannel(const Header& h)
 {
     const uint32_t sid = h.parameter1, cid = h.parameter2;
@@ -707,6 +755,10 @@ void CACircuit::onSearch(const Header& h, const uint8_t* payload)
 
 // ---- Event task --------------------------------------------------------------
 
+/**
+ * @brief Send one monitor update: read the channel now and encode it in the
+ *        monitor's DBR type and count.
+ */
 void CACircuit::sendEvent(uint32_t sid, uint32_t subId, const ChannelInfo& info,
                           const Subscription& sub)
 {
@@ -783,6 +835,10 @@ void CACircuit::eventLoop()
 // Server
 // ===========================================================================
 
+/**
+ * @brief A server for the records of `database`, processed through `ioc`;
+ *        start() opens the sockets.
+ */
 CAServer::CAServer(PVDatabase& database, PARASIOC& ioc, const CAServerConfig& config)
     : view_(database, ioc), config_(config), running_(false),
       trace_(false), tcpPort_(config.serverPort), udp_(0), listener_(0), udpTask_(0), beaconTask_(0), acceptTask_(0),
@@ -791,6 +847,7 @@ CAServer::CAServer(PVDatabase& database, PARASIOC& ioc, const CAServerConfig& co
 {
 }
 
+/** @brief Stops the server and frees its mutexes. */
 CAServer::~CAServer()
 {
     stop();
@@ -913,6 +970,7 @@ void CAServer::trace(const char* format, ...) const
         PVA_LOG(LogLevel::WARN, "CA trace - %s", text);
 }
 
+/** @brief Number of open client connections. */
 unsigned CAServer::circuitCount() const
 {
     pva::osal::LockGuard lock(*circuitsMutex_);
@@ -928,12 +986,20 @@ void CAServer::onRecordUpdate(const std::string& name, uint16_t eventMask)
         circuits_[i]->notify(name, eventMask);
 }
 
+/**
+ * @brief Send a datagram, one at a time (search replies and beacons share the
+ *        socket).
+ */
 void CAServer::sendUdp(const uint8_t* data, std::size_t len, const char* address, uint16_t port)
 {
     pva::osal::LockGuard lock(*udpSendMutex_);
     udp_->sendTo(data, len, address, port);
 }
 
+/**
+ * @brief The UDP task: answer searches for names this IOC has, until the server
+ *        stops.
+ */
 void CAServer::udpLoop()
 {
     uint8_t buf[2048];

@@ -103,6 +103,10 @@ inline rtems_id createWakeSemaphore(const char* name)
     return sc == RTEMS_SUCCESSFUL ? id : RTEMS_ID_NONE;
 }
 
+/**
+ * @brief Delete the semaphore `id` if there is one, and set it to
+ *        RTEMS_ID_NONE.
+ */
 inline void deleteSemaphore(rtems_id& id)
 {
     if(id != RTEMS_ID_NONE)

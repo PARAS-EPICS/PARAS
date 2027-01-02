@@ -15,6 +15,7 @@ namespace paras {
 
 namespace {
 
+/** @brief `t` without leading and trailing blanks. */
 std::string trim(const std::string& t)
 {
     const std::string::size_type b = t.find_first_not_of(" \t\r\n");
@@ -23,6 +24,11 @@ std::string trim(const std::string& t)
     return t.substr(b, t.find_last_not_of(" \t\r\n") - b + 1);
 }
 
+/**
+ * @brief A number in `t` (decimal, or hexadecimal with 0x) and nothing else.
+ *
+ * @return false when `t` is not a number
+ */
 bool parseNumber(const std::string& t, double& v)
 {
     if(t.empty())

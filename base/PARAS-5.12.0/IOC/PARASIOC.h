@@ -28,7 +28,13 @@ namespace pva { namespace osal { class ITask; class IMutex; class IEvent; } }
 
 class PVDatabase;
 
+/** @brief ao longout bo mbbo mbboDirect stringout (IOC/PARASIOCLinks.cpp). */
+bool isOutputRecordType(const std::string& type);
+
 /**
+ * @brief The IOC: joins database values, record support, device support and
+ *        scanning.
+ *
  * IOC facade joining database values, record support, device support and
  * scanning. records_ owns every registered PARASRecordInstance. The PVA
  * transport calls get()/put(); scanning calls processRecord(), which
@@ -45,9 +51,6 @@ class PVDatabase;
  *   5. DSET init(1)
  *   6. add every record to PVDatabase and register its scanning
  */
-/** @brief ao longout bo mbbo mbboDirect stringout (IOC/PARASIOCLinks.cpp). */
-bool isOutputRecordType(const std::string& type);
-
 class PARASIOC : public IProcessVariable
 {
 public:
@@ -185,6 +188,10 @@ private:
      */
     bool processChain(PARASRecordInstance& instance,
                       std::vector<const PARASRecordInstance*>& chain, bool completing = false);
+    /**
+     * @brief A value read through an input link: the number or text, the
+     *        source's alarm and the link's MS mode.
+     */
     struct LinkValue
     {
         bool ok;            ///< read succeeded
@@ -196,6 +203,7 @@ private:
         std::string message;
         bool ms;
         int msMode;         ///< paras::DbLink::MsMode
+        /** @brief Nothing read. */
         LinkValue() : ok(false), number(0.0), text(), isText(false), severity(0), status(0),
                       message(), ms(false), msMode(0) {}
     };
@@ -245,6 +253,10 @@ public:
      */
     struct GroupMember
     {
+        /**
+         * @brief What a group member maps: a whole record (PLAIN), its value
+         *        only (SCALAR), or only its meta data (META).
+         */
         enum Kind { PLAIN, SCALAR, META };
         std::string path;                 // field path in the group
         std::string record;               // member record
@@ -255,6 +267,10 @@ public:
         int putOrder;
         PARASRecordInstance* instance;
     };
+    /**
+     * @brief One group PV: its name, structure ID, whether puts and gets are
+     *        atomic, and its members.
+     */
     struct GroupPV
     {
         std::string name;
@@ -292,7 +308,9 @@ private:
     {
         pva::osal::IMutex* mutex;
         bool alive;
+        /** @brief An open gate with its mutex. */
         AsyncGate() : mutex(pva::osal::createMutex()), alive(true) {}
+        /** @brief Frees the mutex. */
         ~AsyncGate() { delete mutex; }
         AsyncGate(const AsyncGate&) = delete;
         AsyncGate& operator=(const AsyncGate&) = delete;

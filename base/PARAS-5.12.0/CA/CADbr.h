@@ -30,6 +30,11 @@
 namespace paras {
 namespace ca {
 
+/**
+ * @brief What a CA reply is built from: the channel's values, alarm, time stamp
+ *        and the display, alarm and control limits, enum strings, as read from
+ *        a record. encodeDbr() turns it into any DBR type the client asks for.
+ */
 struct DbrSource
 {
     /**
@@ -117,6 +122,7 @@ struct DbrPut
     std::vector<double>      numbers;
     std::vector<std::string> strings;
     bool isString;
+    /** @brief An empty numeric put. */
     DbrPut() : isString(false) {}
 };
 

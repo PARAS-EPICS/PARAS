@@ -22,6 +22,11 @@ namespace ca {
 
 namespace {
 
+/**
+ * @brief The five DBR families, in the order of the DBR type numbers: plain
+ *        value, STS (with alarm), TIME (with time stamp), GR (graphic limits)
+ *        and CTRL (control limits).
+ */
 enum Family { FAM_PLAIN = 0, FAM_STS = 1, FAM_TIME = 2, FAM_GR = 3, FAM_CTRL = 4 };
 
 /**
@@ -38,14 +43,19 @@ const uint16_t kOffset[5][7] = {
 };
 const uint8_t kElement[7] = { 40, 2, 4, 2, 1, 4, 8 };
 
+/** @brief The family of a DBR type (DBR_TIME_DOUBLE is TIME). */
 inline Family familyOf(uint16_t type)  { return static_cast<Family>(type / 7); }
+/**
+ * @brief The base type of a DBR type: STRING, SHORT, FLOAT, ENUM, CHAR, LONG or
+ *        DOUBLE (0..6).
+ */
 inline uint16_t baseOf(uint16_t type)  { return static_cast<uint16_t>(type % 7); }
 
-template<typename T>
 /**
  * @brief Converting to a smaller type (DBR_SHORT, DBR_CHAR): clamp to its
  *        range, as EPICS's conversion routines do, instead of wrapping around.
  */
+template<typename T>
 T saturate(double v)
 {
     if(std::isnan(v))
@@ -57,6 +67,10 @@ T saturate(double v)
     return static_cast<T>(v);   // truncation toward zero, as dbConvert does
 }
 
+/**
+ * @brief A double as a float, out-of-range values becoming plus or minus
+ *        infinity.
+ */
 float toFloat(double v)
 {
     const double m = static_cast<double>(std::numeric_limits<float>::max());
@@ -79,6 +93,9 @@ void storeNumber(uint8_t* p, uint16_t base, double v)
     }
 }
 
+/**
+ * @brief One value of base type `base` from a big-endian payload, as a double.
+ */
 double loadNumber(const uint8_t* p, uint16_t base)
 {
     switch(base)
@@ -168,6 +185,10 @@ void storeGraphic(uint8_t* out, uint16_t base, bool control, const DbrSource& s)
         storeNumber(limits + i * size, base, values[i]);
 }
 
+/**
+ * @brief The enum part of a GR or CTRL ENUM reply: the number of states and
+ *        their strings (at most 16 of 26 characters).
+ */
 void storeEnumStrings(uint8_t* out, const DbrSource& s)
 {
     const std::size_t n = s.enumStrings.size() < kMaxEnumStates
@@ -207,6 +228,10 @@ bool elementNumber(const DbrSource& s, std::size_t i, double& out)
 
 } // namespace
 
+/**
+ * @brief An empty source: a DOUBLE channel with no values, no alarm and time
+ *        zero.
+ */
 DbrSource::DbrSource()
     : nativeType(DBR_DOUBLE), numbers(), strings(),
       status(0), severity(0), secPastEpoch(0), nsec(0),
@@ -257,6 +282,7 @@ uint32_t dbrValueOffset(uint16_t type)
     return 0;
 }
 
+/** @brief Bytes of one element of the DBR type's base type. */
 uint32_t dbrElementSize(uint16_t type)
 {
     return kElement[dbrBaseType(type)];

@@ -15,6 +15,7 @@
 
 namespace paras {
 
+/** @brief An empty list named `name` (for dbior-style reports). */
 IoScanList::IoScanList(const std::string& name)
     : name_(name)
 {
@@ -39,6 +40,12 @@ void IoScanList::request()
     }
 }
 
+/**
+ * @brief scanIoRequest() from an interrupt handler: mark every priority pending
+ *        and wake its task with signalFromIsr().
+ *
+ * Never blocks, never allocates.
+ */
 void IoScanList::requestFromIsr()
 {
     /* Only lock-free atomic stores and ISR-safe gives (at most one per
@@ -52,6 +59,10 @@ void IoScanList::requestFromIsr()
     }
 }
 
+/**
+ * @brief Called by the I/O Intr scanner of `priority`: the event to signal when
+ *        this list is requested.
+ */
 void IoScanList::attach(pva::osal::IEvent* wakeup, int priority)
 {
     if(priority >= 0 && priority < kPriorities)
@@ -73,6 +84,10 @@ void scanIoRequest(IoScanList* list)
         list->request();
 }
 
+/**
+ * @brief scanIoRequest() from an interrupt handler (see
+ *        IoScanList::requestFromIsr()).
+ */
 void scanIoRequestFromIsr(IoScanList* list)
 {
     if(list != nullptr)

@@ -26,6 +26,7 @@ namespace paras {
  */
 struct JsonValue
 {
+    /** @brief The JSON value types. */
     enum Type { NUL, BOOL, NUMBER, STRING, OBJECT, ARRAY };
     Type type;
     bool boolean;
@@ -34,8 +35,10 @@ struct JsonValue
     std::vector<std::pair<std::string, JsonValue> > members; ///< OBJECT, in order
     std::vector<JsonValue> items;                            ///< ARRAY
 
+    /** @brief null. */
     JsonValue() : type(NUL), boolean(false), number(0.0), text(), members(), items() {}
 
+    /** @brief The member `key` of an object, or null. */
     const JsonValue* get(const std::string& key) const
     {
         for(std::size_t i = 0; i < members.size(); ++i)

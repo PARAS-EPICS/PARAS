@@ -25,8 +25,10 @@ namespace osal {
 class UcosMutex final : public IMutex
 {
 public:
+    /** @brief The OS_MUTEX is created on first use. */
     UcosMutex() : created_(false) {}
 
+    /** @brief Deletes the mutex if it was created. */
     ~UcosMutex() override
     {
         if(created_)
@@ -66,6 +68,11 @@ public:
     }
 
 private:
+    /**
+     * @brief Create the mutex on first use, from a task once the kernel runs.
+     *
+     * @return false before OSStart() or inside an ISR
+     */
     bool ensureCreated()
     {
         if(created_)

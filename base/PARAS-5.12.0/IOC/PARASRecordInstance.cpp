@@ -10,6 +10,7 @@
 #include "PARASRecordInstance.h"
 #include "DeviceSupport.h"
 
+/** @brief An empty instance: no supports, passive, nothing queued. */
 PARASRecordInstance::PARASRecordInstance()
     : recordSupport(0),
       deviceSupport(0),
@@ -34,6 +35,7 @@ PARASRecordInstance::PARASRecordInstance()
 {
 }
 
+/** @brief Frees the device support's private data. */
 PARASRecordInstance::~PARASRecordInstance()
 {
     if(devicePrivate != 0 && deviceSupport != 0)

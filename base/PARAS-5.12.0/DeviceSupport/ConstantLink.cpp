@@ -26,14 +26,11 @@ std::string trim(const std::string& text)
 }
 
 /**
- * @brief Read exactly one T from `text`, requiring that nothing follows it.
- */
-template<typename T>
-/**
  * @brief One whole number from a CONSTANT link: only digits, sign, '.' and
  *        exponent markers may appear (hex "0x1A" and names such as "inf" or
  *        "OTHER:PV" are refused up front), and nothing may follow the number.
  */
+template<typename T>
 bool parseWhole(const std::string& text, T& value)
 {
     const std::string trimmed = trim(text);

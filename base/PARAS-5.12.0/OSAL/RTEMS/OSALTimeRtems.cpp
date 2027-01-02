@@ -34,6 +34,10 @@ TimeProvider g_provider = 0;
 void* g_providerContext = 0;
 volatile bool g_todSet = false;
 
+/**
+ * @brief True when `t` is a valid time: seconds not negative, nanoseconds
+ *        0..999999999.
+ */
 bool validTime(const TimeStamp& t)
 {
     return t.secondsPastEpoch >= 0 &&

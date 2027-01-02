@@ -39,6 +39,10 @@ bool g_calibrated = false;
 TimeStamp g_base;                 /* wall time at g_baseNs */
 uint64_t g_baseNs = 0;            /* monotonic ns at calibration */
 
+/**
+ * @brief True when `t` is a valid time: seconds not negative, nanoseconds
+ *        0..999999999.
+ */
 bool validTime(const TimeStamp& t)
 {
     return t.secondsPastEpoch >= 0 &&

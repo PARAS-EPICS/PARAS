@@ -13,14 +13,13 @@ namespace pva {
 namespace osal {
 
 /**
- * Small task abstraction used by the protocol and scanner layers.
+ * @brief A task (thread): a function run concurrently, at a PARAS priority.
  *
  * start() creates a joinable worker whose completion can be awaited.
  * startDetached() transfers execution to a worker independent of this
  * wrapper; the worker must therefore own everything it needs to run.
- */
-/**
- * @brief Typical use (a device's acquisition task):
+ *
+ * Typical use (a device's acquisition task):
  *     task_ = pva::osal::createTask([this]() { loop(); }, "adc", 0,
  *                                   pva::osal::kPriorityAcquisition);
  *     if(task_ == 0 || !task_->start()) ... error ...
@@ -32,8 +31,18 @@ namespace osal {
 class ITask
 {
 public:
+    /**
+     * @brief Frees the wrapper.
+     *
+     * A started, joinable task must be joined first.
+     */
     virtual ~ITask() = default;
 
+    /**
+     * @brief Create the task and run the function in it.
+     *
+     * @return false when the OS could not create it
+     */
     virtual bool start() = 0;
 
     /**
@@ -43,9 +52,19 @@ public:
      */
     virtual bool startDetached() = 0;
 
+    /**
+     * @brief Wait until the function of a task started with start() has
+     *        returned.
+     */
     virtual void join() = 0;
 };
 
+/**
+ * @brief A task that will run `function`, with the platform's default name,
+ *        stack and priority.
+ *
+ * Not started yet: call start(). The caller deletes it.
+ */
 ITask* createTask(const std::function<void()>& function);
 
 /**

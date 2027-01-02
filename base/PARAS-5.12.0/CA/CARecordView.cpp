@@ -45,6 +45,7 @@ const int kConditionSoft = 15;
  */
 const char* const kSeverities[] = { "NO_ALARM", "MINOR", "MAJOR", "INVALID" };
 
+/** @brief An EPICS field name and its FieldId. */
 struct FieldName { const char* name; FieldId id; };
 const FieldName kFields[] = {
     { "VAL", F_VAL },   { "DESC", F_DESC }, { "EGU", F_EGU },   { "PREC", F_PREC },
@@ -56,10 +57,15 @@ const FieldName kFields[] = {
     { "NELM", F_NELM }, { "NORD", F_NORD }
 };
 
+/**
+ * @brief How a field kept in PVRecord::fields is read and written over CA: as a
+ *        string, a long, a double, a severity name, or a LINR menu choice.
+ */
 enum StoreKind { SK_STRING = 0, SK_LONG = 1, SK_DOUBLE = 2, SK_SEVERITY = 3, SK_LINR = 4 };
 
 const char* const kLinrStrings[] = { "NO CONVERSION", "SLOPE", "LINEAR" };
 
+/** @brief True when `rtyp` is one of the `n` record types in `types`. */
 bool isOneOf(const std::string& rtyp, const char* const* types, int n)
 {
     for(int i = 0; i < n; ++i)
@@ -156,6 +162,11 @@ bool lookupBit(const std::string& name, int& bit)
     return true;
 }
 
+/**
+ * @brief The FieldId of a field name (VAL, EGU, HIHI ...).
+ *
+ * @return false when CA does not serve it that way
+ */
 bool lookupField(const std::string& name, FieldId& id)
 {
     for(std::size_t i = 0; i < sizeof kFields / sizeof kFields[0]; ++i)
@@ -185,18 +196,24 @@ double number(const PVValue& v, const char* path)
     }
 }
 
+/**
+ * @brief The number at `path` in a value tree, or `fallback` when it is missing
+ *        or not a number.
+ */
 double numberOr(const PVValue& v, const char* path, double fallback)
 {
     const double d = number(v, path);
     return std::isnan(d) ? fallback : d;
 }
 
+/** @brief The string at `path` in a value tree, or "". */
 std::string text(const PVValue& v, const char* path)
 {
     const PVValue::Node* n = v.find(path);
     return (n != 0 && n->kind == PVValue::Kind::String) ? n->stringValue : std::string();
 }
 
+/** @brief The enum state names (value.choices) of an NTEnum value, or null. */
 const std::vector<std::string>* choices(const PVValue& v)
 {
     const PVValue::Node* n = v.find("value.choices");
@@ -226,6 +243,10 @@ RecordKind classify(const PVRecord& record)
     }
 }
 
+/**
+ * @brief The DBR type of the VAL field for a record kind: LONG, ENUM, STRING or
+ *        DOUBLE.
+ */
 uint16_t valueType(RecordKind kind)
 {
     switch(kind)
@@ -237,7 +258,11 @@ uint16_t valueType(RecordKind kind)
     }
 }
 
+/** @brief True when the record's value has limit alarms (valueAlarm). */
 bool hasValueAlarm(const PVRecord& r) { return r.value.find("valueAlarm") != 0; }
+/**
+ * @brief True when the record's value has display information (units, limits).
+ */
 bool hasDisplay(const PVRecord& r)    { return r.value.find("display.units") != 0; }
 
 /**
@@ -288,6 +313,10 @@ double alarmLimit(const PVValue& v, const char* limit, const char* severity)
                                           : std::numeric_limits<double>::quiet_NaN();
 }
 
+/**
+ * @brief Fill the parts every DBR reply shares: severity, status (from the
+ *        alarm message), time stamp and the record's units and limits.
+ */
 void fillCommon(const PVRecord& r, const std::string& rtyp, DbrSource& s)
 {
     const int32_t severity = static_cast<int32_t>(numberOr(r.value, "alarm.severity", 0.0));
@@ -477,6 +506,7 @@ uint32_t epicsSeconds(int64_t posixSeconds)
     return static_cast<uint32_t>(s);
 }
 
+/** @brief A view on `database`, using `ioc` for puts and processing. */
 CARecordView::CARecordView(PVDatabase& database, PARASIOC& ioc)
     : database_(database), ioc_(ioc)
 {

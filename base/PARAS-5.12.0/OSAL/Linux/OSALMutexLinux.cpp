@@ -17,6 +17,7 @@
 namespace pva {
 namespace osal {
 
+/** @brief IMutex on std::mutex (no priority inheritance). */
 class LinuxMutex : public IMutex
 {
 public:
@@ -46,6 +47,7 @@ private:
 };
 
 
+/** @brief IMutex on std::recursive_mutex. */
 class LinuxRecursiveMutex : public IMutex
 {
 public:

@@ -22,9 +22,13 @@
 namespace pva {
 namespace osal {
 
+/**
+ * @brief ITimerEvent on std::condition_variable waits against the steady clock.
+ */
 class LinuxTimerEvent : public ITimerEvent
 {
 public:
+    /** @brief Not started. */
     LinuxTimerEvent()
         : running_(false), periodic_(false), periodMs_(0), generation_(0)
     {

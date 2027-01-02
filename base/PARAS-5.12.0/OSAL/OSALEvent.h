@@ -31,8 +31,19 @@ namespace osal {
 class IEvent
 {
 public:
+    /**
+     * @brief Frees the OS object.
+     *
+     * No task may be waiting on it.
+     */
     virtual ~IEvent() {}
 
+    /**
+     * @brief Wake the waiting task (or the next one to wait).
+     *
+     * Signals given while nobody waits merge into one. From any task, never
+     * from an interrupt handler (use signalFromIsr()).
+     */
     virtual void signal() = 0;
 
     /**
@@ -61,6 +72,11 @@ public:
      */
     virtual void signalFromIsr() = 0;
 
+    /**
+     * @brief Wait until the event is signalled, then consume the signal.
+     *
+     * Waits forever; the caller re-checks its own state after waking.
+     */
     virtual void wait() = 0;
 };
 

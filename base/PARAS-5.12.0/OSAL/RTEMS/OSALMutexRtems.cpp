@@ -25,8 +25,10 @@ namespace osal {
 class RtemsMutex final : public IMutex
 {
 public:
+    /** @brief A binary semaphore with priority inheritance ("PMTX"). */
     RtemsMutex() : id_(rtemsos::createMutexSemaphore("PMTX")) {}
 
+    /** @brief Deletes the semaphore. */
     ~RtemsMutex() override
     {
         rtemsos::deleteSemaphore(id_);

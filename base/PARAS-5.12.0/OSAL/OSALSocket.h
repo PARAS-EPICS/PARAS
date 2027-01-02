@@ -22,8 +22,15 @@ namespace osal {
 class ITcpSocket
 {
 public:
+    /** @brief Closes the socket if still open. */
     virtual ~ITcpSocket() = default;
 
+    /**
+     * @brief Server side: bind to `port` on every interface (0: any free port)
+     *        and listen, with up to `backlog` connections waiting.
+     *
+     * @return false when the port cannot be bound
+     */
     virtual bool listen(uint16_t port, int backlog = 8) = 0;
     /**
      * @brief The local port of a bound socket (after listen(0), the one the OS
@@ -42,10 +49,26 @@ public:
         (void)address; (void)port; (void)timeoutMs;
         return false;
     }
+    /**
+     * @brief Wait for the next client connection.
+     *
+     * @return a new socket for it (the caller deletes it), or null on error or shutdown
+     */
     virtual ITcpSocket* accept() = 0;
 
+    /**
+     * @brief Send up to `size` bytes.
+     *
+     * @return the number sent (may be less than size), or -1 on error or send timeout
+     */
     virtual int send(const uint8_t* data, std::size_t size) = 0;
+    /**
+     * @brief Receive up to `size` bytes, waiting up to the receive timeout.
+     *
+     * @return bytes received, 0 when the peer closed the connection, -1 on error or timeout (errno EAGAIN/EWOULDBLOCK for a timeout)
+     */
     virtual int receive(uint8_t* data, std::size_t size) = 0;
+    /** @brief How long receive() waits, in seconds (0: forever). */
     virtual void setReceiveTimeoutSeconds(int seconds) = 0;
     /**
      * @brief Receive with a timeout in milliseconds, with one meaning on every OS:
@@ -98,6 +121,12 @@ public:
     virtual void close() = 0;
 };
 
+/**
+ * @brief A new TCP socket; `fd` wraps an existing descriptor where the OS has
+ *        them (-1: none).
+ *
+ * The caller deletes it.
+ */
 ITcpSocket* createTcpSocket(int fd = -1);
 
 /**
@@ -129,20 +158,44 @@ inline ITcpSocket* listenTcp(uint16_t port, int backlog, uint16_t& actualPort)
     return 0;
 }
 
+/**
+ * @brief A UDP socket with one API on every OS (PVA and CA searches and
+ *        beacons).
+ */
 class IUdpSocket
 {
 public:
+    /** @brief Closes the socket if still open. */
     virtual ~IUdpSocket() = default;
 
+    /**
+     * @brief Create the socket and bind it to `port` on every interface, shared
+     *        with other programs on the host (SO_REUSEADDR where the OS has
+     *        it).
+     *
+     * @return false when it cannot be bound
+     */
     virtual bool bind(uint16_t port) = 0;
+    /** @brief Allow sending to broadcast addresses. */
     virtual bool setBroadcastEnabled(bool enabled) = 0;
 
+    /**
+     * @brief Send one datagram to `address` (IPv4 dotted) and `port`.
+     *
+     * @return bytes sent, or -1 on error
+     */
     virtual int sendTo(
         const uint8_t* data,
         std::size_t size,
         const char* address,
         uint16_t port) = 0;
 
+    /**
+     * @brief Wait for one datagram; its sender's address (dotted) and port are
+     *        returned too.
+     *
+     * @return bytes received, or 0 or less on timeout or error
+     */
     virtual int receiveFrom(
         uint8_t* data,
         std::size_t size,
@@ -163,9 +216,15 @@ public:
         return false;
     }
 
+    /** @brief Close the socket (only from the task that owns it). */
     virtual void close() = 0;
 };
 
+/**
+ * @brief A new, unbound UDP socket.
+ *
+ * The caller deletes it.
+ */
 IUdpSocket* createUdpSocket();
 
 /**

@@ -60,6 +60,9 @@ namespace {
 
 const int POLL_TIMEOUT_MS = 200;
 
+/**
+ * @brief The host's monotonic clock in milliseconds (for the polled timeouts).
+ */
 int64_t monotonicMs()
 {
     struct timespec t;
@@ -106,6 +109,10 @@ int waitReady(const volatile int* fdRef, short events, int timeoutMs)
 
 } // namespace
 
+/**
+ * @brief ITcpSocket for the uC/OS-III simulator: host sockets, polled (see the
+ *        file description).
+ */
 class UcosSimTcpSocket final : public ITcpSocket
 {
 public:
@@ -114,6 +121,7 @@ public:
     {
     }
 
+    /** @brief Closes the socket. */
     ~UcosSimTcpSocket() override
     {
         close();
@@ -267,11 +275,14 @@ private:
     int sendTimeoutMs_;         /* -1: wait forever */
 };
 
+/** @brief IUdpSocket for the uC/OS-III simulator: host sockets, polled. */
 class UcosSimUdpSocket final : public IUdpSocket
 {
 public:
+    /** @brief No socket yet; bind() creates it. */
     UcosSimUdpSocket() : fd_(-1) {}
 
+    /** @brief Closes the socket. */
     ~UcosSimUdpSocket() override
     {
         close();

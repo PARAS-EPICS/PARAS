@@ -33,6 +33,7 @@ namespace osal {
 class ZephyrTimerEvent final : public ITimerEvent
 {
 public:
+    /** @brief Not started; initialises the mutex and the wake-up semaphore. */
     ZephyrTimerEvent()
         : running_(false), cancelled_(true), periodic_(false), fired_(false),
           period_(1), next_(0)
@@ -41,6 +42,7 @@ public:
         k_sem_init(&wake_, 0, 1);
     }
 
+    /** @brief Stops the timer. */
     ~ZephyrTimerEvent() override
     {
         stop();
@@ -119,10 +121,13 @@ public:
     }
 
 private:
+    /** @brief Holds a k_mutex for its scope. */
     class Guard
     {
     public:
+        /** @brief Lock `m` (waiting as long as needed). */
         explicit Guard(struct k_mutex& m) : m_(m) { k_mutex_lock(&m_, K_FOREVER); }
+        /** @brief Unlock the mutex. */
         ~Guard() { k_mutex_unlock(&m_); }
     private:
         struct k_mutex& m_;

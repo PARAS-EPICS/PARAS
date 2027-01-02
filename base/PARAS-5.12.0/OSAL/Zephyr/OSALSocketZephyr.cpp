@@ -106,6 +106,7 @@ void optionalOption(int fd, int level, int name, const char* what)
 
 } // namespace
 
+/** @brief ITcpSocket on Zephyr BSD sockets. */
 class ZephyrTcpSocket final : public ITcpSocket
 {
 public:
@@ -114,6 +115,7 @@ public:
     {
     }
 
+    /** @brief Closes the socket. */
     ~ZephyrTcpSocket() override
     {
         close();
@@ -379,11 +381,14 @@ private:
     int receiveTimeoutMs_;                /* owner task only; 0 = none */
 };
 
+/** @brief IUdpSocket on Zephyr BSD sockets. */
 class ZephyrUdpSocket final : public IUdpSocket
 {
 public:
+    /** @brief No socket yet; bind() creates it. */
     ZephyrUdpSocket() : fd_(-1) {}
 
+    /** @brief Closes the socket. */
     ~ZephyrUdpSocket() override
     {
         close();

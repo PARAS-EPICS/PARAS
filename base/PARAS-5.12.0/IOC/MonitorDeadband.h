@@ -55,6 +55,7 @@ struct MonitorState
     int32_t     lastSeverity;
     std::string lastAlarm;  ///< alarm.message, which carries STAT ("UDF", "HIHI", ...)
 
+    /** @brief Nothing posted yet: the first update always goes out. */
     MonitorState()
         : initialized(false), mlst(0.0), alst(0.0), lastText(),
           lastSeverity(0), lastAlarm()
@@ -93,6 +94,7 @@ inline bool checkDeadband(double& last, double now, double deadband)
 
 namespace detail {
 
+/** @brief What kind of value a monitor compares (see shapeOf()). */
 enum ValueShape { SHAPE_NUMBER, SHAPE_ENUM, SHAPE_TEXT, SHAPE_ALWAYS };
 
 /**
@@ -125,6 +127,9 @@ inline ValueShape shapeOf(const PVValue& v, double& number, std::string& text)
     }
 }
 
+/**
+ * @brief The alarm severity and message of a value (0 and "" when missing).
+ */
 inline void alarmOf(const PVValue& v, int32_t& severity, std::string& alarm)
 {
     const PVValue::Node* s = v.find("alarm.severity");

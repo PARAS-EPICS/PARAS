@@ -47,6 +47,10 @@ uint64_t g_baseTicks = 0;
 OS_TICK g_lastTick = 0;
 uint64_t g_tickHigh = 0;            /* wrap count << 32 */
 
+/**
+ * @brief True when `t` is a valid time: seconds not negative, nanoseconds
+ *        0..999999999.
+ */
 bool validTime(const TimeStamp& t)
 {
     return t.secondsPastEpoch >= 0 &&

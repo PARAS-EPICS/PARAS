@@ -48,6 +48,7 @@ class IoScanList
 public:
     explicit IoScanList(const std::string& name = std::string());
 
+    /** @brief The list's name. */
     const std::string& name() const { return name_; }
 
     void request();

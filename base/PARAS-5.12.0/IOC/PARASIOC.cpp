@@ -129,6 +129,7 @@ void applyDeviceAlarm(PVRecord& record, const DeviceSupport& device, void* devic
  */
 const std::size_t MAX_FORWARD_LINK_DEPTH = 64;
 
+/** @brief `text` without leading and trailing blanks and tabs. */
 std::string trim(const std::string& text)
 {
     const std::string::size_type first = text.find_first_not_of(" \t");
@@ -272,6 +273,7 @@ bool parseForwardLink(const std::string& raw, std::string& target, std::string& 
     return true;
 }
 
+/** @brief "periodic", "I/O Intr", "Event" or "Passive" (for reports). */
 const char* scanModeName(PARASRecordInstance::ScanMode mode)
 {
     switch(mode)
@@ -338,6 +340,12 @@ PARASIOC::~PARASIOC()
 // Initialization
 // ---------------------------------------------------------------------------
 
+/**
+ * @brief Call init(after) of every record support and device support: after = 0
+ *        before the records are made, 1 after (EPICS iocInit passes).
+ *
+ * @return false when one fails
+ */
 bool PARASIOC::initializeSupports(int after)
 {
     if(after == 0)
@@ -947,6 +955,7 @@ bool PARASIOC::addRecord(PARASRecordInstance& instance)
 // Scanning
 // ---------------------------------------------------------------------------
 
+/** @brief True while any periodic or I/O Intr scan task runs. */
 bool PARASIOC::scanningRunning() const
 {
 #if PARAS_SCANNER
@@ -1011,6 +1020,7 @@ bool PARASIOC::startScanner()
     return true;
 }
 
+/** @brief Stop every scan task, highest priority first, and wait for them. */
 void PARASIOC::stopScanner()
 {
 #if PARAS_SCANNER
@@ -1213,6 +1223,10 @@ void PARASIOC::enableAsync(PARASRecordInstance& instance)
     });
 }
 
+/**
+ * @brief An asynchronous device finished (processing phase 2): complete the
+ *        record's processing (alarms, monitors, forward link).
+ */
 void PARASIOC::completeAsync(PARASRecordInstance& instance)
 {
     if(instance.asyncState.load() != PARASRecordInstance::AsyncDone)
@@ -1233,11 +1247,18 @@ bool PARASIOC::processRecord(const std::string& name)
     return instance != 0 && processRecord(*instance);
 }
 
+/**
+ * @brief The function called with every processed record, to post PVA monitors.
+ */
 void PARASIOC::setMonitorPublisher(const MonitorPublisher& publisher)
 {
     monitorPublisher_ = publisher;
 }
 
+/**
+ * @brief The function called with every monitor event (value, log, alarm),
+ *        EPICS db_post_events style.
+ */
 void PARASIOC::setMonitorEventPublisher(const MonitorEventPublisher& publisher)
 {
     monitorEventPublisher_ = publisher;
@@ -1247,6 +1268,7 @@ void PARASIOC::setMonitorEventPublisher(const MonitorEventPublisher& publisher)
 // Lookup and IProcessVariable
 // ---------------------------------------------------------------------------
 
+/** @brief Every record name, sorted. */
 std::vector<std::string> PARASIOC::listRecordNames() const
 {
     std::vector<std::string> names;
@@ -1257,6 +1279,11 @@ std::vector<std::string> PARASIOC::listRecordNames() const
     return names;
 }
 
+/**
+ * @brief Run `fn` on the record `name` under its lock.
+ *
+ * @return false when there is no such record
+ */
 bool PARASIOC::withRecord(const std::string& name,
                           const std::function<void(const PVRecord&)>& fn) const
 {
@@ -1313,6 +1340,7 @@ const std::string& PARASIOC::ownName(const std::string& name) const
     return a == aliases_.end() ? name : a->second;
 }
 
+/** @brief The record instance for a name or alias, or null. */
 PARASRecordInstance* PARASIOC::findRecord(const std::string& name)
 {
     std::map<std::string, PARASRecordInstance*>::iterator it = records_.find(ownName(name));

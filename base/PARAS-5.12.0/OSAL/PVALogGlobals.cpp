@@ -30,13 +30,20 @@ namespace osal {
 
 /** @brief Recursive, so a log line written while logging cannot deadlock. */
 LogMutex::LogMutex() : mutex_(createRecursiveMutex()) {}
+/** @brief Frees the mutex. */
 LogMutex::~LogMutex() { delete mutex_; mutex_ = 0; }
+/** @brief Take the log mutex (nothing if it could not be made). */
 void LogMutex::lock() { if(mutex_ != 0) mutex_->lock(); }
+/** @brief Release the log mutex. */
 void LogMutex::unlock() { if(mutex_ != 0) mutex_->unlock(); }
 
 } // namespace osal
 } // namespace pva
 
+/**
+ * @brief C interface of the log (PVALogC.h): print a printf-style line at
+ *        `level` if the log level shows it, under the log mutex, and flush.
+ */
 extern "C" void paras_log(int level, const char *format, ...)
 {
     if(g_logLevel == LogLevel::NO_DEBUG ||

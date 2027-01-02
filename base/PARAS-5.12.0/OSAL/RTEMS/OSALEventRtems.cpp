@@ -25,13 +25,16 @@ namespace osal {
 class RtemsEvent final : public IEvent
 {
 public:
+    /** @brief A binary semaphore ("PEVT"), not released yet. */
     RtemsEvent() : id_(rtemsos::createWakeSemaphore("PEVT")) {}
 
+    /** @brief Deletes the semaphore. */
     ~RtemsEvent() override
     {
         rtemsos::deleteSemaphore(id_);
     }
 
+    /** @brief True when the semaphore was created. */
     bool valid() const { return id_ != RTEMS_ID_NONE; }
 
     void signal() override

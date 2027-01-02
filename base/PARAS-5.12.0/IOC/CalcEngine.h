@@ -30,6 +30,10 @@ namespace paras {
 
 struct CalcNode;
 
+/**
+ * @brief A CALC expression (calc, calcout records): compiled once from text
+ *        with the EPICS syntax, then evaluated with the current inputs A..L.
+ */
 class CalcExpression
 {
 public:
@@ -52,6 +56,7 @@ public:
      */
     double evaluate(double* args, double val) const;
 
+    /** @brief True after a successful compile(). */
     bool compiled() const { return ok_; }
 
 private:

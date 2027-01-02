@@ -147,18 +147,34 @@ static void prvReport( const char * pcWhat )
     }
 }
 
+/**
+ * @brief Exception handler: a synchronous exception (bad access, undefined
+ *        instruction).
+ *
+ * Reports the fault.
+ */
 static void prvSync( void * pvData )
 {
     ( void ) pvData;
     prvReport( "synchronous exception" );
 }
 
+/**
+ * @brief Exception handler: an SError (asynchronous abort, typically an AXI
+ *        slave that does not answer).
+ *
+ * Reports the fault.
+ */
 static void prvSError( void * pvData )
 {
     ( void ) pvData;
     prvReport( "SError (asynchronous abort: bus error, e.g. an AXI slave that does not answer)" );
 }
 
+/**
+ * @brief Install the exception handlers above, so a fault prints a report
+ *        instead of hanging silently.
+ */
 void paras_fault_init( void )
 {
     Xil_ExceptionRegisterHandler( XIL_EXCEPTION_ID_SYNC_INT, prvSync, NULL );

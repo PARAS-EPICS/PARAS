@@ -43,7 +43,9 @@ struct TimeStamp
     int64_t secondsPastEpoch;
     int32_t nanoseconds;       /* 0 .. 999999999 */
 
+    /** @brief Time zero (1970-01-01, the POSIX epoch). */
     TimeStamp() : secondsPastEpoch(0), nanoseconds(0) {}
+    /** @brief `s` seconds and `ns` nanoseconds past the POSIX epoch. */
     TimeStamp(int64_t s, int32_t ns) : secondsPastEpoch(s), nanoseconds(ns) {}
 };
 

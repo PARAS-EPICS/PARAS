@@ -31,12 +31,20 @@ namespace osal {
 
 namespace {
 
+/**
+ * @brief What a new RTEMS task gets: the function to run and the semaphore to
+ *        release when it returns.
+ */
 struct TaskContext
 {
     std::function<void()> function;
     rtems_id done;                       /* RTEMS_ID_NONE if detached */
 };
 
+/**
+ * @brief Entry point of every OSAL task on RTEMS: run the function, free the
+ *        context, release the join semaphore, end the task (rtems_task_exit).
+ */
 rtems_task taskEntry(rtems_task_argument argument)
 {
     TaskContext* context = reinterpret_cast<TaskContext*>(argument);
@@ -61,6 +69,10 @@ rtems_task_priority rtemsPriority(int priority)
         PARAS_RTEMS_PRIO_HIGHEST + ((99u - p) * (PARAS_RTEMS_PRIO_LOWEST - PARAS_RTEMS_PRIO_HIGHEST)) / 99u);
 }
 
+/**
+ * @brief ITask on an RTEMS task; a semaphore released when the function returns
+ *        makes join() possible.
+ */
 class RtemsTask final : public ITask
 {
 public:
@@ -81,6 +93,7 @@ public:
             stackBytes_ = RTEMS_MINIMUM_STACK_SIZE;
     }
 
+    /** @brief Joins the task, then deletes the semaphore. */
     ~RtemsTask() override
     {
         join();
@@ -121,6 +134,12 @@ public:
     }
 
 private:
+    /**
+     * @brief Create and start the RTEMS task; `done` is the semaphore to
+     *        release at the end (none for a detached task).
+     *
+     * @return false if RTEMS refused
+     */
     bool create(rtems_id done)
     {
         TaskContext* context = 0;

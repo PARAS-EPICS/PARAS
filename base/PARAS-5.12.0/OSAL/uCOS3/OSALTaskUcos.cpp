@@ -41,6 +41,10 @@ namespace osal {
 
 namespace {
 
+/**
+ * @brief A uC/OS-III task with its TCB, stack, function and the semaphore to
+ *        post when it returns.
+ */
 struct TaskBlock
 {
     OS_TCB tcb;
@@ -56,6 +60,11 @@ struct TaskBlock
 
 TaskBlock* g_finished = 0;   /* protected by the scheduler lock */
 
+/**
+ * @brief Entry point of every OSAL task on uC/OS-III: run the function, post
+ *        the join semaphore and queue the block to be freed by the next task
+ *        creation.
+ */
 void taskEntry(void* argument)
 {
     TaskBlock* block = static_cast<TaskBlock*>(argument);
@@ -121,6 +130,7 @@ OS_PRIO ucosPriority(int priority)
         PARAS_UCOS_PRIO_HIGHEST + ((99u - p) * (PARAS_UCOS_PRIO_LOWEST - PARAS_UCOS_PRIO_HIGHEST)) / 99u);
 }
 
+/** @brief ITask on a uC/OS-III task. */
 class UcosTask final : public ITask
 {
 public:
@@ -137,6 +147,7 @@ public:
     {
     }
 
+    /** @brief Joins the task, then deletes its semaphore. */
     ~UcosTask() override
     {
         join();
@@ -180,6 +191,12 @@ public:
     }
 
 private:
+    /**
+     * @brief Create the task (after OSStart() only), freeing the blocks of
+     *        tasks that have ended first.
+     *
+     * @return false before OSStart() or when memory or the kernel refused
+     */
     bool create(OS_SEM* done)
     {
         if(!ucos::kernelRunning())

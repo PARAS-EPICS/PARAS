@@ -24,6 +24,10 @@ const std::size_t kExtendedHeaderSize = 24;
 const uint32_t kMaxSmallPayload = 0x3FF0;   ///< 16368: the pre-4.9 limit
 const uint32_t kMaxSmallCount   = 0xFFFF;
 
+/**
+ * @brief A CA message header, decoded: command, payload size, data type, count
+ *        and the two parameters.
+ */
 struct Header
 {
     uint16_t command;
@@ -34,6 +38,7 @@ struct Header
     uint32_t parameter2;
     bool     extended;      ///< set by decodeHeader(): it used the 24-byte form
 
+    /** @brief A zero header. */
     Header()
         : command(0), payloadSize(0), dataType(0), dataCount(0),
           parameter1(0), parameter2(0), extended(false)
@@ -41,6 +46,7 @@ struct Header
     }
 };
 
+/** @brief Why decodeHeader() could not return a header. */
 enum DecodeStatus
 {
     DECODE_NEED_MORE  = 0,   ///< not enough bytes yet for the header
@@ -84,16 +90,19 @@ inline uint16_t load16(const uint8_t* p)
 {
     return static_cast<uint16_t>((static_cast<uint16_t>(p[0]) << 8) | p[1]);
 }
+/** @brief A big-endian 32-bit value. */
 inline uint32_t load32(const uint8_t* p)
 {
     return (static_cast<uint32_t>(p[0]) << 24) | (static_cast<uint32_t>(p[1]) << 16) |
            (static_cast<uint32_t>(p[2]) << 8)  |  static_cast<uint32_t>(p[3]);
 }
+/** @brief Store a 16-bit value big-endian. */
 inline void store16(uint8_t* p, uint16_t v)
 {
     p[0] = static_cast<uint8_t>(v >> 8);
     p[1] = static_cast<uint8_t>(v);
 }
+/** @brief Store a 32-bit value big-endian. */
 inline void store32(uint8_t* p, uint32_t v)
 {
     p[0] = static_cast<uint8_t>(v >> 24);

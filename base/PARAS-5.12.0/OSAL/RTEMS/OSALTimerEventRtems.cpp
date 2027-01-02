@@ -32,6 +32,10 @@ namespace osal {
 class RtemsTimerEvent final : public ITimerEvent
 {
 public:
+    /**
+     * @brief Not started; a mutex semaphore and a wake-up semaphore are
+     *        created.
+     */
     RtemsTimerEvent()
         : lock_(rtemsos::createMutexSemaphore("PTML")),
           wake_(rtemsos::createWakeSemaphore("PTMW")),
@@ -40,6 +44,7 @@ public:
     {
     }
 
+    /** @brief Stops the timer and deletes the semaphores. */
     ~RtemsTimerEvent() override
     {
         stop();
@@ -131,18 +136,22 @@ public:
     }
 
 private:
+    /** @brief Holds the RTEMS mutex semaphore `id` for its scope. */
     class Guard
     {
     public:
+        /** @brief Obtain the semaphore (wait as long as needed). */
         explicit Guard(rtems_id id) : id_(id)
         {
             rtems_semaphore_obtain(id_, RTEMS_WAIT, RTEMS_NO_TIMEOUT);
         }
+        /** @brief Release the semaphore. */
         ~Guard() { rtems_semaphore_release(id_); }
     private:
         rtems_id id_;
     };
 
+    /** @brief True when both semaphores were created. */
     bool valid() const
     {
         return lock_ != RTEMS_ID_NONE && wake_ != RTEMS_ID_NONE;

@@ -17,6 +17,11 @@
 
 namespace paras {
 
+/**
+ * @brief What a node of a compiled expression is: a number, an input variable,
+ *        VAL, RNDM, an operator with one, two or three operands, a function
+ *        call, an assignment or a sequence (;).
+ */
 enum NodeKind { N_NUM, N_VAR, N_VAL, N_RNDM, N_UNARY, N_BINARY, N_TERNARY, N_CALL, N_ASSIGN, N_SEQ };
 
 /**
@@ -33,6 +38,7 @@ struct CalcNode
     int var;                 ///< N_VAR / N_ASSIGN: 0..11
     std::string op;          ///< operator or function name
     std::vector<std::unique_ptr<CalcNode> > kids;
+    /** @brief A node of kind `k` with no operands yet. */
     explicit CalcNode(NodeKind k) : kind(k), number(0), var(0), op(), kids() {}
 };
 
@@ -47,6 +53,10 @@ constexpr double kPi = 3.14159265358979323846;
 
 typedef std::unique_ptr<CalcNode> NodeP;
 
+/**
+ * @brief A double as a 32-bit integer for the bit operators, clamped to the
+ *        int32 range (NaN gives 0).
+ */
 int32_t toInt(double v)
 {
     if(std::isnan(v)) return 0;
@@ -78,8 +88,14 @@ uint32_t toBits(double v)
 class Parser
 {
 public:
+    /** @brief A parser of the expression text `t`. */
     Parser(const std::string& t) : s_(t), p_(0), error_() {}
 
+    /**
+     * @brief Parse the whole expression into a tree.
+     *
+     * @return the tree, or null with `error` set (what and where)
+     */
     NodeP parse(std::string& error)
     {
         NodeP n = statements();
@@ -95,6 +111,7 @@ private:
     std::size_t p_;
     std::string error_;
 
+    /** @brief Record the first error, with its position (1-based). */
     void fail(const std::string& why)
     {
         if(error_.empty())
@@ -104,13 +121,23 @@ private:
             error_ = why + pos;
         }
     }
+    /** @brief Skip blanks. */
     void skip() { while(p_ < s_.size() && std::isspace(static_cast<unsigned char>(s_[p_]))) ++p_; }
+    /**
+     * @brief True when the text `t` comes next (after blanks); nothing is
+     *        consumed.
+     */
     bool peek(const char* t)
     {
         skip();
         const std::size_t n = std::strlen(t);
         return s_.compare(p_, n, t) == 0;
     }
+    /**
+     * @brief Consume `t` if it comes next.
+     *
+     * @return true when consumed
+     */
     bool accept(const char* t)
     {
         if(!peek(t)) return false;
@@ -130,6 +157,7 @@ private:
         return true;
     }
 
+    /** @brief A binary operator node `op` with operands `a` and `b`. */
     static NodeP binary(const std::string& op, NodeP a, NodeP b)
     {
         NodeP n(new CalcNode(N_BINARY));
@@ -139,6 +167,10 @@ private:
         return n;
     }
 
+    /**
+     * @brief Statements separated by ';' (CALC allows several, the value is the
+     *        last).
+     */
     NodeP statements()
     {
         NodeP first = assignment();
@@ -155,6 +187,10 @@ private:
         return seq;
     }
 
+    /**
+     * @brief An assignment `X := expr` (to a variable A..L), or else an
+     *        expression.
+     */
     NodeP assignment()
     {
         skip();
@@ -176,6 +212,7 @@ private:
         return ternary();
     }
 
+    /** @brief The conditional operator `c ? a : b`. */
     NodeP ternary()
     {
         NodeP c = logicalOr();
@@ -191,18 +228,21 @@ private:
         return n;
     }
 
+    /** @brief Logical or: `||`. */
     NodeP logicalOr()
     {
         NodeP a = logicalAnd();
         while(error_.empty() && accept("||")) a = binary("||", std::move(a), logicalAnd());
         return a;
     }
+    /** @brief Logical and: `&&`. */
     NodeP logicalAnd()
     {
         NodeP a = bitOr();
         while(error_.empty() && accept("&&")) a = binary("&&", std::move(a), bitOr());
         return a;
     }
+    /** @brief Bitwise or: `|` and OR. */
     NodeP bitOr()
     {
         NodeP a = bitXor();
@@ -214,12 +254,14 @@ private:
         }
         return a;
     }
+    /** @brief Bitwise exclusive or: XOR. */
     NodeP bitXor()
     {
         NodeP a = bitAnd();
         while(error_.empty() && acceptWord("XOR")) a = binary("XOR", std::move(a), bitAnd());
         return a;
     }
+    /** @brief Bitwise and: `&` and AND. */
     NodeP bitAnd()
     {
         NodeP a = equality();
@@ -231,6 +273,7 @@ private:
         }
         return a;
     }
+    /** @brief Equality: `==`, `=`, `!=` and `#`. */
     NodeP equality()
     {
         NodeP a = relational();
@@ -242,6 +285,7 @@ private:
         }
         return a;
     }
+    /** @brief Comparisons: `<`, `<=`, `>`, `>=`. */
     NodeP relational()
     {
         NodeP a = shift();
@@ -255,6 +299,7 @@ private:
         }
         return a;
     }
+    /** @brief Shifts: `<<`, `>>` (arithmetic) and `>>>` (logical). */
     NodeP shift()
     {
         NodeP a = additive();
@@ -267,6 +312,7 @@ private:
         }
         return a;
     }
+    /** @brief Addition and subtraction. */
     NodeP additive()
     {
         NodeP a = multiplicative();
@@ -278,6 +324,7 @@ private:
         }
         return a;
     }
+    /** @brief Multiplication, division and modulo. */
     NodeP multiplicative()
     {
         NodeP a = power();
@@ -290,6 +337,7 @@ private:
         }
         return a;
     }
+    /** @brief Power: `**` or `^`, right-associative. */
     NodeP power()
     {
         NodeP a = unary();
@@ -297,6 +345,7 @@ private:
             return binary("^", std::move(a), power());   // right-associative
         return a;
     }
+    /** @brief Unary operators: `-`, `+`, `!` and `~`. */
     NodeP unary()
     {
         const char* ops[] = { "-", "+", "!", "~" };
@@ -321,6 +370,11 @@ private:
         return primary();
     }
 
+    /**
+     * @brief A number, a variable A..L, a constant (PI, D2R, R2D, VAL), RNDM, a
+     *        function call (ABS, SQRT, MIN, MAX, ATAN2, ...) or a parenthesised
+     *        expression.
+     */
     NodeP primary()
     {
         skip();
@@ -519,7 +573,9 @@ double eval(const CalcNode& n, double* args, double val)
 
 } // namespace
 
+/** @brief Not compiled yet. */
 CalcExpression::CalcExpression() : root_(), ok_(false) {}
+/** @brief Frees the tree. */
 CalcExpression::~CalcExpression() {}
 
 /**

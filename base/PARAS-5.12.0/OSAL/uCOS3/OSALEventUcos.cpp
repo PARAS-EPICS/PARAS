@@ -25,8 +25,12 @@ namespace osal {
 class UcosEvent final : public IEvent
 {
 public:
+    /**
+     * @brief The semaphore is created at the first wait() (see OSALEvent.h).
+     */
     UcosEvent() : created_(false) {}
 
+    /** @brief Deletes the semaphore if it was created. */
     ~UcosEvent() override
     {
         if(created_)
@@ -59,6 +63,10 @@ public:
     }
 
 private:
+    /**
+     * @brief Post the semaphore unless a signal is already pending (binary
+     *        behaviour).
+     */
     void postIfClear()
     {
         if(sem_.Ctr == 0u)
@@ -68,6 +76,12 @@ private:
         }
     }
 
+    /**
+     * @brief Create the semaphore on first use, from a task once the kernel
+     *        runs.
+     *
+     * @return false before OSStart() or inside an ISR
+     */
     bool ensureCreated()
     {
         if(created_)

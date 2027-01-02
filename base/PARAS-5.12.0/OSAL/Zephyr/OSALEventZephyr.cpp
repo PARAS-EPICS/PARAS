@@ -26,6 +26,7 @@ namespace osal {
 class ZephyrEvent final : public IEvent
 {
 public:
+    /** @brief A semaphore with limit 1, not given. */
     ZephyrEvent()
     {
         k_sem_init(&sem_, 0, 1);

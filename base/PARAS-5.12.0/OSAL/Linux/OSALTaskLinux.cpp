@@ -29,6 +29,9 @@
 namespace pva {
 namespace osal {
 
+/**
+ * @brief ITask on std::thread, optionally SCHED_FIFO at the PARAS priority.
+ */
 class LinuxTask : public ITask
 {
 public:
@@ -38,6 +41,7 @@ public:
     {
     }
 
+    /** @brief Joins the thread. */
     ~LinuxTask() override
     {
         join();
@@ -126,6 +130,10 @@ private:
                          name.c_str(), std::strerror(rc));
     }
 
+    /**
+     * @brief True when PARAS_LINUX_RT_PRIORITIES=1 asks for real-time
+     *        priorities.
+     */
     static bool realTimeRequested()
     {
         const char* v = std::getenv("PARAS_LINUX_RT_PRIORITIES");

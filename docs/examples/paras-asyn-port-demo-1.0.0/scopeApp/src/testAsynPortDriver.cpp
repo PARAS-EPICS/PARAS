@@ -223,9 +223,6 @@ public:
     }
 
 private:
-    /** Simulation task. When P_Run is 1 it computes a 1 kHz sine wave with 1V
-      * amplitude and user-controllable noise, displays it on a simulated scope
-      * and computes statistics about the waveform. */
     /**
      * @brief The simulation task.
      *

@@ -44,6 +44,10 @@ namespace osal {
 
 namespace {
 
+/**
+ * @brief FreeRTOS priority for a PARAS priority (kTaskPriorityDefault:
+ *        PVA_OSAL_FREERTOS_TASK_PRIORITY).
+ */
 UBaseType_t freertosPriority(int priority)
 {
     if(priority < 0)
@@ -65,9 +69,17 @@ struct FreeRTOSTaskContext
     SemaphoreHandle_t done;
 };
 
+/**
+ * @brief ITask on a FreeRTOS task; a binary semaphore given when the function
+ *        returns makes join() possible.
+ */
 class FreeRTOSTask final : public ITask
 {
 public:
+    /**
+     * @brief A task that will run `function` with this name, stack (in words)
+     *        and FreeRTOS priority.
+     */
     FreeRTOSTask(
         const std::function<void()>& function,
         const char* name,
@@ -82,6 +94,7 @@ public:
     {
     }
 
+    /** @brief Joins the task, then deletes the semaphore. */
     ~FreeRTOSTask() override
     {
         join();

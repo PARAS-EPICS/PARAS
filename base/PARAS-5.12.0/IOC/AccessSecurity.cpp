@@ -24,6 +24,7 @@
 namespace paras {
 namespace as {
 
+/** @brief "NONE", "READ", "WRITE" or "RPC". */
 const char* accessName(Access access)
 {
     switch(access)
@@ -42,6 +43,7 @@ int fieldLevel(const std::string& field)
 
 namespace {
 
+/** @brief `s` in lower case (host names compare without case). */
 std::string lower(const std::string& s)
 {
     std::string out(s);
@@ -59,9 +61,17 @@ std::string lower(const std::string& s)
 class Lexer
 {
 public:
+    /** @brief A lexer over `text`, from line 1. */
     explicit Lexer(const std::string& text) : s_(text), p_(0), line_(1) {}
+    /** @brief The line the lexer is on, for error messages. */
     int line() const { return line_; }
 
+    /**
+     * @brief The next token: a word, a quoted string (`quoted` true) or one of
+     *        ( ) { } ,.
+     *
+     * @return false at the end of the text or on an error (lexError())
+     */
     bool next(std::string& token, bool& quoted)
     {
         skip();
@@ -120,9 +130,13 @@ public:
         return ok;
     }
 
+    /**
+     * @brief Why the last next() failed (an unterminated string), or empty.
+     */
     const std::string& lexError() const { return error_; }
 
 private:
+    /** @brief Skip blanks, new lines (counted) and # comments. */
     void skip()
     {
         while(p_ < s_.size())
@@ -149,14 +163,27 @@ private:
     std::string error_;
 };
 
+/**
+ * @brief Parses `.acf` text: UAG, HAG and ASG blocks with their RULEs, as EPICS
+ *        asLib does.
+ */
 class Parser
 {
 public:
+    /**
+     * @brief A parser of `text`; warnings (accepted but unsupported entries) go
+     *        to `warnings` when not null.
+     */
     Parser(const std::string& text, std::vector<std::string>* warnings)
         : lex_(text), warnings_(warnings) {}
 
     std::string error;
 
+    /**
+     * @brief Record the error `what` with the current line.
+     *
+     * @return false, so a caller can return fail(...)
+     */
     bool fail(const std::string& what)
     {
         std::ostringstream o;
@@ -165,6 +192,7 @@ public:
         return false;
     }
 
+    /** @brief Add the warning `what`, with the current line. */
     void warn(const std::string& what)
     {
         if(warnings_ == 0)
@@ -174,6 +202,11 @@ public:
         warnings_->push_back(o.str());
     }
 
+    /**
+     * @brief The next token must be the punctuation `want`.
+     *
+     * @return false with an error otherwise
+     */
     bool expect(const char* want)
     {
         std::string t;
@@ -183,6 +216,10 @@ public:
         return true;
     }
 
+    /**
+     * @brief The next token must be a word or a quoted string (`what` names it
+     *        in the error).
+     */
     bool word(std::string& out, const char* what)
     {
         bool q = false;
@@ -229,6 +266,12 @@ public:
         }
     }
 
+    /**
+     * @brief The whole file: every UAG(name) {users}, HAG(name) {hosts} and
+     *        ASG(name) {rules}.
+     *
+     * @return false at the first syntax error
+     */
     bool parse(std::map<std::string, std::vector<std::string> >& uags,
                std::map<std::string, std::vector<std::string> >& hags,
                std::map<std::string, std::vector<Config::Rule> >& asgs)
@@ -268,6 +311,10 @@ public:
     }
 
 private:
+    /**
+     * @brief The body of an ASG: INPx(...) entries (accepted, with a warning)
+     *        and RULEs, up to the closing }.
+     */
     bool asgBody(std::vector<Config::Rule>& rules,
                  const std::map<std::string, std::vector<std::string> >& uags,
                  const std::map<std::string, std::vector<std::string> >& hags)
@@ -346,6 +393,11 @@ private:
         return true;
     }
 
+    /**
+     * @brief The body of a RULE: UAG(...), HAG(...), and
+     *        CALC/METHOD/AUTHORITY/PROTOCOL (accepted; such a rule never
+     *        applies).
+     */
     bool ruleBody(Config::Rule& rule,
                   const std::map<std::string, std::vector<std::string> >& uags,
                   const std::map<std::string, std::vector<std::string> >& hags)
@@ -419,12 +471,14 @@ bool Config::parse(const std::string& text, std::string& error, std::vector<std:
     return true;
 }
 
+/** @brief True when `user` is listed in UAG `uag` (exact match). */
 bool Config::inUag(const std::string& uag, const std::string& user) const
 {
     std::map<std::string, std::vector<std::string> >::const_iterator it = uags_.find(uag);
     return it != uags_.end() && std::find(it->second.begin(), it->second.end(), user) != it->second.end();
 }
 
+/** @brief True when `host` is listed in HAG `hag` (without case). */
 bool Config::inHag(const std::string& hag, const std::string& host) const
 {
     std::map<std::string, std::vector<std::string> >::const_iterator it = hags_.find(hag);
@@ -503,11 +557,13 @@ std::string Config::report() const
 }
 
 namespace {
+/** @brief The mutex around the installed configuration. */
 pva::osal::IMutex* configMutex()
 {
     static pva::osal::IMutex* m = pva::osal::createMutex();
     return m;
 }
+/** @brief The installed configuration (null: access security off). */
 std::shared_ptr<const Config>& current()
 {
     static std::shared_ptr<const Config> c;
@@ -515,6 +571,7 @@ std::shared_ptr<const Config>& current()
 }
 } // namespace
 
+/** @brief The one AccessSecurity of the process. */
 AccessSecurity& AccessSecurity::instance()
 {
     static AccessSecurity a;
@@ -527,12 +584,14 @@ void AccessSecurity::install(std::shared_ptr<const Config> config)
     current() = config;
 }
 
+/** @brief The installed configuration, or null when access security is off. */
 std::shared_ptr<const Config> AccessSecurity::config() const
 {
     pva::osal::LockGuard lock(*configMutex());
     return current();
 }
 
+/** @brief True when a configuration is installed (a .acf was loaded). */
 bool AccessSecurity::active() const
 {
     return config() != nullptr;

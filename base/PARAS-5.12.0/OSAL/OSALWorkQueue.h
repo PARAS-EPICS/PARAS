@@ -31,11 +31,27 @@ namespace pva { namespace osal {
 class IWorkQueue
 {
 public:
+    /** @brief Destroy only after shutdown() and join(). */
     virtual ~IWorkQueue() {}
+    /**
+     * @brief Start the worker tasks.
+     *
+     * @return false if a task could not be created (none is left running)
+     */
     virtual bool start() = 0;
+    /**
+     * @brief Queue `job` for a worker and return at once.
+     *
+     * @return false when the queue is full, stopping, or not started
+     */
     virtual bool submit(const std::function<void()>& job) = 0;
+    /**
+     * @brief Stop accepting jobs; the workers finish the queued ones and end.
+     */
     virtual void shutdown() = 0;
+    /** @brief Wait until every worker has ended (after shutdown()). */
     virtual void join() = 0;
+    /** @brief Jobs waiting for a worker (not counting those running). */
     virtual std::size_t queued() const = 0;
 };
 

@@ -17,11 +17,21 @@ namespace paras {
 
 namespace {
 
+/**
+ * @brief Reads JSON (and the relaxed form EPICS accepts in info() values:
+ *        comments, single quotes, bare words).
+ */
 class Reader
 {
 public:
+    /** @brief A reader of `t`. */
     explicit Reader(const std::string& t) : s_(t), p_(0), error_() {}
 
+    /**
+     * @brief Read one value and check that nothing but blanks follows.
+     *
+     * @return false with `error` set (what and where)
+     */
     bool document(JsonValue& out, std::string& error)
     {
         const bool ok = value(out);
@@ -37,6 +47,7 @@ private:
     std::size_t p_;
     std::string error_;
 
+    /** @brief Record the first error with its position (1-based). */
     void fail(const std::string& why)
     {
         if(!error_.empty())
@@ -46,6 +57,7 @@ private:
         error_ = why + where;
     }
 
+    /** @brief Skip blanks and // or / * * / comments. */
     void skip()
     {
         while(p_ < s_.size())
@@ -71,6 +83,7 @@ private:
                c == '.' || c == '*' || (c == ':' && !inKey);
     }
 
+    /** @brief A quoted string (" or '), with escapes. */
     bool string(std::string& out)
     {
         out.clear();
@@ -109,6 +122,7 @@ private:
         return true;
     }
 
+    /** @brief An object key: a quoted string or a bare word. */
     bool key(std::string& out)
     {
         skip();
@@ -117,6 +131,10 @@ private:
         return word(out, true);
     }
 
+    /**
+     * @brief Any value: object, array, string, number, true, false, null or a
+     *        bare word.
+     */
     bool value(JsonValue& v)
     {
         skip();

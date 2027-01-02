@@ -29,13 +29,35 @@ namespace osal {
 class ITimerEvent
 {
 public:
+    /**
+     * @brief Frees the timer.
+     *
+     * Stop it first if a task may be waiting.
+     */
     virtual ~ITimerEvent() {}
 
+    /**
+     * @brief Arm the timer: expire after `periodMs`, and every `periodMs` after
+     *        that when `periodic`.
+     *
+     * @return false when the OS timer could not be armed
+     */
     virtual bool start(unsigned int periodMs, bool periodic) = 0;
+    /** @brief Disarm the timer and make a waiting wait() return false. */
     virtual void stop() = 0;
+    /**
+     * @brief Wait for the next expiry.
+     *
+     * @return true for an expiry, false when stop() was called
+     */
     virtual bool wait() = 0;
 };
 
+/**
+ * @brief A new, unarmed timer event (null if the OS object cannot be made).
+ *
+ * The caller deletes it.
+ */
 ITimerEvent* createTimerEvent();
 
 } // namespace osal

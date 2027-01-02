@@ -46,8 +46,12 @@ class PARASIOC;
 namespace paras {
 namespace ca {
 
+/**
+ * @brief The kind of value a record has, which decides its native DBR type.
+ */
 enum RecordKind { KIND_NONE, KIND_DOUBLE, KIND_LONG, KIND_ENUM, KIND_DOUBLE_ARRAY, KIND_STRING };
 
+/** @brief The record fields CA serves, beyond VAL. */
 enum FieldId {
     F_VAL, F_DESC, F_EGU, F_PREC, F_HOPR, F_LOPR, F_DRVH, F_DRVL,
     F_HIHI, F_HIGH, F_LOW, F_LOLO, F_HHSV, F_HSV, F_LSV, F_LLSV, F_HYST,
@@ -57,6 +61,10 @@ enum FieldId {
     F_PROC     ///< writing anything processes the record (EPICS .PROC)
 };
 
+/**
+ * @brief What a CA channel name resolved to: record, field, kind, native DBR
+ *        type, element count and access rights.
+ */
 struct ChannelInfo
 {
     std::string record;     ///< record name, without field
@@ -69,6 +77,7 @@ struct ChannelInfo
     int         storeKind;  ///< F_STORE: 0 string, 1 long, 2 double, 3 severity, 4 LINR
     int         bit;        ///< F_BIT: 0..31
 
+    /** @brief An unresolved channel (VAL of no record, no rights). */
     ChannelInfo()
         : record(), field(F_VAL), kind(KIND_NONE), nativeType(0),
           maxCount(1), rights(0), storeField(), storeKind(0), bit(0)
@@ -76,6 +85,13 @@ struct ChannelInfo
     }
 };
 
+/**
+ * @brief The records as Channel Access sees them: channel names resolved to
+ *        records and fields, values read into DBR replies and puts written back
+ *        through the IOC.
+ *
+ * The CA server talks only to this class, never to PVRecord directly.
+ */
 class CARecordView
 {
 public:

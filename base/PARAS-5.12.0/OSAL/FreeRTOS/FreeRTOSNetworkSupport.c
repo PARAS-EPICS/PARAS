@@ -167,6 +167,7 @@ int FreeRTOSNetworkInit(void)
 }
 
 
+/** @brief True (non-zero) once FreeRTOS+TCP reported the network up. */
 int FreeRTOSNetworkIsUp(void)
 {
     return xPVA_NetworkUp;
@@ -219,6 +220,11 @@ void vApplicationIPNetworkEventHook_Multi(
             ( "FreeRTOS network DOWN\r\n" ) );
     }
 }
+/**
+ * @brief FreeRTOS hook: pvPortMalloc() failed.
+ *
+ * Treated as an assertion failure.
+ */
 void vApplicationMallocFailedHook( void )
 {
     vAssertCalled( __FILE__, __LINE__ );
@@ -250,6 +256,7 @@ void vApplicationStackOverflowHook( TaskHandle_t pxTask,
 }
 
 
+/** @brief FreeRTOS tick hook: nothing to do. */
 void vApplicationTickHook( void )
 {
     /* Nothing required for the PVA application. */
@@ -267,6 +274,7 @@ void vApplicationDaemonTaskStartupHook( void )
  * FreeRTOS logging
  * -------------------------------------------------------------------------- */
 
+/** @brief FreeRTOS+TCP log output: printf-style to stdout. */
 void vLoggingPrintf( const char * pcFormat,
                      ... )
 {
@@ -282,6 +290,10 @@ void vLoggingPrintf( const char * pcFormat,
  * FreeRTOS assert
  * -------------------------------------------------------------------------- */
 
+/**
+ * @brief FreeRTOS assertion failed: print the file and line and abort, so the
+ *        simulator stops at the fault.
+ */
 void vAssertCalled( const char * const pcFileName,
                     unsigned long ulLine )
 {
@@ -341,6 +353,12 @@ static void prvSeedRandom( void )
  * FreeRTOS+TCP random number callback
  * -------------------------------------------------------------------------- */
 
+/**
+ * @brief FreeRTOS+TCP: a random number (simulator generator, seeded on first
+ *        use).
+ *
+ * @return pdFALSE for a null pointer
+ */
 BaseType_t xApplicationGetRandomNumber( uint32_t * pulNumber )
 {
     if( pulNumber == NULL )
@@ -369,6 +387,10 @@ BaseType_t xApplicationGetRandomNumber( uint32_t * pulNumber )
  * FreeRTOS POSIX demo.
  * -------------------------------------------------------------------------- */
 
+/**
+ * @brief FreeRTOS+TCP: the initial sequence number of a new TCP connection (a
+ *        random number here; the addresses and ports are not used).
+ */
 uint32_t ulApplicationGetNextSequenceNumber(
     uint32_t ulSourceAddress,
     uint16_t usSourcePort,
@@ -399,6 +421,7 @@ uint32_t ulApplicationGetNextSequenceNumber(
     ( ipconfigUSE_NBNS != 0 ) || \
     ( ipconfigDHCP_REGISTER_HOSTNAME == 1 )
 
+/** @brief FreeRTOS+TCP: this host's name, "PVA". */
 const char * pcApplicationHostnameHook( void )
 {
     return "PVA";
@@ -434,6 +457,7 @@ BaseType_t xApplicationDNSQueryHook_Multi(
 
 #else
 
+/** @brief FreeRTOS+TCP: answer name queries (LLMNR/NBNS) for "PVA" only. */
 BaseType_t xApplicationDNSQueryHook( const char * pcName )
 {
     if( pcName == NULL )

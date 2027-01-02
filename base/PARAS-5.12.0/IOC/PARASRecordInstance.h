@@ -121,6 +121,7 @@ public:
         int index;                       ///< fanout/seq/dfanout: link number
         paras::DbLink link;
         PARASRecordInstance* target;
+        /** @brief An unbound link. */
         LinkBinding() : field(), value(), index(0), link(), target(0) {}
     };
     std::vector<LinkBinding> inputLinks;     ///< read before processing

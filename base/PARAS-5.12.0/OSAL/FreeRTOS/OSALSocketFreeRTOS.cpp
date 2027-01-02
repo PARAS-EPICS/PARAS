@@ -46,6 +46,7 @@ namespace osal
  * FreeRTOS TCP Socket
  * ======================================================================== */
 
+/** @brief ITcpSocket on FreeRTOS+TCP. */
 class FreeRTOSTcpSocket final : public ITcpSocket
 {
 public:
@@ -57,6 +58,7 @@ public:
     }
 
 
+    /** @brief Closes the socket. */
     ~FreeRTOSTcpSocket() override
     {
         close();
@@ -512,16 +514,19 @@ private:
  * FreeRTOS UDP Socket
  * ======================================================================== */
 
+/** @brief IUdpSocket on FreeRTOS+TCP. */
 class FreeRTOSUdpSocket final : public IUdpSocket
 {
 public:
 
+    /** @brief No socket yet; bind() creates it. */
     FreeRTOSUdpSocket()
         : socket_(FREERTOS_INVALID_SOCKET)
     {
     }
 
 
+    /** @brief Closes the socket. */
     ~FreeRTOSUdpSocket() override
     {
         close();

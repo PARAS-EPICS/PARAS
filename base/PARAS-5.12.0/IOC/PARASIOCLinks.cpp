@@ -66,12 +66,20 @@ const char* const kSeverities[] = { "NO_ALARM", "MINOR", "MAJOR", "INVALID" };
 
 const char kHex[] = "0123456789ABCDEF";
 
+/**
+ * @brief True for the input record types whose VAL an input link may fill (ai,
+ *        longin, bi, mbbi, mbbiDirect, stringin).
+ */
 bool isInputType(const std::string& t)
 {
     return t == "ai" || t == "longin" || t == "bi" || t == "mbbi" || t == "mbbiDirect" ||
            t == "stringin";
 }
 
+/**
+ * @brief True for the output record types (ao, longout, bo, mbbo, mbboDirect,
+ *        stringout).
+ */
 bool isOutputType(const std::string& t)
 {
     return t == "ao" || t == "longout" || t == "bo" || t == "mbbo" || t == "mbboDirect" ||
@@ -84,16 +92,25 @@ bool isOutputRecordType(const std::string& t) { return isOutputType(t); }
 
 namespace {
 
+/** @brief True when the record is SCAN Passive. */
 bool isPassive(const PARASRecordInstance& r)
 {
     return r.scanMode == PARASRecordInstance::ScanPassive;
 }
 
+/**
+ * @brief True when `r` is already being processed in this chain (no record
+ *        processes twice in one chain, as in EPICS).
+ */
 bool inChain(const std::vector<const PARASRecordInstance*>& chain, const PARASRecordInstance* r)
 {
     return std::find(chain.begin(), chain.end(), r) != chain.end();
 }
 
+/**
+ * @brief A number as link text: whole numbers without a decimal point, others
+ *        with 15 digits.
+ */
 std::string formatNumber(double v)
 {
     char buf[40];
@@ -268,6 +285,11 @@ bool PARASIOC::resolveLinks(PARASRecordInstance& instance,
 // Reading: input links
 // ===========================================================================
 
+/**
+ * @brief Read field `field` of `target` for an input link, with its alarm.
+ *
+ * @return false when the field cannot be read
+ */
 bool PARASIOC::readLinkField(PARASRecordInstance& target, const std::string& field, LinkValue& out)
 {
     out = LinkValue();
@@ -527,6 +549,14 @@ void PARASIOC::applyLinkAlarm(PARASRecordInstance& instance, PVRecord& record, c
 // Writing: output and processing links
 // ===========================================================================
 
+/**
+ * @brief Write `value` to the field of `target` named by an output link; .PROC
+ *        only processes it.
+ *
+ * A PP link processes a passive target.
+ *
+ * @return false when the write was refused
+ */
 bool PARASIOC::writeLinkField(PARASRecordInstance& target, const paras::DbLink& link,
                               const LinkValue& value, std::vector<const PARASRecordInstance*>& chain)
 {

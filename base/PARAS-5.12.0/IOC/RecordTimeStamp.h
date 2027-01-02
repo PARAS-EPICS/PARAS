@@ -29,12 +29,20 @@
 
 namespace paras {
 
+/**
+ * @brief TSE values with a special meaning: 0 the current time, -2 the device
+ *        support sets the time stamp.
+ */
 enum
 {
     TSE_CURRENT_TIME = 0,
     TSE_DEVICE_TIME = -2
 };
 
+/**
+ * @brief True when the record's value has a time stamp
+ *        (timeStamp.secondsPastEpoch and nanoseconds).
+ */
 inline bool recordHasTimeStamp(const PVRecord& record)
 {
     const PVValue::Node* s = record.value.find("timeStamp.secondsPastEpoch");
@@ -43,6 +51,11 @@ inline bool recordHasTimeStamp(const PVRecord& record)
            n != 0 && n->kind == PVValue::Kind::Int32;
 }
 
+/**
+ * @brief Set the record's time stamp.
+ *
+ * @return false when it has none
+ */
 inline bool setRecordTimeStamp(PVRecord& record, const pva::osal::TimeStamp& t)
 {
     if(!recordHasTimeStamp(record))

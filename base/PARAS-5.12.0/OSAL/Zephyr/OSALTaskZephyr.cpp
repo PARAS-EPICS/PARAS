@@ -34,6 +34,12 @@ namespace osal {
 
 namespace {
 
+/**
+ * @brief A Zephyr thread with its stack, the function and the semaphore to give
+ *        when it returns.
+ *
+ * Queued to the reaper when the thread ends.
+ */
 struct TaskContext
 {
     void* fifoReserved;               /* first word: used by k_fifo */
@@ -51,6 +57,10 @@ struct k_thread g_reaperThread;
 struct k_fifo g_endedTasks;
 atomic_t g_reaperState = ATOMIC_INIT(0);   /* 0 not started, 1 starting, 2 running */
 
+/**
+ * @brief The reaper thread: frees the stack and context of every ended task (a
+ *        thread cannot free its own stack).
+ */
 void reaperEntry(void*, void*, void*)
 {
     for(;;)
@@ -92,6 +102,10 @@ void ensureReaper()
         k_yield();
 }
 
+/**
+ * @brief Entry point of every OSAL task on Zephyr: run the function, give the
+ *        join semaphore, hand the context to the reaper.
+ */
 void taskEntry(void* p1, void*, void*)
 {
     TaskContext* context = static_cast<TaskContext*>(p1);
@@ -105,6 +119,7 @@ void taskEntry(void* p1, void*, void*)
     k_fifo_put(&g_endedTasks, context);        /* reaper frees stack and context */
 }
 
+/** @brief ITask on a Zephyr thread with a heap-allocated stack. */
 class ZephyrTask final : public ITask
 {
 public:
@@ -123,6 +138,7 @@ public:
         k_sem_init(&done_, 0, 1);
     }
 
+    /** @brief Joins the thread. */
     ~ZephyrTask() override
     {
         join();
@@ -153,6 +169,12 @@ public:
     }
 
 private:
+    /**
+     * @brief Create and start the thread; `done` is the semaphore to give at
+     *        the end (none for a detached task).
+     *
+     * @return false when memory or the thread could not be had
+     */
     bool create(struct k_sem* done)
     {
         ensureReaper();

@@ -18,9 +18,14 @@
 namespace pva {
 namespace osal {
 
+/**
+ * @brief IEvent on a std::mutex and std::condition_variable with a pending
+ *        flag.
+ */
 class LinuxEvent final : public IEvent
 {
 public:
+    /** @brief Not signalled. */
     LinuxEvent() : pending_(false) {}
 
     void signal() override

@@ -67,6 +67,10 @@ void paras_fault_init( void );
 #define PARAS_RTC_MIN_VALID_SECONDS      1577836800U   /* 2020-01-01 */
 
 #ifndef PARAS_ZYNQMP_NO_RTC
+/**
+ * @brief Set the IOC clock from the ZynqMP real-time clock at start-up, if the
+ *        RTC has been set.
+ */
 extern "C" void paras_time_init( void )
 {
     const uint32_t seconds = Xil_In32( PARAS_ZYNQMP_RTC_CURRENT_TIME );
@@ -166,6 +170,7 @@ static void paras_tls_identity( void )
 extern "C" int FreeRTOSNetworkInit( void );
 extern "C" int FreeRTOSNetworkIsUp( void );
 #ifdef PARAS_ZYNQMP_NO_RTC
+/** @brief Builds without the RTC: the IOC clock is left unset. */
 extern "C" void paras_time_init( void )
 {
 }

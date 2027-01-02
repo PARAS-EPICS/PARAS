@@ -28,6 +28,13 @@ namespace {
 class OSALWorkQueue : public IWorkQueue
 {
 public:
+    /**
+     * @brief `count` workers sharing a queue of at most `capacity` jobs, each
+     *        with a stack of `stackBytes`.
+     *
+     * One wake-up event per worker is made here; valid() says whether all could
+     * be.
+     */
     OSALWorkQueue(unsigned int count, std::size_t capacity,
                   const char* name, unsigned int stackBytes)
         : count_(count), capacity_(capacity), name_(name ? name : "PARASWork"),
@@ -42,6 +49,9 @@ public:
         }
     }
 
+    /**
+     * @brief Stops and joins the workers, then frees the events and the mutex.
+     */
     ~OSALWorkQueue() override
     {
         shutdown();
@@ -51,7 +61,12 @@ public:
         delete mutex_;
     }
 
+    /** @brief The PARAS priority of the workers (before start()). */
     void setPriority(int priority) { priority_ = priority; }   // before start()
+    /**
+     * @brief True when the mutex and every event were created and the sizes are
+     *        not zero.
+     */
     bool valid() const { return mutex_ != 0 && events_.size() == count_ && count_ > 0 && capacity_ > 0; }
 
     bool start() override
@@ -123,6 +138,11 @@ public:
     }
 
 private:
+    /**
+     * @brief The loop of worker `index`: take the oldest job and run it
+     *        (outside the lock); wait on its event when the queue is empty; end
+     *        when stopping and the queue is empty.
+     */
     void worker(unsigned int index)
     {
         for(;;)
@@ -149,6 +169,7 @@ private:
         }
     }
 
+    /** @brief Delete the wake-up events. */
     void releaseEvents()
     {
         for(std::size_t i = 0; i < events_.size(); ++i) delete events_[i];

@@ -30,12 +30,14 @@ namespace osal {
 class UcosTimerEvent final : public ITimerEvent
 {
 public:
+    /** @brief Not started; the semaphore is created on first use. */
     UcosTimerEvent()
         : created_(false), running_(false), cancelled_(true),
           periodic_(false), fired_(false), period_(1u), next_(0u)
     {
     }
 
+    /** @brief Stops the timer and deletes the semaphore if it was created. */
     ~UcosTimerEvent() override
     {
         stop();
@@ -116,6 +118,12 @@ public:
     }
 
 private:
+    /**
+     * @brief Create the semaphore on first use, from a task once the kernel
+     *        runs.
+     *
+     * @return false before OSStart() or inside an ISR
+     */
     bool ensureCreated()
     {
         if(created_)

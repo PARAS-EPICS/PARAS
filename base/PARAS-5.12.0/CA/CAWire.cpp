@@ -94,6 +94,7 @@ std::size_t encodeHeader(const Header& h, uint16_t peerMinor, uint8_t* out)
     return kExtendedHeaderSize;
 }
 
+/** @brief A float, big-endian IEEE 754. */
 void storeFloat(uint8_t* p, float v)
 {
     uint32_t bits;
@@ -101,6 +102,7 @@ void storeFloat(uint8_t* p, float v)
     store32(p, bits);
 }
 
+/** @brief A double, big-endian IEEE 754. */
 void storeDouble(uint8_t* p, double v)
 {
     uint64_t bits;
@@ -109,6 +111,7 @@ void storeDouble(uint8_t* p, double v)
     store32(p + 4, static_cast<uint32_t>(bits));
 }
 
+/** @brief A big-endian IEEE 754 float. */
 float loadFloat(const uint8_t* p)
 {
     const uint32_t bits = load32(p);
@@ -117,6 +120,7 @@ float loadFloat(const uint8_t* p)
     return v;
 }
 
+/** @brief A big-endian IEEE 754 double. */
 double loadDouble(const uint8_t* p)
 {
     const uint64_t bits = (static_cast<uint64_t>(load32(p)) << 32) | load32(p + 4);

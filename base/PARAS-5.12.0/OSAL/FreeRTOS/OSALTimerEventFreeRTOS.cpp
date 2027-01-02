@@ -25,9 +25,14 @@ extern "C" {
 namespace pva {
 namespace osal {
 
+/**
+ * @brief ITimerEvent on a FreeRTOS software timer that gives a binary semaphore
+ *        on expiry.
+ */
 class FreeRTOSTimerEvent : public ITimerEvent
 {
 public:
+    /** @brief Creates the timer (not started) and the semaphore. */
     FreeRTOSTimerEvent()
         : timer_(0), event_(xSemaphoreCreateBinary()), running_(false), cancelled_(true),
           periodic_(false)
@@ -36,6 +41,7 @@ public:
                               this, &FreeRTOSTimerEvent::timerCallback);
     }
 
+    /** @brief Stops and deletes the timer. */
     ~FreeRTOSTimerEvent() override
     {
         stop();
@@ -99,6 +105,10 @@ public:
     }
 
 private:
+    /**
+     * @brief FreeRTOS timer callback (timer service task): a one-shot timer
+     *        stops itself, then the semaphore is given to wake wait().
+     */
     static void timerCallback(TimerHandle_t timer)
     {
         FreeRTOSTimerEvent* self = static_cast<FreeRTOSTimerEvent*>(

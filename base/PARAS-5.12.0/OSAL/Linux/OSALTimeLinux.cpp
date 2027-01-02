@@ -23,6 +23,10 @@ std::mutex g_providerMutex;
 TimeProvider g_provider = 0;
 void* g_providerContext = 0;
 
+/**
+ * @brief True when `t` is a valid time: seconds not negative, nanoseconds
+ *        0..999999999.
+ */
 bool validTime(const TimeStamp& t)
 {
     return t.secondsPastEpoch >= 0 &&

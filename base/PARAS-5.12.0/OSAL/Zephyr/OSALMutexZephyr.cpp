@@ -26,6 +26,7 @@ namespace osal {
 class ZephyrMutex final : public IMutex
 {
 public:
+    /** @brief Initialises the k_mutex. */
     ZephyrMutex()
     {
         k_mutex_init(&mutex_);

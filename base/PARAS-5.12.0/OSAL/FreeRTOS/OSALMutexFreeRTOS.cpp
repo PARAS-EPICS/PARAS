@@ -17,14 +17,17 @@ extern "C" {
 namespace pva {
 namespace osal {
 
+/** @brief IMutex on a FreeRTOS mutex semaphore (priority inheritance). */
 class FreeRTOSMutex final : public IMutex
 {
 public:
+    /** @brief Creates the FreeRTOS mutex. */
     FreeRTOSMutex()
         : mutex_(xSemaphoreCreateMutex())
     {
     }
 
+    /** @brief Deletes the FreeRTOS mutex. */
     ~FreeRTOSMutex() override
     {
         if(mutex_ != nullptr)
@@ -56,10 +59,15 @@ private:
 
 
 
+/**
+ * @brief IMutex on a FreeRTOS recursive mutex: the owner may lock it again.
+ */
 class FreeRTOSRecursiveMutex final : public IMutex
 {
 public:
+    /** @brief Creates the FreeRTOS recursive mutex. */
     FreeRTOSRecursiveMutex() : mutex_(xSemaphoreCreateRecursiveMutex()) {}
+    /** @brief Deletes the FreeRTOS recursive mutex. */
     ~FreeRTOSRecursiveMutex() override { if(mutex_ != nullptr) vSemaphoreDelete(mutex_); }
     void lock() override { if(mutex_ != nullptr) xSemaphoreTakeRecursive(mutex_, portMAX_DELAY); }
     void unlock() override { if(mutex_ != nullptr) xSemaphoreGiveRecursive(mutex_); }

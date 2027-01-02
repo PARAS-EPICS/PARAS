@@ -64,6 +64,10 @@ uint64_t ticks64()
     return (overflows << shift) | ticks;
 }
 
+/**
+ * @brief True when `t` is a valid time: seconds not negative, nanoseconds
+ *        0..999999999.
+ */
 bool validTime(const TimeStamp& t)
 {
     return t.secondsPastEpoch >= 0 &&

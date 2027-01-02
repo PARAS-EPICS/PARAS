@@ -22,9 +22,18 @@ namespace osal {
 class IMutex
 {
 public:
+    /**
+     * @brief Frees the OS mutex.
+     *
+     * It must not be held.
+     */
     virtual ~IMutex() = default;
 
+    /** @brief Take the mutex, waiting as long as another task holds it. */
     virtual void lock() = 0;
+    /**
+     * @brief Release the mutex; only the task that locked it may unlock it.
+     */
     virtual void unlock() = 0;
     /**
      * @brief Take the mutex only if it is free now; true when taken (then
@@ -45,12 +54,17 @@ public:
 class LockGuard
 {
 public:
+    /**
+     * @brief Lock `mutex` (waiting if needed) until this guard goes out of
+     *        scope.
+     */
     explicit LockGuard(IMutex& mutex)
         : mutex_(mutex)
     {
         mutex_.lock();
     }
 
+    /** @brief Unlock the mutex. */
     ~LockGuard()
     {
         mutex_.unlock();
@@ -69,6 +83,10 @@ private:
  * Both return a new object the caller deletes.
  */
 IMutex* createMutex();
+/**
+ * @brief A mutex the same task may lock again (see above); the caller deletes
+ *        it.
+ */
 IMutex* createRecursiveMutex();
 
 } // namespace osal

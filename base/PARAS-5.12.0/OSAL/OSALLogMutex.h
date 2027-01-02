@@ -21,6 +21,11 @@ namespace osal {
 
 class IMutex;
 
+/**
+ * @brief The mutex around log output: one line at a time, from any task.
+ *
+ * Recursive, so logging while logging cannot deadlock.
+ */
 class LogMutex
 {
 public:
@@ -34,10 +39,13 @@ private:
     IMutex* mutex_;
 };
 
+/** @brief Holds a LogMutex for its scope (as LockGuard). */
 class LogGuard
 {
 public:
+    /** @brief Lock `m` until this guard goes out of scope. */
     explicit LogGuard(LogMutex& m) : m_(m) { m_.lock(); }
+    /** @brief Unlock the log mutex. */
     ~LogGuard() { m_.unlock(); }
 private:
     LogGuard(const LogGuard&);

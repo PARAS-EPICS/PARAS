@@ -11,6 +11,10 @@
 #include "PVValue.h"
 #include "TypeDef.h"
 
+/**
+ * @brief A copy of a PV as a protocol server reads it: name, layout, value,
+ *        severity and UDF.
+ */
 struct PVSnapshot
 {
     std::string name;
@@ -24,6 +28,7 @@ struct PVSnapshot
     int severity;
     bool udf;
 
+    /** @brief An empty snapshot. */
     PVSnapshot()
         : name(),
           type(),
@@ -42,6 +47,7 @@ struct PVSnapshot
 class IProcessVariable
 {
 public:
+    /** @brief Implementations are deleted through this interface. */
     virtual ~IProcessVariable() {}
 
     virtual bool get(const std::string& name,

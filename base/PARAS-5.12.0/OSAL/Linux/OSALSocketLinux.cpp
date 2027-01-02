@@ -28,6 +28,7 @@
 namespace pva {
 namespace osal {
 
+/** @brief ITcpSocket on a BSD socket descriptor. */
 class LinuxTcpSocket final : public ITcpSocket
 {
 public:
@@ -36,6 +37,7 @@ public:
     {
     }
 
+    /** @brief Closes the socket. */
     ~LinuxTcpSocket() override
     {
         close();
@@ -285,14 +287,17 @@ private:
     int fd_;
 };
 
+/** @brief IUdpSocket on a BSD socket descriptor. */
 class LinuxUdpSocket final : public IUdpSocket
 {
 public:
+    /** @brief No socket yet; bind() creates it. */
     LinuxUdpSocket()
         : fd_(-1)
     {
     }
 
+    /** @brief Closes the socket. */
     ~LinuxUdpSocket() override
     {
         close();

@@ -26,6 +26,10 @@ namespace paras {
  */
 struct DbLink
 {
+    /**
+     * @brief What the link text is: empty, a constant, a hardware address
+     *        (@..., #...) or another record.
+     */
     enum Type { NONE, CONSTANT, HARDWARE, DATABASE };
     Type        type;
     std::string text;      ///< as written
@@ -45,6 +49,7 @@ struct DbLink
     double      number;    ///< CONSTANT: numeric value (if numeric)
     bool        isNumber;  ///< CONSTANT: parsed as a number
 
+    /** @brief An empty link. */
     DbLink()
         : type(NONE), text(), record(), field("VAL"), pp(false), cp(false),
           cpp(false), ms(false), msMode(MS_NONE), number(0.0), isNumber(false)

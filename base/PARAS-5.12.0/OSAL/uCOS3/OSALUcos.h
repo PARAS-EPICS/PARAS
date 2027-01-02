@@ -49,11 +49,13 @@ namespace pva {
 namespace osal {
 namespace ucos {
 
+/** @brief True once OSStart() is running the kernel. */
 inline bool kernelRunning()
 {
     return OSRunning == OS_STATE_OS_RUNNING;
 }
 
+/** @brief True inside an interrupt handler. */
 inline bool inIsr()
 {
     return OSIntNestingCtr > 0u;
@@ -84,6 +86,10 @@ inline void delayTicks(OS_TICK ticks)
 class SchedLock
 {
 public:
+    /**
+     * @brief Lock the scheduler (when the kernel runs and not in an ISR): no
+     *        task switch until this object goes away.
+     */
     SchedLock() : locked_(false)
     {
         if(kernelRunning() && !inIsr())
@@ -93,6 +99,7 @@ public:
             locked_ = (err == OS_ERR_NONE);
         }
     }
+    /** @brief Unlock the scheduler if it was locked. */
     ~SchedLock()
     {
         if(locked_)

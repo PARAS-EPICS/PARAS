@@ -188,6 +188,12 @@ bool nodesEqual(const PVValue::Node& a, const PVValue::Node& b)
 // Building the groups (end of loadRecords)
 // ===========================================================================
 
+/**
+ * @brief Build the group PVs from the records' info(Q:group, {...}) entries, as
+ *        QSRV does.
+ *
+ * @return false on an invalid definition (the error is logged)
+ */
 bool PARASIOC::buildGroups(const std::vector<DBRecordDef>& defs)
 {
     std::map<std::string, GroupPV> found;
@@ -370,6 +376,10 @@ bool PARASIOC::buildGroups(const std::vector<DBRecordDef>& defs)
 // Updates: a member posted an event
 // ===========================================================================
 
+/**
+ * @brief Recompute group `g` from its members and, when `publish`, post the
+ *        update to monitors.
+ */
 bool PARASIOC::refreshGroup(std::size_t g, const std::vector<std::size_t>& members,
                             bool publish, uint16_t eventMask)
 {
@@ -451,6 +461,11 @@ void PARASIOC::updateGroups(const PARASRecordInstance& source, uint16_t eventMas
 // Puts through the group
 // ===========================================================================
 
+/**
+ * @brief A put to group `g`: each writable member gets its part of `value`.
+ *
+ * @return false when a member refused
+ */
 bool PARASIOC::putGroup(std::size_t g, const PVValue& value)
 {
     const GroupPV& group = groups_[g];

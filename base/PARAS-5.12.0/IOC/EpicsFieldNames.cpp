@@ -23,6 +23,7 @@ namespace {
 
 typedef std::set<std::string> Names;
 
+/** @brief Add the space-separated field names in `text` to `n`. */
 void words(Names& n, const char* text)
 {
     std::istringstream in(text);
@@ -174,13 +175,19 @@ Table makeTable()
     return t;
 }
 
+/**
+ * @brief The field table and its mutex (record types added at run time are
+ *        added to it).
+ */
 struct State
 {
+    /** @brief The built-in table of the EPICS record types. */
     State() : table(makeTable()), mutex(pva::osal::createMutex()) {}
     Table table;
     std::unique_ptr<pva::osal::IMutex> mutex;
 };
 
+/** @brief The one table of the process, made on first use. */
 State& state()
 {
     static State s;
@@ -208,6 +215,10 @@ bool recordFieldsKnown(const std::string& type)
     return s.table.count(type) != 0;
 }
 
+/**
+ * @brief True when record type `type` has field `field`, or when the type is
+ *        not known (then nothing is checked).
+ */
 bool isRecordField(const std::string& type, const std::string& field)
 {
     State& s = state();

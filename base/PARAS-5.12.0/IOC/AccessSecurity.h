@@ -46,6 +46,10 @@
 namespace paras {
 namespace as {
 
+/**
+ * @brief The access a client gets: none, read, write (read and write) or RPC
+ *        (everything).
+ */
 enum Access { ACCESS_NONE = 0, ACCESS_READ = 1, ACCESS_WRITE = 2, ACCESS_RPC = 3 };
 
 const char* accessName(Access access);
@@ -81,6 +85,10 @@ public:
     /** @brief Text for the shell (asprules): the groups and their rules. */
     std::string report() const;
 
+    /**
+     * @brief One RULE of an ASG: its level, the access it grants, and the UAGs
+     *        and HAGs it is limited to (empty: everybody).
+     */
     struct Rule
     {
         int level;
@@ -88,6 +96,7 @@ public:
         bool neverApplies;                  ///< CALC, METHOD, ... (not implemented)
         std::vector<std::string> uags;
         std::vector<std::string> hags;
+        /** @brief Level 0, no access. */
         Rule() : level(0), access(ACCESS_NONE), neverApplies(false) {}
     };
 
@@ -110,9 +119,16 @@ class AccessSecurity
 public:
     static AccessSecurity& instance();
 
+    /** @brief The .acf file iocInit loads (asSetFilename). */
     void setFilename(const std::string& path) { filename_ = path; }
+    /**
+     * @brief Macros applied to the file before parsing (asSetSubstitutions,
+     *        "A=B,C=D").
+     */
     void setSubstitutions(const std::string& macros) { substitutions_ = macros; }
+    /** @brief The .acf file set, or empty. */
     const std::string& filename() const { return filename_; }
+    /** @brief The macros set, or empty. */
     const std::string& substitutions() const { return substitutions_; }
 
     /**
@@ -131,6 +147,7 @@ public:
     Access access(const std::string& asg, int level, const std::string& user, const std::string& host) const;
 
 private:
+    /** @brief Only instance() makes one. */
     AccessSecurity() {}
     std::string filename_;
     std::string substitutions_;

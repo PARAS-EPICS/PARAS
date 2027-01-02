@@ -28,8 +28,10 @@ namespace osal {
 class FreeRTOSEvent final : public IEvent
 {
 public:
+    /** @brief A binary semaphore, not given yet. */
     FreeRTOSEvent() : semaphore_(xSemaphoreCreateBinary()) {}
 
+    /** @brief Deletes the semaphore. */
     ~FreeRTOSEvent() override
     {
         if(semaphore_ != nullptr)
@@ -57,6 +59,7 @@ public:
             xSemaphoreTake(semaphore_, portMAX_DELAY);
     }
 
+    /** @brief True when the semaphore was created. */
     bool valid() const { return semaphore_ != nullptr; }
 
 private:

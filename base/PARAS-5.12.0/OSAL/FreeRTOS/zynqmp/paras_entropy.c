@@ -50,6 +50,7 @@
 #endif
 
 #if defined( __aarch64__ )
+/** @brief The ARM generic timer count (CNTPCT_EL0). */
 static inline uint64_t paras_counter( void )
 {
     uint64_t v;
@@ -57,6 +58,7 @@ static inline uint64_t paras_counter( void )
     return v;
 }
 
+/** @brief The ARM generic timer frequency (CNTFRQ_EL0), 100 MHz if unset. */
 static inline uint64_t paras_counter_hz( void )
 {
     uint64_t v;
@@ -65,6 +67,7 @@ static inline uint64_t paras_counter_hz( void )
 }
 #else /* host build of the unit test only */
 #include <time.h>
+/** @brief Host build: the monotonic clock in nanoseconds. */
 static inline uint64_t paras_counter( void )
 {
     struct timespec t;
@@ -72,6 +75,7 @@ static inline uint64_t paras_counter( void )
     return ( uint64_t ) t.tv_sec * 1000000000u + ( uint64_t ) t.tv_nsec;
 }
 
+/** @brief Host build: the counter runs at 1 GHz (nanoseconds). */
 static inline uint64_t paras_counter_hz( void )
 {
     return 1000000000u;
@@ -101,6 +105,10 @@ static uint32_t paras_jitter_word( void )
 
 #define PARAS_RAW_WORD() paras_jitter_word()
 
+/**
+ * @brief Which entropy source this build uses, for the start-up log (jitter:
+ *        test only).
+ */
 const char * paras_entropy_source( void )
 {
     return "jitter-test (CPU timing jitter: QEMU and bring-up only)";
@@ -121,6 +129,7 @@ const char * paras_entropy_source( void )
 #define PARAS_TRNG_GAP_US 0
 #endif
 
+/** @brief Address of a TRNG register at `offset` from PARAS_TRNG_BASE. */
 static inline volatile uint32_t * paras_trng_reg( uint32_t offset )
 {
     return ( volatile uint32_t * ) ( uintptr_t ) ( ( uintptr_t ) ( PARAS_TRNG_BASE ) + offset );
@@ -186,6 +195,7 @@ static uint32_t paras_trng_read( uint64_t gapTicks )
     return *paras_trng_reg( PARAS_TRNG_DATA );
 }
 
+/** @brief One word from the TRNG: start a conversion and read it. */
 static uint32_t paras_trng_word( void )
 {
     paras_trng_start();
@@ -242,6 +252,10 @@ int paras_trng_sample( uint32_t * words, uint64_t * times_us, size_t count, uint
     return ( int ) count;
 }
 
+/**
+ * @brief Which entropy source this build uses (the TRNG and its registers), for
+ *        the start-up log.
+ */
 const char * paras_entropy_source( void )
 {
 #if defined( PARAS_TRNG_NO_READY )
@@ -267,6 +281,10 @@ const char * paras_entropy_source( void )
 extern uint32_t paras_adc_noise_word( void );
 #define PARAS_RAW_WORD() paras_adc_noise_word()
 
+/**
+ * @brief Which entropy source this build uses (RF-ADC noise), for the start-up
+ *        log.
+ */
 const char * paras_entropy_source( void )
 {
     return "adc (RF-ADC noise, paras_adc_noise_word())";
@@ -342,6 +360,12 @@ int paras_entropy_failed_check( void )
     return paras_entropy_failed;
 }
 
+/**
+ * @brief Fill `words` with `count` raw (unconditioned) words from the source,
+ *        for testing its quality.
+ *
+ * @return count
+ */
 int paras_entropy_raw( uint32_t * words, size_t count )
 {
     size_t i;

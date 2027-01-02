@@ -62,6 +62,10 @@ namespace ca {
 
 class CACircuit;
 
+/**
+ * @brief The CA server's settings: ports, beacon destinations, the connection
+ *        limit and the largest array.
+ */
 struct CAServerConfig
 {
     /** @brief UDP search port and TCP listen port (EPICS_CA_SERVER_PORT). */
@@ -79,6 +83,10 @@ struct CAServerConfig
     /** @brief Largest payload accepted or sent (EPICS_CA_MAX_ARRAY_BYTES). */
     uint32_t maxArrayBytes;
 
+    /**
+     * @brief The EPICS defaults: port 5064, repeater port 5065, beacons to
+     *        255.255.255.255.
+     */
     CAServerConfig()
         : serverPort(kServerPort), beaconPort(kRepeaterPort),
           beaconAddresses(1, "255.255.255.255"),
@@ -87,6 +95,10 @@ struct CAServerConfig
     }
 };
 
+/**
+ * @brief The Channel Access server: searches and beacons over UDP, one circuit
+ *        per client over TCP, the records seen through CARecordView.
+ */
 class CAServer
 {
 public:
@@ -133,13 +145,16 @@ public:
      *        time.
      */
     void setTrace(bool on) { trace_.store(on); }
+    /** @brief True when requests are traced to the log (setTrace()). */
     bool tracing() const { return trace_.load(); }
     void trace(const char* format, ...) const
 #if defined(__GNUC__)
         __attribute__((format(printf, 2, 3)))
 #endif
         ;
+    /** @brief The record view the circuits use. */
     const CARecordView& view() const { return view_; }
+    /** @brief The settings the server was made with. */
     const CAServerConfig& config() const { return config_; }
     /**
      * @brief The TCP port served: config().serverPort, or the free port taken

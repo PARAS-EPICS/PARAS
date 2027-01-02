@@ -145,10 +145,6 @@ pva::osal::IMutex& monitorRegistryMutex()
  * for it.
  */
 template<typename Predicate>
-/**
- * @brief The monitor registry: every active subscription of every connection,
- *        so a record update (publishMonitorUpdate) can find its subscribers.
- */
 void unregisterMonitorsIf(const PVAConnection* owner, Predicate predicate)
 {
     std::vector<std::pair<std::shared_ptr<MonitorOutbox>, MonitorKey> > removed;
