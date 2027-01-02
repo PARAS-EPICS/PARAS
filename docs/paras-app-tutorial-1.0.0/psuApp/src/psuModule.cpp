@@ -31,6 +31,7 @@ DeviceSupport* psu_devAvgin();
 
 static AvginRecordSupport s_avgin;
 
+/** @brief Module psu: registers the device supports of this application. */
 PARAS_MODULE(psu, APP_VERSION)
 {
     return module.recordType("avgin", &AvginRecordSupport::createRecord, &s_avgin) &&   // a new record type

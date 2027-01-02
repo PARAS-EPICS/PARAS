@@ -29,8 +29,13 @@ namespace
 const uint8_t UINT8_CODE = 0x24;    ///< pvData element code of ubyte (FTVL UCHAR)
 const uint8_t UINT16_CODE = 0x25;   ///< pvData element code of ushort (FTVL USHORT)
 
+/**
+ * @brief Per-record data: the frame source, the I/O Intr list, the reader
+ *        thread and the frame waiting for the record.
+ */
 struct DmaChannel
 {
+    /** @brief A channel for record `recordName` (not started). */
     explicit DmaChannel(const std::string& recordName)
         : scanList(recordName), stop(false), havePending(false),
           skipped(0), integrityErrors(0) {}

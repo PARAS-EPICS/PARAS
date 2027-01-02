@@ -20,6 +20,7 @@
 namespace
 {
 
+/** @brief The int64 at `path`, or 0. */
 int64_t int64Field(const PVRecord& record, const char* path)
 {
     const PVValue::Node* node = record.value.find(path);

@@ -96,7 +96,9 @@ struct Upstream
     uint64_t updates = 0;
     uint64_t connects = 0;
 
+    /** @brief An upstream channel `name`, with its mutex and I/O Intr list. */
     explicit Upstream(const std::string& name) : mutex(pva::osal::createMutex()), scanList(name) {}
+    /** @brief Frees the mutex. */
     ~Upstream() { delete mutex; }
 };
 
@@ -112,7 +114,9 @@ struct PutResult
     pva::osal::IMutex* mutex;
     bool done = false;
     paras::client::Status status;
+    /** @brief An answer not yet received. */
     PutResult() : mutex(pva::osal::createMutex()) {}
+    /** @brief Frees the mutex. */
     ~PutResult() { delete mutex; }
 };
 
@@ -162,6 +166,7 @@ void setAlarm(GatewayRecord& g, int severity, const char* status, const std::str
 
 /* ---- The client context: one for the whole gateway ---------------------- */
 
+/** @brief The mutex around the client context. */
 pva::osal::IMutex& contextMutex()
 {
     static pva::osal::IMutex* m = pva::osal::createMutex();
@@ -183,6 +188,7 @@ paras::client::Context& context()
     return *g_context;
 }
 
+/** @brief Every gateway record and its upstream state, for the report. */
 std::string gatewayReport()
 {
     std::ostringstream o;
@@ -298,6 +304,10 @@ void applyTime(PVRecord& record, const Data& d)
     paras::setRecordTimeStamp(record, t);
 }
 
+/**
+ * @brief Copy the upstream alarm to the record (none when the upstream has
+ *        none).
+ */
 void applyUpstreamAlarm(GatewayRecord& g, const Data& d)
 {
     if(d.alarm.severity <= 0)
@@ -307,6 +317,7 @@ void applyUpstreamAlarm(GatewayRecord& g, const Data& d)
                  d.alarm.message);
 }
 
+/** @brief Stamp the record with the current time. */
 void stampNow(PVRecord& record)
 {
     pva::osal::TimeStamp t;

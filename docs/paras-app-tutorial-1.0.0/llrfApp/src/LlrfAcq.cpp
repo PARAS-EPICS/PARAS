@@ -39,10 +39,19 @@ namespace axidma = paras::axidma;
  */
 const uint32_t kTriggerTimeoutMs = 1000;
 
+/**
+ * @brief Driver "llrf-acq" (tutorial): arms the LLRF core, takes each pulse
+ *        through the AXI DMA and turns it into waveforms and amplitude/phase
+ *        results.
+ */
 class LlrfAcq : public Driver
 {
 public:
     // ---- Step 4: parameters ----
+    /**
+     * @brief Its parameters (settings, results, counters) for device `device`
+     *        and the DMA device named in its `dma` key.
+     */
     LlrfAcq(const std::string& name, const hal::DeviceDesc& device)
         : Driver(name), device_(device.name), dmaDevice_(device.value("dma"))
     {
@@ -284,6 +293,10 @@ private:
         d->pulseStatus_.store(st);
         d->pulseEvent_->signalFromIsr();
     }
+    /**
+     * @brief DMA interrupt handler (ISR context): acknowledge the S2MM channel
+     *        and wake the acquisition task.
+     */
     static void onDma(void* self)
     {
         LlrfAcq* d = static_cast<LlrfAcq*>(self);
@@ -436,6 +449,10 @@ private:
         }
     }
 
+    /**
+     * @brief Write the settings to the core: samples, trigger period,
+     *        setpoints, run and interrupt enable.
+     */
     void applySettings()
     {
         core_->write32(REG_SAMPLES, static_cast<uint32_t>(getInt32(P_SAMPLES)));
@@ -444,6 +461,10 @@ private:
         core_->write32(REG_CTRL, getInt32(P_RUN) ? CTRL_RUN | CTRL_IRQ_EN : 0u);
     }
 
+    /**
+     * @brief Write the amplitude (as a fraction of AMP_CAL, 16 bits) and phase
+     *        (degrees as 16 bits) setpoints.
+     */
     void writeSetpoints()
     {
         const double fs = getFloat64(P_AMP_CAL);
@@ -456,6 +477,7 @@ private:
         core_->write32(REG_PHASE_SP, static_cast<uint32_t>(std::lround(p / 360.0 * 65536.0)) & 0xFFFFu);
     }
 
+    /** @brief Set the counters to 0. */
     void resetCounters()
     {
         const int counters[] = { P_PULSES, P_MISSED, P_DMA_ERRORS, P_TIMEOUTS };

@@ -50,6 +50,7 @@ namespace sim = paras::hal::sim;
 class Model : public sim::Model
 {
 public:
+    /** @brief A model for `device` (irq, sim.period-ms, ...). */
     explicit Model(const paras::hal::DeviceDesc& device)
         : control_(0), status_(0), gain_(1), count_(0), value_(0), phase_(0), seed_(12345u), irq_(-1),
           periodUs_(100000), samples_(256), pending_(false), dacSp_(0), dacRate_(0), dacRb_(0.0),
@@ -202,6 +203,7 @@ private:
         seed_ = seed_ * 1103515245u + 12345u;
         return static_cast<double>(static_cast<int32_t>((seed_ >> 16) % (2u * a + 1u)) - a);
     }
+    /** @brief True while the DAC readback has not reached the setpoint yet. */
     bool dacBusy() const { return dacRb_ != static_cast<double>(dacSp_); }
 
     /**
@@ -234,6 +236,7 @@ private:
     double plant_;
 };
 
+/** @brief Factory of the model. */
 sim::Model* makeModel(const paras::hal::DeviceDesc& device, std::string& error)
 {
     (void)error;

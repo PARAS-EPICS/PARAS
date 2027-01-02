@@ -73,9 +73,17 @@ namespace {
 
 const char* driverName = "testAsynPortDriver";
 
+/**
+ * @brief The asyn example testAsynPortDriver ported to a paras::Driver: a
+ *        simulated scope that computes a noisy sine wave and its statistics.
+ */
 class testAsynPortDriver : public paras::Driver
 {
 public:
+    /**
+     * @brief A driver `portName` with waveforms of `maxPoints` points; starts
+     *        the simulation task.
+     */
     testAsynPortDriver(const std::string& portName, int maxPoints)
         : paras::Driver(portName), exiting_(false), task_(nullptr), eventId_(nullptr)
     {
@@ -130,6 +138,7 @@ public:
         setFloat64Array(P_Waveform,     pData_);
     }
 
+    /** @brief Stops the simulation task and waits for it. */
     ~testAsynPortDriver() override
     {
         // Tell the simTask function to finish by setting the exit flag and waking
@@ -286,6 +295,7 @@ private:
         }
     }
 
+    /** @brief The vertical gain from its menu selection. */
     void setVertGain()
     {
         /* asyn also rebuilt the VoltsPerDivSelect menu here (readEnum); in
@@ -293,12 +303,14 @@ private:
         setFloat64(P_VertGain, static_cast<double>(getInt32(P_VertGainSelect)));
     }
 
+    /** @brief Volts per division from its menu selection (mV). */
     void setVoltsPerDiv()
     {
         // Integer volts are in mV
         setFloat64(P_VoltsPerDiv, getInt32(P_VoltsPerDivSelect) / 1000.);
     }
 
+    /** @brief Time per division from its menu selection (microseconds). */
     void setTimePerDiv()
     {
         // Integer times are in microseconds

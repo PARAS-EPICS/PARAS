@@ -52,6 +52,7 @@ MODULE_PARM_DESC(period_ms, "time between frames in ms (default 100)");
 
 #define PARASDMA_MAX_SLOTS 64
 
+/** @brief The state of a ring slot (see the ring description). */
 enum slot_state { SLOT_FREE, SLOT_FILLING, SLOT_QUEUED, SLOT_USER };
 
 /**
@@ -203,6 +204,7 @@ static enum hrtimer_restart parasdma_timer(struct hrtimer *timer)
 	return HRTIMER_RESTART;
 }
 
+/** @brief True when a frame is queued for the reader. */
 static bool parasdma_has_frame(void)
 {
 	unsigned long flags;
@@ -214,6 +216,11 @@ static bool parasdma_has_frame(void)
 	return ready;
 }
 
+/**
+ * @brief open(): one reader at a time; the ring starts empty.
+ *
+ * @return 0, or -EBUSY when already open
+ */
 static int parasdma_open(struct inode *inode, struct file *file)
 {
 	unsigned long flags;
@@ -235,6 +242,10 @@ static int parasdma_open(struct inode *inode, struct file *file)
 	return ret;
 }
 
+/**
+ * @brief release(): the reader is gone; every slot not being filled becomes
+ *        free.
+ */
 static int parasdma_release(struct inode *inode, struct file *file)
 {
 	unsigned long flags;
@@ -250,6 +261,10 @@ static int parasdma_release(struct inode *inode, struct file *file)
 	return 0;
 }
 
+/**
+ * @brief read(): wait for the next frame (unless O_NONBLOCK) and return its
+ *        descriptor (struct parasdma_frame).
+ */
 static ssize_t parasdma_read(struct file *file, char __user *buf, size_t count, loff_t *ppos)
 {
 	struct parasdma_frame d;
@@ -282,6 +297,7 @@ static ssize_t parasdma_read(struct file *file, char __user *buf, size_t count, 
 	return sizeof(d);
 }
 
+/** @brief poll(): readable when a frame is queued. */
 static __poll_t parasdma_poll(struct file *file, poll_table *wait)
 {
 	poll_wait(file, &pd.readers, wait);
@@ -353,6 +369,10 @@ static struct miscdevice parasdma_misc = {
 	.mode  = 0444,
 };
 
+/**
+ * @brief Module start: check the parameters, allocate the ring, register
+ *        /dev/parasdma and start the frame timer.
+ */
 static int __init parasdma_init(void)
 {
 	int ret;
@@ -397,6 +417,10 @@ static int __init parasdma_init(void)
 	return 0;
 }
 
+/**
+ * @brief Module end: stop the timer, wait for a transfer in progress,
+ *        unregister the device and free the ring.
+ */
 static void __exit parasdma_exit(void)
 {
 	hrtimer_cancel(&pd.timer);

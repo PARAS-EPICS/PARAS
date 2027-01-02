@@ -30,6 +30,10 @@
 
 #define PARASDMA_DEVICE "/dev/parasdma"
 
+/**
+ * @brief The ring's geometry (ioctl PARASDMA_GET_INFO): image size, pixel size and
+ *        the slots.
+ */
 struct parasdma_info {
 	__u32 width;             /* pixels per row                        */
 	__u32 height;            /* rows                                  */
@@ -38,6 +42,10 @@ struct parasdma_info {
 	__u64 slot_size;         /* bytes between slots in the mapping    */
 };
 
+/**
+ * @brief What read() returns for one frame: its number, time, overruns, slot
+ *        and size.
+ */
 struct parasdma_frame {
 	__u64 frame;             /* frame number, 1 for the first         */
 	__u64 timestamp_ns;      /* CLOCK_REALTIME at DMA completion      */
@@ -70,6 +78,10 @@ static inline __u16 parasdma_pixel(__u32 x, __u32 y, __u64 frame)
 	return (__u16)(((x + y + (__u32)frame) & 0x0FFF) << 4);
 }
 
+/**
+ * @brief The test pattern's 8-bit pixel at (x, y) of `frame` (what the driver
+ *        writes, so the reader can check it).
+ */
 static inline __u8 parasdma_pixel8(__u32 x, __u32 y, __u64 frame)
 {
 	return (__u8)(((x + y) >> 1) + 4 * (__u32)frame);

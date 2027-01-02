@@ -35,11 +35,13 @@ namespace
 class KernelDmaSource : public DmaSource
 {
 public:
+    /** @brief A source on the device at `path` (not opened). */
     explicit KernelDmaSource(const std::string& path)
         : path_(path), fd_(-1), map_(MAP_FAILED), mapBytes_(0)
     {
         std::memset(&info_, 0, sizeof(info_));
     }
+    /** @brief Unmaps the ring and closes the device. */
     ~KernelDmaSource()
     {
         if(map_ != MAP_FAILED)
@@ -73,6 +75,7 @@ public:
         return true;
     }
 
+    /** @brief The ring's geometry. */
     const parasdma_info& info() const { return info_; }
 
     int waitFrame(parasdma_frame& frame, int timeoutMs)
@@ -119,6 +122,10 @@ private:
 class SimDmaSource : public DmaSource
 {
 public:
+    /**
+     * @brief A simulated source: a frame every `periodMs` (default 100) with
+     *        `bits` per pixel.
+     */
     SimDmaSource(unsigned periodMs, unsigned bits)
         : periodMs_(periodMs ? periodMs : 100), stop_(false), frame_(0), overruns_(0), next_(0)
     {
@@ -128,6 +135,7 @@ public:
         info_.nslots = 8;
         info_.slot_size = static_cast<uint64_t>(info_.width) * info_.height * info_.bytes_per_pixel;
     }
+    /** @brief Stops the frame thread. */
     ~SimDmaSource()
     {
         stop_ = true;
@@ -143,6 +151,7 @@ public:
         return true;
     }
 
+    /** @brief The ring's geometry. */
     const parasdma_info& info() const { return info_; }
 
     int waitFrame(parasdma_frame& frame, int timeoutMs)
@@ -170,8 +179,13 @@ public:
     }
 
 private:
+    /** @brief The state of a simulated slot (as in the kernel module). */
     enum State { Free, Filling, Queued, User };
 
+    /**
+     * @brief The frame thread: fill a free slot with the test pattern every
+     *        period, or count an overrun.
+     */
     void run()
     {
         std::chrono::steady_clock::time_point due = std::chrono::steady_clock::now();

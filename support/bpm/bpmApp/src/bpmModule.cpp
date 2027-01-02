@@ -43,6 +43,10 @@ static BpmRecordSupport s_bpmRecord;
 static DevBpmSoft s_bpmSoft;
 static DevBpmSim s_bpmSim;
 
+/**
+ * @brief Module bpm: the bpm record type (its PV structure, fields and record
+ *        support) and its device supports.
+ */
 PARAS_MODULE(bpm, APP_VERSION)
 {
     /* A new record type needs its PV structure (create function) and its

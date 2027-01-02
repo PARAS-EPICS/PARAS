@@ -33,6 +33,11 @@ struct Link
     bool failed = false;           ///< last I/O failed: INVALID alarm
 };
 
+/**
+ * @brief Parse "\@device channel" into `link`.
+ *
+ * @return false with an error logged
+ */
 bool parse(const PVRecord& record, const std::string& text, Link& link)
 {
     std::istringstream in(!text.empty() && text[0] == '@' ? text.substr(1) : text);
@@ -51,6 +56,7 @@ bool parse(const PVRecord& record, const std::string& text, Link& link)
 class Base : public DeviceSupport
 {
 public:
+    /** @brief binary: the record's value is an enum (bi, bo). */
     explicit Base(bool binary) : binary_(binary) {}
 
     void* createPrivateData(PVRecord&) override { return new Link(); }
@@ -80,6 +86,7 @@ protected:
 class DevIn : public Base
 {
 public:
+    /** @brief For bi when `binary`. */
     explicit DevIn(bool binary) : Base(binary) {}
     bool acceptsInputLink() const override { return true; }
 
@@ -110,6 +117,7 @@ public:
 class DevOut : public Base
 {
 public:
+    /** @brief For bo when `binary`. */
     explicit DevOut(bool binary) : Base(binary) {}
     bool acceptsOutputLink() const override { return true; }
 
@@ -138,7 +146,11 @@ public:
  *        record of that type.
  */
 DeviceSupport* psu_devAi() { static DevIn  d(false); return &d; }
+/** @brief The ao device support. */
 DeviceSupport* psu_devAo() { static DevOut d(false); return &d; }
+/** @brief The bi device support. */
 DeviceSupport* psu_devBi() { static DevIn  d(true);  return &d; }
+/** @brief The bo device support. */
 DeviceSupport* psu_devBo() { static DevOut d(true);  return &d; }
+/** @brief The avgin device support (one reading per processing). */
 DeviceSupport* psu_devAvgin() { static DevIn d(false); return &d; }   // avgin: one reading in value

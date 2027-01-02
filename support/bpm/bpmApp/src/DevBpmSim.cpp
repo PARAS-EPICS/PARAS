@@ -52,6 +52,7 @@ namespace
  */
 struct Sample
 {
+    /** @brief An empty sample. */
     Sample() : seq(0) { n[0] = n[1] = n[2] = n[3] = 0.0; }
     uint64_t seq;
     osal::TimeStamp time;
@@ -67,6 +68,10 @@ struct Sample
  */
 struct SimChannel
 {
+    /**
+     * @brief A channel `name`: 10 Hz, gain 10, noise 0.001, no fault; its task
+     *        starts at initRecord.
+     */
     explicit SimChannel(const std::string& name)
         : scanList(name), mutex(osal::createMutex()), task(0), stop(false),
           rate(10.0), k(10.0), noise(0.001), seed(0x2545F4914F6CDD1DULL), fault(false) {}

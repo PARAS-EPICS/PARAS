@@ -478,6 +478,7 @@ bool Driver::readDac()
     return changed;
 }
 
+/** @brief True when parameter `index` has been set at least once. */
 bool Driver::snapshotDefined(int index) const
 {
     Snapshot s;

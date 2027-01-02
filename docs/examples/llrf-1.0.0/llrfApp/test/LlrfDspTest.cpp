@@ -12,6 +12,7 @@
 
 static int failures = 0;
 
+/** @brief Count a check of `got` against `want`; print it when it fails. */
 static void check(bool ok, const char* what, double got, double want)
 {
     std::printf("%s %-40s got %10.4f want %10.4f\n", ok ? "PASS" : "FAIL", what, got, want);

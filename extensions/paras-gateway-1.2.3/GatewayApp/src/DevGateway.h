@@ -58,7 +58,9 @@
 class DevGateway : public DeviceSupport
 {
 public:
+    /** @brief The record type this instance serves. */
     enum Kind { Ai, Ao, Bi, Bo, Longin, Longout, Mbbi, Mbbo, Waveform };
+    /** @brief Device support for record type `kind`. */
     explicit DevGateway(Kind kind) : kind_(kind) {}
 
     long init(int after) override;
@@ -83,6 +85,7 @@ public:
     bool asynchronous(void* privateData) const override;
     void setCompletion(void* privateData, const std::function<void()>& done) override;
 
+    /** @brief True for ao, bo, longout and mbbo. */
     bool isOutput() const { return kind_ == Ao || kind_ == Bo || kind_ == Longout || kind_ == Mbbo; }
 
 private:

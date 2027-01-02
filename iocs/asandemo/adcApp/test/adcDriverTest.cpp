@@ -23,6 +23,7 @@ namespace {
 int g_failures = 0;
 int g_checks = 0;
 
+/** @brief Count a check; print it when it fails. */
 void check(bool ok, const std::string& what)
 {
     ++g_checks;
@@ -65,11 +66,13 @@ const char* const kBoard =
     "sim.model = adc-sim\n"
     "sim.period-ms = 60000\n";
 
+/** @brief The driver instance `name`. */
 adc::Driver* get(const char* name)
 {
     return dynamic_cast<adc::Driver*>(paras::Driver::find(name));
 }
 
+/** @brief A snapshot of parameter `param`. */
 paras::Driver::Snapshot snap(paras::Driver* d, const char* param)
 {
     paras::Driver::Snapshot s = paras::Driver::Snapshot();

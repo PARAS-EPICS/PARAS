@@ -21,6 +21,10 @@
 
 #define PARASIRQ_DEVICE "/dev/parasirq"
 
+/**
+ * @brief What read() returns for one interrupt: its number, the captured value
+ *        and its time.
+ */
 struct parasirq_sample {
 	__u64 seq;            /* interrupt number, 1 for the first          */
 	__s64 value;          /* value captured in the interrupt handler    */

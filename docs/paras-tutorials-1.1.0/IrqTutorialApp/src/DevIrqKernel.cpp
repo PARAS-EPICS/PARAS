@@ -36,6 +36,7 @@ namespace
  */
 struct IrqChannel
 {
+    /** @brief A channel for record `recordName` (device not opened yet). */
     explicit IrqChannel(const std::string& recordName)
         : fd(-1), scanList(recordName), stop(false), haveSample(false)
     {

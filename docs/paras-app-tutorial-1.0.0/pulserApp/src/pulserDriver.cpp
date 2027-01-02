@@ -38,6 +38,10 @@ namespace {
 class Pulser : public paras::Driver
 {
 public:
+    /**
+     * @brief A pulser `port` at frequency `freq` Hz: its parameters (FREQ,
+     *        WIDTH, ENABLE, COUNT, STATUS) and its task.
+     */
     Pulser(const std::string& port, double freq) : paras::Driver(port), stop_(false), task_(nullptr)
     {
         // addParam(name, type, writable): writable parameters accept record puts
@@ -54,6 +58,7 @@ public:
         setInt32(P_COUNT, 0);
         setString(P_STATUS, "idle");
     }
+    /** @brief Stops the task and waits for it. */
     ~Pulser() override
     {
         stop_.store(true);

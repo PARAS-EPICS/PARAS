@@ -23,10 +23,12 @@
 class DmaSource
 {
 public:
+    /** @brief Closes the source. */
     virtual ~DmaSource() {}
 
     /** @brief Open the ring; on failure return false with a message. */
     virtual bool open(std::string& error) = 0;
+    /** @brief The ring's geometry (valid after open()). */
     virtual const parasdma_info& info() const = 0;
 
     /**

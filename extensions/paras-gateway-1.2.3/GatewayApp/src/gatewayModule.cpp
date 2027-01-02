@@ -30,6 +30,10 @@ DevGateway s_mbbi(DevGateway::Mbbi);
 DevGateway s_mbbo(DevGateway::Mbbo);
 DevGateway s_waveform(DevGateway::Waveform);
 
+/**
+ * @brief One device support of the module: record type, implementation name and
+ *        object.
+ */
 struct Entry { const char* record; const char* name; DevGateway* impl; };
 const Entry kEntries[] = {
     { "ai", "devAiGateway", &s_ai },
@@ -44,6 +48,10 @@ const Entry kEntries[] = {
 };
 } // namespace
 
+/**
+ * @brief Module gateway: registers a "Gateway" device support for each record
+ *        type, and its device() lines.
+ */
 PARAS_MODULE(gateway, APP_VERSION)
 {
     std::string dbd;

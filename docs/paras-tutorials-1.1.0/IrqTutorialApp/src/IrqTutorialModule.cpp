@@ -23,6 +23,10 @@
 static IrqInRecordSupport s_irqinSupport;
 static DevIrqKernel s_irqKernel;
 
+/**
+ * @brief Module IrqTutorial: the irqin record type, the "Kernel IRQ" device
+ *        support and their DBD lines.
+ */
 PARAS_MODULE(IrqTutorial, APP_VERSION)
 {
     /* A new record type needs both its PV structure (create function) and

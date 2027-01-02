@@ -103,6 +103,10 @@ static irqreturn_t parasirq_isr(int line, void *dev_id)
 	return IRQ_HANDLED;
 }
 
+/**
+ * @brief The timer that stands in for an interrupt line: capture a sample and
+ *        fire again one period later.
+ */
 static enum hrtimer_restart parasirq_timer(struct hrtimer *timer)
 {
 	parasirq_capture();
@@ -126,6 +130,10 @@ static bool parasirq_take(struct parasirq_reader *reader, struct parasirq_sample
 	return fresh;
 }
 
+/**
+ * @brief open(): a reader starting at the current interrupt (the first read
+ *        waits for the next one).
+ */
 static int parasirq_open(struct inode *inode, struct file *file)
 {
 	struct parasirq_reader *reader = kzalloc(sizeof(*reader), GFP_KERNEL);
@@ -141,6 +149,7 @@ static int parasirq_open(struct inode *inode, struct file *file)
 	return 0;
 }
 
+/** @brief release(): free the reader. */
 static int parasirq_release(struct inode *inode, struct file *file)
 {
 	kfree(file->private_data);

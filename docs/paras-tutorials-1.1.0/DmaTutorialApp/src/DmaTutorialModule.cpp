@@ -18,6 +18,10 @@
 
 static DevDmaKernel s_dmaKernel;
 
+/**
+ * @brief Module DmaTutorial: the "Kernel DMA" device support and its device()
+ *        line.
+ */
 PARAS_MODULE(DmaTutorial, APP_VERSION)
 {
     return module.deviceSupport("devDmaKernel", &s_dmaKernel);

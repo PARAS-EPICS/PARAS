@@ -48,6 +48,10 @@ struct Fifo
     std::vector<uint32_t> words;
 };
 
+/**
+ * @brief The FIFO of core `core`, shared by its model and the DMA model that
+ *        reads it (made on first use).
+ */
 Fifo& fifo(const std::string& core)
 {
     static std::mutex m;
@@ -60,9 +64,14 @@ Fifo& fifo(const std::string& core)
 }
 
 // ---- "llrf-core" ----
+/**
+ * @brief Model of the "llrf-core" registers: trigger generator, pulse synthesis
+ *        into the FIFO and the pulse interrupt.
+ */
 class CoreModel : public sim::Model
 {
 public:
+    /** @brief A core model for `d` (irq.pulse, sim.noise ...). */
     explicit CoreModel(const hal::DeviceDesc& d) : fifo_(fifo(d.name))
     {
         uint64_t v = 0;
@@ -118,6 +127,10 @@ public:
     }
 
 private:
+    /**
+     * @brief Schedule the next internal trigger (none when the period is 0:
+     *        external trigger).
+     */
     void arm()
     {
         if(periodUs_ == 0 || armed_)
@@ -126,6 +139,10 @@ private:
         sim::runAfter(this, periodUs_, [this]() { trigger(); });
     }
 
+    /**
+     * @brief A trigger: if running, synthesise one pulse into the FIFO, raise
+     *        the interrupt and arm again.
+     */
     void trigger()
     {
         armed_ = false;
@@ -174,6 +191,7 @@ private:
         }
     }
 
+    /** @brief `v` rounded and clamped to the int16 range. */
     static int16_t clamp16(double v)
     {
         return static_cast<int16_t>(v > 32767 ? 32767 : v < -32768 ? -32768 : std::lround(v));
@@ -220,6 +238,10 @@ private:
 class DmaModel : public sim::Model
 {
 public:
+    /**
+     * @brief A DMA model for `d`, reading the FIFO of sim.source (default
+     *        llrf0).
+     */
     explicit DmaModel(const hal::DeviceDesc& d) : fifo_(fifo(d.value("sim.source", "llrf0")))
     {
         uint64_t v = 0, width = 14;
@@ -279,6 +301,10 @@ public:
     std::string report() const override { return "llrf-dma model (S2MM)"; }
 
 private:
+    /**
+     * @brief Reset the channel: halted, no transfer; a pending step of the old
+     *        transfer is ignored.
+     */
     void reset()
     {
         cr_ = 0x00010000u;
@@ -289,6 +315,10 @@ private:
         updateLine();
     }
 
+    /**
+     * @brief Start a transfer when running and idle; a bad length or address
+     *        ends in an error, as the real core does.
+     */
     void begin()
     {
         if(!(cr_ & CR_RS) || (sr_ & SR_HALTED) || active_)
@@ -352,7 +382,9 @@ private:
     unsigned generation_ = 0;
 };
 
+/** @brief Factory of the "llrf-core" model. */
 sim::Model* makeCore(const hal::DeviceDesc& d, std::string&) { return new CoreModel(d); }
+/** @brief Factory of the "llrf-dma" model. */
 sim::Model* makeDma(const hal::DeviceDesc& d, std::string&) { return new DmaModel(d); }
 
 } // namespace

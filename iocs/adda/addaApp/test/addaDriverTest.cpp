@@ -23,6 +23,7 @@ namespace {
 int g_failures = 0;
 int g_checks = 0;
 
+/** @brief Count a check; print it when it fails. */
 void check(bool ok, const std::string& what)
 {
     ++g_checks;
@@ -73,11 +74,13 @@ const char* const kBoard =
     "sim.model = adda-sim\n"
     "sim.plant-tau-ms = 50\n";
 
+/** @brief The driver instance `name`. */
 adda::Driver* get(const char* name)
 {
     return dynamic_cast<adda::Driver*>(paras::Driver::find(name));
 }
 
+/** @brief A snapshot of parameter `param`. */
 paras::Driver::Snapshot snap(paras::Driver* d, const char* param)
 {
     paras::Driver::Snapshot s = paras::Driver::Snapshot();
@@ -153,6 +156,7 @@ void dac(adda::Driver* d)
     check(write(d, "RUN", 0, error), "loopback: RUN 0");
 }
 
+/** @brief Write a Float64 parameter as a record would. */
 bool writeF(paras::Driver* d, const char* param, double value, std::string& error)
 {
     return d->writeFloat64(d->findParam(param), value, error);

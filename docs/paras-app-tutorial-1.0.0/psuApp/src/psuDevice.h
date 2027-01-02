@@ -30,6 +30,7 @@ public:
     explicit Device(const std::string& name);
     ~Device();
 
+    /** @brief The device name. */
     const std::string& name() const { return name_; }
 
     /**
