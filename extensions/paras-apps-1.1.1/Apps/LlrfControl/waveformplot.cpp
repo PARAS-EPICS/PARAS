@@ -25,6 +25,7 @@ double niceStep(double span, int count)
     return (f < 1.5 ? 1 : f < 3.5 ? 2 : f < 7.5 ? 5 : 10) * mag;
 }
 
+/** @brief A graph titled `t` with the trace colour `trace`. */
 WaveformPlot::WaveformPlot(const QString &t, const QColor &trace, QWidget *parent)
     : QWidget(parent), title(t), color(trace)
 {
@@ -33,8 +34,10 @@ WaveformPlot::WaveformPlot(const QString &t, const QColor &trace, QWidget *paren
 }
 
 void WaveformPlot::setSubtitle(const QString &text) { subtitle = text; update(); }
+/** @brief Set the units of the y axis. */
 void WaveformPlot::setUnits(const QString &u) { units = u; update(); }
 void WaveformPlot::setTimeStep(double us) { dt = us; update(); }
+/** @brief Set whether the PV is connected (shown greyed when not). */
 void WaveformPlot::setConnected(bool c) { connected = c; update(); }
 
 void WaveformPlot::setReference(double value, bool valid)
@@ -44,6 +47,7 @@ void WaveformPlot::setReference(double value, bool valid)
     update();
 }
 
+/** @brief Clear the trace. */
 void WaveformPlot::clear()
 {
     y.clear();
@@ -53,6 +57,7 @@ void WaveformPlot::clear()
     update();
 }
 
+/** @brief Show `values` as the trace. */
 void WaveformPlot::setData(const QVariantList &values)
 {
     y.resize(values.size());
@@ -62,6 +67,7 @@ void WaveformPlot::setData(const QVariantList &values)
     update();
 }
 
+/** @brief Fit the y range to the data. */
 void WaveformPlot::rescale()
 {
     if (y.isEmpty()) return;
@@ -84,11 +90,13 @@ void WaveformPlot::rescale()
     }
 }
 
+/** @brief The area inside the axes. */
 QRectF WaveformPlot::plotRect() const
 {
     return QRectF(62, 28, width() - 74, height() - 58);
 }
 
+/** @brief Draw axes, trace and the cursor readout. */
 void WaveformPlot::paintEvent(QPaintEvent *)
 {
     QPainter p(this);
@@ -179,12 +187,14 @@ void WaveformPlot::paintEvent(QPaintEvent *)
     }
 }
 
+/** @brief Move the cursor readout. */
 void WaveformPlot::mouseMoveEvent(QMouseEvent *event)
 {
     cursorX = event->pos().x();
     update();
 }
 
+/** @brief Hide the cursor readout. */
 void WaveformPlot::leaveEvent(QEvent *)
 {
     cursorX = -1;

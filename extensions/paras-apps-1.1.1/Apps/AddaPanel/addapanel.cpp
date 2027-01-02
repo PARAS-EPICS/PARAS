@@ -22,6 +22,7 @@ QStringList AddaPanel::pvNames()
                          << "TRACE" << "DAC_RBV";
 }
 
+/** @brief The panel of the ADDA PID loop IOC with PV prefix `prefix`. */
 AddaPanel::AddaPanel(ParasPVManager *pvs, const QString &prefix, QWidget *parent)
     : QWidget(parent), m_pvs(pvs), m_prefix(prefix)
 {
@@ -76,6 +77,7 @@ AddaPanel::AddaPanel(ParasPVManager *pvs, const QString &prefix, QWidget *parent
     connect(pvs, &ParasPVManager::pvWriteCompleted, this, &AddaPanel::onWrite);
 }
 
+/** @brief A new value: update its widget or the trend. */
 void AddaPanel::onValue(const QString &name, const QVariant &value)
 {
     if (name == pv("TRACE"))
@@ -97,6 +99,7 @@ void AddaPanel::onAlarm(const QString &name, int severity, int status, const QSt
         m_message->setText(QString());
 }
 
+/** @brief Show the IOC's reason for a refused write. */
 void AddaPanel::onWrite(const QString &name, bool ok, const QString &message)
 {
     if (!ok)

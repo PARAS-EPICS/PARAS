@@ -32,6 +32,11 @@
 
 namespace {
 
+/**
+ * @brief Remove `option` and its value from `args`.
+ *
+ * @return the value, or ""
+ */
 QString takeValue(QStringList &args, const QString &option)
 {
     const int i = args.indexOf(option);
@@ -42,6 +47,11 @@ QString takeValue(QStringList &args, const QString &option)
     return v;
 }
 
+/**
+ * @brief Report an error on stderr and, with a GUI, in a message box.
+ *
+ * @return false
+ */
 bool fail(bool gui, const QString &text)
 {
     std::fprintf(stderr, "LlrfControl: %s\n", qPrintable(text));     // always, for logs
@@ -51,6 +61,10 @@ bool fail(bool gui, const QString &text)
 
 } // namespace
 
+/**
+ * @brief LlrfControl: load the configuration (or pack it into a .bin) and show
+ *        the window.
+ */
 int main(int argc, char *argv[])
 {
     QApplication app(argc, argv);

@@ -10,6 +10,10 @@
 #include <QSettings>
 #include <QVariant>
 
+/**
+ * @brief The list setting `key`, trimmed, without empty entries (one entry or
+ *        several).
+ */
 static QStringList listValue(QSettings &s, const QString &key)
 {
     // QSettings returns "a, b" as a list; a single entry comes back as a string.
@@ -83,6 +87,10 @@ QString RunConfig::label(const QString &machine) const
     return l.isEmpty() ? machine : l;
 }
 
+/**
+ * @brief A PV value as strings: an enum gives its text, an array its elements,
+ *        a scalar one entry.
+ */
 QStringList toStringList(const QVariant &value)
 {
     if (!value.isValid())

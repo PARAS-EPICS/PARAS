@@ -16,6 +16,7 @@ class ParasPVManager;
 class QComboBox;
 class QLabel;
 class ScopeView;
+/** @brief The scope panel: controls and the waveform of a scope IOC. */
 class ScopePanel : public QWidget
 {
     Q_OBJECT
@@ -23,6 +24,7 @@ public:
     ScopePanel(ParasPVManager *pvs, const QString &prefix, QWidget *parent = nullptr);
     static QStringList pvNames();      ///< every record the panel uses (for tests)
 private:
+    /** @brief The PV `name` with the prefix. */
     QString pv(const char *name) const { return m_prefix + name; }
     QComboBox *menu(const char *record);
     void onValue(const QString &name, const QVariant &value);

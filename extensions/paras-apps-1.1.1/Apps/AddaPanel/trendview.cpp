@@ -11,6 +11,7 @@
 #include <QPolygonF>
 #include <QRectF>
 
+/** @brief An empty trend. */
 TrendView::TrendView(QWidget *parent) : QWidget(parent), m_sp(0.0)
 {
     setMinimumSize(600, 360);
@@ -25,12 +26,14 @@ void TrendView::setTrace(const QVariantList &values)
     update();                                        // repaint on the GUI thread
 }
 
+/** @brief Set the setpoint line. */
 void TrendView::setSetpoint(double sp)
 {
     m_sp = sp;
     update();
 }
 
+/** @brief Draw the trace and the setpoint line. */
 void TrendView::paintEvent(QPaintEvent *)
 {
     QPainter p(this);

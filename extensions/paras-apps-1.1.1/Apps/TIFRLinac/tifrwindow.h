@@ -34,6 +34,10 @@ class PvOutputCell;
 class PvTextCell;
 class ResonatorButton;
 
+/**
+ * @brief The resonator console window: pages of resonators, a PV table, sliders
+ *        and commands.
+ */
 class TifrWindow : public QMainWindow
 {
     Q_OBJECT

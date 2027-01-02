@@ -58,6 +58,7 @@ enum SnapshotColumn { COL_PV, COL_VALUE, COL_LIVE, COL_DIFF, COL_SEVERITY, COL_S
 
 const int RowRole = Qt::UserRole + 1;        ///< the archived row (QVariantMap) on the PV item
 
+/** @brief A value as text (arrays as a list). */
 QString valueText(const QVariant& v)
 {
     if(v.userType() == QMetaType::QVariantList)
@@ -139,6 +140,7 @@ QRegularExpression masarPattern(const QString& pattern)
     return QRegularExpression(QRegularExpression::anchoredPattern(re));
 }
 
+/** @brief A read-only table with `headers`. */
 QTableWidget* makeTable(const QStringList& headers, QWidget* parent)
 {
     QTableWidget* t = new QTableWidget(0, headers.size(), parent);
@@ -151,6 +153,7 @@ QTableWidget* makeTable(const QStringList& headers, QWidget* parent)
     return t;
 }
 
+/** @brief A read-only table item. */
 QTableWidgetItem* item(const QString& text)
 {
     QTableWidgetItem* it = new QTableWidgetItem(text);
@@ -177,6 +180,10 @@ const char* kWelcome =
 
 } // namespace
 
+/**
+ * @brief The viewer of archive service `service`; it loads the systems and
+ *        configurations.
+ */
 MasarWindow::MasarWindow(const QString& service, double timeoutSeconds, QWidget* parent)
     : QWidget(parent), archive_(new ParasArchiveClient(service, timeoutSeconds, this))
 {
@@ -312,6 +319,11 @@ MasarWindow::MasarWindow(const QString& service, double timeoutSeconds, QWidget*
 
 // ---- helpers ------------------------------------------------------------------------
 
+/**
+ * @brief Show or clear the wait cursor.
+ *
+ * @return `on`
+ */
 bool MasarWindow::busy(bool on)
 {
     if(on)
@@ -321,11 +333,13 @@ bool MasarWindow::busy(bool on)
     return on;
 }
 
+/** @brief Show the last archive error after `what`. */
 void MasarWindow::showError(const QString& what)
 {
     QMessageBox::warning(this, QStringLiteral("MASAR"), what + QStringLiteral(":\n") + archive_->lastError());
 }
 
+/** @brief Load the systems into the filter. */
 void MasarWindow::loadSystems()
 {
     busy(true);
@@ -347,6 +361,7 @@ void MasarWindow::loadSystems()
         status_->setText(QStringLiteral("archive service: ") + archive_->lastError());
 }
 
+/** @brief The names of the selected configurations. */
 QStringList MasarWindow::selectedConfigs() const
 {
     QStringList out;
@@ -357,6 +372,7 @@ QStringList MasarWindow::selectedConfigs() const
     return out;
 }
 
+/** @brief The ids of the selected snapshots. */
 QStringList MasarWindow::selectedSnapshotIds() const
 {
     QStringList out;
@@ -367,6 +383,7 @@ QStringList MasarWindow::selectedSnapshotIds() const
     return out;
 }
 
+/** @brief The snapshot table of the current tab, or null. */
 QTableWidget* MasarWindow::currentSnapshotTable() const
 {
     return qobject_cast<QTableWidget*>(tabs_->currentWidget());
@@ -374,6 +391,7 @@ QTableWidget* MasarWindow::currentSnapshotTable() const
 
 // ---- configs and snapshots ------------------------------------------------------------
 
+/** @brief List the configurations of the selected system. */
 void MasarWindow::selectConfigs()
 {
     busy(true);
@@ -396,6 +414,7 @@ void MasarWindow::selectConfigs()
     status_->setText(QStringLiteral("%1 configs").arg(configs.size()));
 }
 
+/** @brief List the snapshots of the selected configurations. */
 void MasarWindow::selectSnapshots()
 {
     QStringList names = selectedConfigs();
@@ -429,6 +448,7 @@ void MasarWindow::selectSnapshots()
     status_->setText(QStringLiteral("%1 snapshots").arg(all.size()));
 }
 
+/** @brief Open snapshot `id` in a tab (or show its tab). */
 void MasarWindow::openSnapshot(const QString& id)
 {
     for(int i = 0; i < tabs_->count(); ++i)
@@ -480,6 +500,7 @@ void MasarWindow::openSnapshot(const QString& id)
     tabs_->setCurrentWidget(t);
 }
 
+/** @brief Open the selected snapshots. */
 void MasarWindow::displaySnapshots()
 {
     const QStringList ids = selectedSnapshotIds();
@@ -492,6 +513,7 @@ void MasarWindow::displaySnapshots()
         openSnapshot(id);
 }
 
+/** @brief Open the snapshot whose id was typed. */
 void MasarWindow::searchById()
 {
     const QString id = snapshotId_->text().trimmed();
@@ -499,6 +521,7 @@ void MasarWindow::searchById()
         openSnapshot(id);
 }
 
+/** @brief Close a snapshot tab (not the first). */
 void MasarWindow::closeTab(int index)
 {
     if(index == 0)
@@ -510,6 +533,7 @@ void MasarWindow::closeTab(int index)
 
 // ---- saving -----------------------------------------------------------------------------
 
+/** @brief Save a snapshot of the selected configurations. */
 void MasarWindow::saveSnapshot()
 {
     const QStringList configs = selectedConfigs();
@@ -545,6 +569,9 @@ void MasarWindow::saveSnapshot()
 
 // ---- restore and ramp ---------------------------------------------------------------------
 
+/**
+ * @brief The rows of table `t` to restore: shown and not marked "not restore".
+ */
 QVariantList MasarWindow::rowsToRestore(QTableWidget* t) const
 {
     QVariantList rows;
@@ -557,6 +584,7 @@ QVariantList MasarWindow::rowsToRestore(QTableWidget* t) const
     return rows;
 }
 
+/** @brief Write the snapshot's values back (after confirmation). */
 void MasarWindow::restoreMachine()
 {
     QTableWidget* t = currentSnapshotTable();
@@ -600,6 +628,7 @@ void MasarWindow::restoreMachine()
     status_->setText(QStringLiteral("restored %1 of %2 PVs").arg(written).arg(rows.size()));
 }
 
+/** @brief Ramp to the snapshot's values in a number of steps. */
 void MasarWindow::rampMachine()
 {
     QTableWidget* t = currentSnapshotTable();
@@ -669,6 +698,7 @@ void MasarWindow::rampMachine()
 
 // ---- comparing -----------------------------------------------------------------------------
 
+/** @brief Compare the snapshot with the live values. */
 void MasarWindow::compareLive()
 {
     QTableWidget* t = currentSnapshotTable();
@@ -714,6 +744,7 @@ void MasarWindow::compareLive()
     status_->setText(QStringLiteral("%1 of %2 PVs differ from the live machine").arg(differ).arg(t->rowCount()));
 }
 
+/** @brief Compare two snapshots. */
 void MasarWindow::compareSnapshots()
 {
     const QStringList ids = selectedSnapshotIds();
@@ -770,6 +801,7 @@ void MasarWindow::compareSnapshots()
 
 // ---- export and search -------------------------------------------------------------------------
 
+/** @brief Export the snapshot to a file. */
 void MasarWindow::exportSnapshot()
 {
     QTableWidget* t = currentSnapshotTable();
@@ -817,6 +849,7 @@ void MasarWindow::exportSnapshot()
     status_->setText(QStringLiteral("exported ") + path);
 }
 
+/** @brief Show only the rows whose PV matches the pattern. */
 void MasarWindow::pvSearch()
 {
     QTableWidget* t = currentSnapshotTable();

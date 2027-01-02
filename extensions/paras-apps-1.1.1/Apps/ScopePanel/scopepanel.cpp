@@ -24,6 +24,7 @@ QStringList ScopePanel::pvNames()
                          << "MinValue_RBV" << "MaxValue_RBV" << "MeanValue_RBV";
 }
 
+/** @brief The panel of the scope IOC with PV prefix `prefix`. */
 ScopePanel::ScopePanel(ParasPVManager *pvs, const QString &prefix, QWidget *parent)
     : QWidget(parent), m_pvs(pvs), m_prefix(prefix)
 {
@@ -95,6 +96,7 @@ QComboBox *ScopePanel::menu(const char *record)
     return box;
 }
 
+/** @brief Fill a drop-down with the choices of its enum PV. */
 void ScopePanel::onDisplay(const QString &name)
 {
     QComboBox *box = name == pv("TimePerDivSelect") ? m_timePerDiv
@@ -105,6 +107,7 @@ void ScopePanel::onDisplay(const QString &name)
     box->addItems(m_pvs->enumStrings(name));
 }
 
+/** @brief A new value: waveform to the view, others to their widgets. */
 void ScopePanel::onValue(const QString &name, const QVariant &value)
 {
     if (name == pv("Waveform_RBV"))
@@ -115,6 +118,7 @@ void ScopePanel::onValue(const QString &name, const QVariant &value)
         m_voltsPerDiv->setCurrentIndex(value.toInt());
 }
 
+/** @brief Show the IOC's reason for a refused write. */
 void ScopePanel::onWrite(const QString &name, bool ok, const QString &message)
 {
     m_message->setText(ok ? QString() : name + ": " + message);   // the IOC's reason

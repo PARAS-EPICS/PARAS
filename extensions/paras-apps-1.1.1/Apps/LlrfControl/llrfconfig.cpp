@@ -17,12 +17,14 @@
 
 namespace {
 
+/** @brief `line` without its # comment, trimmed. */
 QString stripComment(const QString &line)
 {
     const int hash = line.indexOf('#');
     return (hash >= 0 ? line.left(hash) : line).trimmed();
 }
 
+/** @brief `text` split at `sep`, each part trimmed. */
 QStringList splitTrim(const QString &text, QChar sep)
 {
     QStringList out;
@@ -42,6 +44,10 @@ namespace {
 const QByteArray kMagic("PARASCFG");
 const char kVersion = 1;
 
+/**
+ * @brief `size` bytes of SHA-256 counter-mode keystream from the built-in key
+ *        and `nonce`.
+ */
 QByteArray keystream(const QByteArray &nonce, int size)
 {
     QByteArray out;
@@ -61,6 +67,10 @@ QByteArray checksum(const QByteArray &plain)
     return QCryptographicHash::hash(key + plain + key, QCryptographicHash::Sha256);
 }
 
+/**
+ * @brief `data` XORed with the keystream: obscures a .bin configuration (not
+ *        encryption: the key is in the program).
+ */
 QByteArray scramble(const QByteArray &data, const QByteArray &nonce)
 {
     const QByteArray ks = keystream(nonce, data.size());
@@ -71,6 +81,12 @@ QByteArray scramble(const QByteArray &data, const QByteArray &nonce)
 
 } // namespace
 
+/**
+ * @brief The lines of configuration file `file`, from the disk or from the
+ *        loaded .bin bundle.
+ *
+ * @return false with `error`
+ */
 bool LlrfConfig::readLines(const QString &file, QStringList *lines, QString *error)
 {
     if (!m_bundle.isEmpty()) {
@@ -185,6 +201,11 @@ bool LlrfConfig::pack(const QString &configPath, const QString &binFile, QString
     return true;
 }
 
+/**
+ * @brief Load the text configuration llrfcontrol.ini and the files it names.
+ *
+ * @return false with `error`
+ */
 bool LlrfConfig::loadText(const QString &ini, QString *error)
 {
     const QDir dir = QFileInfo(ini).absoluteDir();
@@ -268,6 +289,11 @@ bool LlrfConfig::loadText(const QString &ini, QString *error)
     return true;
 }
 
+/**
+ * @brief The table rows of the CSV file `csv`.
+ *
+ * @return false with `error`
+ */
 bool LlrfConfig::loadRows(const QString &csv, QList<LlrfRow> *rows, QString *error)
 {
     QStringList lines;
@@ -314,6 +340,9 @@ QString LlrfRow::readback() const
     return option("rbv");
 }
 
+/**
+ * @brief The PV of `signal` for cavity `cavity` (its prefix plus the signal).
+ */
 QString LlrfConfig::pvName(int cavity, const QString &signal) const
 {
     const LlrfCavity &c = cavities.at(cavity);

@@ -16,6 +16,7 @@
 #include <QString>
 #include <QStringList>
 
+/** @brief A slider panel: name, set PV pattern, range and step. */
 struct TifrSlider {
     QString name;          ///< shown at the left of the panel (LPHS)
     QString setPattern;    ///< setpoint PV pattern, e.g. {res}:LLRF:LPHS_SET
@@ -25,6 +26,7 @@ struct TifrSlider {
     double min = 0.0, max = 10.0;
 };
 
+/** @brief A toolbar command: name, PV pattern and value. */
 struct TifrCommand {
     QString name;          ///< toolbar text (LoopOff)
     QString pvPattern;     ///< with {res}: written for every resonator of the page
@@ -32,6 +34,10 @@ struct TifrCommand {
     bool confirm = true;
 };
 
+/**
+ * @brief The console configuration: title, PV prefix, pages of resonators,
+ *        table rows, sliders and commands.
+ */
 struct TifrConfig {
     QString path;
     QString title = "LINAC MASTER CONTROL STATION";
@@ -64,6 +70,7 @@ struct TifrConfig {
      */
     QString expand(const QString &pattern, const QString &res, const QString &row = QString()) const;
     QString cellPV(const QString &row, const QString &res) const;
+    /** @brief The label of table row `row` (the row name if none). */
     QString rowLabel(const QString &row) const { return rowLabels.value(row, row); }
 };
 

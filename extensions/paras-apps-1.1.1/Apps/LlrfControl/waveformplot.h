@@ -14,6 +14,7 @@
 #include <QVector>
 #include <QWidget>
 
+/** @brief A simple waveform graph with a cursor readout. */
 class WaveformPlot : public QWidget
 {
     Q_OBJECT

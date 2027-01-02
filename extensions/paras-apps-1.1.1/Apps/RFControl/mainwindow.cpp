@@ -18,6 +18,7 @@
 #include <QRect>
 #include <QSizePolicy>
 #include <QDebug>
+/** @brief The RFControl window: the analog control window and its panels. */
 MainWindow::MainWindow(QWidget *parent)
     : QMainWindow(parent)
     , ui(new Ui::MainWindow)
@@ -93,12 +94,16 @@ MainWindow::MainWindow(QWidget *parent)
 
 }
 
+/** @brief Frees the window. */
 MainWindow::~MainWindow()
 {
     delete ui;
 }
 
 
+/**
+ * @brief Record the available screen size (without the taskbar) for the layout.
+ */
 void  MainWindow::gatherScreenInfo()
 {
     QScreen *screen = QGuiApplication::primaryScreen();

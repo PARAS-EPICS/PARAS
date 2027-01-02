@@ -24,6 +24,7 @@ namespace {
 const char *kValueStyle = "font-size:18px;font-weight:bold;";
 }
 
+/** @brief The panel of one axis. */
 AxisPanel::AxisPanel(ParasPVManager *manager, const AxisConfig &config, QWidget *parent)
     : QGroupBox(parent), m_manager(manager), m_cfg(config)
 {
@@ -153,6 +154,7 @@ AxisPanel::AxisPanel(ParasPVManager *manager, const AxisConfig &config, QWidget 
     }
 }
 
+/** @brief A value scaled and formatted; `ok` says whether it was a number. */
 QString AxisPanel::valueText(const QVariant &v, double scale, int precision, bool *ok)
 {
     bool isNumber = false;
@@ -163,6 +165,7 @@ QString AxisPanel::valueText(const QVariant &v, double scale, int precision, boo
     return QString::number(d / scale, 'f', precision);
 }
 
+/** @brief Colour `label` by alarm severity. */
 void AxisPanel::showAlarm(QLabel *label, int severity)
 {
     // EPICS alarm colours: none, MINOR yellow, MAJOR red, INVALID magenta.
@@ -173,6 +176,7 @@ void AxisPanel::showAlarm(QLabel *label, int severity)
     label->setToolTip(s ? QObject::tr("Alarm severity %1").arg(s) : QString());
 }
 
+/** @brief Grey `label` when disconnected. */
 void AxisPanel::showConnected(QLabel *label, bool connected)
 {
     if (!connected) {
@@ -185,6 +189,7 @@ void AxisPanel::showConnected(QLabel *label, bool connected)
     }
 }
 
+/** @brief Write the entered current. */
 void AxisPanel::applySetpoint()
 {
     bool ok = false;
@@ -220,11 +225,13 @@ void AxisPanel::applySetpoint()
     }
 }
 
+/** @brief Switch the power supply on. */
 void AxisPanel::powerOn()
 {
     sendPower(m_cfg.onValue, tr("ON"));
 }
 
+/** @brief Ask, then switch the power supply off. */
 void AxisPanel::powerOff()
 {
     const QMessageBox::StandardButton b = QMessageBox::question(
@@ -235,6 +242,7 @@ void AxisPanel::powerOff()
         sendPower(m_cfg.offValue, tr("OFF"));
 }
 
+/** @brief Write the power command and report it. */
 void AxisPanel::sendPower(int value, const QString &what)
 {
     if (!m_powerCmd->writeValue(value))

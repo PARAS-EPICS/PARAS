@@ -13,6 +13,7 @@
 #include <QVariantList>
 #include <QVector>
 #include <QWidget>
+/** @brief A trend of the loop's process value with its setpoint. */
 class TrendView : public QWidget
 {
     Q_OBJECT

@@ -41,6 +41,7 @@ const char *kPink = "#ffb6b6";
 class FineStepButton : public QPushButton
 {
 public:
+    /** @brief A 54 x 24 button; repeats after 400 ms, every 150 ms. */
     explicit FineStepButton(QWidget *parent) : QPushButton(QStringLiteral("<->"), parent)
     {
         setFixedSize(54, 24);
@@ -54,6 +55,7 @@ public:
     }
     std::function<void(int)> onStep;
 protected:
+    /** @brief Step once (left down, right up) and start the repeat delay. */
     void mousePressEvent(QMouseEvent *e) override
     {
         if (e->button() != Qt::LeftButton && e->button() != Qt::RightButton) return;
@@ -62,10 +64,14 @@ protected:
         if (onStep) onStep(m_dir);
         m_delay.start();
     }
+    /** @brief Stop repeating. */
     void mouseReleaseEvent(QMouseEvent *) override { stop(); }
+    /** @brief Stop repeating. */
     void leaveEvent(QEvent *) override { stop(); }
+    /** @brief Stop repeating. */
     void hideEvent(QHideEvent *) override { stop(); }
 private:
+    /** @brief Stop the timers and release the button. */
     void stop() { m_delay.stop(); m_repeat.stop(); setDown(false); }
     QTimer m_delay, m_repeat;
     int m_dir = 0;
@@ -74,6 +80,7 @@ private:
 
 /* ---- ResonatorButton ----------------------------------------------------- */
 
+/** @brief A resonator button labelled `name`. */
 ResonatorButton::ResonatorButton(const QString &name, QWidget *parent) : QAbstractButton(parent)
 {
     setText(name);
@@ -82,6 +89,7 @@ ResonatorButton::ResonatorButton(const QString &name, QWidget *parent) : QAbstra
     setToolTip(tr("Select %1").arg(name));
 }
 
+/** @brief Wide enough for the name. */
 QSize ResonatorButton::sizeHint() const
 {
     QFont f = font();
@@ -89,7 +97,9 @@ QSize ResonatorButton::sizeHint() const
     return QSize(qMax(50, QFontMetrics(f).horizontalAdvance(text()) + 16), 28);
 }
 
+/** @brief Highlight while the mouse is over it. */
 void ResonatorButton::enterEvent(QEvent *) { m_hover = true; update(); }
+/** @brief Remove the highlight. */
 void ResonatorButton::leaveEvent(QEvent *) { m_hover = false; update(); }
 
 /**
@@ -126,6 +136,7 @@ void ResonatorButton::paintEvent(QPaintEvent *)
 
 /* ---- CavityButton -------------------------------------------------------- */
 
+/** @brief A cavity picture button labelled `name`. */
 CavityButton::CavityButton(const QString &name, QWidget *parent)
     : QAbstractButton(parent), m_cavity(QStringLiteral(":/IMAGES/Res.jpg"))
 {
@@ -135,8 +146,10 @@ CavityButton::CavityButton(const QString &name, QWidget *parent)
     setToolTip(TifrConfig::isPlaceholder(name) ? QString() : tr("Select %1").arg(name));
 }
 
+/** @brief 80 x 54 pixels. */
 QSize CavityButton::sizeHint() const { return QSize(80, 54); }
 
+/** @brief Draw the picture, the name and the checked frame. */
 void CavityButton::paintEvent(QPaintEvent *)
 {
     QPainter p(this);
@@ -167,6 +180,7 @@ void CavityButton::paintEvent(QPaintEvent *)
 
 /* ---- PvTextCell (analog readback or digital input) ----------------------- */
 
+/** @brief A centred value label. */
 PvTextCell::PvTextCell(QWidget *parent) : QLabel(parent)
 {
     setAlignment(Qt::AlignCenter);
@@ -191,6 +205,7 @@ PvTextCell::PvTextCell(QWidget *parent) : QLabel(parent)
     restyle();
 }
 
+/** @brief Show PV `pv` ("" = an empty cell). */
 void PvTextCell::setPV(const QString &pv)
 {
     m_pv = pv;
@@ -201,6 +216,7 @@ void PvTextCell::setPV(const QString &pv)
     restyle();
 }
 
+/** @brief Colour the text by connection and alarm. */
 void PvTextCell::restyle()
 {
     // Blue text as on the station; alarms colour the cell.
@@ -211,6 +227,7 @@ void PvTextCell::restyle()
 
 /* ---- PvOutputCell (digital output) --------------------------------------- */
 
+/** @brief A radio button that toggles an output PV. */
 PvOutputCell::PvOutputCell(QWidget *parent) : QWidget(parent)
 {
     m_button = new QRadioButton(this);
@@ -249,6 +266,7 @@ PvOutputCell::PvOutputCell(QWidget *parent) : QWidget(parent)
     showState();
 }
 
+/** @brief Show PV `pv` ("" = an empty cell). */
 void PvOutputCell::setPV(const QString &pv)
 {
     m_pv = pv;
@@ -258,6 +276,7 @@ void PvOutputCell::setPV(const QString &pv)
     showState();
 }
 
+/** @brief Show the state and enable the button while connected. */
 void PvOutputCell::showState()
 {
     m_button->setVisible(!m_pv.isEmpty());
@@ -266,6 +285,7 @@ void PvOutputCell::showState()
     m_button->setText(m_haveValue ? m_text : (m_connected ? QStringLiteral("...") : QStringLiteral("----")));
 }
 
+/** @brief Write the opposite state. */
 void PvOutputCell::onClicked()
 {
     if (!m_connected || !m_haveValue) {
@@ -280,6 +300,7 @@ void PvOutputCell::onClicked()
 
 /* ---- AnalogPanel ----------------------------------------------------------- */
 
+/** @brief A slider panel for `slider`. */
 AnalogPanel::AnalogPanel(const TifrSlider &slider, QWidget *parent)
     : QFrame(parent), m_cfg(slider)
 {
@@ -310,6 +331,7 @@ AnalogPanel::AnalogPanel(const TifrSlider &slider, QWidget *parent)
     setEnabled(false);
 }
 
+/** @brief Point the slider at resonator `res`. */
 void AnalogPanel::setResonator(const QString &res, const TifrConfig &config)
 {
     const QString set = config.expand(m_cfg.setPattern, res, m_cfg.name);
@@ -319,6 +341,7 @@ void AnalogPanel::setResonator(const QString &res, const TifrConfig &config)
     setEnabled(!set.isEmpty());
 }
 
+/** @brief One step up. */
 void AnalogPanel::stepUp()
 {
     // ParasAnalogSlider ignores both calls until the PV has given its value.
@@ -326,6 +349,7 @@ void AnalogPanel::stepUp()
     m_slider->writeNow();
 }
 
+/** @brief One step down. */
 void AnalogPanel::stepDown()
 {
     m_slider->setValue(m_slider->getValue() - m_cfg.step);
@@ -334,6 +358,7 @@ void AnalogPanel::stepDown()
 
 /* ---- PulseTunerPanel --------------------------------------------------------- */
 
+/** @brief The pulse tuner fields. */
 PulseTunerPanel::PulseTunerPanel(QWidget *parent) : QWidget(parent)
 {
     m_resLabel = new QLabel(QStringLiteral("M*R*"), this);
@@ -368,6 +393,7 @@ PulseTunerPanel::PulseTunerPanel(QWidget *parent) : QWidget(parent)
     setResonator(QString());
 }
 
+/** @brief A field: caption, entry and Set button. */
 QWidget *PulseTunerPanel::makeField(Field &f, const QString &caption, const QString &value)
 {
     QWidget *w = new QWidget(this);
@@ -395,6 +421,7 @@ QWidget *PulseTunerPanel::makeField(Field &f, const QString &caption, const QStr
     return w;
 }
 
+/** @brief Use `config`. */
 void PulseTunerPanel::setConfig(const TifrConfig &config)
 {
     m_cfg = config;
@@ -407,6 +434,7 @@ void PulseTunerPanel::setConfig(const TifrConfig &config)
     setResonator(m_res);
 }
 
+/** @brief Point the fields at resonator `res`. */
 void PulseTunerPanel::setResonator(const QString &res)
 {
     m_res = res;
@@ -419,6 +447,7 @@ void PulseTunerPanel::setResonator(const QString &res)
     }
 }
 
+/** @brief Write the number in field `f`; report the outcome. */
 void PulseTunerPanel::apply(Field &f, const QString &what)
 {
     bool ok = false;

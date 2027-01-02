@@ -16,6 +16,7 @@ class ParasPVManager;
 class QLabel;
 class WaveformView;
 
+/** @brief The LLRF panel: setpoints, readbacks and waveforms. */
 class LlrfPanel : public QWidget
 {
     Q_OBJECT

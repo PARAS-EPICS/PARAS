@@ -13,6 +13,7 @@
 
 #include "MasarWindow.h"
 
+/** @brief MasarViewer: show the window for the archive service. */
 int main(int argc, char** argv)
 {
     QApplication app(argc, argv);

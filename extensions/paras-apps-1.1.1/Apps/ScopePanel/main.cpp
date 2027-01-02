@@ -9,6 +9,7 @@
 #include "ParasPVManager.h"
 #include <QApplication>
 
+/** @brief ScopePanel: show the scope panel for the PV prefix. */
 int main(int argc, char *argv[])
 {
     QApplication app(argc, argv);

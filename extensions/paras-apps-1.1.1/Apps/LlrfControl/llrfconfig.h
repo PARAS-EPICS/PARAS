@@ -21,12 +21,17 @@
 #include <QString>
 #include <QStringList>
 
+/** @brief One cavity: a column of the table. */
 struct LlrfCavity {
     QString key;      ///< RFQ
     QString title;    ///< column title
     QString prefix;   ///< LLRF:RFQ:
 };
 
+/**
+ * @brief One row of the table: section, label, signal, kind of cell, units and
+ *        options.
+ */
 struct LlrfRow {
     QString section, label, signal, kind, units, options;
     /**
@@ -57,10 +62,16 @@ struct LlrfConfigureTable {
     QList<LlrfRow> rows;
 };
 
+/** @brief One waveform graph: its signal and title. */
 struct LlrfPlot {
     QString signal, title;
 };
 
+/**
+ * @brief The LlrfControl configuration: cavities, rows, sliders, graphs and
+ *        Configure tables, from llrfcontrol.ini and its CSV files or from one
+ *        .bin file.
+ */
 class LlrfConfig
 {
 public:
@@ -75,6 +86,7 @@ public:
      *        binary file.
      */
     static bool pack(const QString &configPath, const QString &binFile, QString *error);
+    /** @brief True when the configuration came from a .bin file. */
     bool loadedFromBinary() const { return !m_bundle.isEmpty(); }
 
     QString pvName(int cavity, const QString &signal) const;

@@ -33,6 +33,10 @@ class QTabWidget;
 class QTableWidget;
 class ParasArchiveClient;
 
+/**
+ * @brief The MASAR viewer: browse configurations and snapshots, save, compare,
+ *        restore and ramp.
+ */
 class MasarWindow : public QWidget
 {
     Q_OBJECT

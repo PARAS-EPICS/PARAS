@@ -10,6 +10,10 @@
 #include <QObject>
 #include <QSettings>
 
+/**
+ * @brief The list setting `key`, trimmed, without empty entries (one entry or
+ *        several).
+ */
 static QStringList listValue(QSettings &s, const QString &key)
 {
     // QSettings returns "a, b" as a list; a single entry comes back as a string.
@@ -21,6 +25,7 @@ static QStringList listValue(QSettings &s, const QString &key)
     return out;
 }
 
+/** @brief True for an empty resonator slot or one starting with * (no PVs). */
 bool TifrConfig::isPlaceholder(const QString &res)
 {
     const QString r = res.trimmed();
@@ -38,11 +43,20 @@ QString TifrConfig::expand(const QString &pattern, const QString &res, const QSt
     return pvPrefix + pv;
 }
 
+/**
+ * @brief The PV of table row `row` for resonator `res` (the row's pattern, else
+ *        the default).
+ */
 QString TifrConfig::cellPV(const QString &row, const QString &res) const
 {
     return expand(rowPatterns.value(row, pvPattern), res, row);
 }
 
+/**
+ * @brief Load the configuration file `iniPath`.
+ *
+ * @return the configuration; `error` is set on failure
+ */
 TifrConfig TifrConfig::load(const QString &iniPath, QString *error)
 {
     TifrConfig c;

@@ -36,6 +36,10 @@ class AnalogControlWindow;
 class QTableWidget;
 class WaveformPlot;
 
+/**
+ * @brief The LlrfControl main window: a table of every cavity's PVs, waveform
+ *        graphs and slider windows.
+ */
 class LlrfWindow : public QMainWindow
 {
     Q_OBJECT
@@ -54,6 +58,7 @@ private:
     QString sliderName(int cavity, int slider) const;
     void selectCavity(int cavity);
 
+    /** @brief A graph and the sink that feeds it. */
     struct PlotBinding {
         WaveformPlot *plot = nullptr;
         QString signal, refSignal;

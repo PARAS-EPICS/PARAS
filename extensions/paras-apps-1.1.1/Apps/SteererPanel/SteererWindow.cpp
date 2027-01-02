@@ -25,6 +25,7 @@
 
 /* ---- Settings ------------------------------------------------------------ */
 
+/** @brief Read axis `group` from the settings. */
 static void loadAxis(QSettings &s, const QString &group, AxisConfig &a, const QString &pvPrefix,
                      double countsPerAmp)
 {
@@ -43,6 +44,11 @@ static void loadAxis(QSettings &s, const QString &group, AxisConfig &a, const QS
     s.endGroup();
 }
 
+/**
+ * @brief Load the configuration file `iniPath`.
+ *
+ * @return the configuration; `error` is set on failure
+ */
 SteererConfig SteererConfig::load(const QString &iniPath, QString *error)
 {
     SteererConfig c;
@@ -84,6 +90,7 @@ SteererConfig SteererConfig::load(const QString &iniPath, QString *error)
 
 /* ---- Window -------------------------------------------------------------- */
 
+/** @brief The window for `config`. */
 SteererWindow::SteererWindow(const SteererConfig &config, QWidget *parent)
     : QMainWindow(parent), m_cfg(config)
 {
@@ -172,6 +179,7 @@ SteererWindow::SteererWindow(const SteererConfig &config, QWidget *parent)
     showMessage(tr("Connecting to %1 and %2 ...").arg(m_cfg.x.prefix, m_cfg.y.prefix), false);
 }
 
+/** @brief Arm or disarm keyboard steering. */
 void SteererWindow::onArmToggled(bool armed)
 {
     if (!armed)
@@ -181,6 +189,7 @@ void SteererWindow::onArmToggled(bool armed)
     m_armState->setStyleSheet(armed ? "color:#b00020;font-weight:bold;" : "color:#555;");
 }
 
+/** @brief Use jog step `index`. */
 void SteererWindow::onStepChanged(int index)
 {
     const double a = m_cfg.stepsA.value(index, 0.1);
@@ -188,6 +197,7 @@ void SteererWindow::onStepChanged(int index)
     showMessage(tr("Jog step %1").arg(m_step->itemText(index)), false);
 }
 
+/** @brief Stop jogging and disarm. */
 void SteererWindow::stopJog()
 {
     m_pad->stop();
@@ -195,6 +205,7 @@ void SteererWindow::stopJog()
     showMessage(tr("Keyboard steering stopped and disarmed"), false);
 }
 
+/** @brief Show `text` in the status bar (red if `error`). */
 void SteererWindow::showMessage(const QString &text, bool error)
 {
     statusBar()->setStyleSheet(error ? "color:#b00020;" : QString());

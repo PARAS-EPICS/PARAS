@@ -33,6 +33,10 @@ class QTabWidget;
 class QSplitter;
 class QRect;
 
+/**
+ * @brief The linac operator console window: paged PV table, sliders, vacuum and
+ *        other tabs.
+ */
 class LehipaWindow : public QMainWindow
 {
     Q_OBJECT

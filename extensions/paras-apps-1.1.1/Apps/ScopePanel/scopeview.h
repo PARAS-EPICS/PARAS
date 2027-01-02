@@ -11,6 +11,7 @@
 #include <QVariantList>
 #include <QVector>
 #include <QWidget>
+/** @brief The scope display: graticule and trace. */
 class ScopeView : public QWidget
 {
     Q_OBJECT

@@ -17,6 +17,7 @@
 #include <QPushButton>
 #include <QVBoxLayout>
 
+/** @brief The panel of the LLRF IOC with PV prefix `prefix`. */
 LlrfPanel::LlrfPanel(ParasPVManager *pvs, const QString &prefix, QWidget *parent)
     : QWidget(parent), m_pvs(pvs), m_prefix(prefix)
 {
@@ -70,12 +71,14 @@ LlrfPanel::LlrfPanel(ParasPVManager *pvs, const QString &prefix, QWidget *parent
     main->addWidget(m_message);
 }
 
+/** @brief A new value: update its widget or graph. */
 void LlrfPanel::onValue(const QString &name, const QVariant &value)
 {
     if (name == pv("AMP"))
         m_amp->setData(value.toList());
 }
 
+/** @brief Show the IOC's reason for a refused write. */
 void LlrfPanel::onWrite(const QString &name, bool ok, const QString &message)
 {
     m_message->setText(ok ? QString() : name + ": " + message);

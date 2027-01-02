@@ -23,6 +23,10 @@ namespace {
 const char *kBox = "background:black; border:1px solid #555; padding:1px 4px; "
                    "font-family:monospace; font-size:13px;";
 
+/**
+ * @brief The text colour of a value: grey when disconnected, else the alarm
+ *        colour (green, yellow, red, magenta).
+ */
 QString colorFor(bool connected, int severity)
 {
     if (!connected) return "#777777";
@@ -34,6 +38,7 @@ QString colorFor(bool connected, int severity)
     }
 }
 
+/** @brief A compact horizontal layout on `w`. */
 QHBoxLayout *tightRow(QWidget *w)
 {
     QHBoxLayout *l = new QHBoxLayout(w);
@@ -64,6 +69,10 @@ int pvIndex(const QVariant &value)
 
 // ---------------------------------------------------------------- PvHub
 
+/**
+ * @brief A hub on `manager`: forwards its value, connection, alarm and write
+ *        signals to the sinks of each PV.
+ */
 PvHub::PvHub(ParasPVManager *manager, QObject *parent) : QObject(parent), m_manager(manager)
 {
     connect(manager, &ParasPVManager::pvValueChanged, this, [this](const QString &pv, const QVariant &v) {
@@ -103,6 +112,10 @@ void PvHub::add(const QString &pv, PvSink *sink)
     deliverCurrent(pv, sink);
 }
 
+/**
+ * @brief Move `sink` from PV `from` to PV `to` (a cell whose PV changed with
+ *        the selected cavity).
+ */
 void PvHub::move(PvSink *sink, const QString &from, const QString &to)
 {
     if (from == to) return;
@@ -110,6 +123,7 @@ void PvHub::move(PvSink *sink, const QString &from, const QString &to)
     add(to, sink);
 }
 
+/** @brief Give a new sink of `pv` the PV's current state at once. */
 void PvHub::deliverCurrent(const QString &pv, PvSink *sink)
 {
     // A PV another cell registered before gives no new signals: start from its state.
@@ -139,6 +153,7 @@ QString PvHub::name(const QString &pv) const
 
 // ---------------------------------------------------------------- Lamp
 
+/** @brief A round lamp, 16 x 16 pixels. */
 Lamp::Lamp(QWidget *parent) : QWidget(parent), m_dot(new QLabel(this))
 {
     setFixedSize(16, 16);
@@ -146,6 +161,7 @@ Lamp::Lamp(QWidget *parent) : QWidget(parent), m_dot(new QLabel(this))
     setColor("#777777");
 }
 
+/** @brief Paint the lamp in `color`. */
 void Lamp::setColor(const QString &color)
 {
     m_dot->setStyleSheet(QString("background:qradialgradient(cx:0.35, cy:0.35, radius:0.7, "
@@ -155,6 +171,7 @@ void Lamp::setColor(const QString &color)
 
 // ---------------------------------------------------------------- ValueCell
 
+/** @brief A read-only value of `pv`. */
 ValueCell::ValueCell(PvHub *hub, const QString &pv, QWidget *parent)
     : QWidget(parent), m_hub(hub), m_pv(pv), m_text(new QLabel("----", this))
 {
@@ -177,6 +194,7 @@ void ValueCell::pvConnection(bool connected)
     restyle();
 }
 
+/** @brief Set the tooltip: the PV description and its alarm. */
 void ValueCell::refreshTip()
 {
     m_text->setToolTip(m_hub->describe(m_pv) + (m_alarm.isEmpty() ? QString() : "\nalarm: " + m_alarm));
@@ -190,6 +208,7 @@ void ValueCell::pvAlarm(int severity, const QString &message)
     restyle();
 }
 
+/** @brief Colour the text by connection and alarm. */
 void ValueCell::restyle()
 {
     m_text->setStyleSheet(QString(kBox) + "color:" + colorFor(m_connected, m_severity) + ";");
@@ -197,6 +216,9 @@ void ValueCell::restyle()
 
 // ---------------------------------------------------------------- SetCell
 
+/**
+ * @brief An entry that writes `pv` on Enter and shows `readback` (or `pv`).
+ */
 SetCell::SetCell(PvHub *hub, const QString &pv, const QString &readback, QWidget *parent)
     : QWidget(parent), m_hub(hub), m_pv(pv), m_shown(readback.isEmpty() ? pv : readback),
       m_edit(new QLineEdit(this))
@@ -223,6 +245,10 @@ SetCell::SetCell(PvHub *hub, const QString &pv, const QString &readback, QWidget
     hub->add(pv, this);
 }
 
+/**
+ * @brief Enable the entry only while the written and the shown PV are
+ *        connected.
+ */
 void SetCell::refreshEnabled()
 {
     const bool shownOk = m_shown == m_pv ? m_connected : m_shownConnected;
@@ -245,12 +271,14 @@ void SetCell::pvConnection(bool connected)
     if (!connected) m_edit->setText("----");
 }
 
+/** @brief Show the current value (discarding an edit). */
 void SetCell::showValue()
 {
     m_edit->setText(noMinusZero(m_hub->manager()->valueText(m_shown, false)));
     m_edit->setModified(false);
 }
 
+/** @brief Write the entered number; a bad number shows the value again. */
 void SetCell::commit()
 {
     bool ok = false;
@@ -281,6 +309,7 @@ void SetCell::pvAlarm(int severity, const QString &message)
     restyle();
 }
 
+/** @brief Border colour by the written record's alarm. */
 void SetCell::restyle()
 {
     const char *border = m_severity >= 2 ? "border:2px solid #ff3030;" : m_severity == 1 ? "border:2px solid #ffd000;" : "";
@@ -290,6 +319,10 @@ void SetCell::restyle()
                                             : "\n" + m_alarm));
 }
 
+/**
+ * @brief Escape restores the value; leaving the entry without Enter writes
+ *        nothing.
+ */
 bool SetCell::eventFilter(QObject *watched, QEvent *event)
 {
     if (watched == m_edit && event->type() == QEvent::KeyPress
@@ -305,6 +338,10 @@ bool SetCell::eventFilter(QObject *watched, QEvent *event)
 
 // ---------------------------------------------------------------- ToggleCell
 
+/**
+ * @brief A button that toggles `pv` between 0 and 1, showing `readback` (or
+ *        `pv`); `confirmOn` asks before switching on.
+ */
 ToggleCell::ToggleCell(PvHub *hub, const QString &pv, const QString &label, bool confirmOn,
                        const QString &readback, const QStringList &labels, bool lamp, QWidget *parent)
     : QWidget(parent), m_hub(hub), m_pv(pv), m_label(label), m_shown(readback.isEmpty() ? pv : readback),
@@ -324,6 +361,7 @@ ToggleCell::ToggleCell(PvHub *hub, const QString &pv, const QString &label, bool
     hub->add(pv, this);
 }
 
+/** @brief Take the on/off state from `value` of `pv`. */
 void ToggleCell::stateFrom(const QVariant &value, const QString &pv)
 {
     m_haveValue = true;
@@ -343,6 +381,7 @@ void ToggleCell::pvConnection(bool connected)
     refresh();
 }
 
+/** @brief Update the lamp, text and enabled state. */
 void ToggleCell::refresh()
 {
     const bool live = m_connected && m_haveValue && (m_shown == m_pv || m_shownConnected);
@@ -357,6 +396,7 @@ void ToggleCell::refresh()
                          + (m_severity >= 2 ? "\nalarm: " + m_alarm : QString()));
 }
 
+/** @brief Write the opposite state (after confirmation if asked). */
 void ToggleCell::clicked()
 {
     if (!m_connected || !m_haveValue) return;
@@ -384,6 +424,7 @@ void ToggleCell::pvAlarm(int severity, const QString &message)
 
 // ---------------------------------------------------------------- LedCell
 
+/** @brief A lamp and the state text of `pv`. */
 LedCell::LedCell(PvHub *hub, const QString &pv, QWidget *parent)
     : QWidget(parent), m_hub(hub), m_pv(pv), m_lamp(new Lamp(this)), m_text(new QLabel("----", this))
 {
@@ -419,6 +460,7 @@ void LedCell::pvConnection(bool connected)
 
 // ---------------------------------------------------------------- MenuCell
 
+/** @brief A drop-down that writes the chosen state of enum `pv`. */
 MenuCell::MenuCell(PvHub *hub, const QString &pv, QWidget *parent)
     : QWidget(parent), m_hub(hub), m_pv(pv), m_box(new QComboBox(this))
 {
@@ -461,6 +503,7 @@ void MenuCell::pvConnection(bool connected)
 
 // ---------------------------------------------------------------- ButtonCell
 
+/** @brief A button that writes 1 to `pv`. */
 ButtonCell::ButtonCell(PvHub *hub, const QString &pv, const QString &text, QWidget *parent)
     : QWidget(parent), m_hub(hub), m_pv(pv), m_button(new QPushButton(text, this))
 {

@@ -11,6 +11,7 @@
 #include <QPolygonF>
 #include <QRectF>
 
+/** @brief At least 560 x 360. */
 ScopeView::ScopeView(QWidget *parent) : QWidget(parent)
 {
     setMinimumSize(560, 360);
@@ -25,6 +26,7 @@ void ScopeView::setTrace(const QVariantList &divisions)
     update();                                        // repaint on the GUI thread
 }
 
+/** @brief Draw the grid and the waveform. */
 void ScopeView::paintEvent(QPaintEvent *)
 {
     QPainter p(this);

@@ -62,6 +62,10 @@ QString resultSymbol(const QString &result)
     return QString::fromUtf8("\u25cb");                          // pending
 }
 
+/**
+ * @brief The rows of the sequence tree from the step paths and their results,
+ *        durations and messages.
+ */
 QList<TreeRow> treeRows(const QStringList &paths, const QStringList &results, const QStringList &durations,
                         const QStringList &messages)
 {
@@ -119,6 +123,7 @@ static const char *kStyle =
     "QCheckBox::indicator:checked { background:#52c97a; border-color:#52c97a; }"
     "QCheckBox::indicator:disabled { border-color:#2c3854; background:#141c2e; }";
 
+/** @brief The window for `config`; it registers the run and machine PVs. */
 RunWindow::RunWindow(const RunConfig &config, QWidget *parent)
     : QMainWindow(parent), m_cfg(config), m_pvs(new ParasPVManager(this))
 {
@@ -212,6 +217,7 @@ RunWindow::RunWindow(const RunConfig &config, QWidget *parent)
     refreshOperational();
 }
 
+/** @brief Register PV `name`; `handler`, if given, gets its values. */
 void RunWindow::watch(const QString &name, const std::function<void(const QVariant &)> &handler)
 {
     if (handler)
@@ -219,6 +225,7 @@ void RunWindow::watch(const QString &name, const std::function<void(const QVaria
     m_pvs->registerPV(name);
 }
 
+/** @brief The last value of `name` as text. */
 QString RunWindow::lastText(const QString &name) const
 {
     return toStringList(m_last.value(name)).join(", ");
@@ -226,6 +233,7 @@ QString RunWindow::lastText(const QString &name) const
 
 /* ---- building ------------------------------------------------------------------ */
 
+/** @brief The title bar: title, connection count and clock. */
 QWidget *RunWindow::buildTitleBar()
 {
     QWidget *w = new QWidget;
@@ -258,6 +266,7 @@ QWidget *RunWindow::buildTitleBar()
     return w;
 }
 
+/** @brief The operational state strip. */
 QWidget *RunWindow::buildOperationalStrip()
 {
     QGroupBox *box = new QGroupBox("OPERATIONAL STATE");
@@ -294,6 +303,7 @@ QWidget *RunWindow::buildOperationalStrip()
     return box;
 }
 
+/** @brief The run buttons (start, pause, resume, step, abort, break). */
 QWidget *RunWindow::buildRunToolbar()
 {
     QWidget *w = new QWidget;
@@ -330,6 +340,7 @@ QWidget *RunWindow::buildRunToolbar()
     return w;
 }
 
+/** @brief The sequence tree of the run. */
 QWidget *RunWindow::buildTree()
 {
     QGroupBox *box = new QGroupBox("SEQUENCE");
@@ -344,6 +355,7 @@ QWidget *RunWindow::buildTree()
     return box;
 }
 
+/** @brief The subsystem tiles, one per machine. */
 QWidget *RunWindow::buildSubsystems()
 {
     QGroupBox *box = new QGroupBox("SUBSYSTEMS");
@@ -380,6 +392,7 @@ QWidget *RunWindow::buildSubsystems()
     return box;
 }
 
+/** @brief The panel of the selected machine: state, message and commands. */
 QWidget *RunWindow::buildMachinePanel()
 {
     QGroupBox *box = new QGroupBox("MACHINE");
@@ -439,6 +452,7 @@ QWidget *RunWindow::buildMachinePanel()
     return box;
 }
 
+/** @brief The current step. */
 QWidget *RunWindow::buildCurrentStep()
 {
     QGroupBox *box = new QGroupBox("CURRENT STEP");
@@ -453,6 +467,7 @@ QWidget *RunWindow::buildCurrentStep()
     return box;
 }
 
+/** @brief The run queue. */
 QWidget *RunWindow::buildQueue()
 {
     QGroupBox *box = new QGroupBox("RUN QUEUE");
@@ -478,6 +493,7 @@ QWidget *RunWindow::buildQueue()
     return box;
 }
 
+/** @brief The step results. */
 QWidget *RunWindow::buildResults()
 {
     QGroupBox *box = new QGroupBox("RESULTS");
@@ -493,6 +509,7 @@ QWidget *RunWindow::buildResults()
 
 /* ---- machines ------------------------------------------------------------------- */
 
+/** @brief Register the PVs of machine `m`. */
 void RunWindow::watchMachine(const QString &m)
 {
     watch(m + "STATE", [this, m](const QVariant &) {
@@ -512,6 +529,7 @@ void RunWindow::watchMachine(const QString &m)
     watch(m + "CMD", nullptr);
 }
 
+/** @brief Select machine `m` for the machine panel. */
 void RunWindow::selectMachine(const QString &m)
 {
     m_selected = m;
@@ -521,6 +539,7 @@ void RunWindow::selectMachine(const QString &m)
     refreshMachinePanel();
 }
 
+/** @brief Update the tile of machine `m` (state and colour). */
 void RunWindow::refreshTile(const QString &m)
 {
     auto it = m_tiles.find(m);
@@ -539,6 +558,7 @@ void RunWindow::refreshTile(const QString &m)
     t.button->setStyleSheet(style);
 }
 
+/** @brief Update the machine panel. */
 void RunWindow::refreshMachinePanel()
 {
     const QString m = m_selected;
@@ -575,6 +595,7 @@ void RunWindow::refreshMachinePanel()
     m_mEnable->setChecked(en.isEmpty() || en == "Enabled" || (en != "Disabled" && en.toDouble() != 0.0));
 }
 
+/** @brief Update the operational state strip. */
 void RunWindow::refreshOperational()
 {
     if (m_cfg.operational.isEmpty())
@@ -616,6 +637,7 @@ void RunWindow::refreshOperational()
 
 /* ---- run -------------------------------------------------------------------------- */
 
+/** @brief Enable the run buttons that the run's state allows. */
 void RunWindow::refreshRunControls()
 {
     const bool service = m_pvs->isConnected(pv("RUN:CTRL"));
@@ -647,6 +669,10 @@ void RunWindow::refreshRunControls()
     refreshTreeMarks();
 }
 
+/**
+ * @brief Build the sequence tree again from the run's step list, keeping the
+ *        selection.
+ */
 void RunWindow::rebuildTree()
 {
     const QString selected = selectedStepPath();
@@ -699,6 +725,7 @@ void RunWindow::rebuildTree()
     refreshTreeMarks();
 }
 
+/** @brief Mark the current step and the breakpoints in the tree. */
 void RunWindow::refreshTreeMarks()
 {
     const QString current = lastText(pv("RUN:STEP"));
@@ -719,6 +746,7 @@ void RunWindow::refreshTreeMarks()
     }
 }
 
+/** @brief Fill the queue table. */
 void RunWindow::rebuildQueue()
 {
     const QStringList cols[6] = {
@@ -737,6 +765,7 @@ void RunWindow::rebuildQueue()
     m_queue->resizeColumnsToContents();
 }
 
+/** @brief The path of the selected step, or "". */
 QString RunWindow::selectedStepPath() const
 {
     QTreeWidgetItem *item = m_tree ? m_tree->currentItem() : nullptr;
@@ -745,12 +774,16 @@ QString RunWindow::selectedStepPath() const
 
 /* ---- commands ---------------------------------------------------------------------- */
 
+/** @brief Ask a yes/no question (No is the default). */
 bool RunWindow::confirm(const QString &title, const QString &text)
 {
     return QMessageBox::question(this, title, text, QMessageBox::Yes | QMessageBox::No, QMessageBox::No) ==
            QMessageBox::Yes;
 }
 
+/**
+ * @brief Write `command` to machine `machine`'s CMD PV and show the outcome.
+ */
 void RunWindow::sendCommand(const QString &machine, const QString &command)
 {
     if (!m_pvs->writePVText(machine + "CMD", command))
@@ -760,6 +793,10 @@ void RunWindow::sendCommand(const QString &machine, const QString &command)
         showResult(m_mResult, true, "sent " + command + " to " + m_cfg.label(machine));
 }
 
+/**
+ * @brief Send run-control word `word` for the selected step to RUN:CTRL (after
+ *        confirmation if `ask`).
+ */
 void RunWindow::sendRunControl(const QString &word, bool ask)
 {
     const QString path = selectedStepPath();
@@ -775,6 +812,7 @@ void RunWindow::sendRunControl(const QString &word, bool ask)
         showResult(m_runMessage, false, "cannot send " + ctrl + " (run control not connected)");
 }
 
+/** @brief Ask for a sequence and queue a run. */
 void RunWindow::queueRun()
 {
     QDialog d(this);
@@ -799,6 +837,7 @@ void RunWindow::queueRun()
         showResult(m_runMessage, false, "cannot queue: " + pv("QUEUE:ADD") + " not connected");
 }
 
+/** @brief Remove the selected queued run. */
 void RunWindow::removeRun()
 {
     const int row = m_queue->currentRow();
@@ -809,6 +848,7 @@ void RunWindow::removeRun()
         showResult(m_runMessage, false, "cannot remove: " + pv("QUEUE:REMOVE") + " not connected");
 }
 
+/** @brief Show `text` in `label` in green (ok) or red. */
 void RunWindow::showResult(QLabel *label, bool ok, const QString &text)
 {
     label->setText("<span style='color:" + QString(ok ? "#52c97a" : "#ff9b93") + "'>" + text.toHtmlEscaped() +
@@ -818,6 +858,7 @@ void RunWindow::showResult(QLabel *label, bool ok, const QString &text)
 
 /* ---- PV events ----------------------------------------------------------------------- */
 
+/** @brief A new value: store it and update what shows it. */
 void RunWindow::onValue(const QString &name, const QVariant &value)
 {
     m_last.insert(name, value);
@@ -826,6 +867,7 @@ void RunWindow::onValue(const QString &name, const QVariant &value)
         it.value()(value);
 }
 
+/** @brief A machine's STATE alarm: colour its tile. */
 void RunWindow::onAlarm(const QString &name, int severity, int, const QString &)
 {
     if (!name.endsWith("STATE"))
@@ -849,6 +891,7 @@ void RunWindow::onAlarm(const QString &name, int severity, int, const QString &)
     }
 }
 
+/** @brief Count connections and refresh. */
 void RunWindow::onConnection(const QString &name, bool connected)
 {
     m_connected += connected ? 1 : -1;
@@ -866,6 +909,7 @@ void RunWindow::onConnection(const QString &name, bool connected)
             refreshMachinePanel();
 }
 
+/** @brief A write finished: report it where the command came from. */
 void RunWindow::onWriteCompleted(const QString &name, bool success, const QString &message)
 {
     if (name.endsWith("CMD")) {            // a machine's command (run control is RUN:CTRL)
@@ -880,6 +924,7 @@ void RunWindow::onWriteCompleted(const QString &name, bool success, const QStrin
         showResult(m_runMessage, false, name + ": " + message);
 }
 
+/** @brief Update the clock. */
 void RunWindow::tick()
 {
     m_clock->setText(QDateTime::currentDateTime().toString("yyyy-MM-dd  HH:mm:ss"));

@@ -20,6 +20,7 @@
 #include "runconfig.h"
 #include "runwindow.h"
 
+/** @brief RunManager: load the configuration and show the run window. */
 int main(int argc, char **argv)
 {
     QApplication app(argc, argv);

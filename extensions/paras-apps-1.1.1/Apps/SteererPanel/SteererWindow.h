@@ -20,6 +20,7 @@ class QPushButton;
 class ParasPVManager;
 class ParasMultiKeyWidget;
 
+/** @brief The steerer panel configuration: both axes and the jog steps. */
 struct SteererConfig {
     AxisConfig x;
     AxisConfig y;
@@ -33,6 +34,7 @@ struct SteererConfig {
     static SteererConfig load(const QString &iniPath, QString *error);
 };
 
+/** @brief The steerer window: X and Y axes and keyboard jogging. */
 class SteererWindow : public QMainWindow
 {
     Q_OBJECT

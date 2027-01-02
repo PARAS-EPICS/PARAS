@@ -37,6 +37,7 @@ const QColor kTraceColors[] = {QColor("#3fb950"), QColor("#f0883e"), QColor("#58
                                QColor("#d2a8ff"), QColor("#ffd866")};
 }
 
+/** @brief The window for `config`, with PVs through `manager`. */
 LlrfWindow::LlrfWindow(ParasPVManager *manager, const LlrfConfig &config, QWidget *parent)
     : QMainWindow(parent), m_manager(manager), m_config(config), m_hub(new PvHub(manager, this))
 {
@@ -89,6 +90,7 @@ LlrfWindow::LlrfWindow(ParasPVManager *manager, const LlrfConfig &config, QWidge
 
 // ------------------------------------------------------------------ table
 
+/** @brief The main table of all cavities. */
 QWidget *LlrfWindow::buildTable()
 {
     m_table = makeTable(m_config.rows);
@@ -99,6 +101,7 @@ QWidget *LlrfWindow::buildTable()
     return m_table;
 }
 
+/** @brief The Configure menu: one table window per [configure] entry. */
 void LlrfWindow::buildConfigureMenu()
 {
     // Configure menu: one window per [configure] entry, a table like the main
@@ -123,6 +126,9 @@ void LlrfWindow::buildConfigureMenu()
     }
 }
 
+/**
+ * @brief A table with one row per entry of `rows` and one column per cavity.
+ */
 QTableWidget *LlrfWindow::makeTable(const QList<LlrfRow> &rows)
 {
     const int cavities = m_config.cavities.size();
@@ -188,6 +194,10 @@ QTableWidget *LlrfWindow::makeTable(const QList<LlrfRow> &rows)
     return table;
 }
 
+/**
+ * @brief The cell of `row` for `cavity`, with its label registered for
+ *        tooltips.
+ */
 QWidget *LlrfWindow::cellFor(const LlrfRow &row, int cavity)
 {
     // Labels first: a cell's tooltip falls back to it when the PV has no DESC.
@@ -200,6 +210,10 @@ QWidget *LlrfWindow::cellFor(const LlrfRow &row, int cavity)
     return cell;
 }
 
+/**
+ * @brief The widget for one cell: value, setpoint, toggle, LED, menu or button,
+ *        by the row's kind.
+ */
 QWidget *LlrfWindow::makeCell(const LlrfRow &row, int cavity)
 {
     const QString pv = m_config.pvName(cavity, row.signal);
@@ -220,6 +234,7 @@ QWidget *LlrfWindow::makeCell(const LlrfRow &row, int cavity)
 
 // ------------------------------------------------------------------ graphs
 
+/** @brief The waveform graphs of the selected cavity. */
 QWidget *LlrfWindow::buildGraphs()
 {
     QWidget *panel = new QWidget;
@@ -296,11 +311,16 @@ QWidget *LlrfWindow::buildGraphs()
 
 // ------------------------------------------------------------------ sliders
 
+/** @brief The name of a slider window: cavity and parameter. */
 QString LlrfWindow::sliderName(int cavity, int slider) const
 {
     return m_config.cavities[cavity].key + " " + m_config.sliders[slider].label;
 }
 
+/**
+ * @brief The slider buttons; each opens an RFControl-style slider window for
+ *        the selected cavity.
+ */
 QWidget *LlrfWindow::buildSliders()
 {
     // The same sliders as RFControl (Linac/AnalogControl): each window has a
@@ -364,6 +384,7 @@ void LlrfWindow::selectCavityByKey(const QString &key)
         if (m_config.cavities[c].key.compare(key, Qt::CaseInsensitive) == 0) selectCavity(c);
 }
 
+/** @brief Show the graphs and sliders of cavity `cavity`. */
 void LlrfWindow::selectCavity(int cavity)
 {
     if (cavity < 0 || cavity >= m_config.cavities.size() || cavity == m_cavity) return;

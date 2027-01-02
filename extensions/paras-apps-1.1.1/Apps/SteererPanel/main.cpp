@@ -17,6 +17,7 @@
 
 #include "SteererWindow.h"
 
+/** @brief SteererPanel: load the configuration and show the window. */
 int main(int argc, char **argv)
 {
     QApplication app(argc, argv);

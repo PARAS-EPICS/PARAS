@@ -9,6 +9,7 @@
 #include <QVector>
 #include <QWidget>
 
+/** @brief A waveform graph. */
 class WaveformView : public QWidget
 {
     Q_OBJECT

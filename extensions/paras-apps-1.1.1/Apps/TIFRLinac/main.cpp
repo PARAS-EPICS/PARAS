@@ -18,6 +18,10 @@
 #include "tifrconfig.h"
 #include "tifrwindow.h"
 
+/**
+ * @brief The linac resonator console: load the configuration and show the
+ *        window.
+ */
 int main(int argc, char **argv)
 {
     QApplication app(argc, argv);

@@ -29,12 +29,17 @@
 #include <QString>
 #include <QStringList>
 
+/** @brief A group of machines shown together. */
 struct RunGroup
 {
     QString name;
     QStringList machines;            ///< status prefixes
 };
 
+/**
+ * @brief The RunManager configuration: title, PV prefix, machines, groups and
+ *        operational-state PVs.
+ */
 struct RunConfig
 {
     QString title = "LINAC";

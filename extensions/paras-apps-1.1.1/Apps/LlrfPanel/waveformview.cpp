@@ -13,6 +13,7 @@
 
 #include <algorithm>
 
+/** @brief A graph titled `title` with y units `units`. */
 WaveformView::WaveformView(const QString &title, const QString &units, QWidget *parent)
     : QWidget(parent), m_title(title), m_units(units)
 {

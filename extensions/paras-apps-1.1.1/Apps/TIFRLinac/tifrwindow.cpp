@@ -37,6 +37,7 @@ namespace {
 const int kHeaderRow = 0;
 const int kNameColumn = 0;
 
+/** @brief A row-name cell (outputs marked). */
 QLabel *nameCell(const QString &text, bool output, QWidget *parent)
 {
     QLabel *l = new QLabel(text, parent);
@@ -50,12 +51,14 @@ QLabel *nameCell(const QString &text, bool output, QWidget *parent)
 }
 } // namespace
 
+/** @brief The window for `config`. */
 TifrWindow::TifrWindow(const TifrConfig &config, QWidget *parent)
     : QMainWindow(parent), m_cfg(config)
 {
     build();
 }
 
+/** @brief Build the whole window. */
 void TifrWindow::build()
 {
     setWindowTitle(m_cfg.title);
@@ -129,6 +132,7 @@ void TifrWindow::build()
     showMessage(tr("Configuration: %1").arg(m_cfg.path), false);
 }
 
+/** @brief The toolbar: pages, commands and configuration actions. */
 void TifrWindow::buildToolBar()
 {
     m_toolBar = addToolBar(tr("Main"));
@@ -169,6 +173,7 @@ void TifrWindow::buildToolBar()
     m_toolBar->addWidget(ParasBranding::createBadge(m_toolBar, h));
 }
 
+/** @brief The resonator buttons of the current page. */
 void TifrWindow::buildResonatorBar(QWidget *parent, QHBoxLayout *into)
 {
     QWidget *strip = new QWidget;
@@ -196,6 +201,7 @@ void TifrWindow::buildResonatorBar(QWidget *parent, QHBoxLayout *into)
     into->addWidget(scroll);
 }
 
+/** @brief The table: one row per configured row, one column per resonator. */
 void TifrWindow::buildTable()
 {
     for (const QString &p : m_cfg.pageNames) m_maxColumns = qMax(m_maxColumns, m_cfg.pages.value(p).size());
@@ -269,6 +275,7 @@ void TifrWindow::buildTable()
     m_table->setFixedHeight(h + 1);
 }
 
+/** @brief The slider panels. */
 void TifrWindow::buildSliders(QWidget *parent, QGridLayout *into)
 {
     for (int i = 0; i < m_cfg.sliders.size(); ++i) {
@@ -279,6 +286,7 @@ void TifrWindow::buildSliders(QWidget *parent, QGridLayout *into)
     }
 }
 
+/** @brief Show page `page`. */
 void TifrWindow::selectPage(const QString &page)
 {
     m_page = page;
@@ -299,6 +307,7 @@ void TifrWindow::selectPage(const QString &page)
     showMessage(tr("Page %1").arg(page), false);
 }
 
+/** @brief Select resonator `res` for the sliders and pulse tuner. */
 void TifrWindow::selectResonator(const QString &res)
 {
     m_res = res;
@@ -318,6 +327,9 @@ void TifrWindow::selectResonator(const QString &res)
     if (!res.isEmpty()) showMessage(tr("Resonator %1 selected").arg(res), false);
 }
 
+/**
+ * @brief The PVs command `cmd` writes: one per resonator of the page, or one.
+ */
 QStringList TifrWindow::commandPVs(const TifrCommand &cmd) const
 {
     QStringList pvs;
@@ -333,6 +345,7 @@ QStringList TifrWindow::commandPVs(const TifrCommand &cmd) const
     return pvs;
 }
 
+/** @brief Register the command PVs (a write needs a connected channel). */
 void TifrWindow::registerCommandPVs()
 {
     // Connect them ahead of time: a write needs a connected channel.
@@ -341,6 +354,7 @@ void TifrWindow::registerCommandPVs()
             ParasPVManager::shared()->registerPV(pv);
 }
 
+/** @brief Run toolbar command `index` (after confirmation). */
 void TifrWindow::runCommand(int index)
 {
     const TifrCommand cmd = m_cfg.commands.value(index);
@@ -368,6 +382,7 @@ void TifrWindow::runCommand(int index)
                         .arg(cmd.name).arg(failed.size()).arg(pvs.size()).arg(failed.join(QStringLiteral(", "))), true);
 }
 
+/** @brief Use `config` and rebuild the window. */
 void TifrWindow::applyConfig(const TifrConfig &config)
 {
     // Rebuild the whole window from the new settings.
@@ -377,6 +392,7 @@ void TifrWindow::applyConfig(const TifrConfig &config)
     close();
 }
 
+/** @brief Open another configuration file. */
 void TifrWindow::openConfiguration()
 {
     const QString path = QFileDialog::getOpenFileName(this, tr("Open TIFRLinac configuration"),
@@ -392,6 +408,7 @@ void TifrWindow::openConfiguration()
     applyConfig(c);
 }
 
+/** @brief Load the configuration file again. */
 void TifrWindow::reloadConfiguration()
 {
     QString error;
@@ -403,6 +420,7 @@ void TifrWindow::reloadConfiguration()
     applyConfig(c);
 }
 
+/** @brief Copy the PVs of the page to the clipboard. */
 void TifrWindow::copyPVList()
 {
     QStringList pvs;
@@ -416,6 +434,7 @@ void TifrWindow::copyPVList()
     showMessage(tr("%1 PV names of page %2 copied").arg(pvs.size()).arg(m_page), false);
 }
 
+/** @brief Show the loaded configuration. */
 void TifrWindow::showConfiguration()
 {
     QStringList lines;
@@ -429,6 +448,7 @@ void TifrWindow::showConfiguration()
     QMessageBox::information(this, QStringLiteral("McsConfig"), lines.join(QStringLiteral("\n")));
 }
 
+/** @brief Show `text` in the status bar (red if `error`). */
 void TifrWindow::showMessage(const QString &text, bool error)
 {
     statusBar()->setStyleSheet(error ? "color:#b00020;" : QString());

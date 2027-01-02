@@ -33,14 +33,24 @@ class QLabel;
 class QLineEdit;
 class QPushButton;
 
+/** @brief Something that shows one PV: PvHub calls these as the PV changes. */
 class PvSink
 {
 public:
+    /** @brief Nothing to free. */
     virtual ~PvSink() {}
+    /** @brief A new value. */
     virtual void pvValue(const QVariant &value) = 0;
+    /** @brief Connected or disconnected. */
     virtual void pvConnection(bool connected) = 0;
+    /** @brief A new alarm (severity 0 = none); the default ignores it. */
     virtual void pvAlarm(int severity, const QString &message) { (void)severity; (void)message; }
+    /**
+     * @brief The PV's display data (DESC, units) arrived; the default ignores
+     *        it.
+     */
     virtual void pvDisplay() {}
+    /** @brief A write finished; the default ignores it. */
     virtual void pvWriteDone(bool ok, const QString &message) { (void)ok; (void)message; }
 };
 
@@ -51,21 +61,32 @@ public:
     std::function<void(const QVariant &)> value;
     std::function<void(bool)> connection;
     std::function<void()> display;
+    /** @brief Calls `value`. */
     void pvValue(const QVariant &v) override { if (value) value(v); }
+    /** @brief Calls `connection`. */
     void pvConnection(bool c) override { if (connection) connection(c); }
+    /** @brief Calls `display`. */
     void pvDisplay() override { if (display) display(); }
 };
 
+/**
+ * @brief Shares the PVs of many cells: one registration per PV, every sink of
+ *        the PV gets its changes.
+ */
 class PvHub : public QObject
 {
     Q_OBJECT
 public:
     explicit PvHub(ParasPVManager *manager, QObject *parent = nullptr);
+    /** @brief The PV manager. */
     ParasPVManager *manager() const { return m_manager; }
     void add(const QString &pv, PvSink *sink);              ///< registers the PV if new
     void move(PvSink *sink, const QString &from, const QString &to);
+    /** @brief The number of PVs. */
     int total() const { return m_known.size(); }
+    /** @brief The number connected. */
     int connected() const { return m_connected.size(); }
+    /** @brief The alarm severity of `pv`. */
     int severity(const QString &pv) const { return m_severity.value(pv, 0); }
     /**
      * @brief Tooltips and messages name a PV by its description (DESC), or by
@@ -73,10 +94,13 @@ public:
      *        has none; the PV name only with --show-pv-names.
      */
     void setShowPvNames(bool on) { m_showNames = on; }
+    /** @brief The label of `pv` for messages, if it has none yet. */
     void setLabel(const QString &pv, const QString &label) { if (!m_labels.contains(pv)) m_labels.insert(pv, label); }
+    /** @brief The label of `pv`. */
     QString label(const QString &pv) const { return m_labels.value(pv); }
     QString describe(const QString &pv) const;     ///< for tooltips
     QString name(const QString &pv) const;         ///< one line, for the status bar
+    /** @brief The alarm message of `pv`. */
     QString alarmMessage(const QString &pv) const { return m_alarm.value(pv); }
 
 signals:
@@ -106,6 +130,7 @@ private:
     QLabel *m_dot;
 };
 
+/** @brief A read-only value, coloured by alarm. */
 class ValueCell : public QWidget, public PvSink
 {
     Q_OBJECT
@@ -126,6 +151,7 @@ private:
     int m_severity = 0;
 };
 
+/** @brief A setpoint entry (Enter writes, Escape cancels). */
 class SetCell : public QWidget, public PvSink
 {
     Q_OBJECT
@@ -151,6 +177,7 @@ private:
     bool m_connected = false, m_haveValue = false, m_shownConnected = false;
 };
 
+/** @brief An on/off button with a lamp. */
 class ToggleCell : public QWidget, public PvSink
 {
     Q_OBJECT
@@ -181,6 +208,7 @@ private:
     QString m_text;
 };
 
+/** @brief A lamp and state text. */
 class LedCell : public QWidget, public PvSink
 {
     Q_OBJECT
@@ -197,6 +225,7 @@ private:
     bool m_connected = false;
 };
 
+/** @brief A drop-down of an enum PV. */
 class MenuCell : public QWidget, public PvSink
 {
     Q_OBJECT
@@ -213,11 +242,13 @@ private:
     bool m_connected = false;
 };
 
+/** @brief A button that writes 1 (a command). */
 class ButtonCell : public QWidget, public PvSink
 {
     Q_OBJECT
 public:
     ButtonCell(PvHub *hub, const QString &pv, const QString &text, QWidget *parent = nullptr);
+    /** @brief Values are not shown. */
     void pvValue(const QVariant &value) override { (void)value; }
     void pvConnection(bool connected) override;
     void pvDisplay() override;

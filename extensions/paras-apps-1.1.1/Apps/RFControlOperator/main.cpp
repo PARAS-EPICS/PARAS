@@ -43,8 +43,10 @@
 
 static const QString P = "LLRF:CAV01:";
 
+/** @brief The PV `suffix` with the prefix. */
 static QString pv(const QString &suffix) { return P + suffix; }
 
+/** @brief A waveform drawn as a line. */
 class WaveformView : public QWidget {
     Q_OBJECT
 public:
@@ -53,6 +55,7 @@ public:
         setMinimumHeight(170);
         setSizePolicy(QSizePolicy::Expanding,QSizePolicy::Expanding);
     }
+    /** @brief Take the samples of an array value. */
     void setSamples(const QVariant &v) {
         m_samples.clear();
         QVariantList list=v.toList();
@@ -63,6 +66,7 @@ public:
         update();
     }
 protected:
+    /** @brief Draw the grid and the trace. */
     void paintEvent(QPaintEvent *) {
         QPainter p(this); p.setRenderHint(QPainter::Antialiasing);
         p.fillRect(rect(),QColor("#101820"));
@@ -104,6 +108,10 @@ private:
     QVector<double> m_samples;
 };
 
+/**
+ * @brief The RF control operator window: overview, controls, waveforms and
+ *        diagnostics of one RF station.
+ */
 class RFControlWindow : public QMainWindow {
     Q_OBJECT
 public:
@@ -138,6 +146,7 @@ public:
     }
 
 private:
+    /** @brief A monitored value's label and unit. */
     struct Monitor { QLabel *value; QString unit; };
     ParasPVManager m_manager;
     QMap<QString,Monitor> m_monitors;
@@ -150,6 +159,7 @@ private:
     QLabel *m_lastUpdate;
     QStringList m_allPVs;
 
+    /** @brief The header: title and connection state. */
     QWidget *buildHeader() {
         QWidget *w=new QWidget(this);
         QHBoxLayout *l=new QHBoxLayout(w); l->setContentsMargins(4,2,4,8);
@@ -162,6 +172,7 @@ private:
         l->addWidget(m_connection);
         return w;
     }
+    /** @brief The overview tab: metric and status cards. */
     QWidget *buildOverview() {
         QWidget *w=new QWidget; QVBoxLayout *v=new QVBoxLayout(w);
         QGridLayout *g=new QGridLayout;
@@ -194,6 +205,7 @@ private:
         v->addWidget(quick);v->addStretch();
         return w;
     }
+    /** @brief A card showing PV `suffix` with `unit`. */
     QWidget *metricCard(const QString &title,const QString &suffix,const QString &unit) {
         QGroupBox *box=new QGroupBox(title);
         QVBoxLayout *l=new QVBoxLayout(box);
@@ -203,11 +215,13 @@ private:
         Monitor m;m.value=val;m.unit=unit;m_monitors.insert(pv(suffix),m);
         return box;
     }
+    /** @brief A card showing the state of PV `suffix`. */
     QWidget *statusCard(const QString &title,const QString &suffix) {
         QGroupBox *box=new QGroupBox(title);QVBoxLayout *l=new QVBoxLayout(box);
         QLabel *val=new QLabel("UNKNOWN");val->setObjectName("statusValue");
         l->addWidget(val);m_status.insert(pv(suffix),val);return box;
     }
+    /** @brief The analog setpoints. */
     QWidget *buildAnalogControls() {
         QWidget *w=new QWidget; QVBoxLayout *v=new QVBoxLayout(w);
         v->addWidget(new ParasAnalogControlWidget(&m_manager,"Cavity Field Amplitude",
@@ -220,6 +234,7 @@ private:
         note->setWordWrap(true); note->setObjectName("hint"); v->addWidget(note);
         v->addStretch(); return w;
     }
+    /** @brief The digital controls (on/off switches). */
     QWidget *buildDigitalControls() {
         QWidget *w=new QWidget; QVBoxLayout *v=new QVBoxLayout(w);
         v->addWidget(new ParasDigitalControlWidget(&m_manager,"RF Drive Command",
@@ -230,6 +245,7 @@ private:
         note->setWordWrap(true); note->setObjectName("hint"); v->addWidget(note);
         v->addStretch(); return w;
     }
+    /** @brief The controls tab. */
     QWidget *buildControls() {
         QWidget *w=new QWidget;QVBoxLayout *v=new QVBoxLayout(w);
         QGroupBox *sp=new QGroupBox("Cavity setpoints");QGridLayout *g=new QGridLayout(sp);
@@ -245,6 +261,10 @@ private:
         note->setWordWrap(true);note->setObjectName("hint");v->addWidget(note);v->addStretch();
         return w;
     }
+    /**
+     * @brief A setpoint row: label, spin box (`lo`..`hi`, `precision` decimals)
+     *        that writes on change, and unit.
+     */
     void addSetpoint(QGridLayout *g,int row,const QString &label,const QString &suffix,
                      const QString &unit,double lo,double hi,int precision) {
         QLabel *name=new QLabel(label);
@@ -265,6 +285,7 @@ private:
         g->addWidget(name,row,0);g->addWidget(edit,row,1);g->addWidget(u,row,2);
         g->addWidget(put,row,3);g->addWidget(pvname,row,4);
     }
+    /** @brief An integer setpoint row. */
     void addIntegerSetpoint(QFormLayout *f,const QString &label,const QString &suffix,int lo,int hi) {
         QWidget *row=new QWidget;QHBoxLayout *h=new QHBoxLayout(row);h->setContentsMargins(0,0,0,0);
         QLineEdit *e=new QLineEdit; e->setValidator(new QIntValidator(lo,hi,e));
@@ -276,6 +297,7 @@ private:
         });
         h->addWidget(e);h->addWidget(b);f->addRow(label,row);
     }
+    /** @brief The waveforms tab. */
     QWidget *buildWaveforms() {
         QWidget *w=new QWidget;QGridLayout *g=new QGridLayout(w);
         const QStringList suffixes=QStringList()<<"WF:PICKUP"<<"WF:FWD"<<"WF:REFL"<<"WF:REF"<<"LAT:HIST";
@@ -286,6 +308,7 @@ private:
         }
         return w;
     }
+    /** @brief The diagnostics tab. */
     QWidget *buildDiagnostics() {
         QWidget *w=new QWidget;QVBoxLayout *v=new QVBoxLayout(w);
         QGroupBox *box=new QGroupBox("Controller and simulator status");QGridLayout *g=new QGridLayout(box);
@@ -310,11 +333,13 @@ private:
         warning->setWordWrap(true);warning->setObjectName("hint");v->addWidget(warning);
         v->addStretch();return w;
     }
+    /** @brief A diagnostic row: label and value of PV `suffix`. */
     void addDiagnostic(QGridLayout *g,int row,const QString &label,const QString &suffix) {
         QLabel *name=new QLabel(label);QLabel *val=new QLabel("—");val->setObjectName("diagValue");
         g->addWidget(name,row,0);g->addWidget(val,row,1);
         Monitor m;m.value=val;m.unit="";m_monitors.insert(pv(suffix),m);
     }
+    /** @brief Register every PV used. */
     void registerAll() {
         QStringList names;
         names << "CTRL:ENABLE"<<"CTRL:RF_ON"<<"CTRL:RESET"
@@ -335,11 +360,13 @@ private:
                 statusBar()->showMessage("Could not register "+name,5000);
         }
     }
+    /** @brief Write `on` to PV `suffix`. */
     void writeBool(const QString &suffix,bool on) {
         const QString name=pv(suffix);
         if(!m_manager.writePV(name,on?1.0:0.0))
             statusBar()->showMessage("Write request rejected: "+name,5000);
     }
+    /** @brief Count connected PVs and show it. */
     void onConnection(const QString &name,bool connected) {
         int up=0;
         for(int i=0;i<m_allPVs.size();++i) if(m_manager.isConnected(m_allPVs[i])) ++up;
@@ -348,6 +375,10 @@ private:
         m_connection->style()->unpolish(m_connection);m_connection->style()->polish(m_connection);
         statusBar()->showMessage((connected?"Connected: ":"Disconnected: ")+name,2500);
     }
+    /**
+     * @brief A new value: update its label, editor (unless being edited) or
+     *        waveform.
+     */
     void onValue(const QString &name,const QVariant &value) {
         if(m_setpointEditors.contains(name) && !m_setpointEditors.value(name)->hasFocus()) {
             m_setpointEditors.value(name)->setText(value.toString());
@@ -385,15 +416,18 @@ private:
         }
         if(m_waveforms.contains(name)) m_waveforms.value(name)->setSamples(value);
     }
+    /** @brief Show an alarm in the status bar. */
     void onAlarm(const QString &name,int severity,int,const QString &message) {
         if(severity>0) {
             statusBar()->showMessage(QString("Alarm %1 on %2: %3").arg(severity).arg(name,message),6000);
         }
     }
+    /** @brief Show the outcome of a write. */
     void onWrite(const QString &name,bool success,const QString &message) {
         statusBar()->showMessage(success?("Write completed: "+name):
             ("Write failed: "+name+" — "+message),5000);
     }
+    /** @brief The dark style sheet. */
     void applyStyle() {
         setStyleSheet(
           "QMainWindow,QWidget { background:#17232e; color:#e8eef2; font-size:10pt; }"
@@ -420,6 +454,7 @@ private:
     }
 };
 
+/** @brief RFControlOperator: show the window. */
 int main(int argc,char **argv) {
     QApplication app(argc,argv);
     QApplication::setApplicationName("RFControl");

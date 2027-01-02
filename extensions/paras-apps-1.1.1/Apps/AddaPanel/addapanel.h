@@ -16,6 +16,10 @@
 class ParasPVManager;
 class QLabel;
 class TrendView;
+/**
+ * @brief The ADDA panel: PID loop settings, timing statistics and the trend of
+ *        the process value.
+ */
 class AddaPanel : public QWidget
 {
     Q_OBJECT

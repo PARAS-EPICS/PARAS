@@ -51,6 +51,10 @@ class QTreeWidget;
 class QTreeWidgetItem;
 class QWidget;
 
+/**
+ * @brief The RunManager window: run control, sequence tree, queue, results and
+ *        the machine tiles.
+ */
 class RunWindow : public QMainWindow
 {
     Q_OBJECT
@@ -65,6 +69,7 @@ private slots:
     void tick();
 
 private:
+    /** @brief The widgets of one machine tile. */
     struct Tile
     {
         QPushButton *button = nullptr;    // the tile: label and state, click selects
@@ -109,8 +114,10 @@ private:
     QListWidget *m_log;
     QLabel *m_statusPvs;
 
+    /** @brief The PV `suffix` with the configured prefix. */
     QString pv(const QString &suffix) const { return m_cfg.prefix + suffix; }
     void watch(const QString &name, const std::function<void(const QVariant &)> &handler);
+    /** @brief The last value of `name`. */
     QVariant last(const QString &name) const { return m_last.value(name); }
     QString lastText(const QString &name) const;
 

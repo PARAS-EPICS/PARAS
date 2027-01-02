@@ -31,6 +31,7 @@ class QRadioButton;
 class ParasPVBinding;
 class ParasAnalogSlider;
 
+/** @brief A resonator selector button. */
 class ResonatorButton : public QAbstractButton
 {
     Q_OBJECT
@@ -45,6 +46,7 @@ private:
     bool m_hover = false;
 };
 
+/** @brief A cavity picture button. */
 class CavityButton : public QAbstractButton
 {
     Q_OBJECT
@@ -57,6 +59,7 @@ private:
     QPixmap m_cavity;
 };
 
+/** @brief A table cell showing a PV. */
 class PvTextCell : public QLabel
 {
     Q_OBJECT
@@ -71,6 +74,7 @@ private:
     int m_severity = 0;
 };
 
+/** @brief A table cell with an on/off output. */
 class PvOutputCell : public QWidget
 {
     Q_OBJECT
@@ -92,6 +96,7 @@ private:
     QString m_text;
 };
 
+/** @brief A slider panel for one parameter of the selected resonator. */
 class AnalogPanel : public QFrame
 {
     Q_OBJECT
@@ -106,6 +111,7 @@ private:
     ParasAnalogSlider *m_slider;
 };
 
+/** @brief Pulse tuner settings of the selected resonator. */
 class PulseTunerPanel : public QWidget
 {
     Q_OBJECT
@@ -116,6 +122,7 @@ public:
 signals:
     void message(const QString &text, bool error);
 private:
+    /** @brief One field's widgets and PV binding. */
     struct Field {
         QLineEdit *edit = nullptr;
         QLabel *caption = nullptr;

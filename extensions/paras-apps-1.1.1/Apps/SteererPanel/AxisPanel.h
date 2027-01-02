@@ -22,6 +22,7 @@ class QPushButton;
 class ParasPVManager;
 class ParasPVBinding;
 
+/** @brief One steerer axis: title, PV prefix, scale and power values. */
 struct AxisConfig {
     QString title = "X";
     QString prefix = "STEERX";      // record prefix ($(USER) in test.db)
@@ -46,15 +47,21 @@ struct AxisConfig {
      */
     QString statusRefreshPV;
 
+    /** @brief The PV of `record` for this axis. */
     QString pv(const char *record) const { return pvPrefix + prefix + ":" + record; }
 };
 
+/**
+ * @brief One steerer axis: current setpoint and readback, power on/off and
+ *        status.
+ */
 class AxisPanel : public QGroupBox
 {
     Q_OBJECT
 public:
     AxisPanel(ParasPVManager *manager, const AxisConfig &config, QWidget *parent = nullptr);
 
+    /** @brief The setpoint PV. */
     QString setpointPV() const { return m_cfg.pv("SetI_con"); }
 
 signals:

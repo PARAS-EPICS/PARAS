@@ -21,6 +21,11 @@
 #include <QScopedPointer>
 #include "lehipawindow.h"
 
+/**
+ * @brief Lock the first free instance number (1-99).
+ *
+ * @return the lock, or null when all are taken
+ */
 static QLockFile *claimInstance(int *number)
 {
     for (int n = 1; n < 100; ++n) {
@@ -33,6 +38,10 @@ static QLockFile *claimInstance(int *number)
     return nullptr;
 }
 
+/**
+ * @brief The linac operator console: parse the options, claim an instance
+ *        number and show the window.
+ */
 int main(int argc, char *argv[])
 {
     qputenv("KEY_VALUE_SEPERATOR", "=");

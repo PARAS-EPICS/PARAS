@@ -41,6 +41,10 @@
 #include <QVBoxLayout>
 #include <QWidget>
 
+/**
+ * @brief The console for the configuration in `configDir`, instance `instance`,
+ *        in operator or monitor mode.
+ */
 LehipaWindow::LehipaWindow(const QString &configDir, int instance, bool monitorMode, QWidget *parent)
     : QMainWindow(parent), m_dir(configDir), m_instance(instance), m_monitor(false),
       m_table(nullptr), m_sliders(nullptr), m_lts(nullptr), m_vacuum(nullptr)
@@ -68,6 +72,7 @@ LehipaWindow::LehipaWindow(const QString &configDir, int instance, bool monitorM
     (monitor ? m_monitorAction : m_controlAction)->setChecked(true);
 }
 
+/** @brief Setting `key` of Settings.ini, or `fallback`. */
 QString LehipaWindow::setting(const QString &key, const QString &fallback) const
 {
     QSettings s(m_dir + "/Settings.ini", QSettings::IniFormat);
@@ -92,6 +97,7 @@ static QScrollArea *scrollable(QWidget *w, bool horizontal)
     return a;
 }
 
+/** @brief The main tab: the paged PV table. */
 QWidget *LehipaWindow::buildTableTab()
 {
     /*
@@ -177,6 +183,7 @@ QWidget *LehipaWindow::buildTableTab()
     return page;
 }
 
+/** @brief The screen area the window may use. */
 QRect LehipaWindow::availableScreen() const
 {
     QScreen *sc = screen();
@@ -184,12 +191,14 @@ QRect LehipaWindow::availableScreen() const
     return sc ? sc->availableGeometry() : QRect(0, 0, 1920, 1040);
 }
 
+/** @brief The key of the saved layout: the screen size. */
 QString LehipaWindow::layoutKey() const
 {
     const QRect a = availableScreen();
     return QString("layout2/%1x%2/").arg(a.width()).arg(a.height());
 }
 
+/** @brief Restore the splitter positions saved for this screen size. */
 void LehipaWindow::restoreLayout()
 {
     QSettings user("LEHIPA", "LEHIPA_GUI");
@@ -200,6 +209,7 @@ void LehipaWindow::restoreLayout()
     m_layoutDragged = !top.isEmpty() || !main.isEmpty();
 }
 
+/** @brief Save the splitter positions the operator dragged. */
 void LehipaWindow::saveLayout()
 {
     if (!m_layoutDragged) return;   // only what the operator set by dragging is kept
@@ -208,6 +218,7 @@ void LehipaWindow::saveLayout()
     user.setValue(layoutKey() + "main", m_mainSplit->saveState());
 }
 
+/** @brief The menus: page, mode, view and help. */
 void LehipaWindow::buildMenus()
 {
     // "Page: [n]" at the left of the menu bar, as on the console.
@@ -297,6 +308,7 @@ void LehipaWindow::buildMenus()
     statusBar()->addPermanentWidget(m_modeLabel);
 }
 
+/** @brief Show table page `page`. */
 void LehipaWindow::setPage(int page)
 {
     if (!m_table || page < 0 || page >= m_table->pageCount()) return;
@@ -305,6 +317,7 @@ void LehipaWindow::setPage(int page)
     m_pageName->setText(tr("Page %1: %2").arg(page).arg(m_table->pageTitle(page).trimmed()));
 }
 
+/** @brief Switch monitor mode (no writes) on or off. */
 void LehipaWindow::setMonitorMode(bool monitor)
 {
     m_monitor = monitor;
@@ -316,12 +329,14 @@ void LehipaWindow::setMonitorMode(bool monitor)
     updateTitle();
 }
 
+/** @brief The title: mode and instance number. */
 void LehipaWindow::updateTitle()
 {
     setWindowTitle(QString("%1-%2 Mode, Instance Number -%3")
                        .arg(m_titleBase, m_monitor ? tr("Monitor") : tr("Control")).arg(m_instance));
 }
 
+/** @brief Save a screenshot to SCREEN_SHOT_FILE_PATH. */
 void LehipaWindow::saveScreenshot()
 {
     QString dir = setting("SCREEN_SHOT_FILE_PATH").trimmed();
@@ -333,6 +348,7 @@ void LehipaWindow::saveScreenshot()
     else QMessageBox::warning(this, tr("Screenshot"), tr("Could not write %1").arg(file));
 }
 
+/** @brief Open the help file. */
 void LehipaWindow::openHelp()
 {
     const QString reader = setting("HELP_FILE_READER", "xdg-open").trimmed();
@@ -346,6 +362,7 @@ void LehipaWindow::openHelp()
         QMessageBox::warning(this, tr("Help"), tr("Could not start %1").arg(reader));
 }
 
+/** @brief Show the About text. */
 void LehipaWindow::showAbout()
 {
     QString text = setting("ABOUT_LEHIPA", setting("ABOUT_APPLICATION"));
@@ -359,18 +376,22 @@ void LehipaWindow::showAbout()
     box.exec();
 }
 
+/** @brief Show the contributors. */
 void LehipaWindow::showContributors()
 {
     QMessageBox::about(this, tr("Contributors"), setting("ABOUT_CONTRIBUTORS"));
 }
 
+/** @brief Show `text` in the status bar for 6 s. */
 void LehipaWindow::showStatus(const QString &text) { statusBar()->showMessage(text, 6000); }
 
+/** @brief Report a failed write. */
 void LehipaWindow::onWriteCompleted(const QString &pv, bool ok, const QString &message)
 {
     if (!ok) showStatus(tr("Write to %1 failed: %2").arg(pv, message));
 }
 
+/** @brief Report each key press's scan code (for the keyboard shortcuts). */
 bool LehipaWindow::eventFilter(QObject *obj, QEvent *event)
 {
     // Each key press is seen once, on its way into the top-level window.
@@ -379,6 +400,7 @@ bool LehipaWindow::eventFilter(QObject *obj, QEvent *event)
     return QMainWindow::eventFilter(obj, event);
 }
 
+/** @brief Ask before closing unless CONFIRM_EXIT is NO. */
 void LehipaWindow::closeEvent(QCloseEvent *event)
 {
     if (setting("CONFIRM_EXIT", "YES").trimmed().toUpper() != "NO" &&
@@ -390,6 +412,7 @@ void LehipaWindow::closeEvent(QCloseEvent *event)
     event->accept();
 }
 
+/** @brief Forget the dragged layout for this screen and lay out again. */
 void LehipaWindow::fitToScreen()
 {
     // Forget the dragged splitter positions for this screen size and lay out again.
@@ -409,6 +432,7 @@ void LehipaWindow::fitToScreen()
     showMaximized();
 }
 
+/** @brief The height both rows of sliders need. */
 int LehipaWindow::slidersHeight() const
 {
     // What both rows of sliders really need (tab bar included), so they are
