@@ -95,6 +95,7 @@ Connection* Connection::get(const std::string& host, uint16_t port)
     return c;
 }
 
+// Counters of every connection, for the Modbus report (DevModbus.cpp).
 std::vector<ConnectionStats> Connection::allStats()
 {
     std::vector<ConnectionStats> out;
@@ -124,6 +125,9 @@ Connection::Connection(const std::string& host, uint16_t port)
     stats_.blocks = 0;
 }
 
+// A poll block for a record's registers. Records asking for the same
+// registers at the same period share one block (the longest timeout
+// wins).
 PollBlock* Connection::addPoll(uint8_t unit, Table table, uint16_t address, uint16_t count,
                                int pollMs, int timeoutMs)
 {
@@ -167,6 +171,8 @@ Status Connection::snapshot(const PollBlock* block, std::vector<uint16_t>& regis
     return block->status;
 }
 
+// At record init: wait (up to timeoutMs) until the block has been read
+// once, so outputs can start from the device's value.
 Status Connection::waitFirstRead(const PollBlock* block, int timeoutMs) const
 {
     const int64_t end = nowMs() + timeoutMs;
@@ -187,6 +193,8 @@ Status Connection::waitFirstRead(const PollBlock* block, int timeoutMs) const
     return s;
 }
 
+// Queue a write for the task. Refused while disconnected (a stale setpoint
+// is never sent later by surprise).
 bool Connection::queueWrite(uint8_t unit, Table table, uint16_t address,
                             const std::vector<uint16_t>& registers, bool coil, uint16_t bitMask,
                             int timeoutMs, const std::shared_ptr<WriteResult>& result)
@@ -240,6 +248,8 @@ void Connection::setBlockStatus(PollBlock& b, Status::Kind kind, const std::stri
         paras::scanIoRequest(&b.scanList);
 }
 
+// Close the socket and mark every block disconnected, which processes
+// their I/O Intr records so they show the alarm.
 void Connection::disconnect(const std::string& reason)
 {
     if(socket_ != 0)
@@ -367,6 +377,8 @@ bool Connection::transact(const Frame& request, uint8_t unit, Function function,
     return true;
 }
 
+// Send the queued writes, one transaction each, recording each result for
+// the record that asked.
 void Connection::sendWrites()
 {
     for(;;)
@@ -454,6 +466,8 @@ void Connection::sendWrites()
     }
 }
 
+// Read every block whose period has elapsed; a block whose data or status
+// changed triggers its I/O Intr records. Writes queued meanwhile go first.
 void Connection::pollDue(int64_t now)
 {
     std::vector<PollBlock*> due;

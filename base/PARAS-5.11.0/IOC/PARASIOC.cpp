@@ -265,6 +265,8 @@ const char* scanModeName(PARASRecordInstance::ScanMode mode)
 
 } // anonymous namespace
 
+// The IOC engine over a record database: one periodic and one I/O Intr
+// scan task per priority, created here and started by startScanner().
 PARASIOC::PARASIOC(PVDatabase& database)
     : cpDependents_(),
       worker_(0),
@@ -288,6 +290,8 @@ PARASIOC::PARASIOC(PVDatabase& database)
 #endif
 }
 
+// Close the gate for asynchronous completions still to come from device
+// tasks, then join every scan task before the records they use go.
 PARASIOC::~PARASIOC()
 {
     /* Completions still to come from device tasks find the gate closed. */
@@ -629,6 +633,8 @@ bool PARASIOC::initRecordPass(PARASRecordInstance& instance, int pass)
     return true;
 }
 
+// Resolve FLNK to the target record's instance (a missing target is an
+// error, as in EPICS).
 bool PARASIOC::resolveForwardLink(PARASRecordInstance& instance,
                                   const std::vector<PARASRecordInstance*>& pending)
 {
@@ -770,6 +776,8 @@ bool PARASIOC::initializeRecord(const DBRecordDef& def,
            initRecordPass(instance, 1);
 }
 
+// Add one initialized record: at start-up only, so the scan tasks can read
+// their tables without a lock. The PVRecord moves into the database.
 bool PARASIOC::addRecord(PARASRecordInstance& instance)
 {
     const std::string name = instance.record.name;
@@ -897,6 +905,7 @@ void PARASIOC::processAtInit()
     }
 }
 
+// Start the periodic and I/O Intr scan tasks and process the PINI records.
 bool PARASIOC::startScanner()
 {
     if(!startWorker())
@@ -1045,6 +1054,10 @@ void PARASIOC::followForwardLink(PARASRecordInstance& instance,
     processChain(*target, chain);
 }
 
+// dbProcess: input links first (processing PP targets), then the record,
+// then output and forward links. A record already in this chain is not
+// processed again (a loop is broken); one whose I/O is still running
+// (PACT) skips this scan, as in EPICS.
 bool PARASIOC::processChain(PARASRecordInstance& instance,
                             std::vector<const PARASRecordInstance*>& chain, bool completing)
 {
@@ -1201,6 +1214,10 @@ bool PARASIOC::put(const std::string& name, const PVValue& value, std::string& e
     return putChain(*instance, value, chain, &error);
 }
 
+// A client put: read the input links (with OMSL closed_loop, DOL overrides
+// the value written), merge the value (enum puts must be a valid index;
+// the ZNAM/ONAM labels cannot be changed), process the record, then its
+// links as in processChain.
 bool PARASIOC::putChain(PARASRecordInstance& target, const PVValue& value,
                         std::vector<const PARASRecordInstance*>& chain, std::string* error)
 {

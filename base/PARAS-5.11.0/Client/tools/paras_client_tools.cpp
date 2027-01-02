@@ -229,6 +229,7 @@ bool readTimed(const std::shared_ptr<Channel>& ch, double timeout, Data& out)
     return ok;
 }
 
+// A GET that waits for the reply, up to timeout seconds.
 bool getNow(const std::shared_ptr<Channel>& ch, double timeout, Data& out, Status& status)
 {
     struct Reply { std::mutex m; bool done = false; Status status; Data data; };
@@ -372,6 +373,8 @@ bool parseValue(const std::shared_ptr<Channel>& ch, const std::vector<std::strin
     return true;
 }
 
+// caput/pvput: connect, write the value (or the named fields), and print
+// the value before and after, as the EPICS tools do.
 int toolPut(Context& ctx, const Options& o)
 {
     if(o.args.size() < 2)
@@ -440,6 +443,8 @@ int toolPut(Context& ctx, const Options& o)
     return 0;
 }
 
+// camonitor/pvmonitor: one line per update until Ctrl-C. Callbacks run on
+// the client's threads, so output is serialized here.
 int toolMonitor(Context& ctx, const Options& o)
 {
     /* Callbacks run on the client's threads and can still arrive while the
@@ -496,6 +501,7 @@ int toolMonitor(Context& ctx, const Options& o)
     return 0;
 }
 
+// The type tree, as pvinfo prints it.
 void printType(const Structure& s, const std::string& path, int indent)
 {
     for(const std::string& f : s.fieldNames(path))
@@ -513,6 +519,8 @@ void printType(const Structure& s, const std::string& path, int indent)
     }
 }
 
+// cainfo/pvinfo: connection state, protocol, security (TLS with the
+// server and certificate status, or plain with the method), and the type.
 int toolInfo(Context& ctx, const Options& o)
 {
     int rc = 0;
@@ -566,6 +574,8 @@ int toolInfo(Context& ctx, const Options& o)
     return rc;
 }
 
+// pvcall SERVICE [name=value ...]: an RPC with the arguments as an
+// NTURI query, printing the result.
 int toolCall(Context& ctx, const Options& o)
 {
     if(o.args.empty())
@@ -657,6 +667,8 @@ void usage(const Options& o, const char* prog)
                 "  names may carry ca:// or pva://. PARAS %s\n", PARAS_VERSION_STRING);
 }
 
+// Which tool and protocol from the name the program was called by
+// ("paras-caget" -> get over CA ...).
 bool selectTool(const std::string& word, Options& o)
 {
     std::string w = word;

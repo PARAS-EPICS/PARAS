@@ -26,6 +26,7 @@ namespace _APPNAME_ {
 
 namespace hal = paras::hal;
 
+// The driver instance for one device of the board file.
 Driver::Driver(const std::string& name, const hal::DeviceDesc& device)
     : paras::Driver(name), device_(device.name), regs_(0), irq_(0), dataReady_(0), task_(0),
       stop_(false), irqs_(0), samples_(256), pollMs_(10), timeoutMs_(1000)
@@ -57,6 +58,9 @@ Driver::~Driver()
     delete dataReady_;
 }
 
+// Map the device's register region ("regs = <base> <size>", large enough
+// for the data block) and its interrupt ("irq = <n>"), then put the
+// hardware in a known state: stopped, interrupt off, nothing pending.
 bool Driver::init(std::string& error)
 {
     hal::Board& b = hal::board();
@@ -101,6 +105,9 @@ bool Driver::init(std::string& error)
     return true;
 }
 
+// Attach and enable the interrupt (and the device's interrupt enable
+// bit), publish the idle status, then start the acquisition task: the
+// bottom half of the interrupt, above the scan tasks.
 bool Driver::start(std::string& error)
 {
     if(regs_ == 0)
@@ -133,6 +140,7 @@ bool Driver::start(std::string& error)
     return true;
 }
 
+// Stop and join the task, then stop the device and disable its interrupt.
 void Driver::stop()
 {
     if(task_ == 0)
@@ -159,6 +167,8 @@ void Driver::onInterrupt(void* self)
     d->dataReady_->signalFromIsr();
 }
 
+// A parameter write from a record: to the register it maps to; a refused
+// write gives the record a WRITE alarm.
 bool Driver::writeInt32(int index, int32_t value, std::string& error)
 {
     if(regs_ == 0)
@@ -194,6 +204,9 @@ void Driver::readBlock()
     setInt32(P_COUNT, static_cast<int32_t>(regs_->read32(reg::COUNT)));
 }
 
+// Wait for the interrupt (the handler only acknowledges STATUS and signals
+// this task), read the data block, and publish it: I/O Intr records
+// process once per block.
 void Driver::acquisitionTask()
 {
     uint64_t lastData = pva::osal::monotonicMilliseconds();
@@ -241,6 +254,7 @@ void Driver::acquisitionTask()
     }
 }
 
+// What the shell's driver report prints for this instance.
 std::string Driver::report() const
 {
     std::ostringstream o;
@@ -263,6 +277,7 @@ std::string Driver::report() const
 
 namespace {
 
+// The factory registered for the board file's driver name.
 paras::Driver* makeDriver(const std::string& instance, const hal::DeviceDesc& device, std::string& error)
 {
     Driver* d = new Driver(instance, device);

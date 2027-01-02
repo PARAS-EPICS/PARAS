@@ -142,6 +142,8 @@ bool ModuleRegistrar::deviceSupport(const std::string& name, DeviceSupport* impl
     return true;
 }
 
+// A module registers a record type of its own: the name used in .db files,
+// how its records are created, and its record support.
 bool ModuleRegistrar::recordType(const std::string& name, RecordCreateFunction create, RecordSupport* support)
 {
     if(name.empty() || create == 0 || support == 0)
@@ -361,6 +363,8 @@ bool Ioc::expandMacros(const std::string& text, const std::string& macros, std::
     return true;
 }
 
+// The IOC and its servers as configured. With CA built in, CA monitors get
+// the same IOC events as PVA.
 Ioc::Ioc(const IocConfig& config) : impl_(new Impl(config))
 {
 #if PARAS_PROTO_CA
@@ -389,6 +393,8 @@ Ioc::~Ioc()
     stop();
 }
 
+// Add a module (record types, device and driver support, shell commands);
+// only before start().
 bool Ioc::addModule(const Module& module)
 {
     if(impl_->started)
@@ -438,6 +444,8 @@ bool Ioc::loadDbd(const std::string& path)
     return ensureBuiltins() && PARAS_loadDeviceSupportDBD(path);
 }
 
+// Load the board file (halLoadBoard): the devices the HAL and drivers use;
+// only before start().
 bool Ioc::loadBoard(const std::string& path)
 {
     if(impl_->started)
@@ -475,6 +483,8 @@ bool Ioc::loadDatabase(const std::string& path, const std::string& macros)
     return loadDatabaseText(text.str(), macros, path);
 }
 
+// dbLoadRecords from text: expand the macros ("P=LLRF:,R=CAV1:"), parse,
+// and keep the records for start(); only before start().
 bool Ioc::loadDatabaseText(const std::string& text, const std::string& macros, const std::string& sourceName)
 {
     if(impl_->started)
@@ -540,6 +550,10 @@ bool Ioc::loadDatabaseText(const std::string& text, const std::string& macros, c
     return true;
 }
 
+// iocInit, in order: the built-in supports, the clock (before the servers:
+// TLS checks certificate dates when it starts; EPICS_TS_NTP_INET), create
+// and initialize the records, the CA and PVA servers, the scanner, and last
+// the drivers that no record started.
 bool Ioc::start()
 {
     Impl& d = *impl_;
@@ -600,6 +614,7 @@ void Ioc::requestShutdown()
     impl_->shared->shutdown.store(true);
 }
 
+// Stop the scanner first (no more monitor events), then the servers.
 void Ioc::stop()
 {
     Impl& d = *impl_;
@@ -628,6 +643,8 @@ extern "C" void parasIocSignal(int)
 } // namespace
 #endif
 
+// Start if not started, run the shell (on its own task where the console
+// blocks), and return when the IOC is asked to stop.
 int Ioc::run()
 {
     Impl& d = *impl_;
@@ -708,6 +725,9 @@ MonitorFanout& Ioc::monitors() { return impl_->fanout(); }
 shell::CommandRegistry& Ioc::shellCommands() { return impl_->shared->commands; }
 #endif
 
+// A command for startup scripts (st.cmd). The built-in names (<,
+// epicsEnvSet, cd, dbLoadDatabase, dbLoadRecords, halLoadBoard, iocInit
+// ...) cannot be taken.
 bool Ioc::addStartupCommand(const std::string& name, const std::string& usage, const StartupCommand& handler)
 {
     static const char* const reserved[] = { "<", "epicsEnvSet", "epicsEnvShow", "cd", "dbLoadDatabase",

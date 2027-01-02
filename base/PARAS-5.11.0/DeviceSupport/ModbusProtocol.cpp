@@ -13,6 +13,7 @@
 namespace paras {
 namespace modbus {
 
+// The Modbus exception codes in words (ILLEGAL FUNCTION ...).
 const char* exceptionName(int code)
 {
     switch(code)
@@ -112,6 +113,7 @@ uint64_t bigEndianValue(const uint8_t* bytes, int count)
 
 } // namespace
 
+// Registers to an integer of the given type, in the given word order.
 int64_t decodeInteger(const uint16_t* regs, DataType type, WordOrder order)
 {
     const int n = registersFor(type);
@@ -137,6 +139,7 @@ int64_t decodeInteger(const uint16_t* regs, DataType type, WordOrder order)
     }
 }
 
+// Registers to a number (integers or IEEE floats).
 double decodeNumber(const uint16_t* regs, DataType type, WordOrder order)
 {
     if(type == TypeFloat32 || type == TypeFloat64)
@@ -159,6 +162,7 @@ double decodeNumber(const uint16_t* regs, DataType type, WordOrder order)
     return static_cast<double>(decodeInteger(regs, type, order));
 }
 
+// A number to registers; false if it does not fit the type.
 bool encodeNumber(double value, DataType type, WordOrder order, uint16_t* regs)
 {
     const int n = registersFor(type);
@@ -277,6 +281,7 @@ Frame writeMultipleRegistersRequest(uint16_t transaction, uint8_t unit, uint16_t
     return finish(f);
 }
 
+// Function 15: coils packed 8 per byte, lowest address in bit 0.
 Frame writeMultipleCoilsRequest(uint16_t transaction, uint8_t unit, uint16_t address,
                                 const std::vector<bool>& values)
 {
@@ -305,6 +310,8 @@ bool parseMbap(const uint8_t* data, Mbap& h)
     return h.protocol == 0 && h.length >= 2 && h.length <= kMaxAduSize - 6;
 }
 
+// Check a response against its request (transaction, unit, function,
+// length) and extract the data, or the exception code.
 Response parseResponse(const Frame& adu, uint16_t transaction, uint8_t unit,
                        Function function, uint16_t count)
 {
@@ -401,6 +408,8 @@ Frame exceptionFrame(const Mbap& h, uint8_t function, uint8_t code)
 
 } // namespace
 
+// The server side (the test server): answer a request from the data model,
+// or with an exception frame.
 Frame serve(const Frame& request, DataModel& model)
 {
     Mbap h;
@@ -537,6 +546,9 @@ std::string upper(std::string s)
 
 } // namespace
 
+// The record link: "@host[:port] [unit=N] table=HR|IR|COIL|DI addr=N
+// [type=T] [order=ABCD] ..." (ModbusProtocol.h, docs/MODBUS.md). Errors
+// say which word is wrong.
 bool parseLink(const std::string& raw, bool output, Link& link, std::string& error)
 {
     link = Link();

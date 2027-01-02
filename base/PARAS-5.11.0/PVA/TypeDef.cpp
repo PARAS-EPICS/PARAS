@@ -32,6 +32,8 @@ const TypeDef::Field* TypeDef::root() const
     return _root.get();
 }
 
+// Add a member of the given type to a structure (parent) and return it.
+// Offsets are numbered later, by assignOffsets().
 TypeDef::Field* TypeDef::addField(
     Field* parent,
     PVATypeCode type,
@@ -70,6 +72,8 @@ TypeDef::Field* TypeDef::addStruct(
 }
 
 
+// Add a structure-array member whose elements have the type id elementId;
+// the element's members are then added to the returned field.
 TypeDef::Field* TypeDef::addStructArray(
     Field* parent,
     const std::string& name,
@@ -91,6 +95,8 @@ TypeDef::Field* TypeDef::addStructArray(
 
     return parent->children.back().get();
 }
+// Number the fields depth-first: a structure gets its offset, then its
+// members in order. This is the numbering of the pvAccess changed-bits.
 void TypeDef::assignOffsetsRecursive(
 	    Field* field,
 	    Field* parent,
@@ -147,6 +153,7 @@ TypeDef::Field* TypeDef::find(
         static_cast<const TypeDef*>(this)->find(path));
 }
 
+// The field at a dotted path, or null.
 const TypeDef::Field* TypeDef::find(
     const std::string& path) const
 {
@@ -192,6 +199,7 @@ const TypeDef::Field* TypeDef::find(
     return current;
 }
 
+// The pvData name of a type code, for dump().
 static const char* typeName(PVATypeCode type)
 {
     switch(type)
@@ -210,6 +218,7 @@ static const char* typeName(PVATypeCode type)
     return "?";
 }
 
+// Print the type as a tree, with offsets (debugging).
 void TypeDef::dumpRecursive(
     const Field* field,
     int level) const
@@ -256,6 +265,7 @@ void TypeDef::dump() const
     dumpRecursive(_root.get(), 0);
 }
 
+// Example types used by the tests and the demo records below.
 TypeDef TypeDef::buildTestStructureType()
 {
     TypeDef type(
@@ -383,6 +393,7 @@ TypeDef TypeDef::buildStructureArrayType()
     return type;
 }
 
+// The type code of an array's element (Int32Array -> Int32 ...).
 uint8_t pvDataElementCode(PVATypeCode type)
 {
     switch(type)

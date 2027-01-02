@@ -192,6 +192,8 @@ void initAlarmAndTimeStamp(PVRecord& record)
     }
 }
 
+// Record type structureArray: a fixed demo schema, positions[] of {x y z}
+// and a status. For your own schema use record type structure.
 bool createStructureArray(
     const DBRecordDef& def,
     PVRecord& record)
@@ -324,6 +326,7 @@ int32_t getInt32LimitField(const DBRecordDef& def, const std::string& name)
     return static_cast<int32_t>(v < 0 ? v - 0.5 : v + 0.5);
 }
 
+// A menuAlarmSevr field (NO_ALARM/MINOR/MAJOR/INVALID or 0..3) as 0..3.
 int getSeverityField(
     const DBRecordDef& def,
     const std::string& name)
@@ -345,6 +348,9 @@ int getSeverityField(
     return 0;
 }
 
+// An NTScalar double (ai, ao, calc, calcout, dfanout): value, alarm,
+// timeStamp, and display, control and valueAlarm from EGU, PREC, HOPR/LOPR,
+// DRVH/DRVL, HIHI/HIGH/LOW/LOLO and their severities.
 bool createNTScalarDouble(
     const DBRecordDef& def,
     PVRecord& record,
@@ -1722,6 +1728,8 @@ bool parsePathSegment(const std::string& seg, std::string& name, bool& indexed)
     return true;
 }
 
+// Check the typed paths of a structure record before building it: a path
+// cannot be a structure in one field() and a leaf or array in another.
 bool validateStructureSchema(const DBRecordDef& def)
 {
     enum Kind { STRUCT, ARRAY, LEAF };
@@ -1790,6 +1798,9 @@ bool validateStructureSchema(const DBRecordDef& def)
     return true;
 }
 
+// Record type structure: the schema and values come from typed field()
+// entries (paths such as "a.b" and "p[0].x"). Every path is validated
+// first; then pass 1 builds the type, pass 2 sets the values.
 bool createGenericStructure(
     const DBRecordDef& def,
     PVRecord& record)
@@ -1937,6 +1948,8 @@ bool  createWaveformString(
     return createWaveformArray(def, record, true);
 }
 
+// A waveform as NTScalarArray: NELM elements of the FTVL type (numbers, or
+// strings when strings is true).
 static bool createWaveformArray(
     const DBRecordDef& def,
     PVRecord& record,
@@ -2350,6 +2363,9 @@ std::string PVRecordFactory::field(const DBRecordDef& def, const std::string& na
     return getField(def, name, fallback);
 }
 
+// Build a record's structure from its definition. This is the exception
+// boundary: a bad field value is reported with the record and field, and
+// the record does not load; nothing escapes into the IOC.
 bool PVRecordFactory::create(const DBRecordDef& def, PVRecord& record)
 {
     /* The exception boundary of the factory: a bad field value is reported
@@ -2372,6 +2388,10 @@ bool PVRecordFactory::create(const DBRecordDef& def, PVRecord& record)
     return false;
 }
 
+// The structure per record type: ai/ao NTScalar double, longin/longout
+// NTScalar int, bi/bo/mbbi/mbbo NTEnum, calc/calcout/dfanout double,
+// fanout/seq an unused integer, mbbiDirect/mbboDirect an integer (bits),
+// waveforms NTScalarArray, and the structure types above.
 bool PVRecordFactory::createUnchecked(
     const DBRecordDef& def,
     PVRecord& record)

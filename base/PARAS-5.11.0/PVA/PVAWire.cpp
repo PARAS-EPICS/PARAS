@@ -45,6 +45,10 @@ bool readMembers(BufferReader& in, IntrospectionCache& cache, WireField& f, int 
     return true;
 }
 
+// Read a type description. 0xFD "full with id" stores it in the
+// connection's introspection cache under an id, 0xFE "only id" refers to
+// one stored before. Nesting is limited to 32 levels, so a hostile peer
+// cannot recurse without end.
 bool readFieldDescDepth(BufferReader& in, IntrospectionCache& cache,
                         std::shared_ptr<WireField>& field, int depth)
 {
@@ -120,6 +124,7 @@ bool readFieldDescDepth(BufferReader& in, IntrospectionCache& cache,
     return true;
 }
 
+// One scalar of the given type code into a value node.
 bool readScalar(BufferReader& in, uint8_t code, PVValue::Node& node, double* asDouble, std::string* asString)
 {
     const uint8_t kind = code & 0xE0;
@@ -195,6 +200,8 @@ bool readScalar(BufferReader& in, uint8_t code, PVValue::Node& node, double* asD
     return true;
 }
 
+// A value of the given type, recursively (structures, unions, variants
+// with their own type description, arrays), with the same depth limit.
 bool readValueDepth(BufferReader& in, const WireField& field, IntrospectionCache& cache,
                     PVValue::Node& node, int depth)
 {
@@ -325,6 +332,7 @@ bool readValueDepth(BufferReader& in, const WireField& field, IntrospectionCache
     return true;
 }
 
+// The wire type code of a PARAS type (Int32 -> 0x22 ...).
 uint8_t typeCode(PVATypeCode type)
 {
     switch(type)
@@ -461,6 +469,7 @@ bool readLE64(BufferReader& in, uint64_t& v)
     }
     return true;
 }
+// A size: 1 byte below 254, 0xFE then 4 bytes, 0xFF for null (-1).
 bool readSize(BufferReader& in, int64_t& size)
 {
     uint8_t b = 0;
@@ -527,6 +536,7 @@ bool writeFieldDesc(BufferWriter& out, const TypeDef::Field& field)
     return true;
 }
 
+// Write a value in its field's type (a missing node as the default).
 bool writeValue(BufferWriter& out, const TypeDef::Field& field, const PVValue::Node* node)
 {
     switch(field.type)
@@ -670,6 +680,7 @@ bool writeNodeValue(BufferWriter& out, const PVValue::Node& node)
     }
 }
 
+// A server type as the client-side type description.
 std::shared_ptr<WireField> toWireField(const TypeDef::Field& field)
 {
     std::shared_ptr<WireField> w = std::make_shared<WireField>();

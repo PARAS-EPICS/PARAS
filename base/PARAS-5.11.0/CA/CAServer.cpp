@@ -180,6 +180,9 @@ CACircuit::~CACircuit()
     delete sendMutex_;
 }
 
+// A new client circuit: send our VERSION first (before reading anything,
+// as RSRV 3.14.12 and later do), then start its two tasks: one receives
+// and handles requests, one sends monitor events.
 bool CACircuit::start()
 {
     if(sendMutex_ == 0 || stateMutex_ == 0 || wake_ == 0)
@@ -302,6 +305,7 @@ bool CACircuit::send(const Header& h, const uint8_t* payload, uint32_t payloadSi
     return true;
 }
 
+// CA_PROTO_ERROR: the failed request's header, then the message text.
 void CACircuit::sendError(const Header& request, uint32_t cid, uint32_t eca,
                           const char* message)
 {
@@ -471,6 +475,8 @@ void CACircuit::onCreateChannel(const Header& h, const uint8_t* payload)
     server_.trace("circuit %u: channel %s connected (sid %u)", id_, name, sid);
 }
 
+// One circuit for the shell's casr: client, user, host, channels and
+// subscriptions.
 void CACircuit::report(int level, unsigned index, std::string& out) const
 {
     pva::osal::LockGuard lock(*stateMutex_);
@@ -609,6 +615,8 @@ void CACircuit::onEventAdd(const Header& h, const uint8_t* payload)
     sendEvent(sid, subId, ch.info, sub);   // the current value, at once
 }
 
+// EVENT_CANCEL: remove the subscription and confirm with an EVENT_ADD
+// without payload, the final reply libca waits for.
 void CACircuit::onEventCancel(const Header& h)
 {
     const uint32_t sid = h.parameter1, subId = h.parameter2;
@@ -636,6 +644,7 @@ void CACircuit::onClearChannel(const Header& h)
     send(makeHeader(CMD_CLEAR_CHANNEL, 0, 0, 0, sid, cid), 0, 0);
 }
 
+// A name search over TCP (CA 4.12, used with EPICS_CA_NAME_SERVERS).
 void CACircuit::onSearch(const Header& h, const uint8_t* payload)
 {
     /* Name search over TCP (CA 4.12, EPICS_CA_NAME_SERVERS). */
@@ -744,6 +753,10 @@ CAServer::~CAServer()
     delete circuitsMutex_;
 }
 
+// Open the UDP search port (shared with other IOCs) and the TCP port (the
+// configured one or, if another IOC has it, one the OS picks, announced in
+// replies and beacons, as RSRV does), then start the UDP, beacon and
+// accept tasks.
 bool CAServer::start()
 {
     if(running_.load())
@@ -788,6 +801,9 @@ bool CAServer::start()
     return true;
 }
 
+// Stop the tasks. On FreeRTOS accept() and UDP receive block for ever, so
+// the server runs for the IOC's lifetime; elsewhere they wake every 200 ms
+// and see the stop.
 void CAServer::stop()
 {
 #if OSAL_TARGET_OS == OSAL_OS_FREERTOS
@@ -824,6 +840,8 @@ std::string CAServer::report(int level) const
     return out;
 }
 
+// A time-stamped trace line (searches, connections, channel creations)
+// when the shell's catrace 1 is on.
 void CAServer::trace(const char* format, ...) const
 {
     if(!trace_.load())
@@ -924,6 +942,9 @@ void CAServer::handleDatagram(const uint8_t* data, std::size_t len,
         sendUdp(&reply[0], reply.size(), address, port);
 }
 
+// Beacons as RSRV sends them: the first at once, then the interval doubles
+// from 20 ms up to 15 s, so clients see a new or restarted IOC at once.
+// Closed circuits are freed here too.
 void CAServer::beaconLoop()
 {
     uint32_t beaconId = 0;
@@ -959,6 +980,9 @@ void CAServer::beaconLoop()
     }
 }
 
+// Accept clients. Each gets a send timeout of 5 s (a stalled client cannot
+// block the IOC) and its circuit is put in the list before its tasks run,
+// so no update is missed.
 void CAServer::acceptLoop()
 {
     while(running_.load())
