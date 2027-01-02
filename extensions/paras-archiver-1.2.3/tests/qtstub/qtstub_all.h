@@ -120,7 +120,7 @@ public:
     QStringList& operator<<(const QString& s); QStringList& operator+=(const QStringList& s);
 };
 
-/** @brief Qt stub: K. */
+/** @brief Qt stub: QMap. */
 template<class K, class V> class QMap
 {
 public:
