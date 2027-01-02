@@ -13,7 +13,8 @@ SITE=$PWD
 JOBS=${JOBS:-$(nproc)}
 QMAKE=${QMAKE:-$(command -v qmake-qt5 || command -v qmake || echo qmake)}
 
-newest() { ls -d $1 2>/dev/null | sort -V | tail -1; }
+# The newest folder matching $1, or "" (no match is not an error under pipefail).
+newest() { { ls -d $1 2>/dev/null || true; } | sort -V | tail -1; }
 step() { echo; echo "=== $1"; }
 
 build() {
