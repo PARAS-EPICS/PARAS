@@ -42,28 +42,35 @@ static std::mutex g_mutex;
 static std::vector<std::string> g_trace;
 static std::map<std::string, int> g_reads;
 
+/** @brief Remember a trace entry (record and device support calls). */
 static void trace(const std::string& entry)
 {
     std::lock_guard<std::mutex> lock(g_mutex);
     g_trace.push_back(entry);
 }
+/** @brief How many reads record `name` made. */
 static int reads(const std::string& name)
 {
     std::lock_guard<std::mutex> lock(g_mutex);
     return g_reads[name];
 }
+/** @brief Clear the trace. */
 static void resetTrace()
 {
     std::lock_guard<std::mutex> lock(g_mutex);
     g_trace.clear();
     g_reads.clear();
 }
+/**
+ * @brief The position of `entry` in the trace (or the trace size when absent).
+ */
 static std::size_t indexOf(const std::string& entry)
 {
     std::lock_guard<std::mutex> lock(g_mutex);
     return static_cast<std::size_t>(
         std::find(g_trace.begin(), g_trace.end(), entry) - g_trace.begin());
 }
+/** @brief The number of trace entries. */
 static std::size_t traceSize()
 {
     std::lock_guard<std::mutex> lock(g_mutex);
@@ -71,6 +78,7 @@ static std::size_t traceSize()
 }
 
 // ---- Test record and device support --------------------------------------------
+/** @brief ai record support that traces its calls. */
 class TracingAiSupport : public AiRecordSupport
 {
 public:
@@ -82,6 +90,7 @@ public:
     }
 };
 
+/** @brief A device support that traces init, read and write calls. */
 class TestDevice : public DeviceSupport
 {
 public:
@@ -137,11 +146,17 @@ static DBRecordDef record(const std::string& name, const std::string& dtyp = "Te
     def.fields["VAL"] = "0";
     return def;
 }
+/** @brief `def` with field `field` set to `value`. */
 static DBRecordDef with(DBRecordDef def, const std::string& field, const std::string& value)
 {
     def.fields[field] = value;
     return def;
 }
+/**
+ * @brief Poll `condition` until it is true or the time is up.
+ *
+ * @return true when it became true
+ */
 static bool waitFor(const std::function<bool()>& condition)
 {
     for(int i = 0; i < 2000; ++i)
@@ -151,6 +166,7 @@ static bool waitFor(const std::function<bool()>& condition)
     }
     return condition();
 }
+/** @brief The value of record `name` as a double. */
 static double valueOf(PARASIOC& ioc, const std::string& name)
 {
     PVSnapshot snapshot;
@@ -161,6 +177,7 @@ static double valueOf(PARASIOC& ioc, const std::string& name)
 }
 
 // ---- 1. Initialization order ----
+/** @brief Checks: init order. */
 static void testInitOrder()
 {
     resetTrace();
@@ -204,6 +221,7 @@ static void testInitOrder()
 }
 
 // ---- 2. Forward links ----
+/** @brief Checks: forward links. */
 static void testForwardLinks()
 {
     resetTrace();
@@ -249,6 +267,7 @@ static void testForwardLinks()
 }
 
 // ---- 3. Invalid forward links ----
+/** @brief Checks: invalid forward links. */
 static void testInvalidForwardLinks()
 {
     const char* bad[] = { "MISSING", "B CA", "B.VAL", "B XYZ" };
@@ -266,6 +285,7 @@ static void testInvalidForwardLinks()
 }
 
 // ---- 4. I/O Intr ----
+/** @brief Checks: I/O intr. */
 static void testIoIntr()
 {
     resetTrace();
@@ -336,6 +356,7 @@ static void testIoIntr()
 }
 
 // ---- 5. Event scanning ----
+/** @brief Checks: events. */
 static void testEvents()
 {
     resetTrace();
@@ -362,6 +383,7 @@ static void testEvents()
 }
 
 // ---- 6. SCAN parsing ----
+/** @brief Checks: scan parsing. */
 static void testScanParsing()
 {
     struct Case { const char* scan; bool ok; unsigned ms; PARASRecordInstance::ScanMode mode; };
@@ -395,6 +417,7 @@ static void testScanParsing()
 }
 
 // ---- 7. Failing DSET init(0) ----
+/** @brief Checks: failing dset init. */
 static void testFailingDsetInit()
 {
     static TestDevice failing("failing", false, -1);
@@ -409,6 +432,7 @@ static void testFailingDsetInit()
 }
 
 // ---- 8. A refused write says why (DeviceSupport::writeError) ----
+/** @brief A device support that refuses every write, with a reason. */
 class RefusingDevice : public DeviceSupport
 {
 public:
@@ -422,6 +446,7 @@ public:
     bool usesPrivateData() const override { return false; }
 };
 
+/** @brief Checks: write error. */
 static void testWriteError()
 {
     static OutputRecordSupport aoSupport("ao");
@@ -454,6 +479,10 @@ static void testWriteError()
     std::puts("  writeError: a refused PUT carries the device's reason; the value is kept");
 }
 
+/**
+ * @brief Runs the tests of this file and prints the result; a failed check
+ *        makes the program fail.
+ */
 int main()
 {
     assert(RecordSupportRegistry::registerSupport("ai", &g_aiSupport));

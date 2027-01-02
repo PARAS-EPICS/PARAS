@@ -33,6 +33,10 @@ static DBRecordDef makeRecord(const std::string& type, const std::string& name)
     return def;
 }
 
+/**
+ * @brief Runs the tests of this file and prints the result; a failed check
+ *        makes the program fail.
+ */
 int main()
 {
     assert(PARAS_registerRecordDeviceDriver());

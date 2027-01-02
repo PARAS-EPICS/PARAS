@@ -41,6 +41,7 @@
 class TestSocket : public pva::osal::ITcpSocket
 {
 public:
+    /** @brief An open gate, no failure, nothing sent. */
     TestSocket() : gateOpen_(true), failAfter_(-1), shutdownCalls_(0), sendCalls_(0) {}
 
     bool listen(uint16_t, int) override { return true; }
@@ -74,13 +75,20 @@ public:
         ++shutdownCalls_;
     }
 
+    /** @brief Block sends (a stalled client). */
     void closeGate() { std::lock_guard<std::mutex> l(mutex_); gateOpen_ = false; }
+    /** @brief Let sends through again. */
     void openGate()  { { std::lock_guard<std::mutex> l(mutex_); gateOpen_ = true; } gate_.notify_all(); }
+    /** @brief Fail sends after `bytes` bytes. */
     void failAfter(long bytes) { std::lock_guard<std::mutex> l(mutex_); failAfter_ = bytes; }
 
+    /** @brief Everything sent. */
     std::vector<uint8_t> sent() const { std::lock_guard<std::mutex> l(mutex_); return sent_; }
+    /** @brief Bytes sent. */
     std::size_t sentBytes() const { std::lock_guard<std::mutex> l(mutex_); return sent_.size(); }
+    /** @brief shutdown() calls. */
     int shutdownCalls() const { std::lock_guard<std::mutex> l(mutex_); return shutdownCalls_; }
+    /** @brief send() calls. */
     int sendCalls() const { std::lock_guard<std::mutex> l(mutex_); return sendCalls_; }
 
 private:
@@ -93,9 +101,11 @@ private:
     std::vector<uint8_t> sent_;
 };
 
+/** @brief An IProcessVariable on a PVDatabase. */
 class DatabaseService : public IProcessVariable
 {
 public:
+    /** @brief A service on `db`. */
     explicit DatabaseService(PVDatabase& db) : db_(db) {}
     bool get(const std::string& name, PVSnapshot& snapshot) override {
         return db_.withRecord(name, [&](const PVRecord& record) {
@@ -112,6 +122,7 @@ private:
 static const char* const PV = "TEST:DELIVERY";
 static const char* const PV2 = "TEST:DELIVERY2";
 
+/** @brief Create a monitor on the connection (INIT and START). */
 static void addMonitor(PVAConnection& connection, uint32_t channelID, uint32_t requestID)
 {
     ChannelContext channel;
@@ -138,6 +149,7 @@ static bool waitFor(const std::function<bool()>& condition, int timeoutMs = 2000
  *        number, exactly as PARASIOC::processRecord() does.
  */
 struct Copy { const TypeDef* type; PVValue value; uint64_t sequence; };
+/** @brief Set the record's value and take a copy for publishing. */
 static Copy setAndCopy(PVDatabase& database, double v)
 {
     Copy copy;
@@ -150,6 +162,7 @@ static Copy setAndCopy(PVDatabase& database, double v)
     return copy;
 }
 
+/** @brief True when the bytes from `from` contain the double `value`. */
 static bool containsDouble(const std::vector<uint8_t>& bytes, std::size_t from, double v)
 {
     uint8_t le[8];
@@ -162,6 +175,7 @@ static bool containsDouble(const std::vector<uint8_t>& bytes, std::size_t from, 
     return false;
 }
 
+/** @brief Create a channel without a monitor. */
 static void addChannelOnly(PVAConnection& connection, uint32_t channelID, const char* pv)
 {
     ChannelContext channel;
@@ -171,11 +185,13 @@ static void addChannelOnly(PVAConnection& connection, uint32_t channelID, const 
     connection.channels[channelID] = channel;
 }
 
+/** @brief Append 32 bits little-endian. */
 static void putLE32(std::vector<uint8_t>& out, uint32_t v)
 {
     for(int i = 0; i < 4; ++i) out.push_back(static_cast<uint8_t>(v >> (8 * i)));
 }
 
+/** @brief A MONITOR INIT payload. */
 static std::vector<uint8_t> monitorInit(uint32_t channelID, uint32_t requestID)
 {
     std::vector<uint8_t> payload;
@@ -187,6 +203,7 @@ static std::vector<uint8_t> monitorInit(uint32_t channelID, uint32_t requestID)
     return payload;
 }
 
+/** @brief A MONITOR payload with subcommand `sub`. */
 static std::vector<uint8_t> monitorCommand(uint32_t channelID, uint32_t requestID, uint8_t command)
 {
     std::vector<uint8_t> payload;
@@ -197,6 +214,7 @@ static std::vector<uint8_t> monitorCommand(uint32_t channelID, uint32_t requestI
 }
 
 typedef std::chrono::steady_clock Clock;
+/** @brief Milliseconds since `t0`. */
 static long msSince(Clock::time_point t0)
 {
     return static_cast<long>(std::chrono::duration_cast<std::chrono::milliseconds>(
@@ -225,6 +243,7 @@ static bool fillUntilBlocked(PVDatabase& database, PVAConnection& connection)
     return false;
 }
 
+/** @brief Checks: real socket stall. */
 static void testRealSocketStall(PVDatabase& database, IProcessVariable& service,
                                 uint32_t requestID)
 {
@@ -296,6 +315,10 @@ static void testRealSocketStall(PVDatabase& database, IProcessVariable& service,
     }
 }
 
+/**
+ * @brief Runs the tests of this file and prints the result; a failed check
+ *        makes the program fail.
+ */
 int main()
 {
     PVDatabase database;

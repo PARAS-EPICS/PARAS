@@ -24,12 +24,14 @@ static const char* kVars[] = { "EPICS_CA_ADDR_LIST", "EPICS_CA_AUTO_ADDR_LIST", 
                                "EPICS_PVA_AUTO_ADDR_LIST", "EPICS_PVA_BROADCAST_PORT", "EPICS_PVA_SERVER_PORT",
                                "PARAS_CLIENT_PROVIDER" };
 
+/** @brief Unset every client environment variable. */
 static void clearAll()
 {
     for(const char* v : kVars)
         ::unsetenv(v);
 }
 
+/** @brief The client configuration with only `name`=`value` set. */
 static Config with(const char* name, const char* value)
 {
     clearAll();
@@ -37,6 +39,7 @@ static Config with(const char* name, const char* value)
     return Config::fromEnvironment();
 }
 
+/** @brief Checks: config. */
 static void configTests()
 {
     clearAll();
@@ -78,6 +81,7 @@ static void configTests()
     clearAll();
 }
 
+/** @brief Checks: value. */
 static void valueTests()
 {
     CHECK(Value().toString().empty() && Value().empty());
@@ -89,6 +93,10 @@ static void valueTests()
     CHECK(Value::enumIndex(0, {}).toString() == "0");
 }
 
+/**
+ * @brief Runs the tests of this file and prints the result; a failed check
+ *        makes the program fail.
+ */
 int main()
 {
     configTests();

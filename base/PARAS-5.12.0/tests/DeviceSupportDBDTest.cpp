@@ -30,6 +30,7 @@ static DBRecordDef makeRecord(const std::string& type, const std::string& name)
     return def;
 }
 
+/** @brief Checks: constant parsing. */
 static void testConstantParsing()
 {
     double d = 0.0;
@@ -62,6 +63,7 @@ static void testConstantParsing()
     }
 }
 
+/** @brief Checks: dbd loading. */
 static void testDbdLoading()
 {
     assert(PARAS_loadDeviceSupportDBD("tests/dbd_test_valid.dbd"));
@@ -93,6 +95,7 @@ static void testDbdLoading()
         "structure", "Soft Channel", DeviceImplementationRegistry::find("devStructureSoft")));
 }
 
+/** @brief Checks: record links. */
 static void testRecordLinks()
 {
     PVDatabase database;
@@ -168,6 +171,10 @@ static void testRecordLinks()
     }
 }
 
+/**
+ * @brief Runs the tests of this file and prints the result; a failed check
+ *        makes the program fail.
+ */
 int main()
 {
     assert(PARAS_registerRecordDeviceDriver());

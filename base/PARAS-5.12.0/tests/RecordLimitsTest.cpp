@@ -20,6 +20,7 @@ static int failures = 0;
 #define CHECK(cond) do { if(!(cond)) { ++failures; \
     std::printf("FAIL %s:%d: %s\n", __FILE__, __LINE__, #cond); } } while(0)
 
+/** @brief A record definition of `type` and `name`. */
 static DBRecordDef def(const char* type, const char* name)
 {
     DBRecordDef d;
@@ -29,22 +30,26 @@ static DBRecordDef def(const char* type, const char* name)
     return d;
 }
 
+/** @brief The double at `path`. */
 static double f64(const PVRecord& r, const char* path)
 {
     const PVValue::Node* n = r.value.find(path);
     return n ? n->float64Value : -12345.0;
 }
+/** @brief The int32 at `path`. */
 static int32_t i32(const PVRecord& r, const char* path)
 {
     const PVValue::Node* n = r.value.find(path);
     return n ? n->int32Value : -12345;
 }
+/** @brief The bool at `path`. */
 static bool flag(const PVRecord& r, const char* path)
 {
     const PVValue::Node* n = r.value.find(path);
     return n && n->boolValue;
 }
 
+/** @brief Checks: ai. */
 static void testAi()
 {
     DBRecordDef d = def("ai", "LIM:AI");
@@ -61,6 +66,7 @@ static void testAi()
     CHECK(f64(r, "valueAlarm.lowWarningLimit") == 20 && f64(r, "valueAlarm.highWarningLimit") == 80);
 }
 
+/** @brief Checks: ao. */
 static void testAo()
 {
     DBRecordDef d = def("ao", "LIM:AO");
@@ -79,6 +85,7 @@ static void testAo()
     CHECK(f64(q, "control.limitLow") == 0 && f64(q, "control.limitHigh") == 0);
 }
 
+/** @brief Checks: longin. */
 static void testLongin()
 {
     DBRecordDef d = def("longin", "LIM:LI");
@@ -100,6 +107,7 @@ static void testLongin()
     CHECK(flag(r, "valueAlarm.active"));
 }
 
+/** @brief Checks: longout. */
 static void testLongout()
 {
     DBRecordDef d = def("longout", "LIM:LO");
@@ -113,6 +121,7 @@ static void testLongout()
     CHECK(!flag(r, "valueAlarm.active"));
 }
 
+/** @brief Checks: defaults and rounding. */
 static void testDefaultsAndRounding()
 {
     DBRecordDef d = def("ai", "LIM:NONE");
@@ -130,6 +139,10 @@ static void testDefaultsAndRounding()
     CHECK(i32(q, "display.limitLow") == -2147483647 - 1);
 }
 
+/**
+ * @brief Runs the tests of this file and prints the result; a failed check
+ *        makes the program fail.
+ */
 int main()
 {
     testAi();

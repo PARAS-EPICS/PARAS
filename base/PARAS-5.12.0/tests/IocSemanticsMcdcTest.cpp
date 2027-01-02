@@ -74,6 +74,11 @@ static int g_checks = 0, g_failures = 0;
 
 typedef std::vector<std::pair<std::string, std::string> > Fields;
 
+/**
+ * @brief Poll `condition` until it is true or the time is up.
+ *
+ * @return true when it became true
+ */
 template<typename F>
 static bool waitUntil(F condition, double seconds)
 {
@@ -87,6 +92,7 @@ static bool waitUntil(F condition, double seconds)
     return condition();
 }
 
+/** @brief A record definition of `type` and `name` with the fields given. */
 static DBRecordDef rec(const std::string& type, const std::string& name, const Fields& fields)
 {
     DBRecordDef d;
@@ -103,15 +109,21 @@ struct Ioc
     PVDatabase database;
     PARASIOC ioc;
     bool loaded;
+    /**
+     * @brief A fresh database and IOC with `defs` loaded (`loaded` says whether
+     *        they loaded).
+     */
     explicit Ioc(const std::vector<DBRecordDef>& defs) : ioc(database), loaded(ioc.loadRecords(defs)) {}
 };
 
+/** @brief True when `defs` load. */
 static bool loads(const std::vector<DBRecordDef>& defs)
 {
     Ioc i(defs);
     return i.loaded;
 }
 
+/** @brief True when one record of `type` with `fields` loads. */
 static bool loadsOne(const std::string& type, const Fields& fields)
 {
     return loads({ rec(type, "T:ONE", fields) });
@@ -143,6 +155,7 @@ static std::string text(PARASIOC& ioc, const std::string& name, const char* path
     return n != 0 && n->kind == PVValue::Kind::String ? n->stringValue : std::string();
 }
 
+/** @brief Put a number to record `name`. */
 static bool putNumber(PARASIOC& ioc, const std::string& name, double v)
 {
     PVValue p;
@@ -150,6 +163,7 @@ static bool putNumber(PARASIOC& ioc, const std::string& name, double v)
     return ioc.put(name, p);
 }
 
+/** @brief Put an enum index to record `name`. */
 static bool putIndex(PARASIOC& ioc, const std::string& name, int index)
 {
     PVValue p;
@@ -159,6 +173,7 @@ static bool putIndex(PARASIOC& ioc, const std::string& name, int index)
 
 /* ---- Load-time checks ------------------------------------------------------------ */
 
+/** @brief Checks: SCAN specifications. */
 static void scanSpecs()
 {
     const char* good[] = { "Passive", "", ".5 second", "1 sec", "2 s", "250 ms", "100 millisecond",
@@ -186,6 +201,7 @@ static void scanSpecs()
     CHECK(!loadsOne("ai", { { "DTYP", "Soft Channel" }, { "SCAN", "I/O Intr" } }));
 }
 
+/** @brief Checks: the rules for loading records. */
 static void loadRules()
 {
     /* FLNK: modifiers accepted, CA kinds and unknown modifiers refused, self link, missing target. */
@@ -227,6 +243,7 @@ static void loadRules()
 
 /* ---- Links ---------------------------------------------------------------------- */
 
+/** @brief Checks: input link reads. */
 static void linkReads()
 {
     std::vector<DBRecordDef> defs = {
@@ -831,6 +848,7 @@ static void recordHelpers()
     CHECK(!paras::hasField(f, "EMPTY"));
 }
 
+/** @brief Checks: link processing (PP, CP, FLNK). */
 static void linkProcessing()
 {
     std::vector<DBRecordDef> defs = {
@@ -909,6 +927,7 @@ static void linkProcessing()
     CHECK(ioc.put("P:BO", sameChoices));                               // unchanged choices accepted
 }
 
+/** @brief Checks: SELM selections and enum records. */
 static void selections()
 {
     /* fanout / dfanout / seq with each SELM: count which links fire. */
@@ -1096,6 +1115,7 @@ static void calcoutAndMbb()
 #endif
 }
 
+/** @brief `d` with info(Q:group, `json`). */
 static DBRecordDef withGroup(DBRecordDef d, const std::string& json)
 {
     d.info["Q:group"] = json;
@@ -1319,6 +1339,7 @@ static void dbdFiles()
 }
 
 #if PARAS_SHELL
+/** @brief Checks: the IOC shell commands. */
 static void shellCommands()
 {
     std::vector<DBRecordDef> defs = {
@@ -1394,6 +1415,10 @@ bool g_t511Fail = false;
 const char* g_t511Status = "COMM";
 int g_t511Severity = 3;
 std::string g_t511Message = "no connection to 127.0.0.1:9101";
+/**
+ * @brief A device support that raises an alarm on request (5.11 link alarm
+ *        tests).
+ */
 class T511AlarmDevice : public DeviceSupport
 {
 public:
@@ -1412,11 +1437,16 @@ public:
 T511AlarmDevice g_t511Device;
 }
 
+/** @brief A list of names. */
 static std::vector<std::string> names(std::initializer_list<const char*> l)
 {
     return std::vector<std::string>(l.begin(), l.end());
 }
 
+/**
+ * @brief Checks: the EPICS behaviour changes of release 5.11.0 (a record
+ *        defined twice is merged, record("*") adds fields, ...).
+ */
 static void release511()
 {
     /* A record defined twice is merged (EPICS dbLoadRecords). */
@@ -1586,6 +1616,10 @@ static void todoFixes511()
     }
 }
 
+/**
+ * @brief Runs the tests of this file and prints the result; a failed check
+ *        makes the program fail.
+ */
 int main()
 {
     if(!PARAS_registerRecordDeviceDriver() || !PARAS_loadDeviceSupportDBD(PARAS_DEFAULT_DBD))

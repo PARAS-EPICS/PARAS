@@ -36,6 +36,10 @@ std::vector<std::string> feedAll(ConsoleLineEditor& ed, const std::string& in, s
 
 } // namespace
 
+/**
+ * @brief Runs the tests of this file and prints the result; a failed check
+ *        makes the program fail.
+ */
 int main()
 {
     {   /* LF, CR, CR LF each end one line; CR LF is not an extra empty line. */

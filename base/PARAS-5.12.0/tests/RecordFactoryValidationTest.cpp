@@ -18,6 +18,7 @@ static int failures = 0;
 #define CHECK(cond) do { if(!(cond)) { ++failures; \
     std::printf("FAIL %s:%d: %s\n", __FILE__, __LINE__, #cond); } } while(0)
 
+/** @brief A record definition of `type` and `name` with the fields given. */
 static DBRecordDef rec(const std::string& type)
 {
     DBRecordDef d;
@@ -28,6 +29,7 @@ static DBRecordDef rec(const std::string& type)
     return d;
 }
 
+/** @brief Add field(path, type, value) to `d`. */
 static void typed(DBRecordDef& d, const std::string& path, const std::string& type, const std::string& v)
 {
     d.fields[path] = v;
@@ -42,6 +44,7 @@ static bool builds(const DBRecordDef& d, PVRecord* out = 0)
     return ok;
 }
 
+/** @brief Checks: numbers. */
 static void testNumbers()
 {
     DBRecordDef d = rec("ai");
@@ -71,6 +74,7 @@ static void testNumbers()
     CHECK(!builds(s));
 }
 
+/** @brief Checks: booleans. */
 static void testBooleans()
 {
     const char* yes[] = { "1", "true", "TRUE", "Yes", "on" };
@@ -98,6 +102,7 @@ static void testBooleans()
     }
 }
 
+/** @brief Checks: paths. */
 static void testPaths()
 {
     const char* malformed[] = { "p[0.x", "p[a].x", "p[].x", "p[0]x.y", "p[0]", "1p", "p..x", "p.", "p-x" };
@@ -127,6 +132,7 @@ static void testPaths()
     CHECK(builds(s));                     // consistent schema
 }
 
+/** @brief Checks: arrays. */
 static void testArrays()
 {
     DBRecordDef s = rec("structure");
@@ -146,6 +152,7 @@ static void testArrays()
     CHECK(builds(s, &r) && r.value.find("nums")->doubleArrayValue.empty());
 }
 
+/** @brief Checks: with records releases on throw. */
 static void testWithRecordsReleasesOnThrow()
 {
     PVDatabase db;
@@ -185,6 +192,10 @@ static void testWithRecordsReleasesOnThrow()
     CHECK(again);
 }
 
+/**
+ * @brief Runs the tests of this file and prints the result; a failed check
+ *        makes the program fail.
+ */
 int main()
 {
     testNumbers();

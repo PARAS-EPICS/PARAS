@@ -24,6 +24,11 @@ static int failures = 0;
 #define CHECK(cond) do { if(!(cond)) { ++failures; \
     std::printf("FAIL %s:%d: %s\n", __FILE__, __LINE__, #cond); std::fflush(stdout); } } while(0)
 
+/**
+ * @brief Poll `condition` until it is true or the time is up.
+ *
+ * @return true when it became true
+ */
 template<typename F>
 static bool waitFor(F condition, double seconds)
 {
@@ -89,11 +94,14 @@ struct Collector
 {
     std::mutex m;
     std::vector<Data> updates;
+    /** @brief A monitor callback that records every update. */
     MonitorCallback callback()
     {
         return [this](const Data& d) { std::lock_guard<std::mutex> l(m); updates.push_back(d); };
     }
+    /** @brief Count one more `what` (thread-safe). */
     std::size_t count() { std::lock_guard<std::mutex> l(m); return updates.size(); }
+    /** @brief The last update (empty Data when none). */
     Data last() { std::lock_guard<std::mutex> l(m); return updates.empty() ? Data() : updates.back(); }
     bool waitValue(double v, double seconds = 3.0)
     {
@@ -102,6 +110,10 @@ struct Collector
     }
 };
 
+/**
+ * @brief Runs the tests of this file and prints the result; a failed check
+ *        makes the program fail.
+ */
 int main()
 {
     Context ctx;

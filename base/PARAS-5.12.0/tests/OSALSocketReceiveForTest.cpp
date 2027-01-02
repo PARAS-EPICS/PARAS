@@ -19,6 +19,7 @@ namespace {
 
 int failures = 0, checks = 0;
 
+/** @brief Count a check; print it when it fails. */
 void check(bool ok, const char* what)
 {
     ++checks;
@@ -31,6 +32,10 @@ void check(bool ok, const char* what)
 
 } // namespace
 
+/**
+ * @brief Runs the tests of this file and prints the result; a failed check
+ *        makes the program fail.
+ */
 int main()
 {
     using namespace pva::osal;

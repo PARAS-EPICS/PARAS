@@ -20,6 +20,7 @@ static int failures = 0;
 
 typedef std::map<std::string, std::string> Env;
 
+/** @brief The TLS settings from the environment `env`. */
 static TlsServerConfig read(const Env& env)
 {
     return readTlsServerConfig([&env](const char* name) -> const char*
@@ -29,6 +30,7 @@ static TlsServerConfig read(const Env& env)
     });
 }
 
+/** @brief True when a warning contains `text`. */
 static bool warned(const TlsServerConfig& c, const std::string& text)
 {
     for(std::size_t i = 0; i < c.warnings.size(); ++i)
@@ -37,6 +39,7 @@ static bool warned(const TlsServerConfig& c, const std::string& text)
     return false;
 }
 
+/** @brief Checks: defaults. */
 static void testDefaults()
 {
     const TlsServerConfig c = read(Env());
@@ -49,6 +52,7 @@ static void testDefaults()
     CHECK(c.warnings.empty());
 }
 
+/** @brief Checks: server and common names. */
 static void testServerAndCommonNames()
 {
     /* EPICS_PVAS_TLS_* wins over EPICS_PVA_TLS_*. */
@@ -74,6 +78,7 @@ static void testServerAndCommonNames()
     CHECK(!c.enabled());
 }
 
+/** @brief Checks: port. */
 static void testPort()
 {
     const char* bad[] = { "", "abc", "0", "65536", "-5", "5076x", "99999999999999999999" };
@@ -92,6 +97,7 @@ static void testPort()
     CHECK(read(env).port == 65535);
 }
 
+/** @brief Checks: options. */
 static void testOptions()
 {
     Env env;
@@ -118,6 +124,7 @@ static void testOptions()
     CHECK(read(env).noRevocationCheck);
 }
 
+/** @brief Checks: stop if no cert. */
 static void testStopIfNoCert()
 {
     const char* yes[] = { "YES", "yes", "Yes", "1", "TRUE", "true" };
@@ -142,6 +149,7 @@ static void testStopIfNoCert()
     CHECK(!c.stopIfNoCert && warned(c, "is neither YES nor NO"));
 }
 
+/** @brief Checks: password file. */
 static void testPasswordFile()
 {
     const char* path = "spva_config_test.pwd";
@@ -163,6 +171,10 @@ static void testPasswordFile()
     std::remove(path);
 }
 
+/**
+ * @brief Runs the tests of this file and prints the result; a failed check
+ *        makes the program fail.
+ */
 int main()
 {
     testDefaults();

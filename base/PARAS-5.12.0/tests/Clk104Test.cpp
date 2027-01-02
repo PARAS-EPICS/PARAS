@@ -44,6 +44,7 @@ static const char* kBoard =
     "monitor_ms = 20\n"
     "driver = llrf-clock llrf\n";
 
+/** @brief The clock plan `name`, or null. */
 static const LlrfClockPlan* plan(const char* name)
 {
     for(std::size_t i = 0; i < LLRF_CLOCK_PLAN_COUNT; ++i)
@@ -52,6 +53,7 @@ static const LlrfClockPlan* plan(const char* name)
     return 0;
 }
 
+/** @brief The index of plan `name`, or -1. */
 static int planIndex(const char* name)
 {
     for(std::size_t i = 0; i < LLRF_CLOCK_PLAN_COUNT; ++i)
@@ -60,6 +62,7 @@ static int planIndex(const char* name)
     return -1;
 }
 
+/** @brief True when `a` and `b` are equal within rounding. */
 static bool near(double a, double b) { return std::fabs(a - b) < 1e-6; }
 
 static bool waitState(Driver* d, int state, uint32_t timeoutMs = 5000)
@@ -75,6 +78,7 @@ static bool waitState(Driver* d, int state, uint32_t timeoutMs = 5000)
     return false;
 }
 
+/** @brief Checks: card. */
 static void testCard()
 {
     std::string e;
@@ -135,6 +139,7 @@ static void put(Driver* d, const char* name, int32_t v, bool ok = true)
     CHECK(r == ok);
 }
 
+/** @brief Checks: driver. */
 static void testDriver()
 {
     std::string e;
@@ -208,6 +213,10 @@ static void testDriver()
     std::printf("%s", d->report().c_str());
 }
 
+/**
+ * @brief Runs the tests of this file and prints the result; a failed check
+ *        makes the program fail.
+ */
 int main()
 {
     registerBuiltinDrivers();

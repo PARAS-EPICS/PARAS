@@ -62,12 +62,14 @@ static bool waitParam(Driver* d, const char* name, int32_t value, uint32_t timeo
     return false;
 }
 
+/** @brief Write parameter `name` of driver `d` as a record would. */
 static void put(Driver* d, const char* name, int32_t v)
 {
     std::string e;
     CHECK(d->writeInt32(d->findParam(name), v, e));
 }
 
+/** @brief Checks: board. */
 static void testBoard()
 {
     hal::Board b;
@@ -94,6 +96,7 @@ static void testBoard()
     }
 }
 
+/** @brief Checks: region and buffers. */
 static void testRegionAndBuffers()
 {
     std::string e;
@@ -133,6 +136,7 @@ struct IrqCtx
     hal::Event* event;
     uint32_t sr;
 };
+/** @brief S2MM interrupt handler of the test. */
 static void onS2mm(void* p)
 {
     IrqCtx* c = static_cast<IrqCtx*>(p);
@@ -141,6 +145,7 @@ static void onS2mm(void* p)
     c->event->signalFromIsr();
 }
 
+/** @brief Checks: engine. */
 static void testEngine()
 {
     std::string e;
@@ -200,6 +205,7 @@ static void testEngine()
     delete rx;
 }
 
+/** @brief Checks: loopback driver. */
 static void testLoopbackDriver(const char* name, bool interrupts)
 {
     Driver* d = Driver::find(name);
@@ -237,6 +243,7 @@ static void testLoopbackDriver(const char* name, bool interrupts)
     CHECK(d->getFloat64(d->findParam("MBPS")) > 0.0);
 }
 
+/** @brief Checks: faults. */
 static void testFaults()
 {
     Driver* d = Driver::find("dma0");
@@ -279,6 +286,7 @@ static void testFaults()
     CHECK(!axidmaSimInject("ram0", "stall"));
 }
 
+/** @brief Checks: continuous. */
 static void testContinuous()
 {
     Driver* d = Driver::find("dma0");
@@ -321,6 +329,10 @@ static void testContinuous()
                 d->getFloat64(d->findParam("MBPS")));
 }
 
+/**
+ * @brief Runs the tests of this file and prints the result; a failed check
+ *        makes the program fail.
+ */
 int main()
 {
     registerBuiltinDrivers();

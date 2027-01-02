@@ -25,6 +25,7 @@
 #include <sys/socket.h>
 #include <unistd.h>
 
+/** @brief An IProcessVariable with no PVs. */
 class EmptyService : public IProcessVariable
 {
 public:
@@ -32,6 +33,7 @@ public:
     bool put(const std::string&, const PVValue&) override { return false; }
 };
 
+/** @brief A free local port of socket type `type`. */
 static uint16_t unusedPort(int type)
 {
     int fd = ::socket(AF_INET, type, 0);
@@ -48,6 +50,7 @@ static uint16_t unusedPort(int type)
     return port;
 }
 
+/** @brief Add PV `name` to the database. */
 static bool addPV(PVDatabase& database, const char* name)
 {
     PVRecord record;
@@ -58,6 +61,7 @@ static bool addPV(PVDatabase& database, const char* name)
     return database.add(std::move(record));
 }
 
+/** @brief Send a search to the server. */
 static bool sendRequest(int fd, uint16_t serverPort,
                         const PVASearchRequest& request)
 {
@@ -73,6 +77,7 @@ static bool sendRequest(int fd, uint16_t serverPort,
     return sent == static_cast<ssize_t>(writer.position());
 }
 
+/** @brief Receive and decode a search response. */
 static bool receiveResponse(int fd, PVASearchResponse& response)
 {
     uint8_t bytes[1500]{};
@@ -82,6 +87,7 @@ static bool receiveResponse(int fd, PVASearchResponse& response)
     return response.deserialize(reader);
 }
 
+/** @brief A search request with the reply port and names given. */
 static PVASearchRequest makeRequest(uint16_t responsePort,
                                     int32_t sequence,
                                     const char* protocol)
@@ -93,6 +99,10 @@ static PVASearchRequest makeRequest(uint16_t responsePort,
     return request;
 }
 
+/**
+ * @brief Runs the tests of this file and prints the result; a failed check
+ *        makes the program fail.
+ */
 int main()
 {
     PVDatabase database;

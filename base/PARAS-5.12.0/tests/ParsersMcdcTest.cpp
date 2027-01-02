@@ -43,6 +43,7 @@ static double calc(const std::string& text, double a = 0, double b = 0, double v
     return r;
 }
 
+/** @brief True when CALC `text` compiles. */
 static bool compiles(const std::string& text)
 {
     paras::CalcExpression x;
@@ -50,8 +51,10 @@ static bool compiles(const std::string& text)
     return x.compile(text, e);
 }
 
+/** @brief True when the two are equal (NaN equals NaN). */
 static bool same(double a, double b) { return (std::isnan(a) && std::isnan(b)) || std::fabs(a - b) < 1e-9; }
 
+/** @brief Checks: calc. */
 static void calcTests()
 {
     /* Equality spellings: ==, =, and the look-alikes =< and => (<=, >=). */
@@ -112,12 +115,18 @@ static void calcTests()
     CHECK(calc(" \t A \n ", 3) == 3);
 }
 
+/**
+ * @brief Parse JSON `text`.
+ *
+ * @return true when it parsed
+ */
 static bool json(const std::string& text, paras::JsonValue& v)
 {
     std::string e;
     return paras::parseJson(text, v, e);
 }
 
+/** @brief Checks: JSON. */
 static void jsonTests()
 {
     paras::JsonValue v;
@@ -150,6 +159,11 @@ static void jsonTests()
     CHECK(!json("{\"a\" 1}", v) && !json("{\"a\"", v));
 }
 
+/**
+ * @brief Parse .db `text`.
+ *
+ * @return true when it parsed
+ */
 static bool db(const std::string& text, std::vector<DBRecordDef>& out)
 {
     const char* path = "/tmp/paras_parsers_mcdc_test.db";
@@ -159,6 +173,7 @@ static bool db(const std::string& text, std::vector<DBRecordDef>& out)
     return p.parseFile(path, out);
 }
 
+/** @brief Checks: .db. */
 static void dbTests()
 {
     std::vector<DBRecordDef> r;
@@ -197,12 +212,18 @@ static void dbTests()
     CHECK(!p.parseFile("/nonexistent/x.db", r));
 }
 
+/**
+ * @brief Parse link `text`.
+ *
+ * @return true when it parsed
+ */
 static bool link(const std::string& text, paras::DbLink& l)
 {
     std::string e;
     return paras::parseDbLink(text, l, e);
 }
 
+/** @brief Checks: .db link. */
 static void dbLinkTests()
 {
     using paras::DbLink;
@@ -229,6 +250,10 @@ static void dbLinkTests()
     CHECK(!link("A:B XYZ", l));
 }
 
+/**
+ * @brief Runs the tests of this file and prints the result; a failed check
+ *        makes the program fail.
+ */
 int main()
 {
     dbLinkTests();

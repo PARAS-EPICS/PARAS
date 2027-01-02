@@ -26,6 +26,7 @@ static PVValue scalar(double v, int severity = 0, const char* alarm = "NO_ALARM"
     return p;
 }
 
+/** @brief Checks: default is on change. */
 static void testDefaultIsOnChange()
 {
     MonitorState s;
@@ -35,6 +36,7 @@ static void testDefaultIsOnChange()
     CHECK(updateMonitorState(s, scalar(7.5), 0, 0) == 0);
 }
 
+/** @brief Checks: first processing clears UDF. */
 static void testFirstProcessingClearsUdf()
 {
     MonitorState s;
@@ -43,6 +45,7 @@ static void testFirstProcessingClearsUdf()
     CHECK(updateMonitorState(s, scalar(7), 0, 0) == 0);
 }
 
+/** @brief Checks: MDEL ADEL. */
 static void testMdelAdel()
 {
     MonitorState s;
@@ -59,6 +62,7 @@ static void testMdelAdel()
     CHECK(s.mlst == 21 && s.alst == 21);
 }
 
+/** @brief Checks: negative is always. */
 static void testNegativeIsAlways()
 {
     MonitorState s;
@@ -67,6 +71,7 @@ static void testNegativeIsAlways()
     CHECK(updateMonitorState(s, scalar(1), -1, 0) == DBE_VALUE);
 }
 
+/** @brief Checks: alarm events. */
 static void testAlarmEvents()
 {
     MonitorState s;
@@ -77,6 +82,7 @@ static void testAlarmEvents()
     CHECK(updateMonitorState(s, scalar(96, 1, "LOW"), 1000, 1000) == DBE_ALARM);    // status change alone
 }
 
+/** @brief Checks: na n and infinity. */
 static void testNaNAndInfinity()
 {
     const double nan = std::numeric_limits<double>::quiet_NaN();
@@ -91,6 +97,7 @@ static void testNaNAndInfinity()
     CHECK(updateMonitorState(s, scalar(2), 1000, 1000) == (DBE_VALUE | DBE_LOG));    // back to finite
 }
 
+/** @brief Checks: long. */
 static void testLong()
 {
     PVValue a, b;
@@ -101,6 +108,7 @@ static void testLong()
     CHECK(updateMonitorState(s, b, 2, 0) == DBE_LOG);    // |12-10| = 2, not > MDEL 2
 }
 
+/** @brief Checks: enum string array. */
 static void testEnumStringArray()
 {
     PVValue e0, e1;
@@ -128,12 +136,17 @@ static void testEnumStringArray()
     CHECK(updateMonitorState(ws, w, 0, 0) == (DBE_VALUE | DBE_LOG));     // waveform: always
 }
 
+/** @brief Checks: uninitialized state initialises itself. */
 static void testUninitializedStateInitialisesItself()
 {
     MonitorState s;
     CHECK(updateMonitorState(s, scalar(3), 0, 0) == 0 && s.initialized);
 }
 
+/**
+ * @brief Runs the tests of this file and prints the result; a failed check
+ *        makes the program fail.
+ */
 int main()
 {
     testDefaultIsOnChange();

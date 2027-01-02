@@ -31,6 +31,7 @@ namespace {
 
 int failures = 0;
 
+/** @brief An alarm: severity, status and message. */
 struct Alarm { int severity; int status; std::string message; };
 
 Alarm alarmOf(const PVValue& v)
@@ -42,6 +43,7 @@ Alarm alarmOf(const PVValue& v)
     return a;
 }
 
+/** @brief Check the alarm got for `value` against the one expected. */
 void expect(const char* what, double value, const Alarm& got,
             int severity, int status, const char* message)
 {
@@ -58,6 +60,7 @@ void expect(const char* what, double value, const Alarm& got,
     }
 }
 
+/** @brief An ai definition with limit alarms. */
 DBRecordDef aiDef(const std::string& name)
 {
     DBRecordDef def;
@@ -82,6 +85,10 @@ DBRecordDef aiDef(const std::string& name)
  */
 struct Step { double value; int severity; int status; const char* message; const char* what; };
 
+/**
+ * @brief Process the record through a sequence of values, checking the alarm at
+ *        each.
+ */
 void runSequence(const char* title, const DBRecordDef& def,
                  const Step* steps, size_t count)
 {
@@ -102,6 +109,7 @@ void runSequence(const char* title, const DBRecordDef& def,
     }
 }
 
+/** @brief Checks: unit. */
 void unitTests()
 {
     const DBRecordDef def = aiDef("UNIT:AI");
@@ -207,6 +215,7 @@ void unitTests()
     }
 }
 
+/** @brief Checks: IOC. */
 void iocTest()
 {
     std::printf("IOC PUT path, tests/db/paras_all_records.db TEST:AI\n");
@@ -263,6 +272,10 @@ void iocTest()
 
 } // namespace
 
+/**
+ * @brief Runs the tests of this file and prints the result; a failed check
+ *        makes the program fail.
+ */
 int main()
 {
     unitTests();

@@ -37,6 +37,7 @@ namespace {
 TimeStamp g_fixed(1700000000, 123456789);
 bool g_providerValid = true;
 
+/** @brief A time provider that gives a fixed time. */
 bool fixedProvider(TimeStamp& now, void* context)
 {
     ++*static_cast<int*>(context);
@@ -46,6 +47,7 @@ bool fixedProvider(TimeStamp& now, void* context)
     return true;
 }
 
+/** @brief The time stamp of record `name`. */
 TimeStamp stampOf(PARASIOC& ioc, const std::string& name)
 {
     PVSnapshot snap;
@@ -56,11 +58,13 @@ TimeStamp stampOf(PARASIOC& ioc, const std::string& name)
     return TimeStamp(s->int64Value, n->int32Value);
 }
 
+/** @brief True when the two are equal (NaN equals NaN). */
 bool same(const TimeStamp& a, const TimeStamp& b)
 {
     return a.secondsPastEpoch == b.secondsPastEpoch && a.nanoseconds == b.nanoseconds;
 }
 
+/** @brief A record definition of `type` and `name`. */
 DBRecordDef record(const std::string& type, const std::string& name)
 {
     DBRecordDef def;
@@ -76,6 +80,7 @@ DBRecordDef record(const std::string& type, const std::string& name)
     return def;
 }
 
+/** @brief Checks: osal clock. */
 void testOsalClock()
 {
     /* Compare with the same precise clock: std::time() may use a coarse
@@ -103,6 +108,7 @@ void testOsalClock()
     CHECK(pva::osal::getCurrentTime(t) && t.secondsPastEpoch >= before);
 }
 
+/** @brief Checks: IOC. */
 void testIoc()
 {
     CHECK(PARAS_registerRecordDeviceDriver());
@@ -182,6 +188,7 @@ void testIoc()
     }
 }
 
+/** @brief Checks: process at init. */
 void testProcessAtInit()
 {
     /* PINI YES records are processed when the IOC starts, not at load.
@@ -259,6 +266,10 @@ void testProcessAtInit()
 
 } // namespace
 
+/**
+ * @brief Runs the tests of this file and prints the result; a failed check
+ *        makes the program fail.
+ */
 int main()
 {
     testOsalClock();

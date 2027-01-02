@@ -18,8 +18,10 @@ static int failures = 0;
 #define CHECK(cond) do { if(!(cond)) { ++failures; \
     std::printf("FAIL %s:%d: %s\n", __FILE__, __LINE__, #cond); } } while(0)
 
+/** @brief True when `a` and `b` are equal within rounding. */
 static bool near(double a, double b) { return std::fabs(a - b) < 1e-9; }
 
+/** @brief Checks: ai conversion. */
 static void testAiConversion()
 {
     PVRecord r;
@@ -36,6 +38,7 @@ static void testAiConversion()
     CHECK(near(rawToEngineering(r, 100), 211 * 0.01 - 10));
 }
 
+/** @brief Checks: ao conversion. */
 static void testAoConversion()
 {
     PVRecord r;
@@ -55,6 +58,7 @@ static void testAoConversion()
     CHECK(near(rawToEngineering(q, engineeringToRaw(q, 101.0)), 102.0));   // 1 raw = 2 units: rounds
 }
 
+/** @brief Checks: clamp. */
 static void testClamp()
 {
     PVRecord r;
@@ -65,6 +69,7 @@ static void testClamp()
     CHECK(clampDrive(r, 9) == 9);
 }
 
+/** @brief Checks: mbb. */
 static void testMbb()
 {
     PVRecord r;
@@ -92,6 +97,7 @@ static void testMbb()
     CHECK(mbbStateValue(r, 3) == 3 && mbbStateValue(r, 16) == 0);
 }
 
+/** @brief Checks: PVA alarm status. */
 static void testPvaAlarmStatus()
 {
     /* QSRV mapping of EPICS alarm conditions to the PVA alarm status. */
@@ -106,6 +112,10 @@ static void testPvaAlarmStatus()
     CHECK(pvaAlarmStatus("NO_ALARM") == 0 && pvaAlarmStatus("") == 0);
 }
 
+/**
+ * @brief Runs the tests of this file and prints the result; a failed check
+ *        makes the program fail.
+ */
 int main()
 {
     testPvaAlarmStatus();

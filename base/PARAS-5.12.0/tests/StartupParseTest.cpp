@@ -18,6 +18,7 @@
 static int failures = 0;
 static int checks = 0;
 
+/** @brief Count a check; print it when it fails. */
 static void check(bool ok, const char* what)
 {
     ++checks;
@@ -28,6 +29,7 @@ static void check(bool ok, const char* what)
     }
 }
 
+/** @brief True when `line` parses into `want`. */
 static bool parsed(const std::string& line, const std::vector<std::string>& want)
 {
     std::vector<std::string> got;
@@ -35,6 +37,7 @@ static bool parsed(const std::string& line, const std::vector<std::string>& want
     return paras::parseStartupLine(line, got, error) && got == want;
 }
 
+/** @brief True when `line` is refused with an error containing `errorPart`. */
 static bool refused(const std::string& line, const std::string& errorPart)
 {
     std::vector<std::string> got;
@@ -42,6 +45,10 @@ static bool refused(const std::string& line, const std::string& errorPart)
     return !paras::parseStartupLine(line, got, error) && error.find(errorPart) != std::string::npos;
 }
 
+/**
+ * @brief Runs the tests of this file and prints the result; a failed check
+ *        makes the program fail.
+ */
 int main()
 {
     typedef std::vector<std::string> V;

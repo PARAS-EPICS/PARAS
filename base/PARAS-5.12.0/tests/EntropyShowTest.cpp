@@ -21,6 +21,10 @@
 
 namespace {
 
+/**
+ * @brief What the fake entropy source gives: nothing, good words or a stuck
+ *        value.
+ */
 enum Source { S_NONE, S_GOOD, S_STUCK };
 Source g_source = S_GOOD;
 std::mt19937 g_rng(20261216u);
@@ -36,6 +40,7 @@ void check(bool ok, const std::string& what, const std::string& detail = std::st
     }
 }
 
+/** @brief Run the command `args` and return what it printed. */
 std::string run(paras::shell::CommandRegistry& reg, const std::vector<std::string>& args, int& status)
 {
     std::string out;
@@ -53,6 +58,7 @@ extern "C" const char* paras_entropy_source(void)
     return g_source == S_NONE ? 0 : "test source (mt19937)";
 }
 
+/** @brief Fake raw entropy source for the test. */
 extern "C" int paras_entropy_raw(uint32_t* words, std::size_t count)
 {
     if(g_source == S_STUCK)
@@ -71,11 +77,13 @@ int g_period = 1;
 bool g_trng = true;
 bool g_failed = false;
 
+/** @brief Fake health-check flag: 1 when the source is stuck. */
 extern "C" int paras_entropy_failed_check(void)
 {
     return g_failed ? 1 : 0;
 }
 
+/** @brief Fake TRNG register access (no TRNG: -1). */
 extern "C" int paras_trng_reg_access(uint32_t offset, int write, uint32_t* value)
 {
     if(!g_trng)
@@ -89,6 +97,7 @@ extern "C" int paras_trng_reg_access(uint32_t offset, int write, uint32_t* value
     return 0;
 }
 
+/** @brief Fake TRNG timing sample (no TRNG: -1). */
 extern "C" int paras_trng_sample(uint32_t* words, uint64_t* times, std::size_t count, uint32_t gap)
 {
     if(!g_trng)
@@ -103,6 +112,10 @@ extern "C" int paras_trng_sample(uint32_t* words, uint64_t* times, std::size_t c
     return static_cast<int>(count);
 }
 
+/**
+ * @brief Runs the tests of this file and prints the result; a failed check
+ *        makes the program fail.
+ */
 int main()
 {
     using paras::entropy::measure;

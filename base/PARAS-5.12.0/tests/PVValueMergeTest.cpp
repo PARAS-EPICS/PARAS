@@ -7,6 +7,10 @@
 #include "PVA/PVValue.h"
 #include <cassert>
 #include <cstdio>
+/**
+ * @brief Runs the tests of this file and prints the result; a failed check
+ *        makes the program fail.
+ */
 int main()
 {
     PVValue original;

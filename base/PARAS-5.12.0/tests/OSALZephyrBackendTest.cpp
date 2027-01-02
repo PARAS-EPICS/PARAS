@@ -37,9 +37,14 @@ static int g_failures = 0;
 
 namespace {
 
+/**
+ * @brief Sets a flag when it goes out of scope (to see captures destroyed).
+ */
 struct Flag
 {
+    /** @brief Watch `f`. */
     explicit Flag(Atomic<bool>& f) : f_(f) {}
+    /** @brief Set the flag. */
     ~Flag() { f_.store(true); }
     Atomic<bool>& f_;
 };
@@ -64,6 +69,7 @@ void testJoinDestroysCaptures()
     CHECK(destroyed.load(), "no copy left anywhere");
 }
 
+/** @brief Checks: reaper. */
 void testReaper()
 {
     Atomic<int> ran(0);
@@ -83,6 +89,7 @@ void testReaper()
     CHECK(zshim_live_stacks() == 0, "all stacks freed by the reaper (%ld live)", zshim_live_stacks());
 }
 
+/** @brief Checks: priorities. */
 void testPriorities()
 {
     const int hi = nativeTaskPriority(99);
@@ -102,6 +109,7 @@ void testPriorities()
     CHECK(d > hi && d < lo, "default inside the range (%d)", d);
 }
 
+/** @brief Checks: event and mutex. */
 void testEventAndMutex()
 {
     IEvent* event = createEvent();
@@ -136,6 +144,7 @@ void testEventAndMutex()
     delete m;
 }
 
+/** @brief Checks: TCP. */
 void testTcp()
 {
     ITcpSocket* listener = createTcpSocket();
@@ -219,6 +228,7 @@ void testTcp()
     delete listener;
 }
 
+/** @brief Checks: UDP. */
 void testUdp()
 {
     IUdpSocket* a = createUdpSocket();
@@ -242,6 +252,7 @@ void testUdp()
     delete b;
 }
 
+/** @brief Checks: time. */
 void testTime()
 {
     TimeStamp t;
@@ -257,6 +268,10 @@ void testTime()
 
 } // namespace
 
+/**
+ * @brief Runs the tests of this file and prints the result; a failed check
+ *        makes the program fail.
+ */
 int main()
 {
     testPriorities();

@@ -16,6 +16,7 @@
 #include <vector>
 #include <cstdio>
 
+/** @brief An ITcpSocket that serves scripted input and keeps the output. */
 class TestSocket : public pva::osal::ITcpSocket
 {
 public:
@@ -35,12 +36,17 @@ public:
     void shutdown() override {}
     void close() override {}
 };
+/** @brief An IProcessVariable with no PVs. */
 class TestService : public IProcessVariable
 {
 public:
     bool get(const std::string&, PVSnapshot&) override { return false; }
     bool put(const std::string&, const PVValue&) override { return false; }
 };
+/**
+ * @brief Runs the tests of this file and prints the result; a failed check
+ *        makes the program fail.
+ */
 int main()
 {
     TestSocket socket;

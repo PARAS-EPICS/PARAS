@@ -50,9 +50,20 @@ public:
     /** @brief Implementations are deleted through this interface. */
     virtual ~IProcessVariable() {}
 
+    /**
+     * @brief A snapshot of PV `name` (value, layout, severity).
+     *
+     * @return false when there is no such PV
+     */
     virtual bool get(const std::string& name,
                      PVSnapshot& snapshot) = 0;
 
+    /**
+     * @brief Write `value` (the fields present) to PV `name`, processing the
+     *        record as dbPutField does.
+     *
+     * @return false when the PV does not exist or refused the value
+     */
     virtual bool put(const std::string& name,
                      const PVValue& value) = 0;
     /**

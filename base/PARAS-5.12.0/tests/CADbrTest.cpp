@@ -28,42 +28,154 @@ static int failures = 0;
 namespace dba {
 typedef int16_t  i16; typedef uint16_t u16; typedef int32_t i32;
 typedef uint8_t  u8;  typedef float f32;    typedef double f64;
+/**
+ * @brief Replica of db_access.h epicsTimeStamp, to check the DBR byte layout.
+ */
 struct ts { uint32_t sec; uint32_t nsec; };
 #define STS i16 status; i16 severity
+/**
+ * @brief Replica of db_access.h struct dbr_sts_string, to check the DBR byte
+ *        layout.
+ */
 struct sts_string { STS; char value[40]; };
+/**
+ * @brief Replica of db_access.h struct dbr_sts_short, to check the DBR byte
+ *        layout.
+ */
 struct sts_short  { STS; i16 value; };
+/**
+ * @brief Replica of db_access.h struct dbr_sts_float, to check the DBR byte
+ *        layout.
+ */
 struct sts_float  { STS; f32 value; };
+/**
+ * @brief Replica of db_access.h struct dbr_sts_enum, to check the DBR byte
+ *        layout.
+ */
 struct sts_enum   { STS; u16 value; };
+/**
+ * @brief Replica of db_access.h struct dbr_sts_char, to check the DBR byte
+ *        layout.
+ */
 struct sts_char   { STS; u8 RISC_pad; u8 value; };
+/**
+ * @brief Replica of db_access.h struct dbr_sts_long, to check the DBR byte
+ *        layout.
+ */
 struct sts_long   { STS; i32 value; };
+/**
+ * @brief Replica of db_access.h struct dbr_sts_double, to check the DBR byte
+ *        layout.
+ */
 struct sts_double { STS; i32 RISC_pad; f64 value; };
+/**
+ * @brief Replica of db_access.h struct dbr_time_string, to check the DBR byte
+ *        layout.
+ */
 struct time_string { STS; ts stamp; char value[40]; };
+/**
+ * @brief Replica of db_access.h struct dbr_time_short, to check the DBR byte
+ *        layout.
+ */
 struct time_short  { STS; ts stamp; i16 RISC_pad; i16 value; };
+/**
+ * @brief Replica of db_access.h struct dbr_time_float, to check the DBR byte
+ *        layout.
+ */
 struct time_float  { STS; ts stamp; f32 value; };
+/**
+ * @brief Replica of db_access.h struct dbr_time_enum, to check the DBR byte
+ *        layout.
+ */
 struct time_enum   { STS; ts stamp; i16 RISC_pad; u16 value; };
+/**
+ * @brief Replica of db_access.h struct dbr_time_char, to check the DBR byte
+ *        layout.
+ */
 struct time_char   { STS; ts stamp; i16 RISC_pad0; u8 RISC_pad1; u8 value; };
+/**
+ * @brief Replica of db_access.h struct dbr_time_long, to check the DBR byte
+ *        layout.
+ */
 struct time_long   { STS; ts stamp; i32 value; };
+/**
+ * @brief Replica of db_access.h struct dbr_time_double, to check the DBR byte
+ *        layout.
+ */
 struct time_double { STS; ts stamp; i32 RISC_pad; f64 value; };
 #define LIM6(T) T udl, ldl, ual, uwl, lwl, lal
 #define LIM8(T) LIM6(T); T ucl, lcl
+/**
+ * @brief Replica of db_access.h struct dbr_gr_short, to check the DBR byte
+ *        layout.
+ */
 struct gr_short  { STS; char units[8]; LIM6(i16); i16 value; };
+/**
+ * @brief Replica of db_access.h struct dbr_gr_float, to check the DBR byte
+ *        layout.
+ */
 struct gr_float  { STS; i16 precision; i16 RISC_pad0; char units[8]; LIM6(f32); f32 value; };
+/**
+ * @brief Replica of db_access.h struct dbr_gr_enum, to check the DBR byte
+ *        layout.
+ */
 struct gr_enum   { STS; i16 no_str; char strs[16][26]; u16 value; };
+/**
+ * @brief Replica of db_access.h struct dbr_gr_char, to check the DBR byte
+ *        layout.
+ */
 struct gr_char   { STS; char units[8]; LIM6(u8); u8 RISC_pad; u8 value; };
+/**
+ * @brief Replica of db_access.h struct dbr_gr_long, to check the DBR byte
+ *        layout.
+ */
 struct gr_long   { STS; char units[8]; LIM6(i32); i32 value; };
+/**
+ * @brief Replica of db_access.h struct dbr_gr_double, to check the DBR byte
+ *        layout.
+ */
 struct gr_double { STS; i16 precision; i16 RISC_pad0; char units[8]; LIM6(f64); f64 value; };
+/**
+ * @brief Replica of db_access.h struct dbr_ctrl_short, to check the DBR byte
+ *        layout.
+ */
 struct ctrl_short  { STS; char units[8]; LIM8(i16); i16 value; };
+/**
+ * @brief Replica of db_access.h struct dbr_ctrl_float, to check the DBR byte
+ *        layout.
+ */
 struct ctrl_float  { STS; i16 precision; i16 RISC_pad; char units[8]; LIM8(f32); f32 value; };
+/**
+ * @brief Replica of db_access.h struct dbr_ctrl_char, to check the DBR byte
+ *        layout.
+ */
 struct ctrl_char   { STS; char units[8]; LIM8(u8); u8 RISC_pad; u8 value; };
+/**
+ * @brief Replica of db_access.h struct dbr_ctrl_long, to check the DBR byte
+ *        layout.
+ */
 struct ctrl_long   { STS; char units[8]; LIM8(i32); i32 value; };
+/**
+ * @brief Replica of db_access.h struct dbr_ctrl_double, to check the DBR byte
+ *        layout.
+ */
 struct ctrl_double { STS; i16 precision; i16 RISC_pad0; char units[8]; LIM8(f64); f64 value; };
+/**
+ * @brief Replica of db_access.h struct dbr_stsack_string, to check the DBR byte
+ *        layout.
+ */
 struct stsack_string { u16 status; u16 severity; u16 ackt; u16 acks; char value[40]; };
 #undef STS
 }
 
+/**
+ * @brief Replica of db_access.h struct dbr_LayoutRow, to check the DBR byte
+ *        layout.
+ */
 struct LayoutRow { uint16_t type; std::size_t offset; std::size_t size; };
 #define ROW(T, S) { T, offsetof(dba::S, value), sizeof(dba::S) }
 
+/** @brief Checks: layouts against structs. */
 static void testLayoutsAgainstStructs()
 {
     const LayoutRow rows[] = {
@@ -111,6 +223,7 @@ static void testLayoutsAgainstStructs()
     CHECK(dbrPayloadSize(DBR_TIME_DOUBLE, 1000) == 16 + 8000);
 }
 
+/** @brief A DOUBLE source with value, alarm, time and every limit set. */
 static DbrSource analog()
 {
     DbrSource s;
@@ -129,6 +242,7 @@ static DbrSource analog()
     return s;
 }
 
+/** @brief Checks: time double. */
 static void testTimeDouble()
 {
     const DbrSource s = analog();
@@ -141,6 +255,7 @@ static void testTimeDouble()
     CHECK(loadDouble(&out[16]) == 3.14159);
 }
 
+/** @brief Checks: CTRL double. */
 static void testCtrlDouble()
 {
     const DbrSource s = analog();
@@ -154,6 +269,7 @@ static void testCtrlDouble()
     CHECK(loadDouble(&out[80]) == 3.14159);
 }
 
+/** @brief Checks: GR short and char. */
 static void testGrShortAndChar()
 {
     DbrSource s = analog();
@@ -171,6 +287,7 @@ static void testGrShortAndChar()
     CHECK(out[18] == 5 && out[20] == 0 && out[21] == 7);
 }
 
+/** @brief Checks: enum. */
 static void testEnum()
 {
     DbrSource s;
@@ -200,6 +317,7 @@ static void testEnum()
     CHECK(load16(&out[4]) == 16);
 }
 
+/** @brief Checks: string conversions. */
 static void testStringConversions()
 {
     DbrSource s = analog();
@@ -234,6 +352,7 @@ static void testStringConversions()
     CHECK(formatNumber(1.0, DBR_DOUBLE, 40) == "1.00000000000000000");
 }
 
+/** @brief Checks: saturation. */
 static void testSaturation()
 {
     DbrSource s;
@@ -268,6 +387,7 @@ static void testSaturation()
     CHECK(load16(&out[0]) == 65535 && load16(&out[6]) == 0);
 }
 
+/** @brief Checks: count and padding. */
 static void testCountAndPadding()
 {
     DbrSource s;
@@ -288,6 +408,7 @@ static void testCountAndPadding()
     CHECK(out[4] == 0 && out[5] == 1 && out[6] == 2 && out[7] == 0);
 }
 
+/** @brief Checks: ack and class. */
 static void testAckAndClass()
 {
     DbrSource s = analog();
@@ -304,6 +425,7 @@ static void testAckAndClass()
     CHECK(std::strcmp(reinterpret_cast<char*>(&out[0]), "ai") == 0);
 }
 
+/** @brief Checks: invalid types. */
 static void testInvalidTypes()
 {
     DbrSource s = analog();
@@ -316,6 +438,7 @@ static void testInvalidTypes()
     CHECK(dbrBaseType(DBR_PUT_ACKS) == DBR_SHORT && dbrBaseType(DBR_CLASS_NAME) == DBR_STRING);
 }
 
+/** @brief Checks: decode put. */
 static void testDecodePut()
 {
     DbrSource number = analog();
@@ -489,6 +612,10 @@ static void testDecodeRoundTrip()
     CHECK(decodeDbr(99, 1, buf.data(), buf.size(), got) == ECA_BADTYPE);
 }
 
+/**
+ * @brief Runs the tests of this file and prints the result; a failed check
+ *        makes the program fail.
+ */
 int main()
 {
     testLayoutsAgainstStructs();

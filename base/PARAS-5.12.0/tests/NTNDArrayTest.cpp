@@ -31,6 +31,7 @@
 #include <mutex>
 #include <vector>
 
+/** @brief An ITcpSocket that keeps what the connection sends. */
 class CaptureSocket : public pva::osal::ITcpSocket
 {
 public:
@@ -61,8 +62,14 @@ private:
     std::vector<uint8_t> b_;
 };
 
+/** @brief Append a 32-bit value little-endian. */
 static void le32(std::vector<uint8_t>& v, uint32_t x) { for(int i = 0; i < 4; ++i) v.push_back(static_cast<uint8_t>(x >> (8 * i))); }
 
+/**
+ * @brief Create channel `name` on connection `c`.
+ *
+ * @return its server channel ID
+ */
 static uint32_t channel(PVAConnection& c, const std::string& name)
 {
     std::vector<uint8_t> p = { 1, 0 };
@@ -76,12 +83,14 @@ static uint32_t channel(PVAConnection& c, const std::string& name)
     return 0;
 }
 
+/** @brief An empty pvRequest (everything). */
 static std::vector<uint8_t> pvRequest()
 {
     // structure { field { } }: no options
     return { 0x80, 0x00, 0x01, 0x05, 'f', 'i', 'e', 'l', 'd', 0x80, 0x00, 0x00 };
 }
 
+/** @brief Checks: type. */
 static void testType()
 {
     TypeDef t;
@@ -150,6 +159,7 @@ static void refEncode(uint8_t* p, uint8_t code, unsigned level)
     for(unsigned i = 0; i < width; ++i) p[i] = static_cast<uint8_t>(v >> (8 * i));
 }
 
+/** @brief Checks: the simulated image pattern. */
 static void checkSimulationPattern()
 {
     const char* ftvl[] = { "UCHAR", "CHAR", "SHORT", "USHORT", "LONG", "ULONG",
@@ -200,6 +210,10 @@ static void checkSimulationPattern()
                 checked, defs.size());
 }
 
+/**
+ * @brief Runs the tests of this file and prints the result; a failed check
+ *        makes the program fail.
+ */
 int main()
 {
     testType();

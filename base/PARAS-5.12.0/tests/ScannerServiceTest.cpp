@@ -11,6 +11,10 @@
 #include <chrono>
 #include <thread>
 
+/**
+ * @brief Runs the tests of this file and prints the result; a failed check
+ *        makes the program fail.
+ */
 int main()
 {
     paras::ScannerService scanner(10);

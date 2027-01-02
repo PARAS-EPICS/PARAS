@@ -45,11 +45,13 @@ const char* const ALL_RECORDS[] = {
     "CAM1:IMAGE:SOFT", "CAM1:IMAGE:U8", "CAM1:PROFILE:DOUBLE",
 };
 
+/** @brief True when `text` contains `part`. */
 bool contains(const std::string& text, const std::string& part)
 {
     return text.find(part) != std::string::npos;
 }
 
+/** @brief The waveform of record `name`. */
 std::vector<double> waveformOf(PARASIOC& ioc, const std::string& name)
 {
     PVSnapshot snap;
@@ -59,6 +61,7 @@ std::vector<double> waveformOf(PARASIOC& ioc, const std::string& name)
     return v->doubleArrayValue;
 }
 
+/** @brief The time stamp seconds of record `name`. */
 int64_t secondsOf(PARASIOC& ioc, const std::string& name)
 {
     PVSnapshot snap;
@@ -75,6 +78,7 @@ struct Shell
     paras::shell::CommandRegistry registry;
     std::string output;
 
+    /** @brief Run the command `args` and return what it printed. */
     int run(const std::string& line)
     {
         std::vector<std::string> args;
@@ -91,6 +95,7 @@ struct Shell
     }
 };
 
+/** @brief Load `defs` into `ioc`. */
 void loadDatabase(PARASIOC& ioc, std::vector<DBRecordDef>& defs)
 {
     DBParser parser;
@@ -112,6 +117,7 @@ void loadDatabase(PARASIOC& ioc, std::vector<DBRecordDef>& defs)
         CHECK(ioc.findRecord(ALL_RECORDS[i]) != 0);
 }
 
+/** @brief Checks: record writes. */
 void testRecordWrites(PARASIOC& ioc)
 {
     /* Waveform within NELM (8): accepted, stored, timestamped. */
@@ -227,6 +233,7 @@ void testStructureMetadata(PARASIOC& ioc)
     CHECK(instance.record.type.find("timeStamp.secondsPastEpoch") != 0);
 }
 
+/** @brief Checks: shell. */
 void testShell(PARASIOC& ioc, size_t recordCount)
 {
     Shell sh;
@@ -299,6 +306,10 @@ void testShell(PARASIOC& ioc, size_t recordCount)
 
 } // namespace
 
+/**
+ * @brief Runs the tests of this file and prints the result; a failed check
+ *        makes the program fail.
+ */
 int main()
 {
     CHECK(PARAS_registerRecordDeviceDriver());

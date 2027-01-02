@@ -35,6 +35,7 @@
 
 namespace {
 
+/** @brief How the fake NTP server answers. */
 enum Mode
 {
     M_OK, M_AHEAD, M_KISS, M_LEAP3, M_STRATUM16, M_FORGED, M_CLIENTMODE, M_OLDVERSION, M_NOXMIT, M_SHORT,
@@ -51,6 +52,7 @@ int g_checks = 0;
 
 const uint32_t kNtpToUnix = 2208988800u;
 
+/** @brief Store 32 bits big-endian. */
 void put32(uint8_t* p, uint32_t v)
 {
     p[0] = static_cast<uint8_t>(v >> 24);
@@ -59,6 +61,7 @@ void put32(uint8_t* p, uint32_t v)
     p[3] = static_cast<uint8_t>(v);
 }
 
+/** @brief Store an NTP timestamp for POSIX seconds. */
 void putTime(uint8_t* p, double unixSeconds)
 {
     const double s = std::floor(unixSeconds);
@@ -67,6 +70,7 @@ void putTime(uint8_t* p, double unixSeconds)
     put32(p + 4, frac);
 }
 
+/** @brief The current time in POSIX seconds. */
 double now()
 {
     timeval tv;
@@ -74,6 +78,7 @@ double now()
     return tv.tv_sec + tv.tv_usec / 1e6;
 }
 
+/** @brief The fake NTP server's thread. */
 void server()
 {
     uint8_t in[512];
@@ -143,6 +148,7 @@ void check(bool ok, const std::string& what, const std::string& detail = std::st
     }
 }
 
+/** @brief "127.0.0.1:port" of the fake server. */
 std::string addr()
 {
     return "127.0.0.1:" + std::to_string(g_port);
@@ -155,6 +161,7 @@ bool query(int mode, paras::timesync::SntpResult& r, std::string& error, int tim
     return paras::timesync::sntpQuery(addr(), timeoutMs, r, error);
 }
 
+/** @brief Run the command `args` and return what it printed. */
 std::string run(paras::shell::CommandRegistry& reg, const std::vector<std::string>& args, int& status)
 {
     std::string out;
@@ -169,6 +176,10 @@ std::string run(paras::shell::CommandRegistry& reg, const std::vector<std::strin
 
 } // namespace
 
+/**
+ * @brief Runs the tests of this file and prints the result; a failed check
+ *        makes the program fail.
+ */
 int main()
 {
     using namespace paras::timesync;

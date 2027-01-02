@@ -12,6 +12,10 @@
 #include <cstdint>
 #include <cstdio>
 
+/**
+ * @brief True when an array of `arrayType` with `count` elements is refused
+ *        (more than the message could hold).
+ */
 static bool rejectsCount(PVATypeCode arrayType, uint32_t count)
 {
     TypeDef type(PVATypeCode::Struct, "hostile_test");
@@ -30,6 +34,10 @@ static bool rejectsCount(PVATypeCode arrayType, uint32_t count)
     return !Serialization::readGenericPVValue(in, type, changed, value);
 }
 
+/**
+ * @brief Runs the tests of this file and prints the result; a failed check
+ *        makes the program fail.
+ */
 int main()
 {
     const uint32_t hostileCount = 4200000u;

@@ -19,6 +19,7 @@
 #include <sys/socket.h>
 #include <unistd.h>
 
+/** @brief An IProcessVariable with no PVs. */
 class EmptyService : public IProcessVariable
 {
 public:
@@ -26,6 +27,7 @@ public:
     bool put(const std::string&, const PVValue&) override { return false; }
 };
 
+/** @brief A free local port of socket type `type`. */
 static uint16_t unusedPort(int type)
 {
     int fd = ::socket(AF_INET, type, 0);
@@ -42,6 +44,11 @@ static uint16_t unusedPort(int type)
     return port;
 }
 
+/**
+ * @brief Send or receive exactly `size` bytes.
+ *
+ * @return false on an error
+ */
 static bool transferAll(int fd, uint8_t* bytes, size_t size, bool sending)
 {
     size_t offset = 0;
@@ -56,6 +63,11 @@ static bool transferAll(int fd, uint8_t* bytes, size_t size, bool sending)
     return true;
 }
 
+/**
+ * @brief Connect to the server on `port`.
+ *
+ * @return the socket, or -1
+ */
 static int connectClient(uint16_t port)
 {
     int fd = ::socket(AF_INET, SOCK_STREAM, 0);
@@ -71,6 +83,9 @@ static int connectClient(uint16_t port)
     return fd;
 }
 
+/**
+ * @brief Answer the server's handshake (byte order, connection validation).
+ */
 static void completeHandshake(int fd)
 {
     uint8_t byteOrder[8]{};
@@ -102,6 +117,10 @@ static void completeHandshake(int fd)
     assert(validated[8] == 0xFF);
 }
 
+/**
+ * @brief Runs the tests of this file and prints the result; a failed check
+ *        makes the program fail.
+ */
 int main()
 {
     PVDatabase database;

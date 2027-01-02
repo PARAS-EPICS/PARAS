@@ -53,6 +53,11 @@ static int g_checks = 0, g_failures = 0;
 #define CHECK(cond) do { ++g_checks; if(!(cond)) { ++g_failures; \
     std::printf("FAIL %s:%d: %s\n", __FILE__, __LINE__, #cond); std::fflush(stdout); } } while(0)
 
+/**
+ * @brief Poll `condition` until it is true or the time is up.
+ *
+ * @return true when it became true
+ */
 template<typename F>
 static bool waitFor(F condition, double seconds)
 {
@@ -83,6 +88,7 @@ static std::vector<uint8_t> msg(uint16_t cmd, uint16_t type, uint32_t count, uin
     return out;
 }
 
+/** @brief A DBR payload of `type` for `src`, padded as on the wire. */
 static std::vector<uint8_t> dbr(uint16_t type, const DbrSource& src, uint32_t count)
 {
     std::vector<uint8_t> out(pad8(dbrPayloadSize(type, count)), 0);
@@ -90,6 +96,9 @@ static std::vector<uint8_t> dbr(uint16_t type, const DbrSource& src, uint32_t co
     return out;
 }
 
+/**
+ * @brief A socket of `type` bound to a free local port (returned in `port`).
+ */
 static int bindLocal(int type, uint16_t& port)
 {
     const int fd = ::socket(AF_INET, type, 0);
@@ -107,6 +116,11 @@ static int bindLocal(int type, uint16_t& port)
     return fd;
 }
 
+/**
+ * @brief Read exactly `n` bytes from socket `fd`.
+ *
+ * @return false when the peer closed or an error occurred
+ */
 static bool readAll(int fd, uint8_t* p, std::size_t n)
 {
     std::size_t got = 0;
@@ -120,14 +134,22 @@ static bool readAll(int fd, uint8_t* p, std::size_t n)
     return true;
 }
 
+/** @brief Send the whole buffer on socket `fd`. */
 static void sendAll(int fd, const std::vector<uint8_t>& b)
 {
     ::send(fd, b.data(), b.size(), MSG_NOSIGNAL);
 }
 
+/**
+ * @brief How a fake server port behaves: normal, closing at once, silent,
+ *        dropping the connection, or cutting a reply.
+ */
 enum Mode { MAIN, CLOSE, SILENT, DROP, CUT, NMODES };
 static const char* kModeNames[NMODES] = { "main", "close", "silent", "drop", "cut" };
 
+/**
+ * @brief A fake CA server that misbehaves on purpose, one TCP port per Mode.
+ */
 struct Server
 {
     int listenFd[NMODES];
@@ -140,9 +162,12 @@ struct Server
     std::map<std::string, int> counters;
     std::vector<int> clientFds;
 
+    /** @brief Count one more `what` (thread-safe). */
     void count(const std::string& what) { std::lock_guard<std::mutex> l(m); ++counters[what]; }
+    /** @brief How many `what` were counted. */
     int seen(const std::string& what) { std::lock_guard<std::mutex> l(m); return counters[what]; }
 
+    /** @brief Open the ports and start the threads. */
     void start()
     {
         stop = false;
@@ -156,6 +181,7 @@ struct Server
             threads.push_back(std::thread([this, i]() { acceptLoop(static_cast<Mode>(i)); }));
     }
 
+    /** @brief Stop the fake server: close its sockets and join its threads. */
     void shutdownAll()
     {
         stop = true;
@@ -182,6 +208,7 @@ struct Server
         return MAIN;
     }
 
+    /** @brief The fake server's UDP thread: answers searches. */
     void udpLoop()
     {
         uint8_t buf[4096];
@@ -216,6 +243,7 @@ struct Server
         ::sendto(udpFd, d.data(), n ? n : d.size(), 0, reinterpret_cast<const sockaddr*>(&to), sizeof to);
     }
 
+    /** @brief Answer a search for `name` (client id `cid`) to `from`. */
     void reply(const sockaddr_in& from, uint32_t cid, const std::string& name)
     {
         std::vector<uint8_t> minor(8, 0);
@@ -241,6 +269,10 @@ struct Server
             sendTo(from, s);   // a second answer: the channel is no longer searching
     }
 
+    /**
+     * @brief Accept connections on the port of `mode` and serve each on its own
+     *        thread.
+     */
     void acceptLoop(Mode mode)
     {
         std::vector<std::thread> conns;
@@ -265,6 +297,7 @@ struct Server
     void serve(int fd, Mode mode);
 };
 
+/** @brief A channel the fake server knows: name, id and native type. */
 struct Chan
 {
     std::string name;
@@ -274,6 +307,7 @@ struct Chan
     int reads;
 };
 
+/** @brief The DBR source of channel `c` with `value`. */
 static DbrSource sourceFor(const Chan& c, double value)
 {
     DbrSource s;
@@ -298,6 +332,7 @@ static DbrSource sourceFor(const Chan& c, double value)
     return s;
 }
 
+/** @brief Serve one client connection as `mode` says. */
 void Server::serve(int fd, Mode mode)
 {
     if(mode == CLOSE)
@@ -529,6 +564,11 @@ struct Slot
     T value;
 };
 
+/**
+ * @brief A get that waits for its callback.
+ *
+ * @return false when no answer came in time
+ */
 static bool getNow(const std::shared_ptr<Channel>& ch, Status& st, Data& d)
 {
     std::shared_ptr<Slot<Data> > slot = std::make_shared<Slot<Data> >();
@@ -539,6 +579,11 @@ static bool getNow(const std::shared_ptr<Channel>& ch, Status& st, Data& d)
     return slot->done;
 }
 
+/**
+ * @brief A put that waits for its callback.
+ *
+ * @return false when no answer came in time
+ */
 static bool putNow(const std::shared_ptr<Channel>& ch, const Value& v, Status& st)
 {
     std::shared_ptr<Slot<int> > slot = std::make_shared<Slot<int> >();
@@ -550,6 +595,7 @@ static bool putNow(const std::shared_ptr<Channel>& ch, const Value& v, Status& s
     return slot->done;
 }
 
+/** @brief Checks: main. */
 static void mainTests(Context& ctx)
 {
     std::shared_ptr<Channel> d = ctx.channel("ca://D");
@@ -604,6 +650,7 @@ static void mainTests(Context& ctx)
     CHECK(putNow(arr, Value(std::vector<std::string>{ "1", "2" }), st) && st.ok);
 }
 
+/** @brief Checks: error. */
 static void errorTests(Context& ctx)
 {
     std::shared_ptr<Channel> gf = ctx.channel("ca://GETFAIL"), bd = ctx.channel("ca://BADDBR");
@@ -621,6 +668,7 @@ static void errorTests(Context& ctx)
     CHECK(getNow(ws, st, d) && st.ok && d.alarm.message == "UNKNOWN");
 }
 
+/** @brief Checks: channel. */
 static void channelTests(Context& ctx)
 {
     Status st; Data d;
@@ -656,6 +704,7 @@ static void channelTests(Context& ctx)
     never->close();
 }
 
+/** @brief Checks: extra. */
 static void extraTests(Context& ctx)
 {
     Status st; Data d;
@@ -691,6 +740,7 @@ static void extraTests(Context& ctx)
     CHECK(!cut->connected());
 }
 
+/** @brief Checks: connection. */
 static void connectionTests()
 {
     /* A server that closes each connection; one that never answers (timeout 2 s). */
@@ -712,6 +762,10 @@ static void connectionTests()
     ctx.close();
 }
 
+/**
+ * @brief Runs the tests of this file and prints the result; a failed check
+ *        makes the program fail.
+ */
 int main()
 {
     g_server.start();

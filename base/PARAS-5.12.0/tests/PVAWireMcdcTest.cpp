@@ -28,12 +28,14 @@ static int g_checks = 0, g_failures = 0;
 
 typedef std::vector<uint8_t> Bytes;
 
+/** @brief Decode a field description from `b` with `cache`. */
 static bool desc(const Bytes& b, std::shared_ptr<WireField>& f, IntrospectionCache& cache)
 {
     BufferReader in(b.data(), b.size());
     return readFieldDesc(in, cache, f);
 }
 
+/** @brief True when `b` decodes as a field description. */
 static bool desc(const Bytes& b)
 {
     IntrospectionCache cache;
@@ -51,6 +53,7 @@ static bool typed(const Bytes& b, PVValue& v, bool bigEndian = false)
     return readFieldWithType(in, cache, v);
 }
 
+/** @brief True when `b` decodes as a typed value. */
 static bool typed(const Bytes& b)
 {
     PVValue v;
@@ -69,6 +72,7 @@ static bool everyPrefixFails(const Bytes& b)
     return typed(b);
 }
 
+/** @brief Checks: introspection decoding. */
 static void introspection()
 {
     /* Structure: id, member count, members. */
@@ -117,6 +121,7 @@ static void introspection()
     CHECK(!desc(deep));
 }
 
+/** @brief Checks: value decoding. */
 static void values()
 {
     PVValue v;
@@ -186,6 +191,10 @@ static void values()
 
 /* ---- Writes into short buffers ------------------------------------------------ */
 
+/**
+ * @brief Run `f` on every prefix of the encoding: each must fail cleanly
+ *        (truncated input).
+ */
 template <typename F>
 static bool failsAtEveryShortLength(std::size_t full, F write)
 {
@@ -202,6 +211,7 @@ static bool failsAtEveryShortLength(std::size_t full, F write)
     return true;
 }
 
+/** @brief Checks: the writers. */
 static void writes()
 {
     CHECK(failsAtEveryShortLength(2, [](BufferWriter& w) { return writeLE16(w, 0x1234); }));
@@ -322,6 +332,10 @@ static void writes()
     CHECK(nodeText(n).empty());
 }
 
+/**
+ * @brief Runs the tests of this file and prints the result; a failed check
+ *        makes the program fail.
+ */
 int main()
 {
     introspection();

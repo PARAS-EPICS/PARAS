@@ -18,6 +18,7 @@
 #include <cstdio>
 #include <vector>
 
+/** @brief An ITcpSocket that keeps what the connection sends. */
 class CaptureSocket : public pva::osal::ITcpSocket
 {
 public:
@@ -35,9 +36,11 @@ public:
     void close() override {}
 };
 
+/** @brief An IProcessVariable on a PVDatabase. */
 class DatabaseService : public IProcessVariable
 {
 public:
+    /** @brief A service on `db`. */
     explicit DatabaseService(PVDatabase& db) : db_(db) {}
 
     bool get(const std::string& name, PVSnapshot& snapshot) override {
@@ -57,6 +60,7 @@ private:
     PVDatabase& db_;
 };
 
+/** @brief A CREATE_CHANNEL payload. */
 static std::vector<uint8_t> makeCreateChannelPayload(
     uint32_t clientID, const std::string& name)
 {
@@ -72,6 +76,7 @@ static std::vector<uint8_t> makeCreateChannelPayload(
     return std::vector<uint8_t>(bytes, bytes + out.position());
 }
 
+/** @brief A GET or PUT request payload. */
 static std::vector<uint8_t> makeRequestPayload(
     uint32_t channelID, uint32_t requestID, uint8_t subtype)
 {
@@ -88,6 +93,10 @@ static std::vector<uint8_t> makeRequestPayload(
     return std::vector<uint8_t>(bytes, bytes + out.position());
 }
 
+/**
+ * @brief Runs the tests of this file and prints the result; a failed check
+ *        makes the program fail.
+ */
 int main()
 {
     // Exercise the real database-definition parser before protocol handling.

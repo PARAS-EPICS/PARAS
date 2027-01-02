@@ -35,9 +35,11 @@ namespace {
 const char* const kStates[] = { "UNKNOWN", "VALID", "PENDING", "PENDING_APPROVAL",
                                  "PENDING_RENEWAL", "EXPIRED", "REVOKED" };
 
+/** @brief The fake PVACMS's IProcessVariable. */
 class Service : public IProcessVariable
 {
 public:
+    /** @brief A service on `db`. */
     explicit Service(PVDatabase& db) : db_(db) {}
     bool get(const std::string& name, PVSnapshot& snapshot) override
     {
@@ -52,6 +54,7 @@ private:
     PVDatabase& db_;
 };
 
+/** @brief Add the timeStamp and alarm structures to a status PV's layout. */
 void addTimeAndAlarm(TypeDef& t, TypeDef::Field* root)
 {
     TypeDef::Field* alarm = t.addStruct(root, "alarm", "alarm_t");
@@ -106,6 +109,11 @@ PVRecord makeRecord(const std::string& name)
     return record;
 }
 
+/**
+ * @brief Hexadecimal text to bytes.
+ *
+ * @return false when it is not hex
+ */
 bool fromHex(const std::string& hex, std::vector<uint8_t>& out)
 {
     out.clear();
@@ -118,6 +126,7 @@ bool fromHex(const std::string& hex, std::vector<uint8_t>& out)
     return true;
 }
 
+/** @brief The NTEnum index of a certificate state name. */
 int stateIndex(const std::string& state)
 {
     for(int i = 0; i < static_cast<int>(sizeof(kStates) / sizeof(kStates[0])); ++i)
@@ -128,6 +137,10 @@ int stateIndex(const std::string& state)
 
 } // namespace
 
+/**
+ * @brief A fake PVACMS: serves certificate status PVs whose states the test
+ *        sets.
+ */
 int main(int argc, char** argv)
 {
     if(argc != 3)

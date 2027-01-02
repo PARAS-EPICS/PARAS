@@ -24,6 +24,11 @@ static int failures = 0;
 #define CHECK(cond) do { if(!(cond)) { ++failures; \
     std::printf("FAIL %s:%d: %s\n", __FILE__, __LINE__, #cond); std::fflush(stdout); } } while(0)
 
+/**
+ * @brief Poll `condition` until it is true or the time is up.
+ *
+ * @return true when it became true
+ */
 template<typename F>
 static bool waitFor(F condition, double seconds)
 {
@@ -61,6 +66,10 @@ static bool putNow(const std::shared_ptr<Channel>& ch, const Value& v, Status* s
     return ok && st.ok;
 }
 
+/**
+ * @brief Runs the tests of this file and prints the result; a failed check
+ *        makes the program fail.
+ */
 int main()
 {
     Context ctx;   // EPICS_CA_ADDR_LIST / EPICS_CA_SERVER_PORT from the harness

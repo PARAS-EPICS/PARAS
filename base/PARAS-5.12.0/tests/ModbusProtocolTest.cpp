@@ -21,6 +21,7 @@ static int g_checks = 0, g_failures = 0;
 #define CHECK(cond) do { ++g_checks; if(!(cond)) { ++g_failures; \
     std::printf("FAIL %s:%d: %s\n", __FILE__, __LINE__, #cond); } } while(0)
 
+/** @brief True when the two are equal (NaN equals NaN). */
 static bool same(const Frame& f, const std::vector<int>& bytes)
 {
     if(f.size() != bytes.size())
@@ -31,6 +32,7 @@ static bool same(const Frame& f, const std::vector<int>& bytes)
     return true;
 }
 
+/** @brief Checks: request and reply frames. */
 static void frames()
 {
     /* Spec 6.3: read holding registers 108-110 (address 0x006B, 3 registers). */
@@ -70,6 +72,7 @@ static void frames()
     CHECK(parseResponse({ 0, 1, 0, 0, 0, 6, 1, 6, 0, 1, 0, 3 }, 1, 1, WriteSingleRegister, 1).ok);
 }
 
+/** @brief Checks: data types and word orders. */
 static void types()
 {
     uint16_t regs[4];
@@ -101,6 +104,7 @@ static void types()
     CHECK(encodeNumber(NAN, TypeFloat32, OrderABCD, regs) && std::isnan(decodeNumber(regs, TypeFloat32, OrderABCD)));
 }
 
+/** @brief Checks: link parsing. */
 static void links()
 {
     Link l;
@@ -128,6 +132,7 @@ static void links()
     CHECK(!parseLink("table=HR addr=1", false, l, e));
 }
 
+/** @brief Checks: the test server's answers. */
 static void server()
 {
     DataModel m(100);
@@ -277,6 +282,10 @@ static void mcdc()
           std::string(exceptionName(99)) == "exception" && std::string(typeName(TypeBcd16)) == "BCD16");
 }
 
+/**
+ * @brief Runs the tests of this file and prints the result; a failed check
+ *        makes the program fail.
+ */
 int main()
 {
     mcdc();

@@ -11,9 +11,11 @@
 #include <iostream>
 #include <sstream>
 
+/** @brief A console that reads scripted input and keeps the output. */
 class TestConsole : public paras::shell::IConsole
 {
 public:
+    /** @brief Lines to read from `input`. */
     explicit TestConsole(const std::string& input) : input_(input), pos_(0) {}
     bool readLine(std::string& line) override
     {
@@ -23,7 +25,9 @@ public:
         else { line = input_.substr(pos_, end - pos_); pos_ = end + 1; }
         return true;
     }
+    /** @brief Keep `text`. */
     void write(const std::string& text) override { output_ << text; }
+    /** @brief Everything written. */
     std::string output() const { return output_.str(); }
 private:
     std::string input_;
@@ -31,6 +35,10 @@ private:
     std::ostringstream output_;
 };
 
+/**
+ * @brief Runs the tests of this file and prints the result; a failed check
+ *        makes the program fail.
+ */
 int main()
 {
     using namespace paras::shell;

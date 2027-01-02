@@ -47,6 +47,10 @@ namespace {
 class TestDac : public paras::Driver
 {
 public:
+    /**
+     * @brief A test driver with array parameters that counts the writes it
+     *        gets.
+     */
     explicit TestDac(const std::string& name) : paras::Driver(name), writes(0), lastLength(0)
     {
         P_TABLE = addParam("TABLE", Float64Array, true);
@@ -106,6 +110,7 @@ public:
     std::vector<int32_t> lastSteps;
 };
 
+/** @brief Factory of the test driver. */
 paras::Driver* makeTestDac(const std::string& instance, const paras::hal::DeviceDesc& device, std::string& error)
 {
     (void)device;
@@ -115,6 +120,7 @@ paras::Driver* makeTestDac(const std::string& instance, const paras::hal::Device
 
 typedef std::vector<std::pair<std::string, std::string> > Fields;
 
+/** @brief A record definition of `type` and `name` with the fields given. */
 DBRecordDef rec(const std::string& type, const std::string& name, const Fields& fields)
 {
     DBRecordDef d;
@@ -125,6 +131,7 @@ DBRecordDef rec(const std::string& type, const std::string& name, const Fields& 
     return d;
 }
 
+/** @brief True when the record loads into a fresh IOC. */
 bool loads(const DBRecordDef& def)
 {
     PVDatabase database;
@@ -132,6 +139,7 @@ bool loads(const DBRecordDef& def)
     return ioc.loadRecords({ def });
 }
 
+/** @brief The array value of record `name`. */
 std::vector<double> array(PARASIOC& ioc, const std::string& name)
 {
     PVSnapshot s;
@@ -141,6 +149,7 @@ std::vector<double> array(PARASIOC& ioc, const std::string& name)
     return n != 0 && n->kind == PVValue::Kind::DoubleArray ? n->doubleArrayValue : std::vector<double>();
 }
 
+/** @brief The alarm severity of record `name`. */
 int severity(PARASIOC& ioc, const std::string& name)
 {
     PVSnapshot s;
@@ -150,6 +159,11 @@ int severity(PARASIOC& ioc, const std::string& name)
     return n != 0 ? n->int32Value : -1;
 }
 
+/**
+ * @brief Put an array to record `name`.
+ *
+ * @return false when refused
+ */
 bool putArray(PARASIOC& ioc, const std::string& name, const std::vector<double>& v)
 {
     PVValue p;
@@ -157,6 +171,11 @@ bool putArray(PARASIOC& ioc, const std::string& name, const std::vector<double>&
     return ioc.put(name, p);
 }
 
+/**
+ * @brief Poll `condition` until it is true or the time is up.
+ *
+ * @return true when it became true
+ */
 template<typename F>
 bool waitUntil(F condition, double seconds)
 {
@@ -172,6 +191,10 @@ bool waitUntil(F condition, double seconds)
 
 } // namespace
 
+/**
+ * @brief Runs the tests of this file and prints the result; a failed check
+ *        makes the program fail.
+ */
 int main()
 {
     if(!PARAS_registerRecordDeviceDriver() || !PARAS_loadDeviceSupportDBD(PARAS_DEFAULT_DBD))

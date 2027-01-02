@@ -22,6 +22,10 @@
 
 using namespace paras;
 
+/**
+ * @brief MonitorOverrunProbe: a deliberately slow subscriber; prints one JSON
+ *        line of events, gaps and overrun flags.
+ */
 int main(int argc, char** argv)
 {
     if(argc != 5)

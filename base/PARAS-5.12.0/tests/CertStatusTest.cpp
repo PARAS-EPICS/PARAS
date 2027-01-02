@@ -23,6 +23,7 @@ static int failures = 0;
 static const int64_t NOW = 1800000000;          ///< 2027-01-15
 static const int64_t HOUR = 3600;
 
+/** @brief A verified OCSP result with `status` and its validity window. */
 static OcspResult verified(OcspResult::Status status, int64_t thisUpdate, int64_t nextUpdate)
 {
     OcspResult r;
@@ -34,6 +35,7 @@ static OcspResult verified(OcspResult::Status status, int64_t thisUpdate, int64_
     return r;
 }
 
+/** @brief An OCSP result that could not be verified (`why`). */
 static OcspResult unverified(const char* why)
 {
     OcspResult r;
@@ -42,11 +44,13 @@ static OcspResult unverified(const char* why)
     return r;
 }
 
+/** @brief True when `text` contains `part`. */
 static bool contains(const std::string& text, const char* part)
 {
     return text.find(part) != std::string::npos;
 }
 
+/** @brief Checks: terminal states. */
 static void testTerminalStates()
 {
     const char* bad[] = { "REVOKED", "EXPIRED", "revoked", "Expired" };
@@ -65,6 +69,7 @@ static void testTerminalStates()
     CHECK(r.cls == StatusClass::Good);
 }
 
+/** @brief Checks: verified OCSP. */
 static void testVerifiedOcsp()
 {
     StatusReport r = classify("VALID", verified(OcspResult::Revoked, NOW, NOW + HOUR), NOW, 0);
@@ -118,6 +123,7 @@ static void testVerifiedOcsp()
     CHECK(r.cls == StatusClass::Good && r.state == "VALID");
 }
 
+/** @brief Checks: unverified. */
 static void testUnverified()
 {
     /* VALID that no signature confirms: waited on, not acted on. */
@@ -133,6 +139,7 @@ static void testUnverified()
     CHECK(r.cls == StatusClass::Unknown && r.authoritative && contains(r.detail, "no state"));
 }
 
+/** @brief Checks: age. */
 static void testAge()
 {
     StatusReport none;
@@ -161,6 +168,7 @@ static void testAge()
     CHECK(aged.cls == StatusClass::Bad && aged.state == "REVOKED");
 }
 
+/** @brief Checks: OCSP input. */
 static void testOcspInput()
 {
     std::vector<uint8_t> none;
@@ -174,6 +182,7 @@ static void testOcspInput()
     CHECK(certificateNotAfter(nullptr) == 0);
 }
 
+/** @brief Checks: text. */
 static void testText()
 {
     CHECK(std::string(className(StatusClass::Good)) == "GOOD");
@@ -185,6 +194,10 @@ static void testText()
     CHECK(empty.describe() == "UNKNOWN (no state)");
 }
 
+/**
+ * @brief Runs the tests of this file and prints the result; a failed check
+ *        makes the program fail.
+ */
 int main()
 {
     testTerminalStates();

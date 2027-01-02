@@ -52,6 +52,7 @@ static Protocol build(const ProtocolFile& f, const std::string& name, const std:
     return p;
 }
 
+/** @brief Checks: file. */
 static void fileTests()
 {
     ProtocolFile f;
@@ -157,6 +158,7 @@ static void fileTests()
     ::unsetenv("STREAM_PROTOCOL_PATH");
 }
 
+/** @brief An output format parsed from `spec`. */
 static Format fmt(const std::string& spec)
 {
     ProtocolFile f;
@@ -167,6 +169,7 @@ static Format fmt(const std::string& spec)
     return p.body.empty() ? Format() : p.body[0].items[0].format;
 }
 
+/** @brief An input format parsed from `spec`. */
 static Format infmt(const std::string& spec)
 {
     ProtocolFile f;
@@ -190,6 +193,7 @@ static std::string out(const std::string& spec, long long i, double d = 0, const
     return s;
 }
 
+/** @brief Checks: output. */
 static void outputTests()
 {
     CHECK(out("%d", -12) == "-12" && out("%06d", 42) == "000042" && out("%+d", 5) == "+5" && out("%-4d|", 5) == "5   ");
@@ -209,6 +213,11 @@ static void outputTests()
     CHECK(out("%<sum>", 1) == "ERR");   // checksums only inside messages
 }
 
+/**
+ * @brief Read `input` with format `spec`.
+ *
+ * @return true when it matched
+ */
 static bool in(const std::string& spec, const std::string& input, Value& v, std::size_t& pos)
 {
     std::string e;
@@ -217,6 +226,7 @@ static bool in(const std::string& spec, const std::string& input, Value& v, std:
     return scanValue(infmt(spec), input, pos, v, e);
 }
 
+/** @brief Checks: input. */
 static void inputTests()
 {
     Value v;
@@ -252,6 +262,7 @@ static void inputTests()
     CHECK(in("%3[a-z]", "abcdef", v, p) && v.text == "abc" && in("%[ -]", "- -x", v, p) && v.text == "- -");
 }
 
+/** @brief Checks: message. */
 static void messageTests()
 {
     ProtocolFile f;
@@ -314,6 +325,10 @@ static void messageTests()
     CHECK(printable(std::string("a\r\n\t\\\x01\x7f")) == "a\\r\\n\\t\\\\\\x01\\x7F");
 }
 
+/**
+ * @brief Runs the tests of this file and prints the result; a failed check
+ *        makes the program fail.
+ */
 int main()
 {
     fileTests();

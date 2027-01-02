@@ -26,6 +26,7 @@ static int failures = 0;
     do { if(!(cond)) { ++failures;                                           \
         std::printf("FAIL %s:%d: %s\n", __FILE__, __LINE__, #cond); } } while(0)
 
+/** @brief An NTScalar with every field set from `base`. */
 static NTScalar sample(double base)
 {
     NTScalar s;
@@ -59,27 +60,32 @@ static NTScalar sample(double base)
     return s;
 }
 
+/** @brief True when the double at `path` is `expect`. */
 static bool f64(const PVValue& v, const char* path, double expect)
 {
     const PVValue::Node* n = v.find(path);
     return n && n->kind == PVValue::Kind::Float64 && n->float64Value == expect;
 }
+/** @brief True when the int32 at `path` is `expect`. */
 static bool i32(const PVValue& v, const char* path, int32_t expect)
 {
     const PVValue::Node* n = v.find(path);
     return n && n->kind == PVValue::Kind::Int32 && n->int32Value == expect;
 }
+/** @brief True when the int64 at `path` is `expect`. */
 static bool i64(const PVValue& v, const char* path, int64_t expect)
 {
     const PVValue::Node* n = v.find(path);
     return n && n->kind == PVValue::Kind::Int64 && n->int64Value == expect;
 }
+/** @brief True when the string at `path` is `expect`. */
 static bool str(const PVValue& v, const char* path, const std::string& expect)
 {
     const PVValue::Node* n = v.find(path);
     return n && n->kind == PVValue::Kind::String && n->stringValue == expect;
 }
 
+/** @brief Check every field of `v` against `s`. */
 static void checkAll(const PVValue& v, const NTScalar& s)
 {
     CHECK(f64(v, "value", s.value));
@@ -115,6 +121,10 @@ static void checkAll(const PVValue& v, const NTScalar& s)
     CHECK(f64(v, "valueAlarm.hysteresis", s.hysteresis));
 }
 
+/**
+ * @brief Runs the tests of this file and prints the result; a failed check
+ *        makes the program fail.
+ */
 int main()
 {
     /* 1. Conversion into an empty value creates every field. */

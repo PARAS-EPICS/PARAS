@@ -21,6 +21,7 @@
 #include <string>
 #include <vector>
 
+/** @brief An ITcpSocket that keeps what the connection sends. */
 class CaptureSocket : public pva::osal::ITcpSocket
 {
 public:
@@ -71,6 +72,7 @@ private:
 class MergeService : public IProcessVariable
 {
 public:
+    /** @brief A service on `db` that merges puts. */
     explicit MergeService(PVDatabase& db) : db_(db) {}
     bool get(const std::string&, PVSnapshot&) override { return false; }
     bool put(const std::string& name, const PVValue& value) override
@@ -84,18 +86,31 @@ private:
 };
 
 // ---- Encoders for both byte orders -------------------------------------------
+/** @brief Builds request payloads in either byte order. */
 struct Enc
 {
     bool big;
     std::vector<uint8_t> b;
+    /** @brief Big- or little-endian. */
     explicit Enc(bool bigEndian) : big(bigEndian) {}
+    /** @brief Append a byte. */
     void u8(uint8_t v) { b.push_back(v); }
+    /** @brief Append 32 bits. */
     void u32(uint32_t v) { for(int i = 0; i < 4; ++i) b.push_back(static_cast<uint8_t>(v >> (big ? 8 * (3 - i) : 8 * i))); }
+    /** @brief Append 64 bits. */
     void u64(uint64_t v) { for(int i = 0; i < 8; ++i) b.push_back(static_cast<uint8_t>(v >> (big ? 8 * (7 - i) : 8 * i))); }
+    /** @brief Append a double. */
     void d(double v) { uint64_t r; std::memcpy(&r, &v, 8); u64(r); }
+    /** @brief Append a pvData size. */
     void size(uint32_t v) { if(v < 254) u8(static_cast<uint8_t>(v)); else { u8(254); u32(v); } }
+    /** @brief Append a pvData string. */
     void str(const std::string& s) { size(static_cast<uint32_t>(s.size())); b.insert(b.end(), s.begin(), s.end()); }
+    /**
+     * @brief Append a request header: server channel ID, request ID,
+     *        subcommand.
+     */
     void head(uint32_t sid, uint32_t ioid, uint8_t sub) { u32(sid); u32(ioid); u8(sub); }
+    /** @brief Append a pvRequest selecting `field`. */
     void pvRequest(const std::string& field)
     {
         // structure { field { <field> {} } } with no data
@@ -103,6 +118,11 @@ struct Enc
     }
 };
 
+/**
+ * @brief Create channel `name` on connection `c`.
+ *
+ * @return its server channel ID
+ */
 static uint32_t channel(PVAConnection& c, const std::string& name)
 {
     std::vector<uint8_t> p = { 1, 0, 0x10, 0, 0, 0 };
@@ -132,6 +152,7 @@ static bool ok(const std::vector<uint8_t>& r, BufferReader& in, uint32_t ioid, s
     return false;
 }
 
+/** @brief A double array from a reply. */
 static std::vector<double> doubles(BufferReader& in)
 {
     int64_t n = 0;
@@ -147,6 +168,7 @@ static std::vector<double> doubles(BufferReader& in)
     return v;
 }
 
+/** @brief Run the command `args` and return what it printed. */
 static void run(bool big)
 {
     PVDatabase db;
@@ -257,6 +279,10 @@ static void run(bool big)
       uint32_t id; uint8_t st; assert(pvawire::readLE32(in, id) && id == 0x70 && in.readU8(st) && st == 0xFF); }
 }
 
+/**
+ * @brief Runs the tests of this file and prints the result; a failed check
+ *        makes the program fail.
+ */
 int main()
 {
     run(false);

@@ -11,6 +11,10 @@
 #include <atomic>
 #include <cstdio>
 
+/**
+ * @brief Runs the tests of this file and prints the result; a failed check
+ *        makes the program fail.
+ */
 int main()
 {
     pva::osal::IEvent* entered = pva::osal::createEvent();

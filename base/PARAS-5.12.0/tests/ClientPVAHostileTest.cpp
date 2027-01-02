@@ -54,6 +54,11 @@ static int g_checks = 0, g_failures = 0;
 #define CHECK(cond) do { ++g_checks; if(!(cond)) { ++g_failures; \
     std::printf("FAIL %s:%d: %s\n", __FILE__, __LINE__, #cond); std::fflush(stdout); } } while(0)
 
+/**
+ * @brief Poll `condition` until it is true or the time is up.
+ *
+ * @return true when it became true
+ */
 template<typename F>
 static bool waitFor(F condition, double seconds)
 {
@@ -71,19 +76,31 @@ static bool waitFor(F condition, double seconds)
 // Encoding
 // ---------------------------------------------------------------------------
 
+/** @brief Builds pvAccess messages byte by byte (little-endian unless be*). */
 struct M
 {
     std::vector<uint8_t> b;
+    /** @brief Append a byte. */
     M& u8(uint8_t v) { b.push_back(v); return *this; }
+    /** @brief Append 16 bits little-endian. */
     M& u16(uint16_t v) { u8(v & 0xFF); return u8(v >> 8); }
+    /** @brief Append 16 bits big-endian. */
     M& be16(uint16_t v) { u8(v >> 8); return u8(v & 0xFF); }
+    /** @brief Append 32 bits big-endian. */
     M& be32(uint32_t v) { for(int i = 3; i >= 0; --i) u8(static_cast<uint8_t>(v >> (8 * i))); return *this; }
+    /** @brief Append 32 bits little-endian. */
     M& u32(uint32_t v) { for(int i = 0; i < 4; ++i) u8(static_cast<uint8_t>(v >> (8 * i))); return *this; }
+    /** @brief Append a double little-endian. */
     M& f64(double d) { uint64_t v; std::memcpy(&v, &d, 8); for(int i = 0; i < 8; ++i) u8(static_cast<uint8_t>(v >> (8 * i))); return *this; }
+    /** @brief Append a pvData size. */
     M& size(uint32_t n) { if(n < 254) return u8(static_cast<uint8_t>(n)); u8(254); return u32(n); }
+    /** @brief Append a pvData string. */
     M& str(const std::string& s) { size(static_cast<uint32_t>(s.size())); b.insert(b.end(), s.begin(), s.end()); return *this; }
+    /** @brief Append raw bytes. */
     M& raw(const std::vector<uint8_t>& v) { b.insert(b.end(), v.begin(), v.end()); return *this; }
+    /** @brief Append an OK status. */
     M& ok() { return u8(0xFF); }
+    /** @brief Append a status of `type` with `msg`. */
     M& status(uint8_t type, const std::string& msg) { u8(type); str(msg); return str(""); }
 };
 
@@ -96,12 +113,14 @@ static std::vector<uint8_t> scalarType()
     m.str("alarm").u8(0x80).str("alarm_t").size(3).str("severity").u8(0x22).str("status").u8(0x22).str("message").u8(0x60);
     return m.b;
 }
+/** @brief The data of an NTScalar double with an alarm. */
 static std::vector<uint8_t> scalarData(double v, int sev, const std::string& msg)
 {
     M m;
     m.f64(v).u32(static_cast<uint32_t>(sev)).u32(3).str(msg);
     return m.b;
 }
+/** @brief The type of an NTEnum. */
 static std::vector<uint8_t> enumType()
 {
     M m;
@@ -109,6 +128,7 @@ static std::vector<uint8_t> enumType()
     m.str("value").u8(0x80).str("enum_t").size(2).str("index").u8(0x22).str("choices").u8(0x68);
     return m.b;
 }
+/** @brief The data of an NTEnum at `index` (states Off, On, Fault). */
 static std::vector<uint8_t> enumData(int index)
 {
     M m;
@@ -129,6 +149,10 @@ static std::vector<uint8_t> lookalikeType(bool enumId)
         m.str("value").u8(0x80).str("choice_t").size(2).str("index").u8(0x22).str("choices").u8(0x68);
     return m.b;
 }
+/**
+ * @brief Data that looks like an enum without being one (`enumId`: with the
+ *        NTEnum type ID).
+ */
 static std::vector<uint8_t> lookalikeData(bool enumId)
 {
     M m;
@@ -137,6 +161,7 @@ static std::vector<uint8_t> lookalikeData(bool enumId)
         m.size(2).str("x").str("y");
     return m.b;
 }
+/** @brief A structure type without a value field. */
 static std::vector<uint8_t> novalType()
 {
     M m;
@@ -146,6 +171,7 @@ static std::vector<uint8_t> novalType()
     m.str("tags").u8(0x68);
     return m.b;
 }
+/** @brief Data for that type. */
 static std::vector<uint8_t> novalData()
 {
     M m;
@@ -154,6 +180,7 @@ static std::vector<uint8_t> novalData()
     m.size(2).str("a").str("b");
     return m.b;
 }
+/** @brief The type of an RPC result (NTScalar double). */
 static std::vector<uint8_t> rpcResultType()
 {
     M m;
@@ -165,6 +192,7 @@ static std::vector<uint8_t> rpcResultType()
 // The fake server
 // ---------------------------------------------------------------------------
 
+/** @brief A TCP socket listening on a free local port (returned in `port`). */
 static int listenOn(uint16_t& port)
 {
     const int fd = ::socket(AF_INET, SOCK_STREAM, 0);
@@ -182,6 +210,11 @@ static int listenOn(uint16_t& port)
     return fd;
 }
 
+/**
+ * @brief Read exactly `n` bytes from socket `fd`.
+ *
+ * @return false when the peer closed or an error occurred
+ */
 static bool readAll(int fd, uint8_t* p, std::size_t n)
 {
     std::size_t got = 0;
@@ -203,29 +236,47 @@ static void sendMsg(int fd, uint8_t cmd, const std::vector<uint8_t>& payload, ui
     ::send(fd, &h.b[0], h.b.size(), MSG_NOSIGNAL);
 }
 
+/** @brief Send a control message `cmd` with no payload. */
 static void sendControl(int fd, uint8_t cmd)
 {
     const uint8_t h[8] = { 0xCA, 2, 0x41, cmd, 0, 0, 0, 0 };
     ::send(fd, h, 8, MSG_NOSIGNAL);
 }
 
+/** @brief Reads pvAccess messages byte by byte (0 past the end). */
 struct Reader
 {
     const std::vector<uint8_t>& b;
     std::size_t at;
+    /** @brief A reader over `v`. */
     explicit Reader(const std::vector<uint8_t>& v) : b(v), at(0) {}
+    /** @brief A byte. */
     uint8_t u8() { return at < b.size() ? b[at++] : 0; }
+    /** @brief 16 bits little-endian. */
     uint16_t u16() { uint16_t v = u8(); return static_cast<uint16_t>(v | (u8() << 8)); }
+    /** @brief 32 bits little-endian. */
     uint32_t u32() { uint32_t v = 0; for(int i = 0; i < 4; ++i) v |= static_cast<uint32_t>(u8()) << (8 * i); return v; }
+    /** @brief 16 bits big-endian. */
     uint16_t be16() { uint16_t v = static_cast<uint16_t>(u8() << 8); return static_cast<uint16_t>(v | u8()); }
+    /** @brief 32 bits big-endian. */
     uint32_t be32() { uint32_t v = 0; for(int i = 0; i < 4; ++i) v = (v << 8) | u8(); return v; }
+    /** @brief A pvData size. */
     uint32_t size() { const uint8_t s = u8(); return s < 254 ? s : u32(); }
+    /** @brief A pvData string. */
     std::string str() { const uint32_t n = size(); std::string s; for(uint32_t i = 0; i < n && at < b.size(); ++i) s += static_cast<char>(b[at++]); return s; }
 };
 
+/**
+ * @brief How a fake server port behaves: normal, refusing, garbage, big-endian,
+ *        huge messages, segmented, silent, dropping, cutting, or no status.
+ */
 enum Mode { MAIN, REFUSE, GARBAGE, BIGEND, HUGE, SEGMENT, SILENT, DROP, CUT, NOSTATUS, NMODES };
 static const char* kModeNames[NMODES] = { "main", "refuse", "garbage", "bigend", "huge", "segment", "silent", "drop", "cut", "nostatus" };
 
+/**
+ * @brief A fake pvAccess server that misbehaves on purpose, one TCP port per
+ *        Mode.
+ */
 struct Server
 {
     int listenFd[NMODES];
@@ -238,9 +289,12 @@ struct Server
     std::map<std::string, int> counters;    ///< events seen, by name
     std::vector<int> clientFds;
 
+    /** @brief Count one more `what` (thread-safe). */
     void count(const std::string& what) { std::lock_guard<std::mutex> l(m); ++counters[what]; }
+    /** @brief How many `what` were counted. */
     int seen(const std::string& what) { std::lock_guard<std::mutex> l(m); return counters[what]; }
 
+    /** @brief Open the ports and start the threads. */
     void start()
     {
         stop = false;
@@ -261,6 +315,7 @@ struct Server
             threads.push_back(std::thread([this, i]() { acceptLoop(static_cast<Mode>(i)); }));
     }
 
+    /** @brief Stop the fake server: close its sockets and join its threads. */
     void shutdownAll()
     {
         stop = true;
@@ -291,6 +346,7 @@ struct Server
         return MAIN;
     }
 
+    /** @brief The fake server's UDP thread: answers searches. */
     void udpLoop()
     {
         uint8_t buf[2048];
@@ -342,6 +398,7 @@ struct Server
             count(std::string("sendto failed: ") + std::strerror(errno) + " port " + std::to_string(ntohs(to.sin_port)));
     }
 
+    /** @brief Answer search `seq` for `name` (search id `id`) to `from`. */
     void reply(const sockaddr_in& from, uint32_t seq, uint32_t id, const std::string& name)
     {
         if(name == "IGNORED")
@@ -362,6 +419,10 @@ struct Server
             respond(from, seq, id, tcpPort[mode], "tcp", true);
     }
 
+    /**
+     * @brief Accept connections on the port of `mode` and serve each on its own
+     *        thread.
+     */
     void acceptLoop(Mode mode)
     {
         std::vector<std::thread> conns;
@@ -386,6 +447,7 @@ struct Server
     void serve(int fd, Mode mode);
 };
 
+/** @brief What the fake server knows of a channel on a connection. */
 struct ChannelState
 {
     std::string name;
@@ -393,6 +455,7 @@ struct ChannelState
     int gets;
 };
 
+/** @brief Serve one client connection as `mode` says. */
 void Server::serve(int fd, Mode mode)
 {
     sendControl(fd, 2);   // set byte order (little endian)
@@ -673,6 +736,11 @@ struct Slot
     T value;
 };
 
+/**
+ * @brief A get that waits for its callback.
+ *
+ * @return false when no answer came in time
+ */
 static bool getNow(const std::shared_ptr<Channel>& ch, Status& st, Data& d)
 {
     std::shared_ptr<Slot<Data> > slot = std::make_shared<Slot<Data> >();
@@ -683,6 +751,11 @@ static bool getNow(const std::shared_ptr<Channel>& ch, Status& st, Data& d)
     return slot->done;
 }
 
+/**
+ * @brief A put that waits for its callback.
+ *
+ * @return false when no answer came in time
+ */
 static bool putNow(const std::shared_ptr<Channel>& ch, const Value& v, Status& st)
 {
     std::shared_ptr<Slot<int> > slot = std::make_shared<Slot<int> >();
@@ -694,6 +767,11 @@ static bool putNow(const std::shared_ptr<Channel>& ch, const Value& v, Status& s
     return slot->done;
 }
 
+/**
+ * @brief An RPC call that waits for its callback.
+ *
+ * @return false when no answer came in time
+ */
 static bool rpcNow(const std::shared_ptr<Channel>& ch, const Structure& args, Status& st, Structure& out)
 {
     std::shared_ptr<Slot<Structure> > slot = std::make_shared<Slot<Structure> >();
@@ -704,6 +782,7 @@ static bool rpcNow(const std::shared_ptr<Channel>& ch, const Structure& args, St
     return slot->done;
 }
 
+/** @brief Checks: scalar. */
 static void scalarTests(Context& ctx)
 {
     std::shared_ptr<Channel> d = ctx.channel("pva://D");
@@ -757,6 +836,7 @@ static void scalarTests(Context& ctx)
     CHECK(rpcNow(d, Structure(), st, out) && st.ok);    // empty arguments: an empty structure
 }
 
+/** @brief Checks: status. */
 static void statusTests(Context& ctx)
 {
     std::shared_ptr<Channel> w = ctx.channel("pva://WARN"), e = ctx.channel("pva://ERR"), z = ctx.channel("pva://ZERO");
@@ -770,6 +850,7 @@ static void statusTests(Context& ctx)
     CHECK(getNow(t, st, d) && !st.ok);   // undecodable value
 }
 
+/** @brief Checks: channel. */
 static void channelTests(Context& ctx)
 {
     /* Refused by the server: never connects (searches again). */
@@ -819,6 +900,7 @@ static void channelTests(Context& ctx)
     never->close();
 }
 
+/** @brief Checks: RPC. */
 static void rpcTests(Context& ctx)
 {
     std::shared_ptr<Channel> r = ctx.channel("pva://RPC"), bad = ctx.channel("pva://RPCBAD");
@@ -838,6 +920,7 @@ static void rpcTests(Context& ctx)
     CHECK(getNow(r, st, d));
 }
 
+/** @brief Checks: enum. */
 static void enumTests(Context& ctx)
 {
     std::shared_ptr<Channel> e = ctx.channel("pva://ENUM");
@@ -864,6 +947,7 @@ static void enumTests(Context& ctx)
     sub->cancel();   // before `got` and `m` go out of scope
 }
 
+/** @brief Checks: noval. */
 static void novalTests(Context& ctx)
 {
     std::shared_ptr<Channel> n = ctx.channel("pva://NOVAL");
@@ -894,6 +978,7 @@ static void novalTests(Context& ctx)
     CHECK(empty.typeName("a") == "" && empty.value("a").empty() && empty.arraySize("a") == 0);
 }
 
+/** @brief Checks: more. */
 static void moreTests(Context& ctx)
 {
     Status st; Data d;
@@ -930,6 +1015,7 @@ static void moreTests(Context& ctx)
     CHECK(failed->load() == 3);
 }
 
+/** @brief Checks: extra. */
 static void extraTests(Context& ctx)
 {
     Status st; Data d;
@@ -967,6 +1053,7 @@ static void extraTests(Context& ctx)
     CHECK(waitFor([&]() { return !g->connected(); }, 5));
 }
 
+/** @brief Checks: address. */
 static void addressTests()
 {
     /* Address list forms: no port (default), a bad port, a broadcast-looking
@@ -988,6 +1075,7 @@ static void addressTests()
     CHECK(!lonely->connected());
 }
 
+/** @brief Checks: protocol. */
 static void protocolTests()
 {
     /* Each misbehaving listener: the circuit goes down, the channel never connects. */
@@ -1015,6 +1103,10 @@ static void protocolTests()
     ctx.close();
 }
 
+/**
+ * @brief Runs the tests of this file and prints the result; a failed check
+ *        makes the program fail.
+ */
 int main()
 {
     g_server.start();

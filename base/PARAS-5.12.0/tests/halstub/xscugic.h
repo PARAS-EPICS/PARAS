@@ -7,5 +7,6 @@
  */
 #include <stdint.h>
 #define XSCUGIC_MAX_NUM_INTR_INPUTS 192u
+/** @brief Host stand-in for the GIC driver instance. */
 typedef struct { int dummy; } XScuGic;
 void XScuGic_SetPriorityTriggerType(XScuGic*, uint32_t, uint8_t, uint8_t);

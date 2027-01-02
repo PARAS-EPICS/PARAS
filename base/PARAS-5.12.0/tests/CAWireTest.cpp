@@ -16,6 +16,7 @@ static int failures = 0;
 #define CHECK(cond) do { if(!(cond)) { ++failures; \
     std::printf("FAIL %s:%d: %s\n", __FILE__, __LINE__, #cond); } } while(0)
 
+/** @brief Checks: spec example header. */
 static void testSpecExampleHeader()
 {
     /* CA_PROTO_READ_NOTIFY, DBR_GR_SHORT (22), 5 elements, SID 22, IOID 56:
@@ -38,6 +39,7 @@ static void testSpecExampleHeader()
     CHECK(d.dataCount == 5 && d.parameter1 == 22 && d.parameter2 == 56 && !d.extended);
 }
 
+/** @brief Checks: need more. */
 static void testNeedMore()
 {
     uint8_t buf[24] = {};
@@ -47,6 +49,7 @@ static void testNeedMore()
     CHECK(decodeHeader(buf, 16, d, 13, 0x4000, true) == 16);
 }
 
+/** @brief Checks: extended boundaries. */
 static void testExtendedBoundaries()
 {
     uint8_t out[24];
@@ -92,6 +95,7 @@ static void testExtendedBoundaries()
     CHECK(decodeHeader(out, 24, d, 13, 999999, true) == DECODE_BAD_SIZE);
 }
 
+/** @brief Checks: standard size limit and alignment. */
 static void testStandardSizeLimitAndAlignment()
 {
     uint8_t buf[16] = {};
@@ -113,6 +117,7 @@ static void testStandardSizeLimitAndAlignment()
     CHECK(!d.extended && d.payloadSize == 0xFFFF);
 }
 
+/** @brief Checks: float encoding. */
 static void testFloatEncoding()
 {
     uint8_t b[8];
@@ -130,6 +135,7 @@ static void testFloatEncoding()
     CHECK(b[0] == 0xAB && b[1] == 0xCD && load16(b) == 0xABCD);
 }
 
+/** @brief Checks: padding. */
 static void testPadding()
 {
     CHECK(pad8(0) == 0);
@@ -138,6 +144,7 @@ static void testPadding()
     CHECK(pad8(9) == 16);
 }
 
+/** @brief Checks: payload string. */
 static void testPayloadString()
 {
     const uint8_t name[16] = { 'a', 'b', ':', 'c', 0, 0, 0, 0 };
@@ -149,6 +156,10 @@ static void testPayloadString()
     CHECK(!readPayloadString(name, 8, out, 0));
 }
 
+/**
+ * @brief Runs the tests of this file and prints the result; a failed check
+ *        makes the program fail.
+ */
 int main()
 {
     testSpecExampleHeader();

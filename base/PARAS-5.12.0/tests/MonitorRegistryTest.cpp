@@ -40,6 +40,7 @@ public:
     void shutdown() override {}
     void close() override {}
 
+    /** @brief Bytes sent. */
     std::size_t sentBytes() const {
         std::lock_guard<std::mutex> lock(mutex_);
         return sent_.size();
@@ -61,6 +62,7 @@ static void waitForDelivery(const PVAConnection& connection)
     assert(connection.monitorDeliveryIdle());
 }
 
+/** @brief Publish the current value of PV `pv` to its monitors. */
 static void publishCurrent(PVDatabase& database, const std::string& pv)
 {
     const TypeDef* type = nullptr;
@@ -74,9 +76,11 @@ static void publishCurrent(PVDatabase& database, const std::string& pv)
     PVAConnection::publishMonitorUpdate(pv, *type, value, sequence);
 }
 
+/** @brief An IProcessVariable on a PVDatabase. */
 class MonitorDatabaseService : public IProcessVariable
 {
 public:
+    /** @brief A service on `db`. */
     explicit MonitorDatabaseService(PVDatabase& db) : db_(db) {}
     bool get(const std::string& name, PVSnapshot& snapshot) override {
         return db_.withRecord(name, [&](const PVRecord& record) {
@@ -94,6 +98,7 @@ private:
     PVDatabase& db_;
 };
 
+/** @brief A MONITOR payload with subcommand `sub`. */
 static std::vector<uint8_t> monitorCommand(uint32_t channelID,
                                            uint32_t requestID,
                                            uint8_t command)
@@ -111,6 +116,7 @@ static std::vector<uint8_t> monitorCommand(uint32_t channelID,
     return payload;
 }
 
+/** @brief A DESTROY_CHANNEL payload. */
 static std::vector<uint8_t> destroyChannelPayload(uint32_t clientChannelID,
                                                    uint32_t serverChannelID)
 {
@@ -126,6 +132,7 @@ static std::vector<uint8_t> destroyChannelPayload(uint32_t clientChannelID,
     return payload;
 }
 
+/** @brief Registrations of `connection` for a channel and request. */
 static std::size_t countRegistrations(PVAConnection* connection,
                                      const std::string& pv,
                                      uint32_t requestID)
@@ -133,6 +140,7 @@ static std::size_t countRegistrations(PVAConnection* connection,
     return PVAConnection::monitorRegistrationCount(connection, pv, requestID);
 }
 
+/** @brief Create a channel on the connection. */
 static void addChannel(PVAConnection& connection,
                        uint32_t channelID,
                        const std::string& pv,
@@ -146,6 +154,10 @@ static void addChannel(PVAConnection& connection,
     connection.channels[channelID] = channel;
 }
 
+/**
+ * @brief Runs the tests of this file and prints the result; a failed check
+ *        makes the program fail.
+ */
 int main()
 {
     assert(PVAConnection::monitorRegistrationTotal() == 0);

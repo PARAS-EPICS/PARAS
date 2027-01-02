@@ -20,6 +20,7 @@
 static int failures = 0, checks = 0;
 #define CHECK(c) do { ++checks; if(!(c)) { ++failures; std::printf("FAIL %s:%d: %s\n", __FILE__, __LINE__, #c); } } while(0)
 
+/** @brief A value tree with value = `v`. */
 static PVValue valueOf(double v)
 {
     PVValue p;
@@ -27,12 +28,14 @@ static PVValue valueOf(double v)
     return p;
 }
 
+/** @brief The value carried by an update. */
 static double valueIn(const MonitorOutbox::Update& u)
 {
     const PVValue::Node* n = u.value.find("value");
     return n != nullptr ? n->float64Value : -1;
 }
 
+/** @brief The bits set in a BitSet, in order. */
 static BitSet bits(std::initializer_list<size_t> list)
 {
     BitSet b;
@@ -41,6 +44,10 @@ static BitSet bits(std::initializer_list<size_t> list)
     return b;
 }
 
+/**
+ * @brief Runs the tests of this file and prints the result; a failed check
+ *        makes the program fail.
+ */
 int main()
 {
     TypeDef type(Struct, "epics:nt/NTScalar:1.0");

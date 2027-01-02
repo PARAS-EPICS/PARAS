@@ -51,6 +51,7 @@ static const char* const kAcf =
     "    RULE(1, WRITE) { UAG(ops) CALC(\"A=1\") }\n"
     "}\n";
 
+/** @brief Checks: the .acf grammar (what parses and what is refused). */
 static void grammar()
 {
     std::string e;
@@ -72,6 +73,7 @@ static void grammar()
     CHECK(c.report().find("ASG(MAGNETS)") != std::string::npos);
 }
 
+/** @brief Checks: rule evaluation (levels, UAG and HAG, access granted). */
 static void rules()
 {
     Config c;
@@ -98,6 +100,7 @@ static void rules()
     CHECK(fieldLevel("VAL") == 0 && fieldLevel("") == 0 && fieldLevel("HOPR") == 1);
 }
 
+/** @brief A record definition of `type` and `name` with the fields given. */
 static DBRecordDef rec(const std::string& type, const std::string& name, const std::string& asg)
 {
     DBRecordDef d;
@@ -108,6 +111,10 @@ static DBRecordDef rec(const std::string& type, const std::string& name, const s
     return d;
 }
 
+/**
+ * @brief Checks: access security through the IOC (records' ASG fields, aliases,
+ *        group PVs).
+ */
 static void ioc()
 {
     PVDatabase database;
@@ -142,6 +149,10 @@ static void ioc()
     as.install(std::shared_ptr<const Config>());
 }
 
+/**
+ * @brief Runs the tests of this file and prints the result; a failed check
+ *        makes the program fail.
+ */
 int main()
 {
     if(!PARAS_registerRecordDeviceDriver() || !PARAS_loadDeviceSupportDBD(PARAS_DEFAULT_DBD))

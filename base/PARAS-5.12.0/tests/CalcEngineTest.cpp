@@ -30,6 +30,7 @@ static double calc(const std::string& text, double a = 0, double b = 0, double c
     return r;
 }
 
+/** @brief True when `text` does not compile. */
 static bool invalid(const std::string& text)
 {
     CalcExpression e;
@@ -37,6 +38,7 @@ static bool invalid(const std::string& text)
     return !e.compile(text, error) && !error.empty();
 }
 
+/** @brief Checks: arithmetic and precedence. */
 static void testArithmeticAndPrecedence()
 {
     CHECK(calc("1+2*3") == 7);
@@ -60,6 +62,7 @@ static void testArithmeticAndPrecedence()
     CHECK(calc("") == 0);
 }
 
+/** @brief Checks: logical bitwise. */
 static void testLogicalBitwise()
 {
     CHECK(calc("!0") == 1 && calc("!5") == 0 && calc("NOT 0") == 1);
@@ -74,6 +77,7 @@ static void testLogicalBitwise()
     CHECK(calc("4294967295&1") == 1);       // all-ones mask
 }
 
+/** @brief Checks: functions. */
 static void testFunctions()
 {
     CHECK(calc("ABS(-3)") == 3 && calc("SQR(3)") == 9 && calc("SQRT(16)") == 4);
@@ -88,6 +92,7 @@ static void testFunctions()
     CHECK(r >= 0 && r <= 1);
 }
 
+/** @brief Checks: assignment and VAL. */
 static void testAssignmentAndVal()
 {
     CHECK(calc("A:=A+1;A*2", 4) == 10);
@@ -95,6 +100,7 @@ static void testAssignmentAndVal()
     CHECK(calc("VAL+1", 0, 0, 0, 0, 0, 41) == 42);
 }
 
+/** @brief Checks: danfysik expressions. */
 static void testDanfysikExpressions()
 {
     // danfysik_sys80it_unimag.template STATE_DECODE
@@ -113,6 +119,7 @@ static void testDanfysikExpressions()
     CHECK(calc("(A&2143354372)>0", 4) == 1 && calc("(A&2143354372)>0", 1) == 0);
 }
 
+/** @brief Checks: errors. */
 static void testErrors()
 {
     CHECK(invalid("1+"));
@@ -123,6 +130,7 @@ static void testErrors()
     CHECK(invalid("1 2"));
 }
 
+/** @brief Checks: links. */
 static void testLinks()
 {
     DbLink l;
@@ -140,6 +148,7 @@ static void testLinks()
     CHECK(!parseDbLink("X FOO", l, e) && !e.empty());
 }
 
+/** @brief Checks: JSON. */
 static void testJson()
 {
     JsonValue v;
@@ -158,6 +167,10 @@ static void testJson()
     CHECK(!parseJson("{ \"a\": \"unterminated }", v, e));
 }
 
+/**
+ * @brief Runs the tests of this file and prints the result; a failed check
+ *        makes the program fail.
+ */
 int main()
 {
     testJson();

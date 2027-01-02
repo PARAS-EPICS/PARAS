@@ -26,6 +26,10 @@
 
 using namespace paras;
 
+/**
+ * @brief WaveformLoadGenerator: writes waveforms at a fixed rate and prints one
+ *        JSON line of counts (archiver load test).
+ */
 int main(int argc, char** argv)
 {
     std::vector<std::string> pvs;

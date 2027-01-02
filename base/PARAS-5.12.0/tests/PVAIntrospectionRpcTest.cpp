@@ -26,6 +26,7 @@
 #include <string>
 #include <vector>
 
+/** @brief An ITcpSocket that keeps what the connection sends. */
 class CaptureSocket : public pva::osal::ITcpSocket
 {
 public:
@@ -68,6 +69,7 @@ private:
     std::vector<uint8_t> bytes_;
 };
 
+/** @brief An IProcessVariable with no PVs. */
 class NoService : public IProcessVariable
 {
 public:
@@ -108,9 +110,16 @@ public:
 };
 
 // ---- Message builders ---------------------------------------------------------
+/** @brief Append a 32-bit value little-endian. */
 static void le32(std::vector<uint8_t>& v, uint32_t x) { for(int i = 0; i < 4; ++i) v.push_back(static_cast<uint8_t>(x >> (8 * i))); }
+/** @brief Append a pvData string. */
 static void str(std::vector<uint8_t>& v, const std::string& s) { v.push_back(static_cast<uint8_t>(s.size())); v.insert(v.end(), s.begin(), s.end()); }
 
+/**
+ * @brief Create channel `name` with client ID `clientID`.
+ *
+ * @return its server channel ID
+ */
 static uint32_t createChannel(PVAConnection& c, uint32_t clientID, const std::string& name)
 {
     std::vector<uint8_t> p;
@@ -124,6 +133,7 @@ static uint32_t createChannel(PVAConnection& c, uint32_t clientID, const std::st
     return 0;
 }
 
+/** @brief Send GET_FIELD for `field` and return the reply. */
 static std::vector<uint8_t> getField(PVAConnection& c, CaptureSocket& s, uint32_t sid, uint32_t ioid, const std::string& sub)
 {
     std::vector<uint8_t> p;
@@ -158,6 +168,7 @@ static std::vector<uint8_t> rpc(PVAConnection& c, CaptureSocket& s, uint32_t sid
     return s.takeLast(0x14);
 }
 
+/** @brief RPC arguments as a structure of strings. */
 static std::vector<uint8_t> encodeArgs(const std::vector<std::pair<std::string, std::string> >& query)
 {
     TypeDef type; PVValue value;
@@ -186,6 +197,11 @@ static bool status(BufferReader& in, bool hasSubcommand, std::string* message = 
     return type == 0;
 }
 
+/**
+ * @brief Send the RPC INIT.
+ *
+ * @return true when it succeeded
+ */
 static bool rpcInit(PVAConnection& c, CaptureSocket& s, uint32_t sid, uint32_t ioid)
 {
     std::vector<uint8_t> r = rpc(c, s, sid, ioid, 0x08);
@@ -193,6 +209,10 @@ static bool rpcInit(PVAConnection& c, CaptureSocket& s, uint32_t sid, uint32_t i
     return status(in, true);
 }
 
+/**
+ * @brief Runs the tests of this file and prints the result; a failed check
+ *        makes the program fail.
+ */
 int main()
 {
     PVDatabase db;
