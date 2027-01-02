@@ -898,7 +898,9 @@ bool PVAConnection::handleCreateChannel(
 
                 context.clientChannelID = clientID;
                 context.serverChannelID = serverID;
-                context.channelName = name;
+                /* An alias is served under its record's own name, so
+                 * GET/PUT/MONITOR meet the record's updates. */
+                context.channelName = database.canonicalName(name);
                 context.state = ChannelState::CONNECTED;
                 /*
                  * Store:

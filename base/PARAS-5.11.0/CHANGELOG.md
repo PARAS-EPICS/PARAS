@@ -51,6 +51,24 @@ marked **(behaviour)**.
   exists on FreeRTOS). Default unchanged (off).
 
 ### Fixed
+- Every PVA server sent the same fixed GUID in search replies and beacons, so
+  clients could not tell two PARAS IOCs (or one IOC's restart) apart. The GUID
+  is now made at server start from the start time, clocks and addresses, new
+  for every server and start (the first 4 bytes are the start time's seconds,
+  as pvxs). (`PVA/PVAUDP.cpp`, to-do #131)
+- `.db` files: `alias("NAME")` inside a record and `alias("RECORD", "NAME")`
+  after it were rejected; they give a record another name for PVA and CA
+  channels and for links, as EPICS does. `grecord` is read as `record`.
+  (`DBParser`, `PVDatabase::addAlias`, to-do #132)
+- MSS and MSI links acted as MS. MSI now passes the alarm only when the
+  source is INVALID; MSS also copies the source's status and message, as
+  EPICS does. (to-do #127)
+- ai `SMOO` was accepted but not applied. A converted value is now smoothed,
+  `VAL = new*(1-SMOO) + previous*SMOO`, except on the first conversion, as
+  EPICS does. (to-do #128)
+- paras-apps linac slider panel: continuous up/down stopped at HOPR/LOPR and
+  could step past the drive range; it now stops at DRVH/DRVL (HOPR/LOPR when
+  the record has no drive range) and never writes past it. (to-do #129)
 - An MS link alarm (LINK) did not clear on a record without alarm limits; it
   now follows its source at every processing.
 - A device alarm whose text did not start with its condition ("no connection

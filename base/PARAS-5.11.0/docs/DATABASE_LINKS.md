@@ -3,7 +3,7 @@
 # Database links
 
 PARAS records link to each other as EPICS records do. A link field holds
-`REC[.FIELD] [PP|NPP] [CP|CPP] [MS|NMS]` (field VAL and NPP NMS by default),
+`REC[.FIELD] [PP|NPP] [CP|CPP] [MS|MSS|MSI|NMS]` (field VAL and NPP NMS by default),
 a constant (`"5"`, `"0x30"`) or nothing.
 
 ## Link fields by record type
@@ -27,6 +27,8 @@ a constant (`"5"`, `"0x30"`) or nothing.
 | `CP` | process this record whenever the source posts a value or alarm change |
 | `CPP` | as CP, only if this record is Passive |
 | `MS` | the record takes the source's alarm severity (LINK alarm), evaluated again at every processing: it goes down or clears with the source's |
+| `MSI` | as MS, but only when the source's severity is INVALID |
+| `MSS` | the source's severity together with its status and message (e.g. `HIHI`/MAJOR), not LINK |
 | `NMS` (default) | no severity propagation |
 
 A link to `.PROC` processes the target. A link to a record that is not in

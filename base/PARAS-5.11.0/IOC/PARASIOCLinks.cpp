@@ -237,7 +237,7 @@ bool PARASIOC::resolveLinks(PARASRecordInstance& instance,
             Binding& b = (*lists[l])[i];
             b.target = 0;
             for(std::size_t j = 0; j < pending.size() && b.target == 0; ++j)
-                if(pending[j]->name == b.link.record)
+                if(pending[j]->name == ownName(b.link.record))
                     b.target = pending[j];
             if(b.target == 0)
                 b.target = findRecord(b.link.record);
@@ -268,6 +268,10 @@ bool PARASIOC::readLinkField(PARASRecordInstance& target, const std::string& fie
     {
         const PVValue::Node* sev = r.value.find("alarm.severity");
         out.severity = (sev != 0 && sev->kind == PVValue::Kind::Int32) ? sev->int32Value : 0;
+        const PVValue::Node* st = r.value.find("alarm.status");
+        out.status = (st != 0 && st->kind == PVValue::Kind::Int32) ? st->int32Value : 0;
+        const PVValue::Node* msg = r.value.find("alarm.message");
+        out.message = (msg != 0 && msg->kind == PVValue::Kind::String) ? msg->stringValue : std::string();
         if(field == "VAL")
         {
             const PVValue::Node* v = r.value.find("value");
@@ -368,12 +372,14 @@ PARASIOC::LinkInputs PARASIOC::fetchInputs(PARASRecordInstance& instance,
         const Binding& b = instance.inputLinks[i];
         LinkValue v;
         v.ms = b.link.ms;
+        v.msMode = b.link.msMode;
         if(b.target != 0)
         {
             if(b.link.pp && isPassive(*b.target) && !inChain(chain, b.target))
                 processChain(*b.target, chain);
             readLinkField(*b.target, b.link.field, v);
             v.ms = b.link.ms;
+            v.msMode = b.link.msMode;
         }
         inputs.push_back(std::make_pair(&b, v));
     }
@@ -435,43 +441,71 @@ void PARASIOC::applyInputs(PARASRecordInstance& instance, PVRecord& record, cons
         instance.recordSupport->write(record, instance.deviceSupport, instance.devicePrivate);
 }
 
-// MS links: the record takes the source's severity as a LINK alarm (MSS and
-// MSI are accepted and act as MS); a link that cannot be read gives
-// INVALID. Evaluated at every processing, so the alarm goes down with the
-// source's.
-void PARASIOC::applyLinkAlarm(PVRecord& record, const LinkInputs& inputs)
+// Maximize-severity links, as EPICS (dbLink.c):
+//   MS   the source's severity, as a LINK alarm
+//   MSI  the same, but only when the source is INVALID
+//   MSS  the source's severity with its status and message
+// A link that cannot be read gives LINK/INVALID. Evaluated at every
+// processing, so the alarm goes down with the source's; the highest
+// severity wins.
+void PARASIOC::applyLinkAlarm(PARASRecordInstance& instance, PVRecord& record, const LinkInputs& inputs)
 {
     int severity = 0;
+    int status = paras::pvaAlarmStatus("LINK");
+    std::string message = "LINK";
     for(std::size_t i = 0; i < inputs.size(); ++i)
     {
         const LinkValue& v = inputs[i].second;
+        int s = 0;
+        bool copy = false;
         if(!v.ok)
-            severity = 3;                         // unconnected or unreadable link
-        else if(v.ms && v.severity > severity)
-            severity = v.severity;                // MS: maximize severity
+            s = 3;                                          // unconnected or unreadable link
+        else if(v.msMode == paras::DbLink::MS_MS)
+            s = v.severity;
+        else if(v.msMode == paras::DbLink::MS_MSI)
+            s = v.severity >= 3 ? v.severity : 0;
+        else if(v.msMode == paras::DbLink::MS_MSS)
+        {
+            s = v.severity;
+            copy = true;
+        }
+        if(s > severity)
+        {
+            severity = s;
+            status = copy ? v.status : paras::pvaAlarmStatus("LINK");
+            message = copy ? v.message : std::string("LINK");
+        }
     }
     /* EPICS resets alarms at every processing; record support here keeps
-     * the alarm when it has no limits to evaluate, so a LINK alarm still on
-     * the record is from an earlier processing: replace it by this one's
-     * (cleared when the links are fine and the sources no longer alarm). */
-    const PVValue::Node* message = record.value.find("alarm.message");
-    const bool ownAlarm = message != 0 && message->kind == PVValue::Kind::String &&
-                          message->stringValue == "LINK";
-    if(ownAlarm && severity == 0)
+     * the alarm when it has no limits to evaluate, so an alarm the links
+     * raised is still on the record from an earlier processing: replace it
+     * by this one's (cleared when the links are fine and the sources no
+     * longer alarm). */
+    /* Still the links' alarm only if nothing replaced it since (record
+     * support may have raised its own, e.g. HIHI). */
+    const PVValue::Node* currentMessage = record.value.find("alarm.message");
+    const bool ownAlarm = instance.linkAlarmRaised && currentMessage != 0 &&
+                          currentMessage->kind == PVValue::Kind::String &&
+                          currentMessage->stringValue == instance.linkAlarmMessage;
+    if(severity == 0)
     {
-        record.value.setInt32("alarm.severity", 0);
-        record.value.setInt32("alarm.status", 0);
-        record.value.setString("alarm.message", "NO_ALARM");
+        if(ownAlarm)
+        {
+            record.value.setInt32("alarm.severity", 0);
+            record.value.setInt32("alarm.status", 0);
+            record.value.setString("alarm.message", "NO_ALARM");
+        }
+        instance.linkAlarmRaised = false;
         return;
     }
-    if(severity == 0)
-        return;
     const PVValue::Node* current = record.value.find("alarm.severity");
     if(!ownAlarm && current != 0 && current->kind == PVValue::Kind::Int32 && current->int32Value >= severity)
-        return;
+        return;                                             // the record's own alarm is as high
     record.value.setInt32("alarm.severity", severity);
-    record.value.setInt32("alarm.status", paras::pvaAlarmStatus("LINK"));
-    record.value.setString("alarm.message", "LINK");
+    record.value.setInt32("alarm.status", status);
+    record.value.setString("alarm.message", message);
+    instance.linkAlarmRaised = true;
+    instance.linkAlarmMessage = message;
 }
 
 // ===========================================================================

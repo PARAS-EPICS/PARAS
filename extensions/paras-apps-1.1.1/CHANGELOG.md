@@ -14,6 +14,9 @@ a patch version. paras-apps names the PARAS it needs (`PARAS_MIN_VERSION` in
   record as `UDF INVALID`, as EPICS does; the sequencer refuses INVALID
   inputs, so the demo run stalled at its first step
   (`Tests/check_runmanager_pvs.py`: 5 of 94 failed).
+- Linac slider panel (`ParasQt/Linac/AnalogControl`): continuous up/down
+  stops at the drive limits DRVH/DRVL (HOPR/LOPR when the record has none)
+  and a step never goes past them; it stopped at HOPR/LOPR before.
 
 ## 1.1.0 — 2026-12-25
 

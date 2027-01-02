@@ -642,8 +642,9 @@ bool PARASIOC::resolveForwardLink(PARASRecordInstance& instance,
         return true;
 
     PARASRecordInstance* target = 0;
+    const std::string& flnk = ownName(instance.forwardLinkName);
     for(std::size_t i = 0; i < pending.size() && target == 0; ++i)
-        if(pending[i]->name == instance.forwardLinkName)
+        if(pending[i]->name == flnk)
             target = pending[i];
     if(target == 0)
         target = findRecord(instance.forwardLinkName);
@@ -742,6 +743,38 @@ bool PARASIOC::loadRecords(const std::vector<DBRecordDef>& defs)
             return false;
     }
 
+    // 2b. alias() names, checked as EPICS does: an alias may not be a
+    //     record's name or another alias. Links below may use them; on a
+    //     failure they are taken back (AliasRollback).
+    std::vector<std::pair<std::string, std::string> > newAliases;
+    struct AliasRollback
+    {
+        std::map<std::string, std::string>& map;
+        std::vector<std::pair<std::string, std::string> >& added;
+        bool keep;
+        ~AliasRollback()
+        {
+            if(!keep)
+                for(std::size_t n = 0; n < added.size(); ++n)
+                    map.erase(added[n].first);
+        }
+    } aliasRollback = { aliases_, newAliases, false };
+    for(std::size_t i = 0; i < acceptedDefs.size(); ++i)
+        for(std::size_t k = 0; k < acceptedDefs[i].aliases.size(); ++k)
+        {
+            const std::string& alias = acceptedDefs[i].aliases[k];
+            bool taken = findRecord(alias) != 0 || aliases_.count(alias) != 0;
+            for(std::size_t j = 0; j < pending.size() && !taken; ++j)
+                taken = pending[j]->name == alias;
+            if(taken)
+            {
+                PVA_LOG(LogLevel::ERROR,"alias(%s) of record %s: the name is already a record or an alias",
+                        alias.c_str(), acceptedDefs[i].name.c_str());
+                return false;
+            }
+            aliases_[alias] = acceptedDefs[i].name;
+            newAliases.push_back(std::make_pair(alias, acceptedDefs[i].name));
+        }
     // 3. Forward links and database links, now that every record exists
     for(std::size_t i = 0; i < pending.size(); ++i)
         if(!resolveForwardLink(*pending[i], pending) || !resolveLinks(*pending[i], pending))
@@ -761,6 +794,14 @@ bool PARASIOC::loadRecords(const std::vector<DBRecordDef>& defs)
     for(std::size_t i = 0; i < pending.size(); ++i)
         if(!addRecord(*pending[i]))
             return false;
+    aliasRollback.keep = true;
+    for(std::size_t n = 0; n < newAliases.size(); ++n)
+        if(!database_.addAlias(newAliases[n].first, newAliases[n].second))
+        {
+            PVA_LOG(LogLevel::ERROR,"alias(%s): cannot be added to the database",
+                    newAliases[n].first.c_str());
+            return false;
+        }
 
     // 7. Group PVs (info(Q:group)), now that every member is in PVDatabase
     return buildGroups(defs);
@@ -1003,7 +1044,7 @@ bool PARASIOC::processOne(PARASRecordInstance& instance, const LinkInputs* input
             {
                 paras::clearUndefinedAlarm(record);
                 if(inputs != 0)
-                    applyLinkAlarm(record, *inputs);
+                    applyLinkAlarm(instance, record, *inputs);
                 if(instance.deviceSupport != 0)
                     applyDeviceAlarm(record, *instance.deviceSupport, instance.devicePrivate, instance.deviceAlarmStatus);
                 paras::stampProcessedRecord(record, instance.timeStampEvent);
@@ -1165,9 +1206,16 @@ bool PARASIOC::withRecord(const std::string& name,
     return readOnlyDatabase.withRecord(name, fn);
 }
 
+// A record name or an alias to the record's own name.
+const std::string& PARASIOC::ownName(const std::string& name) const
+{
+    std::map<std::string, std::string>::const_iterator a = aliases_.find(name);
+    return a == aliases_.end() ? name : a->second;
+}
+
 PARASRecordInstance* PARASIOC::findRecord(const std::string& name)
 {
-    std::map<std::string, PARASRecordInstance*>::iterator it = records_.find(name);
+    std::map<std::string, PARASRecordInstance*>::iterator it = records_.find(ownName(name));
     return it == records_.end() ? 0 : it->second;
 }
 
@@ -1291,7 +1339,7 @@ bool PARASIOC::putChain(PARASRecordInstance& target, const PVValue& value,
                 return;
             }
             paras::clearUndefinedAlarm(record);
-            applyLinkAlarm(record, inputs);
+            applyLinkAlarm(*instance, record, inputs);
             if(instance->deviceSupport != 0)
                 applyDeviceAlarm(record, *instance->deviceSupport, instance->devicePrivate, instance->deviceAlarmStatus);
             paras::stampProcessedRecord(record, instance->timeStampEvent);

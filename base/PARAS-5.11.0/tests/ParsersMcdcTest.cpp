@@ -166,8 +166,13 @@ static void dbTests()
     CHECK(r.size() == 3 && r[0].name == "A:B" && r[0].fields["DESC"] == "quote \" and \\ back" && r[0].fields["EGU"] == "mm");
     CHECK(r.size() == 3 && r[1].name == "X" && r[1].fields["CALC"] == "A+B");
     CHECK(db("", r) && r.empty());
-    /* Record aliases are not supported yet (EPICS has them): refused with a message. */
-    CHECK(!db("record(ai, \"A\") { alias(\"A:C\") }", r));
+    /* Record aliases, as EPICS: inside the record and after it; malformed
+     * ones and an alias of a record not defined above are refused. */
+    CHECK(db("record(ai, \"A\") { alias(\"A:C\") }\nalias(\"A\", \"A:D\")", r) &&
+          r.size() == 1 && r[0].aliases.size() == 2 && r[0].aliases[1] == "A:D");
+    CHECK(!db("record(ai, \"A\") { alias() }", r));
+    CHECK(!db("alias(\"A\", \"A:D\")\nrecord(ai, \"A\") {}", r));
+    CHECK(!db("record(ai, \"A\") {}\nalias(\"A\")", r));
     CHECK(!db("record(ai, \"A\")", r));                       // no body
     CHECK(!db("record(ai, \"A\") { field(DESC, \"x\") ", r)); // unterminated body
     CHECK(!db("record ai, \"A\") {}", r));                    // missing (

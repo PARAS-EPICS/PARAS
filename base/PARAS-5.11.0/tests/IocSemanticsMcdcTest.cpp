@@ -1472,6 +1472,91 @@ static void release511()
     }
 }
 
+/*
+ * 5.11.0 to-do fixes: MSI/MSS link alarms, alias(), ai SMOO.
+ */
+static void todoFixes511()
+{
+    /* MSI passes the alarm only when the source is INVALID; MSS also copies
+     * the source's status and message; MS gives LINK. */
+    {
+        std::vector<DBRecordDef> defs = {
+            rec("ai", "F:MAJ", { { "VAL", "10" }, { "HIHI", "5" }, { "HHSV", "MAJOR" } }),
+            rec("ai", "F:INV", { { "VAL", "10" }, { "HIHI", "5" }, { "HHSV", "INVALID" } }),
+            rec("calc", "F:MSI_MAJ", { { "CALC", "A" }, { "INPA", "F:MAJ MSI" } }),
+            rec("calc", "F:MSI_INV", { { "CALC", "A" }, { "INPA", "F:INV MSI" } }),
+            rec("calc", "F:MSS", { { "CALC", "A" }, { "INPA", "F:MAJ MSS" } }),
+            rec("calc", "F:MS", { { "CALC", "A" }, { "INPA", "F:MAJ MS" } }),
+        };
+        Ioc i(defs);
+        CHECK(i.loaded);
+        if(i.loaded)
+        {
+            PARASIOC& ioc = i.ioc;
+            CHECK(ioc.processRecord("F:MAJ") && ioc.processRecord("F:INV"));
+            CHECK(ioc.processRecord("F:MSI_MAJ") && num(ioc, "F:MSI_MAJ", "alarm.severity") == 0);
+            CHECK(ioc.processRecord("F:MSI_INV") && num(ioc, "F:MSI_INV", "alarm.severity") == 3);
+            CHECK(ioc.processRecord("F:MSS") && num(ioc, "F:MSS", "alarm.severity") == 2);
+            CHECK(text(ioc, "F:MSS", "alarm.message") == text(ioc, "F:MAJ", "alarm.message"));
+            CHECK(text(ioc, "F:MSS", "alarm.message") != "LINK");
+            CHECK(ioc.processRecord("F:MS") && num(ioc, "F:MS", "alarm.severity") == 2);
+            CHECK(text(ioc, "F:MS", "alarm.message") == "LINK");
+            /* The source's alarm goes away: so does the link's. */
+            CHECK(putNumber(ioc, "F:MAJ", 1) && ioc.processRecord("F:MAJ"));
+            CHECK(ioc.processRecord("F:MSS") && num(ioc, "F:MSS", "alarm.severity") == 0);
+            CHECK(ioc.processRecord("F:MS") && num(ioc, "F:MS", "alarm.severity") == 0);
+        }
+    }
+    /* alias(): parsed inside and after a record, grecord accepted; lookups,
+     * links and FLNK by alias reach the record; a taken name is refused. */
+    {
+        DBParser parser;
+        std::vector<DBRecordDef> parsed;
+        CHECK(parser.parseText(
+            "grecord(ao, \"A:REC\") { field(VAL, \"4\") alias(\"A:ONE\") }\n"
+            "alias(\"A:REC\", \"A:TWO\")\n"
+            "record(calc, \"A:USE\") { field(CALC, \"A*2\") field(INPA, \"A:TWO PP\") }\n"
+            "record(calc, \"A:CNT\") { field(CALC, \"VAL+1\") }\n"
+            "record(calc, \"A:FL\") { field(CALC, \"1\") field(FLNK, \"A:CNTALIAS\") }\n"
+            "alias(\"A:CNT\", \"A:CNTALIAS\")\n", parsed));
+        CHECK(parsed.size() == 4 && parsed[0].aliases.size() == 2);
+        std::vector<DBRecordDef> bad;
+        CHECK(!parser.parseText("alias(\"NO:SUCH\", \"X\")\n", bad));
+        Ioc i(parsed);
+        CHECK(i.loaded);
+        if(i.loaded)
+        {
+            CHECK(i.database.exists("A:ONE") && i.database.exists("A:TWO"));
+            CHECK(i.database.canonicalName("A:TWO") == "A:REC");
+            CHECK(i.database.canonicalName("A:REC") == "A:REC");
+            CHECK(i.ioc.findRecord("A:ONE") == i.ioc.findRecord("A:REC"));
+            CHECK(i.ioc.processRecord("A:USE") && num(i.ioc, "A:USE") == 8);
+            CHECK(i.ioc.processRecord("A:FL") && num(i.ioc, "A:CNT") == 1);
+            CHECK(num(i.ioc, "A:ONE") == 4);
+            /* An alias may not take a record's name or another alias. */
+            DBRecordDef clash = rec("ai", "A:NEW", {});
+            clash.aliases.push_back("A:REC");
+            CHECK(!i.ioc.loadRecords({ clash }));
+            CHECK(!i.database.exists("A:NEW") || i.database.canonicalName("A:REC") == "A:REC");
+        }
+    }
+    /* SMOO: the first conversion is taken as is, later ones smoothed. */
+    {
+        Ioc i({ rec("ai", "S:AI", { { "DTYP", "Raw Soft Channel" }, { "INP", "10" }, { "SMOO", "0.5" } }),
+                rec("ai", "S:NOSMOO", { { "DTYP", "Raw Soft Channel" }, { "INP", "10" } }) });
+        CHECK(i.loaded);
+        if(i.loaded)
+        {
+            CHECK(i.ioc.processRecord("S:AI") && num(i.ioc, "S:AI") == 10);
+            i.database.withRecord("S:AI", [](PVRecord& r) { paras::setFieldNumber(r, "RVAL", 20); });
+            CHECK(i.ioc.processRecord("S:AI") && num(i.ioc, "S:AI") == 15);
+            CHECK(i.ioc.processRecord("S:NOSMOO") && num(i.ioc, "S:NOSMOO") == 10);
+            i.database.withRecord("S:NOSMOO", [](PVRecord& r) { paras::setFieldNumber(r, "RVAL", 20); });
+            CHECK(i.ioc.processRecord("S:NOSMOO") && num(i.ioc, "S:NOSMOO") == 20);
+        }
+    }
+}
+
 int main()
 {
     if(!PARAS_registerRecordDeviceDriver() || !PARAS_loadDeviceSupportDBD(PARAS_DEFAULT_DBD))
@@ -1498,6 +1583,7 @@ int main()
     groups();
     factoryFields();
     release511();
+    todoFixes511();
 #if PARAS_SHELL
     shellCommands();
 #endif

@@ -9,6 +9,8 @@ PARASRecordInstance::PARASRecordInstance()
     : recordSupport(0),
       deviceSupport(0),
       devicePrivate(0),
+      linkAlarmRaised(false),
+      linkAlarmMessage(),
       addedToDatabase(false),
       scanMode(ScanPassive),
       scanPeriodMs(0),

@@ -24,7 +24,7 @@ bool PVDatabase::add(PVRecord record)
     std::string name = record.name;
 
     std::map<std::string, PVRecord>::iterator it =
-        records.find(name);
+        records.find(resolveLocked(name));
 
     if(it != records.end())
         return false;
@@ -37,11 +37,48 @@ bool PVDatabase::add(PVRecord record)
 }
 
 
+// A record name or an alias (alias()) to the record's own name; the caller
+// holds mutex_. An unknown name comes back unchanged.
+const std::string& PVDatabase::resolveLocked(const std::string& name) const
+{
+    std::map<std::string, std::string>::const_iterator a = aliases.find(name);
+    return a == aliases.end() ? name : a->second;
+}
+
+// alias(): a second name for a record. The target must exist, and the name
+// may not be a record or another alias already (EPICS rejects the same).
+bool PVDatabase::addAlias(const std::string& alias, const std::string& target)
+{
+    pva::osal::LockGuard lock(*mutex_);
+    if(alias.empty() || records.find(target) == records.end())
+        return false;
+    if(records.find(alias) != records.end() || aliases.find(alias) != aliases.end())
+        return false;
+    aliases[alias] = target;
+    return true;
+}
+
+std::string PVDatabase::canonicalName(const std::string& name) const
+{
+    pva::osal::LockGuard lock(*mutex_);
+    return resolveLocked(name);
+}
+
+std::vector<std::string> PVDatabase::aliasNames() const
+{
+    pva::osal::LockGuard lock(*mutex_);
+    std::vector<std::string> result;
+    for(std::map<std::string, std::string>::const_iterator it = aliases.begin();
+        it != aliases.end(); ++it)
+        result.push_back(it->first);
+    return result;
+}
+
 bool PVDatabase::exists(const std::string& name) const
 {
     pva::osal::LockGuard lock(*mutex_);
 
-    return records.find(name) != records.end();
+    return records.find(resolveLocked(name)) != records.end();
 }
 
 
@@ -50,7 +87,7 @@ PVRecord* PVDatabase::find(const std::string& name)
     pva::osal::LockGuard lock(*mutex_);
 
     std::map<std::string, PVRecord>::iterator it =
-        records.find(name);
+        records.find(resolveLocked(name));
 
     if(it == records.end())
         return 0;
@@ -64,7 +101,7 @@ const PVRecord* PVDatabase::find(const std::string& name) const
     pva::osal::LockGuard lock(*mutex_);
 
     std::map<std::string, PVRecord>::const_iterator it =
-        records.find(name);
+        records.find(resolveLocked(name));
 
     if(it == records.end())
         return 0;
@@ -86,11 +123,14 @@ bool PVDatabase::withRecords(
         pva::osal::LockGuard lock(*mutex_);
         for(std::size_t i = 0; i < names.size(); ++i)
         {
-            std::map<std::string, PVRecord>::const_iterator it = records.find(names[i]);
+            /* Keyed by the record's own name: a record named twice (by an
+             * alias) is locked once. */
+            const std::string& own = resolveLocked(names[i]);
+            std::map<std::string, PVRecord>::const_iterator it = records.find(own);
             if(it == records.end())
                 continue;
             inOrder[i] = &it->second;
-            sorted[names[i]] = &it->second;
+            sorted[own] = &it->second;
         }
     }
     /* RAII: every lock taken is released in reverse order when the guard
@@ -127,7 +167,7 @@ bool PVDatabase::withRecord(
         pva::osal::LockGuard lock(*mutex_);
 
         std::map<std::string, PVRecord>::iterator it =
-            records.find(name);
+            records.find(resolveLocked(name));
 
         if(it == records.end())
             return false;
@@ -159,7 +199,7 @@ bool PVDatabase::withRecord(
         pva::osal::LockGuard lock(*mutex_);
 
         std::map<std::string, PVRecord>::const_iterator it =
-            records.find(name);
+            records.find(resolveLocked(name));
 
         if(it == records.end())
             return false;

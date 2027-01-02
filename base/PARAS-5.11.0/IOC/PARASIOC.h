@@ -150,8 +150,12 @@ private:
         std::string text;
         bool isText;
         int severity;       // the source's alarm severity (for MS)
+        int status;         // the source's alarm status and message (MSS)
+        std::string message;
         bool ms;
-        LinkValue() : ok(false), number(0.0), text(), isText(false), severity(0), ms(false) {}
+        int msMode;         // paras::DbLink::MsMode
+        LinkValue() : ok(false), number(0.0), text(), isText(false), severity(0), status(0),
+                      message(), ms(false), msMode(0) {}
     };
     typedef std::vector<std::pair<const PARASRecordInstance::LinkBinding*, LinkValue> > LinkInputs;
     /* One record's processing. `completing` as for processChain; `pending`
@@ -168,7 +172,7 @@ private:
                            std::vector<const PARASRecordInstance*>& chain);
     void applyInputs(PARASRecordInstance& instance, PVRecord& record, const LinkInputs& inputs,
                      bool writeDol = true);
-    void applyLinkAlarm(PVRecord& record, const LinkInputs& inputs);
+    void applyLinkAlarm(PARASRecordInstance& instance, PVRecord& record, const LinkInputs& inputs);
     bool readLinkField(PARASRecordInstance& target, const std::string& field, LinkValue& out);
     void writeOutputs(PARASRecordInstance& instance,
                       std::vector<const PARASRecordInstance*>& chain);
@@ -266,6 +270,9 @@ private:
 
     /* IOC owns the record instances. Read-only once scanning starts. */
     std::map<std::string, PARASRecordInstance*> records_;
+    /* alias() names -> the record's own name (DBRecordDef::aliases). */
+    std::map<std::string, std::string> aliases_;
+    const std::string& ownName(const std::string& name) const;
     /* Records in database (load) order, for PINI processing. */
     std::vector<PARASRecordInstance*> initOrder_;
 

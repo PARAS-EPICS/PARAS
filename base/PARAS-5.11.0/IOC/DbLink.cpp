@@ -37,7 +37,7 @@ bool parseNumber(const std::string& t, double& v)
 } // namespace
 
 // A database link "REC[.FIELD] [PP|NPP|CA|CP|CPP] [MS|NMS|MSS|MSI]"; the
-// field defaults to VAL. MSS and MSI act as MS for now (to-do). JSON links
+// field defaults to VAL. MS, MSS and MSI are kept apart (msMode). JSON links
 // are refused.
 bool parseDbLink(const std::string& raw, DbLink& out, std::string& error)
 {
@@ -87,8 +87,10 @@ bool parseDbLink(const std::string& raw, DbLink& out, std::string& error)
         else if(flag == "CA")   { }
         else if(flag == "CP")   out.cp = true;
         else if(flag == "CPP")  { out.cp = true; out.cpp = true; }
-        else if(flag == "MS" || flag == "MSS" || flag == "MSI") out.ms = true;
-        else if(flag == "NMS")  out.ms = false;
+        else if(flag == "MS")   { out.ms = true; out.msMode = DbLink::MS_MS; }
+        else if(flag == "MSS")  { out.ms = true; out.msMode = DbLink::MS_MSS; }
+        else if(flag == "MSI")  { out.ms = true; out.msMode = DbLink::MS_MSI; }
+        else if(flag == "NMS")  { out.ms = false; out.msMode = DbLink::MS_NONE; }
         else
         {
             error = "unknown link option '" + flag + "' in '" + t + "'";

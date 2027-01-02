@@ -472,6 +472,9 @@ bool CARecordView::describe(const std::string& channelName, ChannelInfo& out) co
         record = channelName.substr(0, dot);
         field = channelName.substr(dot + 1);
     }
+    /* An alias serves its record under the record's own name, so reads,
+     * writes and monitors all meet the record's events. */
+    record = database_.canonicalName(record);
     PARASRecordInstance* inst = ioc_.findRecord(record);
     const std::string rtyp = inst ? inst->type : std::string();
 

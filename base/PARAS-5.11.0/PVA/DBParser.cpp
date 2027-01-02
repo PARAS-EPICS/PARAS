@@ -2,7 +2,8 @@
 // The .db file parser (dbLoadRecords): record(TYPE, "NAME") { field(F, "v")
 // info(N, "v") }, with comments; macros are expanded before (ParasIoc.cpp).
 // A record defined twice is merged, record("*", ...) adds to an existing one
-// (addOrMerge), as EPICS does. alias() is not accepted yet (to-do).
+// (addOrMerge), as EPICS does. alias("NAME") inside a record and
+// alias("RECORD", "NAME") after it give a record other names.
 #include "DBParser.h"
 
 #include <cctype>
@@ -581,6 +582,7 @@ bool DBParser::addOrMerge(std::vector<DBRecordDef>& records,
         old.fieldTypes[f->first] = f->second;
     for(std::map<std::string, std::string>::const_iterator f = def.info.begin(); f != def.info.end(); ++f)
         old.info[f->first] = f->second;
+    old.aliases.insert(old.aliases.end(), def.aliases.begin(), def.aliases.end());
     return true;
 }
 
@@ -609,8 +611,9 @@ bool DBParser::parseFile(
     return parseText(buffer.str(), records);
 }
 
-// Parse .db text: record(TYPE, "NAME") { field(...) info(...) } blocks;
-// anything else is an error. Stops at the first error, with its line.
+// Parse .db text: record(TYPE, "NAME") { field(...) info(...) alias(...) }
+// blocks (grecord is the same) and top-level alias(RECORD, NAME); anything
+// else is an error. Stops at the first error, with its line.
 bool DBParser::parseText(
     const std::string& text,
     std::vector<DBRecordDef>& records)
@@ -629,7 +632,7 @@ bool DBParser::parseText(
         /*
          * record(...)
          */
-        if(token == "record")
+        if(token == "record" || token == "grecord")   /* grecord: old synonym */
         {
             DBRecordDef record;
 
@@ -731,7 +734,26 @@ bool DBParser::parseText(
                 }
 
                 /*
-                 * alias(), include(), etc. are not supported yet.
+                 * alias("NAME"): another name for this record.
+                 */
+                if(token == "alias")
+                {
+                    std::string name;
+                    bool q = false;
+                    int l = 0;
+                    if(!expect(lexer, "(", token, q, l) || !lexer.next(name, q, l) ||
+                       !expect(lexer, ")", token, q, l) || name.empty())
+                    {
+                        PVA_LOG(LogLevel::ERROR, "DBParser: line %d: malformed alias() in record '%s'",
+                                line, record.name.c_str());
+                        return false;
+                    }
+                    record.aliases.push_back(name);
+                    continue;
+                }
+
+                /*
+                 * Anything else inside a record is not supported.
                  */
                 PVA_LOG(LogLevel::ERROR,
                              "DBParser: line %d: "
@@ -754,8 +776,40 @@ bool DBParser::parseText(
         }
 
         /*
-         * We only support record instances at top level
-         * in this step.
+         * alias("RECORD", "NAME") at top level: the record must be defined
+         * above, as EPICS requires.
+         */
+        if(token == "alias")
+        {
+            std::string target, name;
+            bool q = false;
+            int l = 0;
+            if(!expect(lexer, "(", token, q, l) || !lexer.next(target, q, l) ||
+               !expect(lexer, ",", token, q, l) || !lexer.next(name, q, l) ||
+               !expect(lexer, ")", token, q, l) || name.empty())
+            {
+                PVA_LOG(LogLevel::ERROR, "DBParser: line %d: malformed alias(record, name)", line);
+                return false;
+            }
+            if(index.size() != records.size())
+            {
+                index.clear();
+                for(std::size_t i = 0; i < records.size(); ++i)
+                    index[records[i].name] = i;
+            }
+            std::map<std::string, std::size_t>::const_iterator r = index.find(target);
+            if(r == index.end())
+            {
+                PVA_LOG(LogLevel::ERROR, "DBParser: line %d: alias(%s, %s): no record '%s' above",
+                        line, target.c_str(), name.c_str(), target.c_str());
+                return false;
+            }
+            records[r->second].aliases.push_back(name);
+            continue;
+        }
+
+        /*
+         * Anything else at top level (path, include, ...) is not supported.
          */
         PVA_LOG(LogLevel::ERROR,
                      "DBParser: line %d: "

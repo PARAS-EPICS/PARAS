@@ -38,7 +38,8 @@ How failures are handled:
 ## 2. Forward links (FLNK)
 
 - **Syntax.** `field(FLNK, "OTHER")` or `"OTHER.PROC"`, optionally followed by
-  `PP`, `NPP`, `MS`, `NMS`, `MSS` or `MSI` (accepted and ignored).
+  `PP`, `NPP`, `MS`, `NMS`, `MSS` or `MSI` (accepted and ignored on a
+  forward link, as in EPICS).
 - **Rejected forms:**
   - `CA`, `CP` and `CPP`: links to records in other IOCs (CA links) are not
     implemented, and CP/CPP (process on a source's monitor) mean nothing on a
@@ -125,6 +126,10 @@ How requests are handled:
   checked: their fields describe the structure. An App record type is checked
   when its module lists its fields (four-argument `module.recordType()`,
   docs/APPS.md).
+- **Aliases.** `alias("NAME")` inside a record, or `alias("RECORD", "NAME")`
+  after it, gives the record another name, accepted by PVA and CA channels
+  and by links; an alias may not be a record's name or another alias.
+  `grecord` is read as `record`.
 - **Undefined until processed.** A record starts with STAT `UDF` and SEVR from
   its `UDFS` field (INVALID by default), even with `VAL` given, and keeps it
   until it is processed: give setpoints `PINI YES`. A device support that
@@ -134,7 +139,8 @@ How requests are handled:
 
 ## 7. Alarms from links and devices
 
-- **MS links** set a LINK alarm with the source's severity. It is evaluated
+- **MS links** set a LINK alarm with the source's severity (MSI only when the
+  source is INVALID; MSS copies the source's status and message). It is evaluated
   again at every processing: it goes down or clears when the source's does,
   also on a record without alarm limits (docs/DATABASE_LINKS.md).
 - **Device alarms** (`DeviceSupport::deviceAlarm()`) are maximized with the
@@ -168,7 +174,7 @@ in any configuration.
 ## Still different from EPICS
 
 - **Database links.** Links between records of the same IOC (INP/OUT/DOL/FLNK,
-  PP/NPP/CP/CPP, MS/NMS) are implemented (docs/DATABASE_LINKS.md); linked
+  PP/NPP/CP/CPP, MS/MSS/MSI/NMS) are implemented (docs/DATABASE_LINKS.md); linked
   records update one after the other, not atomically as EPICS lock sets do.
   Links to records of other IOCs (Channel Access links) are not implemented.
 - **Scan priorities, no phases.**

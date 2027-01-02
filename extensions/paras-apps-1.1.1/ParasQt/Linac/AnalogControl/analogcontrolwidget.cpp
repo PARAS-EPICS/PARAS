@@ -1,9 +1,8 @@
 // SPDX-License-Identifier: LicenseRef-PARAS
 // AnalogControlWidget implementation: each continuous-button timer tick
 // moves the slider by one step and writes it at once (writeNow); the
-// motion stops when the display limit (HOPR/LOPR) is reached. (The drive
-// limits DRVH/DRVL would be the right stop; see the note in
-// incrementSliderValue.)
+// motion stops at the drive limits DRVH/DRVL (display limits HOPR/LOPR
+// when the record has no drive range), and a step never goes past them.
 #include "analogcontrolwidget.h"
 #include <QKeyEvent>   // came in through the QE headers before the port
 #include <QHBoxLayout>   // came in through the QE headers before the port
@@ -111,53 +110,69 @@ void AnalogControlWidget::onRateChange(int mode) // Added this function to tweak
 
 
 
-void AnalogControlWidget::incrementSliderValue(int n)
+// The range a continuous move may use: the record's drive limits
+// (DRVH/DRVL, control.limitHigh/Low), or its display limits (HOPR/LOPR)
+// when it has no drive range (DRVH == DRVL), as EPICS ao does.
+void AnalogControlWidget::driveRange(double& lower, double& upper)
 {
-    sl->setValue(sl->getValue()+n*stepSize);
-
-
-    sl->writeNow();// This will write the slider value to server
-
-     if(sl->getValue()>=pvm->getDisplayLimitUpper())// it should be pvm->getControlLimitUpper() but that is not working. BUG?
-     {
-         contControl->clickButton(ContinousButtonsGroupBox::BUTTON_CONT_STOP );
-     }
+    lower = pvm->getControlLimitLower();
+    upper = pvm->getControlLimitUpper();
+    if(!(upper > lower))
+    {
+        lower = pvm->getDisplayLimitLower();
+        upper = pvm->getDisplayLimitUpper();
+    }
 }
 
-void AnalogControlWidget::decrementSliderValue()
+// One step up (n steps); clamped to the drive range, where the continuous
+// move stops.
+void AnalogControlWidget::incrementSliderValue(int n)
 {
-    sl->setValue(sl->getValue()-stepSize);
+    double lower, upper;
+    driveRange(lower, upper);
+    double target = sl->getValue() + n * stepSize;
+    if(upper > lower && target > upper)
+        target = upper;
+    sl->setValue(target);
 
     sl->writeNow();// This will write the slider value to server
 
-    if(sl->getValue()<=pvm->getDisplayLimitLower())// it should be pvm->getControlLimitLower() but that is not working. BUG?
-    {
+    if(upper > lower && sl->getValue() >= upper)
         contControl->clickButton(ContinousButtonsGroupBox::BUTTON_CONT_STOP );
+}
 
-    }
+// One step down; clamped to the drive range, where the continuous move
+// stops.
+void AnalogControlWidget::decrementSliderValue()
+{
+    double lower, upper;
+    driveRange(lower, upper);
+    double target = sl->getValue() - stepSize;
+    if(upper > lower && target < lower)
+        target = lower;
+    sl->setValue(target);
 
+    sl->writeNow();// This will write the slider value to server
+
+    if(upper > lower && sl->getValue() <= lower)
+        contControl->clickButton(ContinousButtonsGroupBox::BUTTON_CONT_STOP );
 }
 
 
 
 void AnalogControlWidget::changeSliderValue(int type,double changeAmount)
 {
-    if(type==INCREMENT)
-    {
-        sl->setValue(sl->getValue()+changeAmount);
-
-    }
-    else
-    {
-       sl->setValue(sl->getValue()-changeAmount);
-    }
-
+    double lower, upper;
+    driveRange(lower, upper);
+    double target = type == INCREMENT ? sl->getValue() + changeAmount
+                                      : sl->getValue() - changeAmount;
+    if(upper > lower)
+        target = target > upper ? upper : (target < lower ? lower : target);
+    sl->setValue(target);
 
     sl->writeNow();// This will write the slider value to server
 
-    if(sl->getValue()<=pvm->getDisplayLimitLower()
-                         ||
-         sl->getValue()>=pvm->getDisplayLimitUpper()  )// it should be pvm->getControlLimitLower() but that is not working. BUG?
+    if(upper > lower && (sl->getValue() <= lower || sl->getValue() >= upper))
     {
         contControl->clickButton(ContinousButtonsGroupBox::BUTTON_CONT_STOP );
 

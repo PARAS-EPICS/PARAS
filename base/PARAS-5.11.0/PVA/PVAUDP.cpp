@@ -39,25 +39,61 @@ uint64_t serverStartMs()
     static const uint64_t start = pva::osal::monotonicMilliseconds();
     return start;
 }
+
+/* splitmix64: spreads every input bit over the whole output word. */
+uint64_t mix64(uint64_t x)
+{
+    x += 0x9E3779B97F4A7C15ULL;
+    x = (x ^ (x >> 30)) * 0xBF58476D1CE4E5B9ULL;
+    x = (x ^ (x >> 27)) * 0x94D049BB133111EBULL;
+    return x ^ (x >> 31);
+}
+
+/*
+ * A GUID for this server, different for every server and every start, as
+ * pvAccess requires: clients use it to tell servers apart (a restarted
+ * server has a new GUID, so clients reconnect at once; two servers with the
+ * same PV are reported as such). Like pvxs it is built from the start time
+ * and local, changing values: the wall clock (if set), the microsecond
+ * monotonic clock, this object's address, a per-process counter, and a stack
+ * address. It needs to be unique, not secret, so no entropy source is used.
+ */
+void makeServerGuid(uint8_t guid[12], const void* self)
+{
+    static pva::osal::Atomic<uint32_t> counter;
+    const uint32_t n = ++counter;
+
+    pva::osal::TimeStamp now = {};
+    pva::osal::getCurrentTime(now);
+    const uint64_t mono = pva::osal::monotonicMicroseconds();
+    uint64_t noise = reinterpret_cast<uintptr_t>(&now);   /* stack address */
+
+    const uint64_t a = mix64(static_cast<uint64_t>(now.secondsPastEpoch) ^
+                             (static_cast<uint64_t>(now.nanoseconds) << 32) ^ mono);
+    const uint64_t b = mix64(a ^ reinterpret_cast<uintptr_t>(self) ^
+                             (static_cast<uint64_t>(n) << 40) ^ noise);
+
+    /* First 4 bytes: seconds of the start time, as pvxs does (readable in
+     * a capture); the other 8 from the mixed values. */
+    const uint32_t secs = static_cast<uint32_t>(now.secondsPastEpoch != 0 ?
+                          now.secondsPastEpoch : static_cast<int64_t>(mono / 1000000u));
+    for(int i = 0; i < 4; ++i)
+        guid[i] = static_cast<uint8_t>(secs >> (24 - 8 * i));
+    for(int i = 0; i < 8; ++i)
+        guid[4 + i] = static_cast<uint8_t>(b >> (56 - 8 * i));
+}
 } // namespace
 
-// The PVA server. Its GUID, sent in search replies and beacons, is a fixed
-// constant here (to-do: every server should have its own). At DEBUG level
-// it also dumps the NTScalar type description, for protocol debugging.
+// The PVA server. Its GUID, sent in search replies and beacons, is made
+// here, new for every server and start (makeServerGuid). At DEBUG level it
+// also dumps the NTScalar type description, for protocol debugging.
 PVAUDP::PVAUDP(PVDatabase& db,IProcessVariable& service):running_(false),database(db),service_(service)
 {
     sockfd = nullptr;
     localPort =0;
     udpTask = nullptr;
     tcpTask = nullptr;
-    static const uint8_t guid[12] =
-        {
-            0x1F, 0x54, 0xCD, 0x77,
-            0xA8, 0x56, 0xB0, 0x8A,
-            0x0E, 0xD0, 0xD9, 0x34
-        };
-
-        memcpy(serverGUID, guid, sizeof(serverGUID));
+        makeServerGuid(serverGUID, this);
         tcpListenSocket = nullptr;
         TypeDef nt = NTScalarType::build(
                 true,   // display

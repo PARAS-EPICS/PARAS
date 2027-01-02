@@ -32,12 +32,17 @@ struct DbLink
     bool        cp;        // process this record when the target posts (CP)
     bool        cpp;       // CP, but only if this record is passive (CPP)
     bool        ms;        // maximize severity (MS, MSS, MSI)
+    /* Which one, as EPICS: MS the source's severity as a LINK alarm; MSI
+     * only when the source is INVALID; MSS the severity and the source's
+     * status and message. */
+    enum MsMode { MS_NONE, MS_MS, MS_MSS, MS_MSI };
+    MsMode      msMode;
     double      number;    // CONSTANT: numeric value (if numeric)
     bool        isNumber;  // CONSTANT: parsed as a number
 
     DbLink()
         : type(NONE), text(), record(), field("VAL"), pp(false), cp(false),
-          cpp(false), ms(false), number(0.0), isNumber(false)
+          cpp(false), ms(false), msMode(MS_NONE), number(0.0), isNumber(false)
     {
     }
 };

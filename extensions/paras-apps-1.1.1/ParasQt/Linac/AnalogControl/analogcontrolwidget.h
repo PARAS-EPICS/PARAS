@@ -58,6 +58,8 @@ private slots:
   void onRateChange(int mode);
 
 private:
+    // DRVL..DRVH, or LOPR..HOPR without a drive range
+    void driveRange(double& lower, double& upper);
 
     static const int INCREMENT=0;
     static const int DECREMENT=1;

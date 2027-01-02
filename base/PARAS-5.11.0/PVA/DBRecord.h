@@ -3,6 +3,7 @@
 #define DBRECORD_H
 
 #include <map>
+#include <vector>
 #include <string>
 
 struct DBRecordDef
@@ -36,6 +37,13 @@ struct DBRecordDef
      * The JSON text is kept as written (IOC/GroupPV parses Q:group).
      */
     std::map<std::string, std::string> info;
+
+    /*
+     * Other names of the record: alias("NAME") inside the record, or
+     * alias("RECORD", "NAME") after it, as in EPICS. Every lookup (PVA and
+     * CA channels, links) accepts them; the record keeps its own name.
+     */
+    std::vector<std::string> aliases;
 };
 
 #endif

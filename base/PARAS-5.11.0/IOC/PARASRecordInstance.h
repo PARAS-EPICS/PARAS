@@ -51,6 +51,11 @@ public:
      * when none: that alarm is the device's to lower or clear. */
     std::string deviceAlarmStatus;
 
+    /* True while the record's alarm is one its links raised (MS, MSS, MSI):
+     * that alarm is the links' to lower or clear at the next processing. */
+    bool linkAlarmRaised;
+    std::string linkAlarmMessage;   // the message it set
+
     /* True after the PVRecord has been transferred into PVDatabase. */
     bool addedToDatabase;
 
