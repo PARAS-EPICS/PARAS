@@ -1,7 +1,11 @@
 // SPDX-License-Identifier: LicenseRef-PARAS
-// AnalogControlWindow implementation. For the chosen parameter it keeps
-// its name, process PV (readback), signal PV (setpoint), step and
-// intervals, and hands them to the AnalogControlWidget.
+/**
+ * @file analogcontrolwindow.cpp
+ * @brief AnalogControlWindow implementation.
+ *
+ * For the chosen parameter it keeps its name, process PV (readback), signal PV
+ * (setpoint), step and intervals, and hands them to the AnalogControlWidget.
+ */
 #include "analogcontrolwindow.h"
 #include<QVBoxLayout>
 #include<QDebug>

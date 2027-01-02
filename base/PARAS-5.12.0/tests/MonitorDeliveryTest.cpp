@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: LicenseRef-PARAS
-/*
- * Monitor delivery regression test.
+/**
+ * @file MonitorDeliveryTest.cpp
+ * @brief Monitor delivery regression test.
  *
  *  1. A client whose socket blocks must not delay the publisher (scanner)
  *     or delivery to other clients.
@@ -33,8 +34,10 @@
 #include <thread>
 #include <vector>
 
-/* Capture socket with two failure modes: a gate that makes send() block
- * until opened, and a byte budget after which send() fails. */
+/**
+ * @brief Capture socket with two failure modes: a gate that makes send() block
+ *        until opened, and a byte budget after which send() fails.
+ */
 class TestSocket : public pva::osal::ITcpSocket
 {
 public:
@@ -130,8 +133,10 @@ static bool waitFor(const std::function<bool()>& condition, int timeoutMs = 2000
     return condition();
 }
 
-/* Set the record value and return a copy stamped with its sequence number,
- * exactly as PARASIOC::processRecord() does. */
+/**
+ * @brief Set the record value and return a copy stamped with its sequence
+ *        number, exactly as PARASIOC::processRecord() does.
+ */
 struct Copy { const TypeDef* type; PVValue value; uint64_t sequence; };
 static Copy setAndCopy(PVDatabase& database, double v)
 {
@@ -198,8 +203,10 @@ static long msSince(Clock::time_point t0)
         Clock::now() - t0).count());
 }
 
-/* Publish ever-newer values until the sender has been busy for 300 ms
- * without draining, i.e. it is blocked in send() on a full socket. */
+/**
+ * @brief Publish ever-newer values until the sender has been busy for 300 ms
+ *        without draining, i.e. it is blocked in send() on a full socket.
+ */
 static bool fillUntilBlocked(PVDatabase& database, PVAConnection& connection)
 {
     const Clock::time_point start = Clock::now();

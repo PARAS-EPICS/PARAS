@@ -1,10 +1,11 @@
 // SPDX-License-Identifier: LicenseRef-PARAS
 #ifndef PVCELLS_H
 #define PVCELLS_H
-/*
- * Table cells of LlrfControl, each bound to one PV, and PvHub, which
- * delivers ParasPVManager's signals to the cells of each PV (one connection
- * for the whole window instead of one per cell).
+/**
+ * @file pvcells.h
+ * @brief Table cells of LlrfControl, each bound to one PV, and PvHub, which
+ *        delivers ParasPVManager's signals to the cells of each PV (one
+ *        connection for the whole window instead of one per cell).
  *
  *   ValueCell   readback, CSS style (green on black), alarm colours
  *   SetCell     number, written on Enter (Esc: back to the PV's value); with a
@@ -43,7 +44,7 @@ public:
     virtual void pvWriteDone(bool ok, const QString &message) { (void)ok; (void)message; }
 };
 
-/* A sink made of functions (graphs, the units column). */
+/** @brief A sink made of functions (graphs, the units column). */
 class FnSink : public PvSink
 {
 public:
@@ -61,25 +62,27 @@ class PvHub : public QObject
 public:
     explicit PvHub(ParasPVManager *manager, QObject *parent = nullptr);
     ParasPVManager *manager() const { return m_manager; }
-    void add(const QString &pv, PvSink *sink);              // registers the PV if new
+    void add(const QString &pv, PvSink *sink);              ///< registers the PV if new
     void move(PvSink *sink, const QString &from, const QString &to);
     int total() const { return m_known.size(); }
     int connected() const { return m_connected.size(); }
     int severity(const QString &pv) const { return m_severity.value(pv, 0); }
-    /* Tooltips and messages name a PV by its description (DESC), or by the
-     * label the window gave it ("SB Setpoint: Amplitude") when it has none;
-     * the PV name only with --show-pv-names. */
+    /**
+     * @brief Tooltips and messages name a PV by its description (DESC), or by
+     *        the label the window gave it ("SB Setpoint: Amplitude") when it
+     *        has none; the PV name only with --show-pv-names.
+     */
     void setShowPvNames(bool on) { m_showNames = on; }
     void setLabel(const QString &pv, const QString &label) { if (!m_labels.contains(pv)) m_labels.insert(pv, label); }
     QString label(const QString &pv) const { return m_labels.value(pv); }
-    QString describe(const QString &pv) const;     // for tooltips
-    QString name(const QString &pv) const;         // one line, for the status bar
+    QString describe(const QString &pv) const;     ///< for tooltips
+    QString name(const QString &pv) const;         ///< one line, for the status bar
     QString alarmMessage(const QString &pv) const { return m_alarm.value(pv); }
 
 signals:
     void countsChanged(int connected, int total);
     void writeReport(const QString &pv, bool ok, const QString &message);
-    void alarmReport(const QString &pv, int severity, const QString &message);   // MAJOR, INVALID
+    void alarmReport(const QString &pv, int severity, const QString &message);   ///< MAJOR, INVALID
 
 private:
     void deliverCurrent(const QString &pv, PvSink *sink);
@@ -92,7 +95,7 @@ private:
     bool m_showNames = false;
 };
 
-/* Lamp: a round colour (no text). */
+/** @brief Lamp: a round colour (no text). */
 class Lamp : public QWidget
 {
     Q_OBJECT
@@ -131,7 +134,7 @@ public:
     void pvValue(const QVariant &value) override;
     void pvConnection(bool connected) override;
     void pvWriteDone(bool ok, const QString &message) override;
-    void pvAlarm(int severity, const QString &message) override;    // of the written record
+    void pvAlarm(int severity, const QString &message) override;    ///< of the written record
     void pvDisplay() override { restyle(); }
     bool eventFilter(QObject *watched, QEvent *event) override;
 private:
@@ -142,7 +145,7 @@ private:
     int m_severity = 0;
     QString m_alarm;
     PvHub *m_hub;
-    QString m_pv, m_shown;          // written PV; PV whose value is shown (readback or the same)
+    QString m_pv, m_shown;          ///< written PV; PV whose value is shown (readback or the same)
     QLineEdit *m_edit;
     FnSink m_rbv;
     bool m_connected = false, m_haveValue = false, m_shownConnected = false;
@@ -158,7 +161,7 @@ public:
     void pvValue(const QVariant &value) override;
     void pvConnection(bool connected) override;
     void pvWriteDone(bool ok, const QString &message) override;
-    void pvAlarm(int severity, const QString &message) override;    // of the written record
+    void pvAlarm(int severity, const QString &message) override;    ///< of the written record
     void pvDisplay() override { refresh(); }
 private:
     void clicked();
@@ -225,7 +228,7 @@ private:
     QPushButton *m_button;
 };
 
-/* Number of an enum ({index, text}) or numeric value; -1 if none. */
+/** @brief Number of an enum ({index, text}) or numeric value; -1 if none. */
 int pvIndex(const QVariant &value);
 
 #endif

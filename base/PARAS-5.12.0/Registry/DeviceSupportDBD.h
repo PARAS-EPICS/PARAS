@@ -1,12 +1,19 @@
 /* SPDX-License-Identifier: LicenseRef-PARAS */
+/**
+ * @file DeviceSupportDBD.h
+ * @brief Reads .dbd text for its device() lines: device(\<record type>, \<link
+ *        type>, \<implementation>, "\<DTYP>").
+ */
 #ifndef PARAS_DEVICE_SUPPORT_DBD_H
 #define PARAS_DEVICE_SUPPORT_DBD_H
 
 #include <string>
 
-/*
- * Load device(...) declarations from a PARAS DBD file and turn them into
- * DeviceSupportRegistry mappings. Supported syntax (V17):
+/**
+ * @brief Load device(...) declarations from a PARAS DBD file and turn them into
+ *        DeviceSupportRegistry mappings.
+ *
+ * Supported syntax (V17):
  *
  *     device(recordType, CONSTANT, implementationName, "DTYP name")
  *     # comments
@@ -18,8 +25,10 @@
  */
 bool PARAS_loadDeviceSupportDBD(const std::string& filename);
 
-/* Same, from DBD text in memory (a support module's built-in DBD).
- * sourceName is used in messages only. */
+/**
+ * @brief Same, from DBD text in memory (a support module's built-in DBD).
+ *        sourceName is used in messages only.
+ */
 bool PARAS_loadDeviceSupportDBDText(const std::string& text, const std::string& sourceName);
 
 #endif

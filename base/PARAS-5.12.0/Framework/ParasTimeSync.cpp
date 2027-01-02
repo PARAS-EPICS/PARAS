@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: LicenseRef-PARAS
-/*
- * SNTP client: see ParasTimeSync.h.
+/**
+ * @file ParasTimeSync.cpp
+ * @brief SNTP client: see ParasTimeSync.h.
  *
  * One request is a 48-byte NTPv4 client packet (RFC 5905, mode 3) whose
  * transmit timestamp is a nonce. A reply is accepted only when it comes from
@@ -36,7 +37,7 @@ namespace timesync {
 
 namespace {
 
-const uint32_t kNtpToUnix = 2208988800u;     // 1900-01-01 to 1970-01-01, seconds
+const uint32_t kNtpToUnix = 2208988800u;     ///< 1900-01-01 to 1970-01-01, seconds
 const int kPacketSize = 48;
 
 /* ---- helpers ------------------------------------------------------------- */
@@ -57,8 +58,10 @@ void put32(uint8_t* p, uint32_t v)
 
 uint64_t get64(const uint8_t* p) { return (static_cast<uint64_t>(get32(p)) << 32) | get32(p + 4); }
 
-/* NTP timestamp (seconds since 1900, 32.32) to nanoseconds since 1970.
- * Era 0 ends in 2036; a seconds field below 2^31 is taken as era 1. */
+/**
+ * @brief NTP timestamp (seconds since 1900, 32.32) to nanoseconds since 1970.
+ *        Era 0 ends in 2036; a seconds field below 2^31 is taken as era 1.
+ */
 int64_t ntpToUnixNs(uint64_t ntp)
 {
     const uint32_t sec = static_cast<uint32_t>(ntp >> 32);
@@ -87,8 +90,10 @@ int64_t toNs(const pva::osal::TimeStamp& t)
     return t.secondsPastEpoch * 1000000000LL + t.nanoseconds;
 }
 
-/* "a.b.c.d[:port]": numeric IPv4 only, so the reply's source can be checked
- * against it (no resolver on the boards). */
+/**
+ * @brief "a.b.c.d[:port]": numeric IPv4 only, so the reply's source can be
+ *        checked against it (no resolver on the boards).
+ */
 bool parseServer(const std::string& text, std::string& address, uint16_t& port, std::string& error)
 {
     std::string host = text;
@@ -159,7 +164,7 @@ struct State
     pva::osal::IMutex* mutex = 0;
     std::string server;
     int periodS = 0;
-    bool running = false;          // update task started
+    bool running = false;          ///< update task started
     bool osOwnsClock = false;
     unsigned successes = 0, failures = 0, consecutiveFailures = 0;
     bool haveLast = false;
@@ -186,8 +191,10 @@ private:
     pva::osal::IMutex* m_;
 };
 
-// Keep the outcome of one SNTP exchange for ntpShow (successes, failures
-// in a row, the last offset and error).
+/**
+ * @brief Keep the outcome of one SNTP exchange for ntpShow (successes, failures
+ *        in a row, the last offset and error).
+ */
 void record(bool ok, const SntpResult& r, bool set, const std::string& error)
 {
     Lock l;
@@ -212,9 +219,12 @@ void record(bool ok, const SntpResult& r, bool set, const std::string& error)
     }
 }
 
-// Keep the clock in step: ask the server every periodS seconds; after a
-// failure retry sooner (10 s) but never faster than the period. Changes
-// of state (lost, answering again) are logged once.
+/**
+ * @brief Keep the clock in step: ask the server every periodS seconds; after a
+ *        failure retry sooner (10 s) but never faster than the period.
+ *
+ * Changes of state (lost, answering again) are logged once.
+ */
 void updateLoop(std::string server, int periodS)
 {
     bool failing = false;
@@ -280,11 +290,15 @@ std::string formatUtc(const pva::osal::TimeStamp& t)
     return b;
 }
 
-// SNTP (simple NTP): send one 48-byte request by UDP to port 123; the reply
-// carries the server's receive and transmit times. With our send and
-// receive times, offset = ((t2 - t1) + (t3 - t4)) / 2 is how far our clock
-// is off, and the delay is the round trip minus the server's time.
-// Boards without a battery-backed clock use this to get EPICS time stamps.
+/**
+ * @brief SNTP (simple NTP): send one 48-byte request by UDP to port 123; the
+ *        reply carries the server's receive and transmit times.
+ *
+ * With our send and receive times, offset = ((t2 - t1) + (t3 - t4)) / 2 is how
+ * far our clock is off, and the delay is the round trip minus the server's
+ * time. Boards without a battery-backed clock use this to get EPICS time
+ * stamps.
+ */
 bool sntpQuery(const std::string& server, int timeoutMs, SntpResult& result, std::string& error)
 {
     std::string address;
@@ -396,10 +410,13 @@ bool syncOnce(const std::string& server, int timeoutMs, SntpResult& result, bool
     return true;
 }
 
-// At IOC start: with EPICS_TS_NTP_INET set, get the time from that server
-// (retrying up to PARAS_NTP_WAIT s for the first answer, the link may
-// still be coming up) and keep it in step every PARAS_NTP_PERIOD s. On an
-// OS that keeps its own clock nothing is set.
+/**
+ * @brief At IOC start: with EPICS_TS_NTP_INET set, get the time from that
+ *        server (retrying up to PARAS_NTP_WAIT s for the first answer, the link
+ *        may still be coming up) and keep it in step every PARAS_NTP_PERIOD s.
+ *
+ * On an OS that keeps its own clock nothing is set.
+ */
 void startFromEnvironment()
 {
     const char* env = std::getenv("EPICS_TS_NTP_INET");
@@ -470,7 +487,10 @@ void startFromEnvironment()
     delete task;
 }
 
-// ntpShow: the server, the last answer and offset, and the update period.
+/**
+ * @brief ntpShow: the server, the last answer and offset, and the update
+ *        period.
+ */
 std::string report()
 {
     Lock l;
@@ -500,8 +520,10 @@ std::string report()
 
 /* Shell commands: ntpShow, ntpSync [address[:port]]. */
 #if PARAS_SHELL
-// Shell commands ntpShow (status) and ntpSync [address[:port]] (set the
-// clock now).
+/**
+ * @brief Shell commands ntpShow (status) and ntpSync [address[:port]] (set the
+ *        clock now).
+ */
 void registerCommands(shell::CommandRegistry& registry)
 {
     shell::CommandInfo show;

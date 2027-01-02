@@ -1,8 +1,11 @@
 // SPDX-License-Identifier: _LICENSE_
-/*
- * Sim model "_APPNAME_-sim": the template device in software, for the HAL sim
- * backend (PC builds), so the driver, its records and its tests run without
- * hardware. Board file (nohw.hal):
+/**
+ * @file _APPNAME_Sim.cpp
+ * @brief Sim model "_APPNAME_-sim": the template device in software, for the
+ *        HAL sim backend (PC builds), so the driver, its records and its tests
+ *        run without hardware.
+ *
+ * Board file (nohw.hal):
  *
  *   sim.model     = _APPNAME_-sim
  *   sim.period-ms = 100        one block every period while RUN is set
@@ -100,7 +103,7 @@ private:
         sim::runAfter(this, periodUs_, [this]() { block(); });
     }
 
-    /* One block (model lock held). */
+    /** @brief One block (model lock held). */
     void block()
     {
         pending_ = false;

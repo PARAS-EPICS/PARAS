@@ -1,6 +1,11 @@
 // SPDX-License-Identifier: LicenseRef-PARAS
-// DevAiTest: Soft Channel ai support that also logs (at DEBUG) which
-// records selected it. Used by the tests to check device selection.
+/**
+ * @file DevAiTest.cpp
+ * @brief DevAiTest: Soft Channel ai support that also logs (at DEBUG) which
+ *        records selected it.
+ *
+ * Used by the tests to check device selection.
+ */
 #include "DevAiTest.h"
 #include "PVRecord.h"
 

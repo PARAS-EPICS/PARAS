@@ -1,26 +1,29 @@
 // SPDX-License-Identifier: LicenseRef-PARAS
-// PVAServerDemo: the PARAS IOC with the pvAccess server (and the IOC shell
-// when PARAS_SHELL is on), the program most targets boot.
-//
-//   PVAServerDemo [database.db] [support.dbd]
-//   default: Demo/db/paras_ioc_test.db and the DBD generated for this
-//   build's component selection (make OS=LINUX pvaserver)
-//
-// One source for every OS; each #if block below is the start-up of one:
-//   Linux     main(); the shell runs in its own thread (or, built without
-//             it, Ctrl-C / SIGTERM stops the IOC)
-//   FreeRTOS  main() creates PVAApplicationTask and starts the scheduler;
-//             the network comes up first, then the IOC
-//   uC/OS-III main() runs OSInit, creates the application task, OSStart
-//   RTEMS     main() from the RTEMS Init task; the shell in its own task
-//   Zephyr    database and DBD are compiled in (no file system)
-//
-// Then the same steps everywhere: register record and device support,
-// load the DBD and the database, start the PVA server (TCP 5075, UDP
-// 5076), start the shell, run until stopped.
-//
-// paras_time_init() is weak: a board defines it to set the clock (SNTP,
-// RTC) before records get timestamps.
+/**
+ * @file main.cpp
+ * @brief PVAServerDemo: the PARAS IOC with the pvAccess server (and the IOC
+ *        shell when PARAS_SHELL is on), the program most targets boot.
+ *
+ *   PVAServerDemo [database.db] [support.dbd]
+ *   default: Demo/db/paras_ioc_test.db and the DBD generated for this
+ *   build's component selection (make OS=LINUX pvaserver)
+ *
+ * One source for every OS; each #if block below is the start-up of one:
+ *   Linux     main(); the shell runs in its own thread (or, built without
+ *             it, Ctrl-C / SIGTERM stops the IOC)
+ *   FreeRTOS  main() creates PVAApplicationTask and starts the scheduler;
+ *             the network comes up first, then the IOC
+ *   uC/OS-III main() runs OSInit, creates the application task, OSStart
+ *   RTEMS     main() from the RTEMS Init task; the shell in its own task
+ *   Zephyr    database and DBD are compiled in (no file system)
+ *
+ * Then the same steps everywhere: register record and device support,
+ * load the DBD and the database, start the PVA server (TCP 5075, UDP
+ * 5076), start the shell, run until stopped.
+ *
+ * paras_time_init() is weak: a board defines it to set the clock (SNTP,
+ * RTC) before records get timestamps.
+ */
 #include "PVAServerDemo.h"
 #include "PARASRegisterRecordDeviceDriver.h"
 #include "DeviceSupportDBD.h"
@@ -90,8 +93,11 @@ extern "C" __attribute__((weak)) void paras_time_init(void)
 #define PARAS_SHELL_TASK_PRIORITY (tskIDLE_PRIORITY + 1)
 #endif
 
-// The shell task (FreeRTOS): the prompt loop with the IOC commands. When
-// the shell stops, the IOC keeps running.
+/**
+ * @brief The shell task (FreeRTOS): the prompt loop with the IOC commands.
+ *
+ * When the shell stops, the IOC keeps running.
+ */
 static void IOCShellTask(void *pvParameter)
 {
     PVAServerDemo *server = static_cast<PVAServerDemo *>(pvParameter);
@@ -109,7 +115,7 @@ static void IOCShellTask(void *pvParameter)
     vTaskDelete(nullptr);
 }
 
-// Start the shell on its own task (FreeRTOS).
+/** @brief Start the shell on its own task (FreeRTOS). */
 static void startIOCShell(PVAServerDemo *server)
 {
     if(xTaskCreate(IOCShellTask, "IOCShell", PARAS_SHELL_TASK_STACK,
@@ -121,10 +127,10 @@ static void startIOCShell(PVAServerDemo *server)
 #endif /* PARAS_SHELL */
 
 
-/*
- * ============================================================
- * FreeRTOS PVA application task
- * ============================================================
+/**
+ * @brief ============================================================ FreeRTOS
+ *        PVA application task
+ *        ============================================================
  *
  * This task is created before the scheduler starts.
  * Its code executes after vTaskStartScheduler().
@@ -251,8 +257,10 @@ static OS_TCB  g_appTcb;
 static CPU_STK g_appStack[PARAS_UCOS_APP_STACK_WORDS];
 
 #if PARAS_SHELL
-// Start the shell on its own PARAS task (uC/OS-III); the console polls the
-// UART and yields.
+/**
+ * @brief Start the shell on its own PARAS task (uC/OS-III); the console polls
+ *        the UART and yields.
+ */
 static void startIOCShell(PVAServerDemo *server)
 {
     /* Shell in its own PARAS task; RtosConsole polls and yields. */
@@ -277,8 +285,10 @@ static void startIOCShell(PVAServerDemo *server)
 }
 #endif
 
-// The application task (uC/OS-III): the tick (the first task must start
-// it), then the server.
+/**
+ * @brief The application task (uC/OS-III): the tick (the first task must start
+ *        it), then the server.
+ */
 static void UcosApplicationTask(void *argument)
 {
     PVAServerDemo *server = static_cast<PVAServerDemo *>(argument);
@@ -350,15 +360,21 @@ extern "C" __attribute__((weak)) void paras_time_init(void)
 {
 }
 
-/* Set by the shell's `exit` (or end of console input). main() then stops the
- * server and returns, and Init ends RTEMS; QEMU started with -no-reboot
- * exits. Ctrl-C does not stop the target: on a serial console it is just a
- * character, and RTEMS has no process to kill. */
+/**
+ * @brief Set by the shell's `exit` (or end of console input). main() then stops
+ *        the server and returns, and Init ends RTEMS; QEMU started with
+ *        -no-reboot exits.
+ *
+ * Ctrl-C does not stop the target: on a serial console it is just a character,
+ * and RTEMS has no process to kill.
+ */
 static std::atomic<bool> g_rtemsShutdownRequested(false);
 
 #if PARAS_SHELL
-// Start the shell on its own task (RTEMS); console reads block in termios,
-// so it can use the plain blocking read.
+/**
+ * @brief Start the shell on its own task (RTEMS); console reads block in
+ *        termios, so it can use the plain blocking read.
+ */
 static void startIOCShell(PVAServerDemo *server)
 {
     /* Console reads block inside RTEMS (termios), so the shell can use the
@@ -422,11 +438,15 @@ extern "C" __attribute__((weak)) void paras_time_init(void)
 {
 }
 
-/* Set by the shell's `exit`; main() then stops the server and returns. */
+/**
+ * @brief Set by the shell's `exit`; main() then stops the server and returns.
+ */
 static pva::osal::Atomic<bool> g_zephyrShutdownRequested(false);
 
 #if PARAS_SHELL
-// Start the shell on its own task (Zephyr); the console polls the UART.
+/**
+ * @brief Start the shell on its own task (Zephyr); the console polls the UART.
+ */
 static void startIOCShell(PVAServerDemo *server)
 {
     /* RtosConsole polls the console UART (paras_console_read_char) and
@@ -453,7 +473,9 @@ static void startIOCShell(PVAServerDemo *server)
 }
 #endif
 
-/* Zephyr's main(void) is in zephyr_main.cpp; this is the PARAS entry. */
+/**
+ * @brief Zephyr's main(void) is in zephyr_main.cpp; this is the PARAS entry.
+ */
 #define PARAS_DEMO_MAIN paras_pvaserver_main
 extern "C" int paras_pvaserver_main(int argc, char **argv);
 
@@ -463,8 +485,11 @@ extern "C" int paras_pvaserver_main(int argc, char **argv);
 #define PARAS_DEMO_MAIN main
 #endif
 
-// The common start-up (main, or the RTEMS/Zephyr entry calls it): database
-// and DBD from the arguments or the defaults, then load and run.
+/**
+ * @brief The common start-up (main, or the RTEMS/Zephyr entry calls it):
+ *        database and DBD from the arguments or the defaults, then load and
+ *        run.
+ */
 int PARAS_DEMO_MAIN(int argc, char **argv)
 {
     const char *dbFile =

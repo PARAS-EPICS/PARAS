@@ -1,6 +1,9 @@
 // SPDX-License-Identifier: LicenseRef-PARAS
-// Implementation of addapanel.h: the header describes what it shows,
-// which PVs it uses and how it is configured.
+/**
+ * @file addapanel.cpp
+ * @brief Implementation of addapanel.h: the header describes what it shows,
+ *        which PVs it uses and how it is configured.
+ */
 #include "addapanel.h"
 #include "trendview.h"
 #include "ParasPVLabel.h"
@@ -81,8 +84,11 @@ void AddaPanel::onValue(const QString &name, const QVariant &value)
         m_trend->setSetpoint(value.toDouble());
 }
 
-/* A driver refusal is a WRITE alarm on the output record, with the reason
- * as its message ("KP must be 0..1000", "DAC is driven by the loop"). */
+/**
+ * @brief A driver refusal is a WRITE alarm on the output record, with the
+ *        reason as its message ("KP must be 0..1000", "DAC is driven by the
+ *        loop").
+ */
 void AddaPanel::onAlarm(const QString &name, int severity, int status, const QString &message)
 {
     if (severity > 0 && message.startsWith("WRITE"))

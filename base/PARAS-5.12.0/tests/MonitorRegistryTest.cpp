@@ -1,9 +1,12 @@
 // SPDX-License-Identifier: LicenseRef-PARAS
-// Monitor registry: START twice gives one registration and one initial
-// event; a stopped monitor receives nothing; a restart sends a fresh initial
-// event; DESTROY removes the channel's and the global state; the same PV
-// and request id on another connection is a separate entry; nothing is left
-// registered at the end.
+/**
+ * @file MonitorRegistryTest.cpp
+ * @brief Monitor registry: START twice gives one registration and one initial
+ *        event; a stopped monitor receives nothing; a restart sends a fresh
+ *        initial event; DESTROY removes the channel's and the global state; the
+ *        same PV and request id on another connection is a separate entry;
+ *        nothing is left registered at the end.
+ */
 #include "PVA/PVAConnection.h"
 #include "PVA/BufferWriter.h"
 #include "PVA/Serialization.h"
@@ -15,8 +18,12 @@
 #include <thread>
 #include <vector>
 
-/* Records everything sent. Monitor events are written by each connection's
- * sender task, so access is synchronized. */
+/**
+ * @brief Records everything sent.
+ *
+ * Monitor events are written by each connection's sender task, so access is
+ * synchronized.
+ */
 class MonitorCaptureSocket : public pva::osal::ITcpSocket
 {
 public:
@@ -43,8 +50,10 @@ private:
     std::vector<uint8_t> sent_;
 };
 
-/* Wait until the connection's monitor queue is drained, so byte counts can be
- * compared deterministically after an asynchronous publish. */
+/**
+ * @brief Wait until the connection's monitor queue is drained, so byte counts
+ *        can be compared deterministically after an asynchronous publish.
+ */
 static void waitForDelivery(const PVAConnection& connection)
 {
     for(int i = 0; i < 2000 && !connection.monitorDeliveryIdle(); ++i)

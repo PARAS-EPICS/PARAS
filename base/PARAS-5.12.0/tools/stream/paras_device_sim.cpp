@@ -1,7 +1,10 @@
 // SPDX-License-Identifier: LicenseRef-PARAS
-/*
- * paras-device-sim: simulators for the site's StreamDevice instruments, one
- * TCP port per device, as each device sits behind a terminal server port.
+/**
+ * @file paras_device_sim.cpp
+ * @brief paras-device-sim: simulators for the site's StreamDevice instruments,
+ *        one TCP port per device, as each device sits behind a terminal server
+ *        port.
+ *
  * Linux host tool for PARAS StreamDevice tests and demos.
  *
  *   paras-device-sim --dev MODEL:PORT [--dev MODEL:PORT ...]
@@ -29,8 +32,8 @@
  *                  0x000002 NOT ready
  *   AD 0           output current, 10 mA units (sys9100.db I_RD = A/100)
  *   AD 2           output voltage, 10 mV units;  other AD n: 0
- *   DA 0           setpoint, reply "0 <value>" in mA (I_RSET = raw/1000)
- *   DA 0 <n>       set setpoint, mA (no reply); clamped to full scale
+ *   DA 0           setpoint, reply "0 \<value>" in mA (I_RSET = raw/1000)
+ *   DA 0 \<n>       set setpoint, mA (no reply); clamped to full scale
  *   N / F          power on / off (no reply);  RS  reset interlocks
  *   CMDSTATE       "REMOTE" or "LOCAL";  REM / LOC  set it (no reply)
  *   In LOCAL, DA/N/F/RS are ignored, as the supply does with remote writes.
@@ -39,19 +42,19 @@
  *
  * ---- psc232 (steerer.proto) -------------------------------------------------
  * Commands end with CR LF; replies end with LF CR EOT.
- *   *IDN?  CH 1  CH?  REM  REM?  SO:VO <f>  SO:VO:MA <f>  SO:CU <f>
- *   SO:CU:MA <f>  SO:CU?  SO:FU:RSD 0|1 (0 = enabled)  SO:FU:RSD?
+ *   *IDN?  CH 1  CH?  REM  REM?  SO:VO \<f>  SO:VO:MA \<f>  SO:CU \<f>
+ *   SO:CU:MA \<f>  SO:CU?  SO:FU:RSD 0|1 (0 = enabled)  SO:FU:RSD?
  *   SO:FU:OUTA|OUTB 0|1  ME:VO?  ME:CU?  SE:DI:DA?
  * 30 V / 10 A supply into a 1 ohm load; output follows the set current when
  * enabled (RSD 0), within the voltage limit.
  *
  * ---- fc (fc.proto) and bpm (beam.proto) --------------------------------------
  * Terminator ':' both ways.
- *   fc   @A<a>F<f>G1C<0|1>   move cup f of channel a out (0) / in (1), no reply
- *        @A<a>F1G1S1         status: @ a  s  1  0000  nnnnn
+ *   fc   \@A\<a>F\<f>G1C<0|1>   move cup f of channel a out (0) / in (1), no reply
+ *        \@A\<a>F1G1S1         status: @ a  s  1  0000  nnnnn
  *                            a = channel, s = 1 if any cup of the channel is
  *                            in, 1 = gain, nnnnn = beam counts (0 when all out)
- *   bpm  @A<a>C<c>B<b>G<g>S<s>   select (no reply); shown by 'get'
+ *   bpm  \@A\<a>C\<c>B\<b>G\<g>S\<s>   select (no reply); shown by 'get'
  *
  * Test controls on standard input, one per line ('PORT' = a --dev port):
  *   get                          state of every device
@@ -114,9 +117,12 @@ struct Device
     unsigned long commands = 0, replies = 0, errors = 0;
 
     virtual ~Device() {}
-    /* Split the input into commands; true: one complete command in 'line'. */
+    /**
+     * @brief Split the input into commands; true: one complete command in
+     *        'line'.
+     */
     virtual bool nextCommand(std::string& buffer, std::string& line) = 0;
-    /* Reply to one command (no terminator); reply=false: none. */
+    /** @brief Reply to one command (no terminator); reply=false: none. */
     virtual std::string answer(const std::string& cmd, bool& reply) = 0;
     virtual std::string replyTerminator() const = 0;
     virtual void advance(double seconds) { (void)seconds; }
@@ -124,7 +130,7 @@ struct Device
     virtual bool control(const std::string& what, const std::string& rest) { (void)what; (void)rest; return false; }
 };
 
-/* Commands ended by CR and/or LF: any run of CR/LF ends a command. */
+/** @brief Commands ended by CR and/or LF: any run of CR/LF ends a command. */
 bool splitLines(std::string& buffer, std::string& line)
 {
     for(;;)
@@ -147,14 +153,14 @@ bool onOff(const std::string& s) { return s == "on" || s == "1" || s == "yes"; }
 
 struct Sys9100 : Device
 {
-    double current = 0;          // A
-    double setpoint = 0;         // A
-    double slew = 10;            // A/s
-    double fullScale = 100;      // A
-    double load = 0.1;           // ohm
+    double current = 0;          ///< A
+    double setpoint = 0;         ///< A
+    double slew = 10;            ///< A/s
+    double fullScale = 100;      ///< A
+    double load = 0.1;           ///< ohm
     bool on = false;
     bool local = false;
-    unsigned long faults = 0;    // fault bits of the status word
+    unsigned long faults = 0;    ///< fault bits of the status word
 
     static const std::map<std::string, unsigned long>& faultBits()
     {
@@ -263,9 +269,9 @@ struct Sys9100 : Device
 struct Psc232 : Device
 {
     double setI = 0, setV = 0, maxI = 10, maxV = 30;
-    double load = 1.0;                 // ohm
+    double load = 1.0;                 ///< ohm
     bool remote = false;
-    int rsd = 1;                       // 1 = shut down (power-up state), 0 = enabled
+    int rsd = 1;                       ///< 1 = shut down (power-up state), 0 = enabled
     int outA = 0, outB = 0;
     int channel = 1;
 
@@ -339,7 +345,7 @@ bool splitColon(std::string& buffer, std::string& line)
 
 struct FaradayCup : Device
 {
-    bool cupIn[10][10] = {};      // [channel A][cup F]
+    bool cupIn[10][10] = {};      ///< [channel A][cup F]
     long beam = 42357;
 
     bool nextCommand(std::string& b, std::string& l) override { return splitColon(b, l); }
@@ -386,7 +392,7 @@ struct FaradayCup : Device
 
 struct Bpm : Device
 {
-    std::map<std::string, std::string> selected;   // "A1C1" -> "B2G3S1"
+    std::map<std::string, std::string> selected;   ///< "A1C1" -> "B2G3S1"
 
     bool nextCommand(std::string& b, std::string& l) override { return splitColon(b, l); }
     std::string replyTerminator() const override { return ":"; }
@@ -434,8 +440,10 @@ void dropAll()
     }
 }
 
-// A command on the simulator's standard input: get, stats, drop (close
-// every client), log, mute, delay, unsolicited, quit.
+/**
+ * @brief A command on the simulator's standard input: get, stats, drop (close
+ *        every client), log, mute, delay, unsolicited, quit.
+ */
 void control(const std::string& line)
 {
     std::istringstream in(line);

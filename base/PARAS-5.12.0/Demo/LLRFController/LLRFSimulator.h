@@ -1,8 +1,10 @@
 /* SPDX-License-Identifier: LicenseRef-PARAS */
 #ifndef PARAS_LLRF_SIMULATOR_H
 #define PARAS_LLRF_SIMULATOR_H
-/*
- * A simulated LLRF controller: the "FPGA" for the tutorial (LLRFDriver.h).
+/**
+ * @file LLRFSimulator.h
+ * @brief A simulated LLRF controller: the "FPGA" for the tutorial
+ *        (LLRFDriver.h).
  *
  * One task plays the hardware. Every 10 ms (100 frames/s) it
  *   1. advances a simple cavity model by 10 ms,
@@ -56,31 +58,31 @@ private:
     Simulator(const Simulator&);
     Simulator& operator=(const Simulator&);
 
-    void run();                       // the "FPGA" task
-    void step(double dt);             // advance the cavity model (under mutex_)
-    void synthesize(Frame& f);        // write the four waveforms (under mutex_)
+    void run();                       ///< the "FPGA" task
+    void step(double dt);             ///< advance the cavity model (under mutex_)
+    void synthesize(Frame& f);        ///< write the four waveforms (under mutex_)
 
     std::string description_;
     InterruptHandler handler_;
     void* handlerArg_;
-    pva::osal::IMutex* mutex_;        // registers, model and the newest frame
+    pva::osal::IMutex* mutex_;        ///< registers, model and the newest frame
     pva::osal::ITimerEvent* timer_;
     pva::osal::ITask* task_;
     pva::osal::Atomic<bool> running_;
 
     int32_t regs_[REG_COUNT];
-    Frame* newest_;                   // published frame
-    Frame* work_;                     // frame being written
-    bool taken_;                      // newest_ copied by latestFrame() since published
+    Frame* newest_;                   ///< published frame
+    Frame* work_;                     ///< frame being written
+    bool taken_;                      ///< newest_ copied by latestFrame() since published
 
-    /* Cavity model state. */
-    double time_;                     // s since start
-    double field_;                    // % of full field
-    double phase_;                    // deg, true cavity phase
-    double walk_;                     // Hz, random-walk part of the detuning
+    /** @brief Cavity model state. */
+    double time_;                     ///< s since start
+    double field_;                    ///< % of full field
+    double phase_;                    ///< deg, true cavity phase
+    double walk_;                     ///< Hz, random-walk part of the detuning
     double fwdW_, reflW_;
     int reflHighFrames_;
-    uint32_t noise_;                  // noise generator state
+    uint32_t noise_;                  ///< noise generator state
 };
 
 } // namespace llrf

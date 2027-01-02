@@ -2,8 +2,9 @@
 #ifndef PARAS_MONITOR_DEADBAND_H
 #define PARAS_MONITOR_DEADBAND_H
 
-/*
- * Which monitor events a record processing raises, with EPICS semantics.
+/**
+ * @file MonitorDeadband.h
+ * @brief Which monitor events a record processing raises, with EPICS semantics.
  *
  * EPICS record support does not post every processing to monitors. It
  * compares the new state with what it last posted and raises event bits:
@@ -38,19 +39,21 @@
 namespace paras {
 
 const uint16_t DBE_VALUE    = 1;
-const uint16_t DBE_LOG      = 2;   // DBE_ARCHIVE
+const uint16_t DBE_LOG      = 2;   ///< DBE_ARCHIVE
 const uint16_t DBE_ALARM    = 4;
 const uint16_t DBE_PROPERTY = 8;
 
-/* Last posted state of one record (MLST, ALST, last STAT/SEVR, ...). */
+/**
+ * @brief Last posted state of one record (MLST, ALST, last STAT/SEVR, ...).
+ */
 struct MonitorState
 {
     bool        initialized;
-    double      mlst;       // value at the last DBE_VALUE post
-    double      alst;       // value at the last DBE_LOG post
-    std::string lastText;   // string records
+    double      mlst;       ///< value at the last DBE_VALUE post
+    double      alst;       ///< value at the last DBE_LOG post
+    std::string lastText;   ///< string records
     int32_t     lastSeverity;
-    std::string lastAlarm;  // alarm.message, which carries STAT ("UDF", "HIHI", ...)
+    std::string lastAlarm;  ///< alarm.message, which carries STAT ("UDF", "HIHI", ...)
 
     MonitorState()
         : initialized(false), mlst(0.0), alst(0.0), lastText(),
@@ -59,9 +62,12 @@ struct MonitorState
     }
 };
 
-/* recGblCheckDeadband (EPICS 7): post when the value moved by more than
- * `deadband`; a change between finite and NaN/infinite always counts. On a
- * post, `last` becomes `now`. */
+/**
+ * @brief recGblCheckDeadband (EPICS 7): post when the value moved by more than
+ *        `deadband`; a change between finite and NaN/infinite always counts.
+ *
+ * On a post, `last` becomes `now`.
+ */
 inline bool checkDeadband(double& last, double now, double deadband)
 {
     double delta = 0.0;
@@ -89,8 +95,10 @@ namespace detail {
 
 enum ValueShape { SHAPE_NUMBER, SHAPE_ENUM, SHAPE_TEXT, SHAPE_ALWAYS };
 
-// What the deadband can compare: a number (MDEL/ADEL apply), a text (any
-// change), or other shapes (arrays, unions: always post).
+/**
+ * @brief What the deadband can compare: a number (MDEL/ADEL apply), a text (any
+ *        change), or other shapes (arrays, unions: always post).
+ */
 inline ValueShape shapeOf(const PVValue& v, double& number, std::string& text)
 {
     const PVValue::Node* n = v.find("value");
@@ -127,8 +135,12 @@ inline void alarmOf(const PVValue& v, int32_t& severity, std::string& alarm)
 
 } // namespace detail
 
-/* Take the record's current state as "already posted" (EPICS init_record
- * sets MLST = ALST = VAL). Call once, before the record's first processing. */
+/**
+ * @brief Take the record's current state as "already posted" (EPICS init_record
+ *        sets MLST = ALST = VAL).
+ *
+ * Call once, before the record's first processing.
+ */
 inline void initMonitorState(MonitorState& state, const PVValue& value)
 {
     double number = 0.0;
@@ -140,7 +152,9 @@ inline void initMonitorState(MonitorState& state, const PVValue& value)
     state.initialized = true;
 }
 
-/* Events raised by processing that produced `value`, updating `state`. */
+/**
+ * @brief Events raised by processing that produced `value`, updating `state`.
+ */
 inline uint16_t updateMonitorState(MonitorState& state, const PVValue& value,
                                    double mdel, double adel)
 {

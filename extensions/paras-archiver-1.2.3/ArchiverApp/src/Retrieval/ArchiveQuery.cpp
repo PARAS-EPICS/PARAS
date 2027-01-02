@@ -1,6 +1,9 @@
 // SPDX-License-Identifier: LicenseRef-PARAS
-/*
- * PARAS archive retrieval operations. See ArchiveQuery.h.
+/**
+ * @file ArchiveQuery.cpp
+ * @brief PARAS archive retrieval operations.
+ *
+ * See ArchiveQuery.h.
  */
 #include "ArchiveQuery.h"
 #include "DBJson.h"
@@ -14,8 +17,10 @@ namespace archiver {
 
 namespace {
 
-// The retrieval functions, with the names MASAR and the EPICS Archiver
-// Appliance use as aliases, so existing clients can call them unchanged.
+/**
+ * @brief The retrieval functions, with the names MASAR and the EPICS Archiver
+ *        Appliance use as aliases, so existing clients can call them unchanged.
+ */
 const char* canonical(const std::string& f)
 {
     if(f == "listPVs" || f == "pvs") return "listPVs";
@@ -81,8 +86,10 @@ const char* kindName(const db::Sample& s)
     }
 }
 
-// Shell-style patterns: * any run of characters, ? one character
-// ("LLRF:*:FPWR").
+/**
+ * @brief Shell-style patterns: * any run of characters, ? one character
+ *        ("LLRF:*:FPWR").
+ */
 bool globMatch(const std::string& pattern, const std::string& text)
 {
     std::size_t p = 0, t = 0, star = std::string::npos, mark = 0;
@@ -111,8 +118,10 @@ bool globMatch(const std::string& pattern, const std::string& text)
     return p == pattern.size();
 }
 
-// Which PVs a call is about: named ones (pvs=A,B), a group from the
-// configuration (group=RF), or all archived PVs.
+/**
+ * @brief Which PVs a call is about: named ones (pvs=A,B), a group from the
+ *        configuration (group=RF), or all archived PVs.
+ */
 bool resolvePVs(const Config& config, const QueryArgs& args, std::vector<std::string>& pvs, std::string& group,
                 std::string& error)
 {
@@ -144,10 +153,13 @@ bool resolvePVs(const Config& config, const QueryArgs& args, std::vector<std::st
     return true;
 }
 
-// One retrieval call, used by all three front ends (the paras-archive
-// command, the RPC service and its Qt/Python clients): dispatch on the
-// function name, call the store, fill a QueryResult. The front ends only
-// differ in how they show the result.
+/**
+ * @brief One retrieval call, used by all three front ends (the paras-archive
+ *        command, the RPC service and its Qt/Python clients): dispatch on the
+ *        function name, call the store, fill a QueryResult.
+ *
+ * The front ends only differ in how they show the result.
+ */
 bool runQuery(db::IArchiveStore& store, const Config& config, const std::string& functionIn, const QueryArgs& args,
               QueryResult& r, std::string& error)
 {
@@ -358,7 +370,7 @@ std::string snapshotInfoJson(const db::SnapshotInfo& i)
     return out;
 }
 
-// A result as JSON (format=json), for scripts.
+/** @brief A result as JSON (format=json), for scripts. */
 std::string resultJson(const QueryResult& r)
 {
     using db::jsonQuote;
@@ -543,7 +555,7 @@ void stringList(const JsonValue* v, std::vector<std::string>& out)
 
 } // namespace
 
-// The reverse, for clients that received JSON from the RPC service.
+/** @brief The reverse, for clients that received JSON from the RPC service. */
 bool parseResultJson(const std::string& json, QueryResult& r, std::string& error)
 {
     r = QueryResult();

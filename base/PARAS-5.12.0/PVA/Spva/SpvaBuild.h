@@ -1,10 +1,9 @@
 /* SPDX-License-Identifier: LicenseRef-PARAS */
-/*
- * SpvaBuild.h
- *
- * PARAS_PROTO_SPVA for sources that are also compiled outside the main
- * Makefile (tests, IDE projects): the generated paras_config.h when it is on
- * the include path, otherwise SPVA is off.
+/**
+ * @file SpvaBuild.h
+ * @brief PARAS_PROTO_SPVA for sources that are also compiled outside the main
+ *        Makefile (tests, IDE projects): the generated paras_config.h when it
+ *        is on the include path, otherwise SPVA is off.
  */
 #ifndef PARAS_SPVA_BUILD_H_
 #define PARAS_SPVA_BUILD_H_

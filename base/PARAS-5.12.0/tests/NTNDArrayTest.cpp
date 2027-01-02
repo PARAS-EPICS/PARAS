@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: LicenseRef-PARAS
-/*
- * NTNDArray (epics:nt/NTNDArray:1.0).
+/**
+ * @file NTNDArrayTest.cpp
+ * @brief NTNDArray (epics:nt/NTNDArray:1.0).
  *
  *  1. Type: FieldDesc matches the standard (union value with 11 typed arrays,
  *     variant codec.parameters, dimension_t[], NTAttribute[] with variant).
@@ -123,8 +124,12 @@ static void testType()
     std::puts("  type layout and change-set numbering match the NTNDArray standard");
 }
 
-/* Reference for section 7: the simulation's original per-element encoding.
- * Level 0..255 as the element type, integers scaled to their range. */
+/**
+ * @brief Reference for section 7: the simulation's original per-element
+ *        encoding.
+ *
+ * Level 0..255 as the element type, integers scaled to their range.
+ */
 static void refEncode(uint8_t* p, uint8_t code, unsigned level)
 {
     const unsigned width = pvDataElementWidth(code);

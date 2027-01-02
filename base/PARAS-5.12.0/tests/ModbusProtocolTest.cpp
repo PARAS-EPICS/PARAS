@@ -1,7 +1,10 @@
 // SPDX-License-Identifier: LicenseRef-PARAS
-/*
- * ModbusProtocolTest: Modbus TCP frames, data types and word orders, the
- * record link parser and the server's answers (DeviceSupport/ModbusProtocol).
+/**
+ * @file ModbusProtocolTest.cpp
+ * @brief ModbusProtocolTest: Modbus TCP frames, data types and word orders, the
+ *        record link parser and the server's answers
+ *        (DeviceSupport/ModbusProtocol).
+ *
  * Frames are checked byte for byte against the examples of the Modbus
  * Application Protocol specification V1.1b3 (section 6) wrapped in MBAP.
  */
@@ -154,8 +157,10 @@ static void server()
     CHECK(serve(broken, m).empty());
 }
 
-/* MC/DC: each check below flips one condition of a decision that the
- * functional checks above reach only one way. */
+/**
+ * @brief MC/DC: each check below flips one condition of a decision that the
+ *        functional checks above reach only one way.
+ */
 static void mcdc()
 {
     uint16_t regs[4];

@@ -1,9 +1,14 @@
 /* SPDX-License-Identifier: LicenseRef-PARAS */
+/**
+ * @file LlrfAcq.h
+ * @brief Driver "llrf-acq": pulse acquisition of the LLRF core (LlrfRegs.h)
+ *        through an AXI DMA S2MM channel.
+ */
 #ifndef LLRF_ACQ_H
 #define LLRF_ACQ_H
-/*
- * Driver "llrf-acq": pulse acquisition of the LLRF core (LlrfRegs.h) through
- * an AXI DMA S2MM channel.
+/**
+ * @brief Driver "llrf-acq": pulse acquisition of the LLRF core (LlrfRegs.h)
+ *        through an AXI DMA S2MM channel.
  *
  *   pulse IRQ -> onPulse()      latch STATUS, clear it, wake the task
  *   task loop() -> acquire()    read registers, DMA the pulse, process it,
@@ -25,17 +30,21 @@
  *   dma.length-width = 14
  *   dma.data-width   = 32
  *
- * Records: "@llrf0 <PARAM>" with DTYP "Driver" (llrfApp/Db/llrf.db).
+ * Records: "\@llrf0 \<PARAM>" with DTYP "Driver" (llrfApp/Db/llrf.db).
  */
 namespace llrf {
 
-/* Register the driver type "llrf-acq" (and, in sim builds, the device
- * models "llrf-core" and "llrf-dma"). Call before the board file loads:
- * llrfMain.cpp does it in the iocMain setup function. */
+/**
+ * @brief Register the driver type "llrf-acq" (and, in sim builds, the device
+ *        models "llrf-core" and "llrf-dma").
+ *
+ * Call before the board file loads: llrfMain.cpp does it in the iocMain setup
+ * function.
+ */
 void registerLlrfAcq();
 
 #if defined(PARAS_HAL_BACKEND_SIM)
-void registerLlrfSimModels();      // LlrfSim.cpp
+void registerLlrfSimModels();      ///< LlrfSim.cpp
 #endif
 
 } // namespace llrf

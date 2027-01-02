@@ -1,4 +1,10 @@
 /* SPDX-License-Identifier: LicenseRef-PARAS */
+/**
+ * @file DBParser.h
+ * @brief The .db file parser (dbLoadRecords): record(TYPE, "NAME") { field(F,
+ *        "v") info(N, "v") }, with comments; macros are expanded before
+ *        (ParasIoc.cpp).
+ */
 #ifndef DBPARSER_H
 #define DBPARSER_H
 
@@ -15,20 +21,24 @@ public:
     bool parseFile(const std::string& filename,
                    std::vector<DBRecordDef>& records);
 
-    /* Same, from text already in memory (e.g. after macro expansion). The
-     * text must stay alive for the call only. */
+    /**
+     * @brief Same, from text already in memory (e.g. after macro expansion).
+     *
+     * The text must stay alive for the call only.
+     */
     bool parseText(const std::string& text,
                    std::vector<DBRecordDef>& records);
 
-    /*
-     * Add `def` to `records` as EPICS dbLoadRecords does: a record whose
-     * name is already there is the same record again, and its fields,
-     * field types and info items are merged in (later values win). The
-     * type must then be the same, or "*" ("whatever type it has"); a
-     * different type, or "*" for a record not yet defined, is an error.
-     * `index` maps names to positions in `records`; pass the same map for
-     * every call on one list (an empty map is rebuilt from `records`).
-     * On error, `error` says why and `records` is unchanged.
+    /**
+     * @brief Add `def` to `records` as EPICS dbLoadRecords does: a record whose
+     *        name is already there is the same record again, and its fields,
+     *        field types and info items are merged in (later values win).
+     *
+     * The type must then be the same, or "*" ("whatever type it has"); a
+     * different type, or "*" for a record not yet defined, is an error. `index`
+     * maps names to positions in `records`; pass the same map for every call on
+     * one list (an empty map is rebuilt from `records`). On error, `error` says
+     * why and `records` is unchanged.
      */
     static bool addOrMerge(std::vector<DBRecordDef>& records,
                            std::map<std::string, std::size_t>& index,

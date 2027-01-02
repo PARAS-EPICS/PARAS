@@ -1,7 +1,10 @@
 /* SPDX-License-Identifier: LicenseRef-PARAS */
-// Declarations only (no code) of the FreeRTOS/Xilinx BSP calls that
-// Hal/HalZynqMP.cpp uses, so "make" can syntax-check that file on a host
-// without the Xilinx BSP.
+/**
+ * @file xscugic.h
+ * @brief Declarations only (no code) of the FreeRTOS/Xilinx BSP calls that
+ *        Hal/HalZynqMP.cpp uses, so "make" can syntax-check that file on a host
+ *        without the Xilinx BSP.
+ */
 #include <stdint.h>
 #define XSCUGIC_MAX_NUM_INTR_INPUTS 192u
 typedef struct { int dummy; } XScuGic;

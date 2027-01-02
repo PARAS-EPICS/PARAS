@@ -1,4 +1,10 @@
 // SPDX-License-Identifier: LicenseRef-PARAS
+/**
+ * @file CalcEngine.cpp
+ * @brief Expressions of the EPICS calc and calcout records (CALC, OCAL).
+ *
+ * Implements CalcEngine.h.
+ */
 #include "CalcEngine.h"
 
 #include <cctype>
@@ -13,24 +19,30 @@ namespace paras {
 
 enum NodeKind { N_NUM, N_VAR, N_VAL, N_RNDM, N_UNARY, N_BINARY, N_TERNARY, N_CALL, N_ASSIGN, N_SEQ };
 
-// An expression is compiled once into a tree of CalcNodes (an operator
-// with its operands as children: "A+B*2" is + (A, * (B, 2))) and then
-// evaluated many times. EPICS compiles to a postfix list instead; the
-// results are the same.
+/**
+ * @brief An expression is compiled once into a tree of CalcNodes (an operator
+ *        with its operands as children: "A+B*2" is + (A, * (B, 2))) and then
+ *        evaluated many times.
+ *
+ * EPICS compiles to a postfix list instead; the results are the same.
+ */
 struct CalcNode
 {
     NodeKind kind;
     double number;
-    int var;                 // N_VAR / N_ASSIGN: 0..11
-    std::string op;          // operator or function name
+    int var;                 ///< N_VAR / N_ASSIGN: 0..11
+    std::string op;          ///< operator or function name
     std::vector<std::unique_ptr<CalcNode> > kids;
     explicit CalcNode(NodeKind k) : kind(k), number(0), var(0), op(), kids() {}
 };
 
 namespace {
 
-/* Defined here, not taken from <cmath>: the POSIX pi constant is a glibc extension that newlib (RTEMS) hides in
- * strict ISO C++ mode (-std=c++17); make check-portability guards against it. */
+/**
+ * @brief Defined here, not taken from \<cmath>: the POSIX pi constant is a
+ *        glibc extension that newlib (RTEMS) hides in strict ISO C++ mode
+ *        (-std=c++17); make check-portability guards against it.
+ */
 constexpr double kPi = 3.14159265358979323846;
 
 typedef std::unique_ptr<CalcNode> NodeP;
@@ -43,8 +55,10 @@ int32_t toInt(double v)
     return static_cast<int32_t>(v);
 }
 
-/* Bitwise operands: EPICS converts to a 32-bit pattern; large positive
- * values (masks above 2^31) keep their low 32 bits. */
+/**
+ * @brief Bitwise operands: EPICS converts to a 32-bit pattern; large positive
+ *        values (masks above 2^31) keep their low 32 bits.
+ */
 uint32_t toBits(double v)
 {
     if(std::isnan(v)) return 0;
@@ -52,12 +66,15 @@ uint32_t toBits(double v)
     return static_cast<uint32_t>(toInt(v));
 }
 
-// A recursive-descent parser: one function per precedence level, lowest
-// first: statements (;), assignment (:=), ternary (?:), ||, &&, | (OR), XOR,
-// &, == !=, < <= > >=, shifts, + -, * / %, power (** or ^, right-
-// associative), unary, primary (numbers, A..L, functions, brackets). Each
-// calls the next higher level for its operands, so precedence falls out of
-// the call structure.
+/**
+ * @brief A recursive-descent parser: one function per precedence level, lowest
+ *        first: statements (;), assignment (:=), ternary (?:), ||, &&, | (OR),
+ *        XOR, &, == !=, < <= > >=, shifts, + -, * / %, power (** or ^, right-
+ *        associative), unary, primary (numbers, A..L, functions, brackets).
+ *
+ * Each calls the next higher level for its operands, so precedence falls out of
+ * the call structure.
+ */
 class Parser
 {
 public:
@@ -100,7 +117,7 @@ private:
         p_ += std::strlen(t);
         return true;
     }
-    /* A word operator (AND, OR, XOR, NOT) not followed by a letter. */
+    /** @brief A word operator (AND, OR, XOR, NOT) not followed by a letter. */
     bool acceptWord(const char* w)
     {
         skip();
@@ -378,9 +395,12 @@ private:
     }
 };
 
-// Evaluate the tree: `args` holds A..L, `val` the record's VAL. Logic
-// operators give 1 or 0; bitwise operators work on 32-bit integers, as in
-// EPICS.
+/**
+ * @brief Evaluate the tree: `args` holds A..L, `val` the record's VAL.
+ *
+ * Logic operators give 1 or 0; bitwise operators work on 32-bit integers, as in
+ * EPICS.
+ */
 double eval(const CalcNode& n, double* args, double val)
 {
     switch(n.kind)
@@ -502,8 +522,10 @@ double eval(const CalcNode& n, double* args, double val)
 CalcExpression::CalcExpression() : root_(), ok_(false) {}
 CalcExpression::~CalcExpression() {}
 
-// Compile an expression into a tree; an empty expression is the constant 0.
-// A syntax error is returned in error.
+/**
+ * @brief Compile an expression into a tree; an empty expression is the constant
+ *        0. A syntax error is returned in error.
+ */
 bool CalcExpression::compile(const std::string& text, std::string& error)
 {
     error.clear();

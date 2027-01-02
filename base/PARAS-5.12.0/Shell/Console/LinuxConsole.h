@@ -1,4 +1,9 @@
 /* SPDX-License-Identifier: LicenseRef-PARAS */
+/**
+ * @file LinuxConsole.h
+ * @brief Linux console of the IOC shell: lines from stdin; output under the log
+ *        mutex so shell output and log lines do not interleave.
+ */
 #ifndef PARAS_LINUX_CONSOLE_H
 #define PARAS_LINUX_CONSOLE_H
 
@@ -7,7 +12,7 @@
 namespace paras {
 namespace shell {
 
-/** stdin/stdout console backend for interactive Linux IOC use. */
+/** @brief stdin/stdout console backend for interactive Linux IOC use. */
 class LinuxConsole : public IConsole
 {
 public:

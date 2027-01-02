@@ -2,10 +2,13 @@
 #ifndef PARAS_ALARM_STATUS_H
 #define PARAS_ALARM_STATUS_H
 
-/*
- * alarm.status of a record: the pvAccess alarm status (NTScalar alarm_t),
- * not the EPICS alarm condition. The condition (HIHI, STATE, LINK, ...) is
- * kept in alarm.message, where the CA server reads STAT from.
+/**
+ * @file AlarmStatus.h
+ * @brief alarm.status of a record: the pvAccess alarm status (NTScalar
+ *        alarm_t), not the EPICS alarm condition.
+ *
+ * The condition (HIHI, STATE, LINK, ...) is kept in alarm.message, where the CA
+ * server reads STAT from.
  *
  *   0 NONE  1 DEVICE  2 DRIVER  3 RECORD  4 DB  5 CONF  6 UNDEFINED  7 CLIENT
  *
@@ -26,8 +29,10 @@ const int kPvaStatusDriver    = 2;
 const int kPvaStatusRecord    = 3;
 const int kPvaStatusUndefined = 6;
 
-// An EPICS alarm condition (READ, HIHI, UDF ...) as the pvAccess
-// alarm.status code.
+/**
+ * @brief An EPICS alarm condition (READ, HIHI, UDF ...) as the pvAccess
+ *        alarm.status code.
+ */
 inline int pvaAlarmStatus(const std::string& condition)
 {
     if(condition.empty() || condition == "NO_ALARM")

@@ -2,9 +2,10 @@
 #ifndef PARAS_RECORD_CONVERT_H
 #define PARAS_RECORD_CONVERT_H
 
-/*
- * Raw <-> engineering-unit conversion of ai and ao records, as EPICS
- * aiRecord / aoRecord do it (fields read from PVRecord::fields):
+/**
+ * @file RecordConvert.h
+ * @brief Raw <-> engineering-unit conversion of ai and ao records, as EPICS
+ *        aiRecord / aoRecord do it (fields read from PVRecord::fields):
  *
  *   ai:  VAL  = ((RVAL + ROFF) * ASLO + AOFF) * ESLO + EOFF
  *   ao:  RVAL = round(((OVAL - EOFF) / ESLO - AOFF) / ASLO) - ROFF
@@ -30,7 +31,10 @@ namespace paras {
 
 enum Linr { LINR_NO_CONVERSION = 0, LINR_SLOPE = 1, LINR_LINEAR = 2 };
 
-/* menuConvert: "NO CONVERSION" (0), "SLOPE" (1), "LINEAR" (2), or the index. */
+/**
+ * @brief menuConvert: "NO CONVERSION" (0), "SLOPE" (1), "LINEAR" (2), or the
+ *        index.
+ */
 inline Linr linrOf(const PVRecord& record)
 {
     const std::string t = fieldText(record, "LINR", "NO CONVERSION");
@@ -41,9 +45,13 @@ inline Linr linrOf(const PVRecord& record)
     return LINR_NO_CONVERSION;
 }
 
-// Example: a 16-bit ADC reading 0..65535 for 0..10 V: LINR "SLOPE",
-// ESLO = 10/65535, EOFF = 0 gives VAL in volts. ROFF/ASLO/AOFF are the
-// "adjustment" step (e.g. a calibration) applied before ESLO/EOFF.
+/**
+ * @brief Example: a 16-bit ADC reading 0..65535 for 0..10 V: LINR "SLOPE", ESLO
+ *        = 10/65535, EOFF = 0 gives VAL in volts.
+ *
+ * ROFF/ASLO/AOFF are the "adjustment" step (e.g. a calibration) applied before
+ * ESLO/EOFF.
+ */
 inline double rawToEngineering(const PVRecord& record, double rval)
 {
     double v = (rval + fieldNumber(record, "ROFF", 0.0)) * fieldNumber(record, "ASLO", 1.0)
@@ -53,8 +61,10 @@ inline double rawToEngineering(const PVRecord& record, double rval)
     return v;
 }
 
-// The inverse for outputs, rounded to the nearest integer and limited to
-// the int32 range.
+/**
+ * @brief The inverse for outputs, rounded to the nearest integer and limited to
+ *        the int32 range.
+ */
 inline int32_t engineeringToRaw(const PVRecord& record, double oval)
 {
     double v = oval;
@@ -75,7 +85,10 @@ inline int32_t engineeringToRaw(const PVRecord& record, double oval)
     return static_cast<int32_t>(v) - static_cast<int32_t>(fieldNumber(record, "ROFF", 0.0));
 }
 
-/* EPICS ao/longout: when DRVH > DRVL, the output is clamped to [DRVL, DRVH]. */
+/**
+ * @brief EPICS ao/longout: when DRVH > DRVL, the output is clamped to [DRVL,
+ *        DRVH].
+ */
 inline double clampDrive(const PVRecord& record, double value)
 {
     if(!hasField(record, "DRVH") || !hasField(record, "DRVL"))

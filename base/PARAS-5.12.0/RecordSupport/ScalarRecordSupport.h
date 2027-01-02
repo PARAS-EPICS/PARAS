@@ -1,14 +1,21 @@
 /* SPDX-License-Identifier: LicenseRef-PARAS */
+/**
+ * @file ScalarRecordSupport.h
+ * @brief longin and stringin: the device reads the value; longin then applies
+ *        the limit alarms (stringin has none).
+ */
 #ifndef PARAS_SCALAR_RECORD_SUPPORT_H
 #define PARAS_SCALAR_RECORD_SUPPORT_H
 
 #include "RecordSupport.h"
 #include <string>
 
-/*
- * Shared lifecycle for scalar records whose value is stored in
- * PVValue::Node "value". The registered record type determines the
- * schema; device support performs the actual read/write operation.
+/**
+ * @brief Shared lifecycle for scalar records whose value is stored in
+ *        PVValue::Node "value".
+ *
+ * The registered record type determines the schema; device support performs the
+ * actual read/write operation.
  */
 class ScalarRecordSupport : public RecordSupport
 {

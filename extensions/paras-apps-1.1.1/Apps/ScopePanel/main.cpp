@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: LicenseRef-PARAS
-/*
- * ScopePanel [PREFIX]    e.g. ScopePanel testAPD:scope1:
+/**
+ * @file main.cpp
+ * @brief ScopePanel [PREFIX]    e.g. ScopePanel testAPD:scope1:
  * The GUI of the scope IOC (asyn's testAsynPortDriver ported to PARAS).
  * Finds the IOC with the EPICS_PVA_* environment (EPICS_PVA_ADDR_LIST ...).
  */

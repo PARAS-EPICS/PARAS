@@ -1,19 +1,24 @@
 // SPDX-License-Identifier: LicenseRef-PARAS
-/*
- * seqApp: the paras-sequencer IOC (README.md).
+/**
+ * @file seqMain.cpp
+ * @brief seqApp: the paras-sequencer IOC (README.md).
  *
  *   cd iocBoot/iocseq && ../../bin/LINUX/seqApp st.cmd
  *
  * A standard PARAS IOC (paras::iocMain) with the "pseq" module: st.cmd loads
  * each machine with seqLoad before iocInit; every machine publishes its
- * status records ($(SEQ)<machine>: STATE, CMD, CMDS, ...) over pvAccess,
+ * status records ($(SEQ)\<machine>: STATE, CMD, CMDS, ...) over pvAccess,
  * Secure PVA and Channel Access, and reaches its PVs through the PARAS client.
  */
 #include "ParasIoc.h"
 
-// The module "pseq" (seqModule.cpp) registers the sequencer's device
-// supports and its shell commands (seqLoad, seqShow, ...). The program is
-// otherwise a plain PARAS IOC: iocMain reads st.cmd and runs the shell.
+/**
+ * @brief The module "pseq" (seqModule.cpp) registers the sequencer's device
+ *        supports and its shell commands (seqLoad, seqShow, ...).
+ *
+ * The program is otherwise a plain PARAS IOC: iocMain reads st.cmd and runs the
+ * shell.
+ */
 PARAS_USE_MODULE(pseq);
 
 int main(int argc, char** argv)

@@ -1,6 +1,10 @@
 // SPDX-License-Identifier: LicenseRef-PARAS
-// ParasBranding implementation (ParasBranding.h): the PARAS icon and badge
-// applied to every ParasQt program when its QApplication is created.
+/**
+ * @file ParasBranding.cpp
+ * @brief ParasBranding implementation (ParasBranding.h): the PARAS icon and
+ *        badge applied to every ParasQt program when its QApplication is
+ *        created.
+ */
 #include "ParasBranding.h"
 
 #include <QApplication>
@@ -26,8 +30,11 @@
 #include <QWidget>
 #include <QtGlobal>
 
-/* The resources are in a static library: register them explicitly.
- * Q_INIT_RESOURCE must be used outside any namespace. */
+/**
+ * @brief The resources are in a static library: register them explicitly.
+ *
+ * Q_INIT_RESOURCE must be used outside any namespace.
+ */
 static void parasInitBrandingResource()
 {
     static bool done = false;

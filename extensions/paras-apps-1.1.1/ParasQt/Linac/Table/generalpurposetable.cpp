@@ -1,4 +1,11 @@
 // SPDX-License-Identifier: LicenseRef-PARAS
+/**
+ * @file generalpurposetable.cpp
+ * @brief GeneralPurposeTable: a QTableWidget with the console's fonts and
+ *        colours (FONT_* keys of Settings.ini).
+ *
+ * Implements generalpurposetable.h.
+ */
 #include "generalpurposetable.h"
 #include<QHeaderView>
 #include<QMessageBox>

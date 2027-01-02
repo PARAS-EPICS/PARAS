@@ -1,8 +1,12 @@
 // SPDX-License-Identifier: LicenseRef-PARAS
-// Modbus TCP connections (ModbusClient.h): one task per host:port sends
-// queued writes, then reads every poll block that is due, and calls
-// scanIoRequest() on blocks whose data or state changed. On an error it
-// disconnects, marks every block's status, and reconnects later.
+/**
+ * @file ModbusClient.cpp
+ * @brief Modbus TCP connections (ModbusClient.h): one task per host:port sends
+ *        queued writes, then reads every poll block that is due, and calls
+ *        scanIoRequest() on blocks whose data or state changed.
+ *
+ * On an error it disconnects, marks every block's status, and reconnects later.
+ */
 #include "ModbusClient.h"
 
 #include "OSALMutex.h"
@@ -24,7 +28,11 @@ int64_t nowMs()
     return static_cast<int64_t>(pva::osal::monotonicMilliseconds());
 }
 
-/* The registry of connections. Never freed (see the header). */
+/**
+ * @brief The registry of connections.
+ *
+ * Never freed (see the header).
+ */
 struct Registry
 {
     pva::osal::IMutex* mutex;
@@ -49,8 +57,10 @@ Function readFunction(Table table)
     }
 }
 
-// A TCP send or receive may move fewer bytes than asked: loop until the
-// whole Modbus frame is through (or the socket fails).
+/**
+ * @brief A TCP send or receive may move fewer bytes than asked: loop until the
+ *        whole Modbus frame is through (or the socket fails).
+ */
 bool sendAll(pva::osal::ITcpSocket* s, const Frame& f)
 {
     std::size_t sent = 0;
@@ -79,7 +89,9 @@ bool receiveAll(pva::osal::ITcpSocket* s, uint8_t* data, std::size_t size)
 
 } // namespace
 
-// One Connection per host:port for the whole IOC, created on first use.
+/**
+ * @brief One Connection per host:port for the whole IOC, created on first use.
+ */
 Connection* Connection::get(const std::string& host, uint16_t port)
 {
     Registry& r = registry();
@@ -95,7 +107,9 @@ Connection* Connection::get(const std::string& host, uint16_t port)
     return c;
 }
 
-// Counters of every connection, for the Modbus report (DevModbus.cpp).
+/**
+ * @brief Counters of every connection, for the Modbus report (DevModbus.cpp).
+ */
 std::vector<ConnectionStats> Connection::allStats()
 {
     std::vector<ConnectionStats> out;
@@ -125,9 +139,12 @@ Connection::Connection(const std::string& host, uint16_t port)
     stats_.blocks = 0;
 }
 
-// A poll block for a record's registers. Records asking for the same
-// registers at the same period share one block (the longest timeout
-// wins).
+/**
+ * @brief A poll block for a record's registers.
+ *
+ * Records asking for the same registers at the same period share one block (the
+ * longest timeout wins).
+ */
 PollBlock* Connection::addPoll(uint8_t unit, Table table, uint16_t address, uint16_t count,
                                int pollMs, int timeoutMs)
 {
@@ -171,8 +188,10 @@ Status Connection::snapshot(const PollBlock* block, std::vector<uint16_t>& regis
     return block->status;
 }
 
-// At record init: wait (up to timeoutMs) until the block has been read
-// once, so outputs can start from the device's value.
+/**
+ * @brief At record init: wait (up to timeoutMs) until the block has been read
+ *        once, so outputs can start from the device's value.
+ */
 Status Connection::waitFirstRead(const PollBlock* block, int timeoutMs) const
 {
     const int64_t end = nowMs() + timeoutMs;
@@ -193,8 +212,12 @@ Status Connection::waitFirstRead(const PollBlock* block, int timeoutMs) const
     return s;
 }
 
-// Queue a write for the task. Refused while disconnected (a stale setpoint
-// is never sent later by surprise).
+/**
+ * @brief Queue a write for the task.
+ *
+ * Refused while disconnected (a stale setpoint is never sent later by
+ * surprise).
+ */
 bool Connection::queueWrite(uint8_t unit, Table table, uint16_t address,
                             const std::vector<uint16_t>& registers, bool coil, uint16_t bitMask,
                             int timeoutMs, const std::shared_ptr<WriteResult>& result)
@@ -248,8 +271,10 @@ void Connection::setBlockStatus(PollBlock& b, Status::Kind kind, const std::stri
         paras::scanIoRequest(&b.scanList);
 }
 
-// Close the socket and mark every block disconnected, which processes
-// their I/O Intr records so they show the alarm.
+/**
+ * @brief Close the socket and mark every block disconnected, which processes
+ *        their I/O Intr records so they show the alarm.
+ */
 void Connection::disconnect(const std::string& reason)
 {
     if(socket_ != 0)
@@ -274,8 +299,10 @@ void Connection::disconnect(const std::string& reason)
     writes_.clear();
 }
 
-// Connect on demand; after a failure wait (back-off, doubling up to 10 s)
-// before the next try, so a device that is off is not flooded.
+/**
+ * @brief Connect on demand; after a failure wait (back-off, doubling up to 10
+ *        s) before the next try, so a device that is off is not flooded.
+ */
 bool Connection::ensureConnected(int64_t now)
 {
     if(socket_ != 0)
@@ -321,9 +348,13 @@ bool Connection::ensureConnected(int64_t now)
     return true;
 }
 
-// One request and its response. Modbus TCP puts a transaction id in the
-// header (MBAP); the response must carry the same id, unit and function,
-// or it is not the answer to this request.
+/**
+ * @brief One request and its response.
+ *
+ * Modbus TCP puts a transaction id in the header (MBAP); the response must
+ * carry the same id, unit and function, or it is not the answer to this
+ * request.
+ */
 bool Connection::transact(const Frame& request, uint8_t unit, Function function, uint16_t count,
                           int timeoutMs, Response& response)
 {
@@ -377,8 +408,10 @@ bool Connection::transact(const Frame& request, uint8_t unit, Function function,
     return true;
 }
 
-// Send the queued writes, one transaction each, recording each result for
-// the record that asked.
+/**
+ * @brief Send the queued writes, one transaction each, recording each result
+ *        for the record that asked.
+ */
 void Connection::sendWrites()
 {
     for(;;)
@@ -466,8 +499,12 @@ void Connection::sendWrites()
     }
 }
 
-// Read every block whose period has elapsed; a block whose data or status
-// changed triggers its I/O Intr records. Writes queued meanwhile go first.
+/**
+ * @brief Read every block whose period has elapsed; a block whose data or
+ *        status changed triggers its I/O Intr records.
+ *
+ * Writes queued meanwhile go first.
+ */
 void Connection::pollDue(int64_t now)
 {
     std::vector<PollBlock*> due;
@@ -507,9 +544,11 @@ void Connection::pollDue(int64_t now)
     }
 }
 
-// The connection's task: connect if needed, send queued writes, read the
-// poll blocks that are due, then sleep until the next is due or a write
-// arrives.
+/**
+ * @brief The connection's task: connect if needed, send queued writes, read the
+ *        poll blocks that are due, then sleep until the next is due or a write
+ *        arrives.
+ */
 void Connection::run()
 {
     for(;;)

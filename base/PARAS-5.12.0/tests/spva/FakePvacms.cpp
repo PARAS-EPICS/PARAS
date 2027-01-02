@@ -1,13 +1,15 @@
 // SPDX-License-Identifier: LicenseRef-PARAS
-/*
- * FakePvacms: a stand-in for PVACMS in the Secure PVA tests. It serves
- * certificate-status PVs (CERT:STATUS:<issuer>:<serial>) with the fields
- * PVACMS publishes (SPVA spec 7.2), from the PARAS pvAccess server, and
+/**
+ * @file FakePvacms.cpp
+ * @brief FakePvacms: a stand-in for PVACMS in the Secure PVA tests.
+ *
+ * It serves certificate-status PVs (CERT:STATUS:\<issuer>:\<serial>) with the
+ * fields PVACMS publishes (SPVA spec 7.2), from the PARAS pvAccess server, and
  * changes them on command, so the status handling of an SPVA server can be
  * driven step by step:
  *
- *   FakePvacms <udp port> <tcp port>
- *   stdin:  set <pv> <STATE> <ocsp response as hex, or ->
+ *   FakePvacms \<udp port> \<tcp port>
+ *   stdin:  set \<pv> \<STATE> \<ocsp response as hex, or ->
  *           exit
  *
  * The first `set` of a PV creates it. stdout: "ready", then "ok" per command.
@@ -62,7 +64,7 @@ void addTimeAndAlarm(TypeDef& t, TypeDef::Field* root)
     t.addField(ts, Int32, "userTag");
 }
 
-/* The cert-status structure (spec 7.2, as PVACMS 1.4 publishes it). */
+/** @brief The cert-status structure (spec 7.2, as PVACMS 1.4 publishes it). */
 PVRecord makeRecord(const std::string& name)
 {
     PVRecord record;

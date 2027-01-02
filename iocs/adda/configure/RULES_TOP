@@ -11,6 +11,8 @@
 #   make run-qemu IOC=<ioc>  OS=FREERTOS BOARD=QEMU: run bin/FREERTOS_ZYNQMP/<ioc> in QEMU
 #   make dist                deployable archive (host target)
 #   make check-licenses      LICENSE and an SPDX line in every source file
+#   make docs-api            API documentation (Doxygen): build/docs/api/html
+#   make check-comments      the commenting rules (docs/COMMENTING.md in PARAS)
 APPS   := $(sort $(dir $(wildcard $(TOP)/*App/Makefile)))
 IOCS   := $(sort $(dir $(wildcard $(TOP)/iocBoot/ioc*/st.cmd)))
 # The project name: the TOP folder without a trailing -<version> (an unpacked
@@ -18,7 +20,7 @@ IOCS   := $(sort $(dir $(wildcard $(TOP)/iocBoot/ioc*/st.cmd)))
 PROJECT ?= $(patsubst %-$(VERSION),%,$(notdir $(TOP)))
 DIST   := $(TOP)/dist/$(PROJECT)-$(VERSION)-$(TARGET)
 
-.PHONY: all build paras-base check-modules apps envpaths test clean dist check-licenses run-qemu
+.PHONY: all build paras-base check-modules apps envpaths test clean dist check-licenses run-qemu docs-api check-comments
 ifeq ($(words $(TARGETS)),1)
 all: build
 else
@@ -143,3 +145,13 @@ dist: check-licenses paras-base
 	   cp -a $(PARAS_THIRDPARTY)/licenses $(DIST)/notices/thirdparty/; fi
 	@tar -C $(dir $(DIST)) -czf $(DIST).tar.gz $(notdir $(DIST))
 	@echo " $(DIST).tar.gz (static, PARAS $(PARAS_CORE_VERSION))"
+
+# API documentation of this TOP with Doxygen (HTML in build/docs/api/html;
+# needs doxygen, and graphviz for the diagrams), and the commenting rules
+# (docs/COMMENTING.md of the PARAS core) on this TOP's sources.
+docs-api:
+	@if [ -f $(PARAS)/tools/api_docs.py ]; then python3 $(PARAS)/tools/api_docs.py $(TOP); \
+	 else echo "docs-api: needs PARAS core 5.12.0 or later ($(PARAS))"; fi
+check-comments:
+	@if [ -f $(PARAS)/tools/check_comments.py ]; then python3 $(PARAS)/tools/check_comments.py $(TOP); \
+	 else echo "check-comments: needs PARAS core 5.12.0 or later ($(PARAS))"; fi

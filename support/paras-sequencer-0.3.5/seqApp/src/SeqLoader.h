@@ -2,8 +2,9 @@
 #ifndef PSEQ_LOADER_H
 #define PSEQ_LOADER_H
 
-/*
- * Reads a state machine definition (JSON) into a Definition.
+/**
+ * @file SeqLoader.h
+ * @brief Reads a state machine definition (JSON) into a Definition.
  *
  * Macros are expanded first, as dbLoadRecords does: "$(P)" and
  * "$(NAME=default)". SEQ, the application's PV prefix, is taken from the
@@ -21,29 +22,40 @@
 namespace pseq {
 
 /* Tells the loader whether a BSP function name is registered (null: any). */
-// A "call" action names a C++ function of the board support package (BSP),
-// registered by the IOC (FunctionRegistry). The loader asks this function
-// whether a name exists, so a misspelt name fails at load time.
+/**
+ * @brief A "call" action names a C++ function of the board support package
+ *        (BSP), registered by the IOC (FunctionRegistry).
+ *
+ * The loader asks this function whether a name exists, so a misspelt name fails
+ * at load time.
+ */
 typedef std::function<bool(const std::string&)> FunctionCheck;
 
-// loadText: from a string (tests); loadFile: from a file. Both return false
-// with a message in `error`; on success `out` holds the checked Definition.
-// `macros` is the same "P=LINAC:,N=1" string dbLoadRecords takes.
+/**
+ * @brief loadText: from a string (tests); loadFile: from a file.
+ *
+ * Both return false with a message in `error`; on success `out` holds the
+ * checked Definition. `macros` is the same "P=LINAC:,N=1" string dbLoadRecords
+ * takes.
+ */
 bool loadText(const std::string& text, const std::string& source, const std::string& macros,
               Definition& out, std::string& error, const FunctionCheck& functionExists = FunctionCheck());
 
 bool loadFile(const std::string& path, const std::string& macros, Definition& out, std::string& error,
               const FunctionCheck& functionExists = FunctionCheck());
 
-/* Expands $(NAME) and $(NAME=default) in `text` as the loader does, with SEQ
- * from the macros, else the environment, else "SEQ:" (returned in `seq`). */
+/**
+ * @brief Expands $(NAME) and $(NAME=default) in `text` as the loader does, with
+ *        SEQ from the macros, else the environment, else "SEQ:" (returned in
+ *        `seq`).
+ */
 bool expandMacros(const std::string& text, const std::string& source, const std::string& macros,
                   std::string& out, std::string& seq, std::string& error);
 
-/* "2 s", "500 ms", "1.5s", "2 min", or a bare number of seconds. */
+/** @brief "2 s", "500 ms", "1.5s", "2 min", or a bare number of seconds. */
 bool parseDuration(const std::string& text, int64_t& ms);
 
-/* Compiles `text` over the PV names of `def` (names become A..L). */
+/** @brief Compiles `text` over the PV names of `def` (names become A..L). */
 bool compileExpression(const Definition& def, const std::string& text, bool needMonitored, Expression& out,
                        std::string& error);
 

@@ -1,5 +1,9 @@
 // SPDX-License-Identifier: LicenseRef-PARAS
-// AnalogParameterViewer implementation: three labels and a painted frame.
+/**
+ * @file analogparameterviewer.cpp
+ * @brief AnalogParameterViewer implementation: three labels and a painted
+ *        frame.
+ */
 #include "analogparameterviewer.h"
 #include<QHBoxLayout>
 #include<QVBoxLayout>

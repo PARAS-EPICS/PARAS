@@ -1,17 +1,20 @@
 /* SPDX-License-Identifier: LicenseRef-PARAS */
 #ifndef PARAS_LLRF_NET_DRIVER_H
 #define PARAS_LLRF_NET_DRIVER_H
-/*
- * LLRF driver for an external controller model reached over TCP
- * (tools/llrf_cavity_sim.py --serve, or any program speaking the protocol
- * below). It plays the same role as LLRFSimulator: DevLLRF and the database
- * are unchanged, only the link's device name differs:
+/**
+ * @file LLRFNetDriver.h
+ * @brief LLRF driver for an external controller model reached over TCP
+ *        (tools/llrf_cavity_sim.py --serve, or any program speaking the
+ *        protocol below).
  *
- *     field(INP, "@net reg=AMPL_RB group=acq")
- *     field(INP, "@net:<IPv4 address>:<port> reg=AMPL_RB group=acq")
+ * It plays the same role as LLRFSimulator: DevLLRF and the database are
+ * unchanged, only the link's device name differs:
+ *
+ *     field(INP, "\@net reg=AMPL_RB group=acq")
+ *     field(INP, "\@net:\<IPv4 address>:\<port> reg=AMPL_RB group=acq")
  *
  * "net" alone takes the address from the environment variable PARAS_LLRF_NET
- * ("<IPv4 address>:<port>"), else 127.0.0.1:29900. Typical values:
+ * ("\<IPv4 address>:\<port>"), else 127.0.0.1:29900. Typical values:
  *     Linux IOC, model on the same host       (unset)
  *     FreeRTOS POSIX simulator with libslirp  PARAS_LLRF_NET=172.19.192.1:29900
  *                                             (the slirp gateway is the host)
@@ -48,11 +51,13 @@ namespace llrf {
 class NetDriver : public Driver
 {
 public:
-    /* `device` is "net" or "net:<IPv4 address>:<port>". */
+    /** @brief `device` is "net" or "net:\<IPv4 address>:\<port>". */
     explicit NetDriver(const std::string& device);
     ~NetDriver();
 
-    /* False (with a reason) if `device` is not a valid net device name. */
+    /**
+     * @brief False (with a reason) if `device` is not a valid net device name.
+     */
     static bool parseDevice(const std::string& device, std::string& host,
                             uint16_t& port, std::string& error);
 
@@ -67,8 +72,8 @@ private:
     NetDriver(const NetDriver&);
     NetDriver& operator=(const NetDriver&);
 
-    void run();                                   // connect, receive, reconnect
-    bool session(pva::osal::ITcpSocket& socket);  // one connection; false when it ends
+    void run();                                   ///< connect, receive, reconnect
+    bool session(pva::osal::ITcpSocket& socket);  ///< one connection; false when it ends
     bool readExact(pva::osal::ITcpSocket& socket, uint8_t* data, std::size_t size);
     bool sendPendingWrites(pva::osal::ITcpSocket& socket, bool all);
 
@@ -77,16 +82,16 @@ private:
     uint16_t port_;
     InterruptHandler handler_;
     void* handlerArg_;
-    pva::osal::IMutex* mutex_;          // registers, pending writes, frames
+    pva::osal::IMutex* mutex_;          ///< registers, pending writes, frames
     pva::osal::ITask* task_;
     pva::osal::Atomic<bool> running_;
-    int32_t regs_[REG_COUNT];           // register cache
-    bool pending_[REG_COUNT];           // writes not yet sent to the model
+    int32_t regs_[REG_COUNT];           ///< register cache
+    bool pending_[REG_COUNT];           ///< writes not yet sent to the model
     int32_t pendingValue_[REG_COUNT];
     Frame* newest_;
     Frame* work_;
     bool taken_;
-    int16_t* rxSamples_;                // receive buffer for one frame's samples
+    int16_t* rxSamples_;                ///< receive buffer for one frame's samples
 };
 
 } // namespace llrf

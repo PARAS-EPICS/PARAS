@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: LicenseRef-PARAS
-/*
- * Device support DTYP "Driver": see DevDriver.h.
+/**
+ * @file DevDriver.cpp
+ * @brief Device support DTYP "Driver": see DevDriver.h.
  */
 #include "DevDriver.h"
 
@@ -28,7 +29,9 @@ struct DriverRecord
 {
     paras::Driver* driver = 0;
     int index = -1;
-    /* Alarm of the last processing, and the one raised on the record. */
+    /**
+     * @brief Alarm of the last processing, and the one raised on the record.
+     */
     int severity = 3;
     const char* status = "UDF";
     std::string message = "UDF: no value from the driver yet";
@@ -36,10 +39,12 @@ struct DriverRecord
     int raisedSeverity = 0;
 };
 
-/* The record's alarm message starts with the status ("WRITE: GAIN must be
- * 1..64"), as the IOC's other alarms do: the IOC clears a device alarm only
- * while the message still names its status, so a later good write or read
- * takes the alarm off the record again. */
+/**
+ * @brief The record's alarm message starts with the status ("WRITE: GAIN must
+ *        be 1..64"), as the IOC's other alarms do: the IOC clears a device
+ *        alarm only while the message still names its status, so a later good
+ *        write or read takes the alarm off the record again.
+ */
 void setAlarm(DriverRecord& m, int severity, const char* status, const std::string& message)
 {
     m.severity = severity;
@@ -87,10 +92,12 @@ std::string asText(const paras::Driver::Snapshot& s)
 
 } // namespace
 
-// Device support init: before the records (after 0) load the board file
-// (PARAS_BOARD or /paras/board.hal) and add the driver report; after them,
-// start the drivers (on their own task, so a slow driver start does not
-// hold up iocInit).
+/**
+ * @brief Device support init: before the records (after 0) load the board file
+ *        (PARAS_BOARD or /paras/board.hal) and add the driver report; after
+ *        them, start the drivers (on their own task, so a slow driver start
+ *        does not hold up iocInit).
+ */
 long DevDriver::init(int after)
 {
     std::string error;
@@ -121,10 +128,14 @@ void DevDriver::destroyPrivateData(void* data)
     delete static_cast<DriverRecord*>(data);
 }
 
-// Parse "@<instance> <PARAM>", find the driver and parameter, and check the
-// parameter's type suits the record type. An output record starts from the
-// driver's present value, so a later processing does not write a stale
-// setpoint; an input with a value from the driver starts defined.
+/**
+ * @brief Parse "@\<instance> \<PARAM>", find the driver and parameter, and
+ *        check the parameter's type suits the record type.
+ *
+ * An output record starts from the driver's present value, so a later
+ * processing does not write a stale setpoint; an input with a value from the
+ * driver starts defined.
+ */
 long DevDriver::initRecord(PVRecord& record, void* privateData)
 {
     DriverRecord& m = *static_cast<DriverRecord*>(privateData);
@@ -262,8 +273,12 @@ long DevDriver::getIoIntInfo(int cmd, PVRecord& record, void* privateData, paras
     return list != 0 ? 0 : -1;
 }
 
-// Copy one parameter's snapshot (value, alarm, time stamp) into the record.
-// The time stamp is the driver's, i.e. when the value was measured.
+/**
+ * @brief Copy one parameter's snapshot (value, alarm, time stamp) into the
+ *        record.
+ *
+ * The time stamp is the driver's, i.e. when the value was measured.
+ */
 long DevDriver::read(PVRecord& record, void* privateData)
 {
     DriverRecord& m = *static_cast<DriverRecord*>(privateData);
@@ -338,9 +353,11 @@ long DevDriver::read(PVRecord& record, void* privateData)
     return rc;
 }
 
-// A put or a processing of an output record: call the driver's write*().
-// ao goes as float64, or as RVAL when the parameter is an integer (raw
-// DAC counts with ESLO/EOFF conversion); a refusal gives a WRITE alarm.
+/**
+ * @brief A put or a processing of an output record: call the driver's write*().
+ *        ao goes as float64, or as RVAL when the parameter is an integer (raw
+ *        DAC counts with ESLO/EOFF conversion); a refusal gives a WRITE alarm.
+ */
 long DevDriver::write(PVRecord& record, void* privateData)
 {
     DriverRecord& m = *static_cast<DriverRecord*>(privateData);
@@ -412,8 +429,10 @@ long DevDriver::write(PVRecord& record, void* privateData)
     return 0;
 }
 
-// The alarm of the record's driver parameter, and the clearing of one this
-// support raised before once the parameter is good again.
+/**
+ * @brief The alarm of the record's driver parameter, and the clearing of one
+ *        this support raised before once the parameter is good again.
+ */
 int DevDriver::deviceAlarm(void* privateData, const char*& status, std::string& message) const
 {
     DriverRecord& m = *static_cast<DriverRecord*>(privateData);

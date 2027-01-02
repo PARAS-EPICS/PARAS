@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: LicenseRef-PARAS
-/*
- * gateway: the PARAS gateway IOC (README.md).
+/**
+ * @file gatewayMain.cpp
+ * @brief gateway: the PARAS gateway IOC (README.md).
  *
  *   cd iocBoot/iocGateway && ../../bin/LINUX/gateway st.cmd
  *
@@ -9,8 +10,11 @@
  */
 #include "ParasIoc.h"
 
-// The gateway program is a plain PARAS IOC with the "gateway" module added;
-// everything else (which PVs to mirror) is in the database st.cmd loads.
+/**
+ * @brief The gateway program is a plain PARAS IOC with the "gateway" module
+ *        added; everything else (which PVs to mirror) is in the database st.cmd
+ *        loads.
+ */
 PARAS_USE_MODULE(gateway);
 
 int main(int argc, char** argv)

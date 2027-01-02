@@ -1,8 +1,9 @@
 /* SPDX-License-Identifier: LicenseRef-PARAS */
 #ifndef VACUUMGRAPH_H
 #define VACUUMGRAPH_H
-/*
- * VacuumGraph: the "Vacuum Graph" tab of the LEHIPA console. Reads
+/**
+ * @file vacuumgraph.h
+ * @brief VacuumGraph: the "Vacuum Graph" tab of the LEHIPA console. Reads
  * Database/VacuumSettings.ini (same keys as the QE version):
  *   [General] Gauge_Count
  *   [Gauge_N_Details] Location, Legend_Color, Plot_Line_Thickness, Text_Size,
@@ -15,7 +16,7 @@
  * Plot: time of day against pressure, logarithmic. Right: one reading per
  * gauge in its legend colour. Samples are taken every Interval ms (the last
  * value of each PV) and, if logging is enabled, appended to
- * <Path>/vacuum_<yyyyMMdd>.csv.
+ * \<Path>/vacuum_\<yyyyMMdd>.csv.
  */
 #include <QWidget>
 #include <QVector>
@@ -39,8 +40,8 @@ struct VacuumGauge
     bool correction = false;
     bool connected = false;
     bool hasValue = false;
-    double value = 0;              // corrected
-    QVector<qint64> t;             // ms since epoch
+    double value = 0;              ///< corrected
+    QVector<qint64> t;             ///< ms since epoch
     QVector<double> v;
 };
 

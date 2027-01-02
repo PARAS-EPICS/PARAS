@@ -1,10 +1,15 @@
 // SPDX-License-Identifier: LicenseRef-PARAS
-// Copies an NTScalar (the simple value + alarm + timeStamp form) into a
-// record's value tree.
+/**
+ * @file PVValueConverter.cpp
+ * @brief Copies an NTScalar (the simple value + alarm + timeStamp form) into a
+ *        record's value tree.
+ */
 #include "PVValueConverter.h"
 
-// Copy every part of an NTScalar (value, alarm, timeStamp, display with
-// form, control, valueAlarm) into the value tree.
+/**
+ * @brief Copy every part of an NTScalar (value, alarm, timeStamp, display with
+ *        form, control, valueAlarm) into the value tree.
+ */
 bool PVValueConverter::fromNTScalar(
     const NTScalar& v,
     PVValue& value)

@@ -1,4 +1,9 @@
 // SPDX-License-Identifier: LicenseRef-PARAS
+/**
+ * @file find.hpp
+ * @brief Test stub of mongocxx::options::find (sort, limit) for the archiver
+ *        tests.
+ */
 #pragma once
 #include <cstdint>
 #include <bsoncxx/document.hpp>

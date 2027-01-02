@@ -1,4 +1,11 @@
 // SPDX-License-Identifier: LicenseRef-PARAS
+/**
+ * @file settingsandconstants.cpp
+ * @brief SettingsAndConstants: a singleton key=value map of console settings
+ *        (BLANK, SPACE ...), read through getSettngsValue().
+ *
+ * Implements settingsandconstants.h.
+ */
 #include "settingsandconstants.h"
 #include<SettingFileReader/settingsfilereader.h>
 #include<QDebug>

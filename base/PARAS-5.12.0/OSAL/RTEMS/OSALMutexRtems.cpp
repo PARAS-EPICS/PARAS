@@ -1,4 +1,9 @@
 // SPDX-License-Identifier: LicenseRef-PARAS
+/**
+ * @file OSALMutexRtems.cpp
+ * @brief OSAL mutex on RTEMS, with priority inheritance. Implements
+ *        OSALMutex.h.
+ */
 #include "OSALMutex.h"
 #include "OSALConfig.h"
 
@@ -9,12 +14,13 @@
 namespace pva {
 namespace osal {
 
-/*
- * Classic API binary semaphore: priority inheritance, and the owner may
- * obtain it again (nesting), so the same class serves createMutex() and
- * createRecursiveMutex(), as on uC/OS-III. RTEMS objects can be created as
- * soon as global constructors run (in the initialization task), so the
- * semaphore is created eagerly.
+/**
+ * @brief Classic API binary semaphore: priority inheritance, and the owner may
+ *        obtain it again (nesting), so the same class serves createMutex() and
+ *        createRecursiveMutex(), as on uC/OS-III.
+ *
+ * RTEMS objects can be created as soon as global constructors run (in the
+ * initialization task), so the semaphore is created eagerly.
  */
 class RtemsMutex final : public IMutex
 {

@@ -1,8 +1,9 @@
 /* SPDX-License-Identifier: LicenseRef-PARAS */
 #ifndef METERWINDOW_H
 #define METERWINDOW_H
-/*
- * MeterWindow: one meter of a meter panel, as on the LEHIPA console:
+/**
+ * @file meterwindow.h
+ * @brief MeterWindow: one meter of a meter panel, as on the LEHIPA console:
  *   [A]  Name           [R]     selection bar (A = assign from the list,
  *        value unit              R = release), double-line display
  *   +-------------------------+
@@ -20,11 +21,11 @@ class PvMonitor;
 
 struct MeterChannel
 {
-    QString name;          // shown in the bar and in the selection list
-    QString processPv;     // value shown (engineering units)
-    QString signalPv;      // raw signal (not shown; kept for the tooltip)
-    int meterType = 0;     // 0 circular, 1 linear
-    double major = -1;     // <= 0: automatic
+    QString name;          ///< shown in the bar and in the selection list
+    QString processPv;     ///< value shown (engineering units)
+    QString signalPv;      ///< raw signal (not shown; kept for the tooltip)
+    int meterType = 0;     ///< 0 circular, 1 linear
+    double major = -1;     ///< <= 0: automatic
     double minor = -1;
 };
 
@@ -39,7 +40,7 @@ public:
     void setAllowedCharactersForName(int n);
 
 public slots:
-    void select(const QString &name);   // as if chosen from the list; empty = release
+    void select(const QString &name);   ///< as if chosen from the list; empty = release
     void release();
 
 signals:

@@ -1,7 +1,8 @@
 /* SPDX-License-Identifier: LicenseRef-PARAS */
 #pragma once
-/*
- * AxisPanel: one Delta PSC232 steerer supply (test.db records).
+/**
+ * @file AxisPanel.h
+ * @brief AxisPanel: one Delta PSC232 steerer supply (test.db records).
  *
  *   SetI_con     setpoint (command and jog base)  PV units, see countsPerAmp
  *   Measure_I    measured current                 A
@@ -24,19 +25,25 @@ class ParasPVBinding;
 struct AxisConfig {
     QString title = "X";
     QString prefix = "STEERX";      // record prefix ($(USER) in test.db)
-    QString pvPrefix;               // optional protocol prefix: "pva://", "ca://"
-    // SetI_con counts per ampere: 1 on PARAS and the soft IOC (value in A);
-    // 6553.6 on an EPICS StreamDevice IOC (ASLO, EGU BIT).
+    QString pvPrefix;               ///< optional protocol prefix: "pva://", "ca://"
+    /**
+     * @brief SetI_con counts per ampere: 1 on PARAS and the soft IOC (value in
+     *        A); 6553.6 on an EPICS StreamDevice IOC (ASLO, EGU BIT).
+     */
     double countsPerAmp = 1.0;
     double minA = 0.0;
     double maxA = 10.0;
-    double confirmJumpA = 1.0;      // ask before a typed change larger than this
-    int onValue = 0;                // SetPS_ONOFF value that switches the output ON
+    double confirmJumpA = 1.0;      ///< ask before a typed change larger than this
+    int onValue = 0;                ///< SetPS_ONOFF value that switches the output ON
     int offValue = 1;
-    bool refreshStatus = true;      // process GetPS_ONOFF after a power command
-    // The PV that processes GetPS_ONOFF. Empty: ca://<prefix>:GetPS_ONOFF.PROC.
-    // PARAS serves record field channels (.PROC) over CA only, so this needs a
-    // PARAS client built with CA.
+    bool refreshStatus = true;      ///< process GetPS_ONOFF after a power command
+    /**
+     * @brief The PV that processes GetPS_ONOFF.
+     *
+     * Empty: ca://\<prefix>:GetPS_ONOFF.PROC. PARAS serves record field
+     * channels (.PROC) over CA only, so this needs a PARAS client built with
+     * CA.
+     */
     QString statusRefreshPV;
 
     QString pv(const char *record) const { return pvPrefix + prefix + ":" + record; }

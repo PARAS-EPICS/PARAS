@@ -1,4 +1,10 @@
 // SPDX-License-Identifier: LicenseRef-PARAS
+/**
+ * @file OSALSocketUcosSim.cpp
+ * @brief OSAL sockets for the uC/OS-III POSIX simulator, on the host's BSD
+ *        sockets, polled so a task never blocks in a host call. Implements
+ *        OSALSocket.h.
+ */
 #include "OSALSocket.h"
 #include "OSALConfig.h"
 
@@ -61,10 +67,12 @@ int64_t monotonicMs()
     return static_cast<int64_t>(t.tv_sec) * 1000 + t.tv_nsec / 1000000;
 }
 
-/*
- * Wait until *fdRef is ready for `events`, without blocking in the host.
- * timeoutMs < 0 waits forever. Returns 1 ready, 0 timed out, -1 error or
- * socket closed meanwhile (*fdRef < 0).
+/**
+ * @brief Wait until *fdRef is ready for `events`, without blocking in the host.
+ *        timeoutMs < 0 waits forever.
+ *
+ * Returns 1 ready, 0 timed out, -1 error or socket closed meanwhile (*fdRef <
+ * 0).
  */
 int waitReady(const volatile int* fdRef, short events, int timeoutMs)
 {

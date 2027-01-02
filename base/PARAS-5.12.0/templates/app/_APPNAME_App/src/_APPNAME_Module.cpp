@@ -1,8 +1,11 @@
 // SPDX-License-Identifier: _LICENSE_
-/*
- * _APPNAME_ support module: registers the device support implementations
- * (the EPICS registrar). The DTYP names are in _APPNAME_Support.dbd, which
- * st.cmd loads with dbLoadDatabase after the module is added.
+/**
+ * @file _APPNAME_Module.cpp
+ * @brief _APPNAME_ support module: registers the device support implementations
+ *        (the EPICS registrar).
+ *
+ * The DTYP names are in _APPNAME_Support.dbd, which st.cmd loads with
+ * dbLoadDatabase after the module is added.
  *
  * An IOC uses it with:
  *   PARAS_USE_MODULE(_APPNAME_);

@@ -2,10 +2,13 @@
 #ifndef PVALOGC_H_
 #define PVALOGC_H_
 
-/*
- * C interface to the PARAS log, for C sources (e.g. RTEMS/FreeRTOS start-up
- * code). Same level filter (g_logLevel), lock and output as PVA_LOG; a
- * newline is added, so formats need no trailing "\n".
+/**
+ * @file PVALogC.h
+ * @brief C interface to the PARAS log, for C sources (e.g. RTEMS/FreeRTOS
+ *        start-up code).
+ *
+ * Same level filter (g_logLevel), lock and output as PVA_LOG; a newline is
+ * added, so formats need no trailing "\\n".
  */
 
 #define PARAS_LOG_ERROR 0

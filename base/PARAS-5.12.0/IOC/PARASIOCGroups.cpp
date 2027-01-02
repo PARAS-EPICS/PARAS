@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: LicenseRef-PARAS
-/*
- * Group PVs: one PVA structure assembled from several records, defined as
- * EPICS 7 QSRV does, with info(Q:group, {...}) in the member records:
+/**
+ * @file PARASIOCGroups.cpp
+ * @brief Group PVs: one PVA structure assembled from several records, defined
+ *        as EPICS 7 QSRV does, with info(Q:group, {...}) in the member records:
  *
  *   record(ai, "LLRF:CAV1:AMPERR") {
  *       info(Q:group, {
@@ -49,7 +50,7 @@ namespace {
 
 typedef TypeDef::Field Field;
 
-/* Copy `src` (a member record's field) under `parent` as `name`. */
+/** @brief Copy `src` (a member record's field) under `parent` as `name`. */
 bool copyField(TypeDef& type, Field* parent, const Field& src, const std::string& name)
 {
     switch(src.type)
@@ -73,7 +74,9 @@ bool copyField(TypeDef& type, Field* parent, const Field& src, const std::string
     }
 }
 
-/* The structure for `path`'s parent, creating the levels in between. */
+/**
+ * @brief The structure for `path`'s parent, creating the levels in between.
+ */
 Field* parentOf(TypeDef& type, const std::string& path, std::string& leaf)
 {
     Field* at = type.root();
@@ -96,7 +99,10 @@ Field* parentOf(TypeDef& type, const std::string& path, std::string& leaf)
     return at;
 }
 
-// The comma-separated trigger list of a group member (Q:group "+trigger").
+/**
+ * @brief The comma-separated trigger list of a group member (Q:group
+ *        "+trigger").
+ */
 std::vector<std::string> splitTriggers(const std::string& text)
 {
     std::vector<std::string> out;
@@ -116,7 +122,7 @@ std::vector<std::string> splitTriggers(const std::string& text)
     return out;
 }
 
-/* What a leaf holds, copied from the member's value tree. */
+/** @brief What a leaf holds, copied from the member's value tree. */
 void copyLeaf(const PARASIOC::GroupMember& m, const PVRecord& member, PVValue& group)
 {
     if(m.kind == PARASIOC::GroupMember::PLAIN)
@@ -143,8 +149,10 @@ void copyLeaf(const PARASIOC::GroupMember& m, const PVRecord& member, PVValue& g
     }
 }
 
-// Whether two value nodes hold the same value (a group update only posts
-// what changed).
+/**
+ * @brief Whether two value nodes hold the same value (a group update only posts
+ *        what changed).
+ */
 bool nodesEqual(const PVValue::Node& a, const PVValue::Node& b)
 {
     if(a.kind != b.kind)
@@ -406,9 +414,11 @@ bool PARASIOC::refreshGroup(std::size_t g, const std::vector<std::size_t>& membe
     return true;
 }
 
-// A member record posted an event: refresh its field in every group it
-// belongs to and, if its +trigger says so, post the group to its monitors
-// (the fields named by +trigger, or all with "*").
+/**
+ * @brief A member record posted an event: refresh its field in every group it
+ *        belongs to and, if its +trigger says so, post the group to its
+ *        monitors (the fields named by +trigger, or all with "*").
+ */
 void PARASIOC::updateGroups(const PARASRecordInstance& source, uint16_t eventMask)
 {
     std::map<const PARASRecordInstance*, std::vector<std::pair<std::size_t, std::size_t> > >::const_iterator it =

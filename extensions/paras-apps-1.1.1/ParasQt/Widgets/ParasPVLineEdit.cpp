@@ -1,6 +1,9 @@
 // SPDX-License-Identifier: LicenseRef-PARAS
-// ParasPVLineEdit implementation. m_updatingFromPV marks text set from a
-// PV update, so an update is never written back to the IOC as if typed.
+/**
+ * @file ParasPVLineEdit.cpp
+ * @brief ParasPVLineEdit implementation. m_updatingFromPV marks text set from a
+ *        PV update, so an update is never written back to the IOC as if typed.
+ */
 #include "ParasPVLineEdit.h"
 #include "../Core/ParasPVBinding.h"
 #include <QDoubleValidator>

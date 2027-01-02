@@ -1,8 +1,12 @@
 // SPDX-License-Identifier: LicenseRef-PARAS
-// PVBindingDemo: the smallest ParasQt program: a ParasPVLabel showing
-// TEST:AI and a ParasPVLineEdit writing TEST:AO, on one ParasPVManager.
-// The pva:// prefix asks for pvAccess whatever the default provider is
-// (ca:// for Channel Access).
+/**
+ * @file main.cpp
+ * @brief PVBindingDemo: the smallest ParasQt program: a ParasPVLabel showing
+ *        TEST:AI and a ParasPVLineEdit writing TEST:AO, on one ParasPVManager.
+ *
+ * The pva:// prefix asks for pvAccess whatever the default provider is (ca://
+ * for Channel Access).
+ */
 #include <QApplication>
 #include <QWidget>
 #include <QVBoxLayout>

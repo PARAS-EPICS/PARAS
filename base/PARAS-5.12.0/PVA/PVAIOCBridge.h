@@ -1,6 +1,10 @@
 /* SPDX-License-Identifier: LicenseRef-PARAS */
-// PVAIOCBridge: an IProcessVariable that forwards get and put to another
-// one (the IOC), the seam between the PVA server and the record database.
+/**
+ * @file PVAIOCBridge.h
+ * @brief PVAIOCBridge: an IProcessVariable that forwards get and put to another
+ *        one (the IOC), the seam between the PVA server and the record
+ *        database.
+ */
 #ifndef PVA_IOC_BRIDGE_H
 #define PVA_IOC_BRIDGE_H
 

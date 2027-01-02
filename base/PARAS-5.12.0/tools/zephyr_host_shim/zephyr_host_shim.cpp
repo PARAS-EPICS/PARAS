@@ -1,5 +1,9 @@
 // SPDX-License-Identifier: LicenseRef-PARAS
-/* TEST ONLY: pthread implementation of tools/zephyr_host_shim/zephyr/kernel.h. */
+/**
+ * @file zephyr_host_shim.cpp
+ * @brief TEST ONLY: pthread implementation of
+ *        tools/zephyr_host_shim/zephyr/kernel.h.
+ */
 #include "zephyr/kernel.h"
 #include "zephyr/device.h"
 #include "zephyr/drivers/uart.h"
@@ -21,7 +25,7 @@ int64_t nowMs()
     return static_cast<int64_t>(ts.tv_sec) * 1000 + ts.tv_nsec / 1000000;
 }
 
-/* Absolute CLOCK_MONOTONIC deadline `ms` from now. */
+/** @brief Absolute CLOCK_MONOTONIC deadline `ms` from now. */
 timespec deadlineIn(int64_t ms)
 {
     timespec ts;
@@ -123,8 +127,10 @@ void k_sem_give(struct k_sem* s)
     pthread_mutex_unlock(&s->m);
 }
 
-// Host stand-in for Zephyr's k_sem_take (with K_NO_WAIT, K_FOREVER or a
-// timeout), so the Zephyr OSAL can be tested on Linux.
+/**
+ * @brief Host stand-in for Zephyr's k_sem_take (with K_NO_WAIT, K_FOREVER or a
+ *        timeout), so the Zephyr OSAL can be tested on Linux.
+ */
 int k_sem_take(struct k_sem* s, k_timeout_t timeout)
 {
     pthread_mutex_lock(&s->m);
@@ -172,7 +178,7 @@ void k_fifo_put(struct k_fifo* f, void* data)
     pthread_mutex_unlock(&f->m);
 }
 
-// Host stand-in for k_fifo_get.
+/** @brief Host stand-in for k_fifo_get. */
 void* k_fifo_get(struct k_fifo* f, k_timeout_t timeout)
 {
     pthread_mutex_lock(&f->m);

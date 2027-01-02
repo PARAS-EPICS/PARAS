@@ -1,10 +1,14 @@
 // SPDX-License-Identifier: LicenseRef-PARAS
-// TCP and UDP sockets (OSALSocket.h) for the PVA and CA servers: listen,
-// accept, connect, send and receive with timeouts, UDP broadcast for
-// searches and beacons.
-// Linux: BSD sockets; TCP_NODELAY (small replies go out at once),
-// MSG_NOSIGNAL (a closed peer gives an error, not SIGPIPE), SO_REUSEADDR
-// (a restarted IOC can bind its port again at once).
+/**
+ * @file OSALSocketLinux.cpp
+ * @brief TCP and UDP sockets (OSALSocket.h) for the PVA and CA servers: listen,
+ *        accept, connect, send and receive with timeouts, UDP broadcast for
+ *        searches and beacons.
+ *
+ * Linux: BSD sockets; TCP_NODELAY (small replies go out at once), MSG_NOSIGNAL
+ * (a closed peer gives an error, not SIGPIPE), SO_REUSEADDR (a restarted IOC
+ * can bind its port again at once).
+ */
 #include "OSALSocketLinux.h"
 
 #include <cerrno>
@@ -127,9 +131,12 @@ public:
         return true;
     }
 
-// Wait at most a short time for a client (select), so the server can stop
-// without closing the socket under another thread. A timeout or EINTR is
-// not an error: nullptr, and the caller loops.
+/**
+ * @brief Wait at most a short time for a client (select), so the server can
+ *        stop without closing the socket under another thread.
+ *
+ * A timeout or EINTR is not an error: nullptr, and the caller loops.
+ */
 ITcpSocket* accept() override
 {
     // Bounded wait lets the server stop cleanly without relying on closing

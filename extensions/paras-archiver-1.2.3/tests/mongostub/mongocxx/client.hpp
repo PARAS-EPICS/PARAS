@@ -1,4 +1,10 @@
 // SPDX-License-Identifier: LicenseRef-PARAS
+/**
+ * @file client.hpp
+ * @brief Test stub of mongocxx/client.hpp (client, database, collection,
+ *        cursor, results) so the archiver tests build without the MongoDB C++
+ *        driver.
+ */
 #pragma once
 #include <cstdint>
 #include <optional>

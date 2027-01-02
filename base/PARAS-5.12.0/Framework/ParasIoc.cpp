@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: LicenseRef-PARAS
-/*
- * PARAS-FRAMEWORK: paras::Ioc (see ParasIoc.h).
+/**
+ * @file ParasIoc.cpp
+ * @brief PARAS-FRAMEWORK: paras::Ioc (see ParasIoc.h).
  */
 #include "ParasIoc.h"
 #if PARAS_DRIVER
@@ -53,7 +54,10 @@
 #include <pthread.h>
 #endif
 
-/* The framework's own device() mappings (generated from parasSupport.dbd). */
+/**
+ * @brief The framework's own device() mappings (generated from
+ *        parasSupport.dbd).
+ */
 extern const char paras_builtin_dbd_text[];
 
 #ifndef PARAS_PVA_TCP_PORT
@@ -101,8 +105,10 @@ unsigned envNumber(const char* name, unsigned fallback)
 
 } // namespace
 
-// IOC settings from the environment (ports, priorities, limits), each with
-// a default, so an IOC runs without any configuration.
+/**
+ * @brief IOC settings from the environment (ports, priorities, limits), each
+ *        with a default, so an IOC runs without any configuration.
+ */
 IocConfig IocConfig::fromEnvironment()
 {
     IocConfig c;
@@ -143,8 +149,10 @@ bool ModuleRegistrar::deviceSupport(const std::string& name, DeviceSupport* impl
     return true;
 }
 
-// A module registers a record type of its own: the name used in .db files,
-// how its records are created, and its record support.
+/**
+ * @brief A module registers a record type of its own: the name used in .db
+ *        files, how its records are created, and its record support.
+ */
 bool ModuleRegistrar::recordType(const std::string& name, RecordCreateFunction create, RecordSupport* support)
 {
     if(name.empty() || create == 0 || support == 0)
@@ -166,8 +174,11 @@ bool ModuleRegistrar::recordType(const std::string& name, RecordCreateFunction c
     return true;
 }
 
-// The four-argument form also registers the type's field names, so a .db
-// setting an unknown field of this type is refused (EpicsFieldNames.cpp).
+/**
+ * @brief The four-argument form also registers the type's field names, so a .db
+ *        setting an unknown field of this type is refused
+ *        (EpicsFieldNames.cpp).
+ */
 bool ModuleRegistrar::recordType(const std::string& name, RecordCreateFunction create, RecordSupport* support,
                                  const char* fields)
 {
@@ -193,7 +204,7 @@ struct Ioc::Impl
 {
     IocConfig config;
 #if PARAS_PROTO_PVA
-    PVAServerDemo pva;                 // database, IOC core, monitor fan-out, PVA server
+    PVAServerDemo pva;                 ///< database, IOC core, monitor fan-out, PVA server
     PVDatabase& db() { return pva.getDatabase(); }
     PARASIOC& core() { return pva.getPARASIOC(); }
     MonitorFanout& fanout() { return pva.getMonitorFanout(); }
@@ -208,9 +219,12 @@ struct Ioc::Impl
 #if PARAS_PROTO_CA
     ca::CAServer ca;
 #endif
-    /* Shared with the shell task, which may outlive this object (it can sit
-     * in a blocking console read until the process exits): the shutdown flag
-     * and the command table stay valid as long as either side holds them. */
+    /**
+     * @brief Shared with the shell task, which may outlive this object (it can
+     *        sit in a blocking console read until the process exits): the
+     *        shutdown flag and the command table stay valid as long as either
+     *        side holds them.
+     */
     struct Shared
     {
         std::atomic<bool> shutdown;
@@ -224,7 +238,7 @@ struct Ioc::Impl
     std::vector<std::string> modules;
     struct StartupEntry { std::string usage; Ioc::StartupCommand handler; };
     std::map<std::string, StartupEntry> startupCommands;
-    std::string acfText;          // setAccessSecurityText()
+    std::string acfText;          ///< setAccessSecurityText()
     bool started;
     bool stopped;
 
@@ -243,8 +257,10 @@ struct Ioc::Impl
 
 namespace {
 
-/* Built-in record/device support and the framework's DBD mappings: process
- * wide (the registries are global), done once. */
+/**
+ * @brief Built-in record/device support and the framework's DBD mappings:
+ *        process wide (the registries are global), done once.
+ */
 bool ensureBuiltins()
 {
     static int state = 0;   // 0 not yet, 1 ok, -1 failed
@@ -261,7 +277,11 @@ bool ensureBuiltins()
     return state == 1;
 }
 
-/* "A=1,B=x y" -> map. Values may be quoted with "..." or '...'. */
+/**
+ * @brief "A=1,B=x y" -> map.
+ *
+ * Values may be quoted with "..." or '...'.
+ */
 bool parseMacroList(const std::string& list, std::map<std::string, std::string>& out, std::string* error)
 {
     std::size_t i = 0;
@@ -313,8 +333,10 @@ bool parseMacroList(const std::string& list, std::map<std::string, std::string>&
 
 } // namespace
 
-// $(NAME) and ${NAME} in a .db are replaced from the macro list
-// ("P=LINAC:,N=1"); $(NAME=default) gives a default, as in EPICS.
+/**
+ * @brief $(NAME) and ${NAME} in a .db are replaced from the macro list
+ *        ("P=LINAC:,N=1"); $(NAME=default) gives a default, as in EPICS.
+ */
 bool Ioc::expandMacros(const std::string& text, const std::string& macros, std::string& out, std::string* error)
 {
     std::map<std::string, std::string> values;
@@ -365,8 +387,11 @@ bool Ioc::expandMacros(const std::string& text, const std::string& macros, std::
     return true;
 }
 
-// The IOC and its servers as configured. With CA built in, CA monitors get
-// the same IOC events as PVA.
+/**
+ * @brief The IOC and its servers as configured.
+ *
+ * With CA built in, CA monitors get the same IOC events as PVA.
+ */
 Ioc::Ioc(const IocConfig& config) : impl_(new Impl(config))
 {
 #if PARAS_PROTO_CA
@@ -395,8 +420,10 @@ Ioc::~Ioc()
     stop();
 }
 
-// Add a module (record types, device and driver support, shell commands);
-// only before start().
+/**
+ * @brief Add a module (record types, device and driver support, shell
+ *        commands); only before start().
+ */
 bool Ioc::addModule(const Module& module)
 {
     if(impl_->started)
@@ -446,8 +473,10 @@ bool Ioc::loadDbd(const std::string& path)
     return ensureBuiltins() && PARAS_loadDeviceSupportDBD(path);
 }
 
-// Load the board file (halLoadBoard): the devices the HAL and drivers use;
-// only before start().
+/**
+ * @brief Load the board file (halLoadBoard): the devices the HAL and drivers
+ *        use; only before start().
+ */
 bool Ioc::loadBoard(const std::string& path)
 {
     if(impl_->started)
@@ -485,7 +514,7 @@ bool Ioc::loadDatabase(const std::string& path, const std::string& macros)
     return loadDatabaseText(text.str(), macros, path);
 }
 
-// asSetFilename: remember the .acf; start() loads it.
+/** @brief asSetFilename: remember the .acf; start() loads it. */
 bool Ioc::setAccessSecurityFile(const std::string& path, const std::string& macros)
 {
     if(impl_->started)
@@ -512,8 +541,11 @@ bool Ioc::setAccessSecurityText(const std::string& text, const std::string& macr
     return true;
 }
 
-// asInit at iocInit: read the .acf, expand its macros, parse, install. No
-// file set: access security stays off. Errors stop iocInit, as in EPICS.
+/**
+ * @brief asInit at iocInit: read the .acf, expand its macros, parse, install.
+ *
+ * No file set: access security stays off. Errors stop iocInit, as in EPICS.
+ */
 static bool loadAccessSecurity(const std::string& inlineText)
 {
     paras::as::AccessSecurity& as = paras::as::AccessSecurity::instance();
@@ -556,8 +588,10 @@ static bool loadAccessSecurity(const std::string& inlineText)
     return true;
 }
 
-// dbLoadRecords from text: expand the macros ("P=LLRF:,R=CAV1:"), parse,
-// and keep the records for start(); only before start().
+/**
+ * @brief dbLoadRecords from text: expand the macros ("P=LLRF:,R=CAV1:"), parse,
+ *        and keep the records for start(); only before start().
+ */
 bool Ioc::loadDatabaseText(const std::string& text, const std::string& macros, const std::string& sourceName)
 {
     if(impl_->started)
@@ -623,10 +657,12 @@ bool Ioc::loadDatabaseText(const std::string& text, const std::string& macros, c
     return true;
 }
 
-// iocInit, in order: the built-in supports, the clock (before the servers:
-// TLS checks certificate dates when it starts; EPICS_TS_NTP_INET), create
-// and initialize the records, the CA and PVA servers, the scanner, and last
-// the drivers that no record started.
+/**
+ * @brief iocInit, in order: the built-in supports, the clock (before the
+ *        servers: TLS checks certificate dates when it starts;
+ *        EPICS_TS_NTP_INET), create and initialize the records, the CA and PVA
+ *        servers, the scanner, and last the drivers that no record started.
+ */
 bool Ioc::start()
 {
     Impl& d = *impl_;
@@ -690,7 +726,9 @@ void Ioc::requestShutdown()
     impl_->shared->shutdown.store(true);
 }
 
-// Stop the scanner first (no more monitor events), then the servers.
+/**
+ * @brief Stop the scanner first (no more monitor events), then the servers.
+ */
 void Ioc::stop()
 {
     Impl& d = *impl_;
@@ -719,8 +757,10 @@ extern "C" void parasIocSignal(int)
 } // namespace
 #endif
 
-// Start if not started, run the shell (on its own task where the console
-// blocks), and return when the IOC is asked to stop.
+/**
+ * @brief Start if not started, run the shell (on its own task where the console
+ *        blocks), and return when the IOC is asked to stop.
+ */
 int Ioc::run()
 {
     Impl& d = *impl_;
@@ -801,9 +841,12 @@ MonitorFanout& Ioc::monitors() { return impl_->fanout(); }
 shell::CommandRegistry& Ioc::shellCommands() { return impl_->shared->commands; }
 #endif
 
-// A command for startup scripts (st.cmd). The built-in names (<,
-// epicsEnvSet, cd, dbLoadDatabase, dbLoadRecords, halLoadBoard, iocInit
-// ...) cannot be taken.
+/**
+ * @brief A command for startup scripts (st.cmd).
+ *
+ * The built-in names (<, epicsEnvSet, cd, dbLoadDatabase, dbLoadRecords,
+ * halLoadBoard, iocInit ...) cannot be taken.
+ */
 bool Ioc::addStartupCommand(const std::string& name, const std::string& usage, const StartupCommand& handler)
 {
     static const char* const reserved[] = { "<", "epicsEnvSet", "epicsEnvShow", "cd", "dbLoadDatabase",

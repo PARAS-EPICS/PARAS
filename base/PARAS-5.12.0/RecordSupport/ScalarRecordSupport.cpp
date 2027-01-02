@@ -1,6 +1,9 @@
 // SPDX-License-Identifier: LicenseRef-PARAS
-// longin and stringin: the device reads the value; longin then applies the
-// limit alarms (stringin has none).
+/**
+ * @file ScalarRecordSupport.cpp
+ * @brief longin and stringin: the device reads the value; longin then applies
+ *        the limit alarms (stringin has none).
+ */
 #include "ScalarRecordSupport.h"
 #include "ValueAlarmSupport.h"
 #include "DeviceSupport.h"

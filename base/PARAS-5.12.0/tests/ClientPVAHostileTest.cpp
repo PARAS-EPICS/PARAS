@@ -1,8 +1,9 @@
 // SPDX-License-Identifier: LicenseRef-PARAS
-/*
- * ClientPVAHostileTest: the pvAccess client (Client/ClientPVA.cpp) against a
- * scripted fake server in this process, so that the client's error and edge
- * paths run (MC/DC): replies a real server does not send.
+/**
+ * @file ClientPVAHostileTest.cpp
+ * @brief ClientPVAHostileTest: the pvAccess client (Client/ClientPVA.cpp)
+ *        against a scripted fake server in this process, so that the client's
+ *        error and edge paths run (MC/DC): replies a real server does not send.
  *
  * The fake server answers UDP searches and runs several TCP listeners:
  *   main      channel scenarios chosen by name (below), echo probes, a bounce
@@ -86,7 +87,7 @@ struct M
     M& status(uint8_t type, const std::string& msg) { u8(type); str(msg); return str(""); }
 };
 
-/* Types. */
+/** @brief Types. */
 static std::vector<uint8_t> scalarType()
 {
     M m;
@@ -114,8 +115,10 @@ static std::vector<uint8_t> enumData(int index)
     m.u32(static_cast<uint32_t>(index)).size(3).str("Off").str("On").str("Fault");
     return m.b;
 }
-/* value structures that look like enum_t but are not: enum_t without
- * choices (FAKEENUM), index and choices under another ID (IDXCH). */
+/**
+ * @brief value structures that look like enum_t but are not: enum_t without
+ *        choices (FAKEENUM), index and choices under another ID (IDXCH).
+ */
 static std::vector<uint8_t> lookalikeType(bool enumId)
 {
     M m;
@@ -232,7 +235,7 @@ struct Server
     std::atomic<bool> stop;
     std::vector<std::thread> threads;
     std::mutex m;
-    std::map<std::string, int> counters;    // events seen, by name
+    std::map<std::string, int> counters;    ///< events seen, by name
     std::vector<int> clientFds;
 
     void count(const std::string& what) { std::lock_guard<std::mutex> l(m); ++counters[what]; }
@@ -276,7 +279,10 @@ struct Server
         ::close(udpFd);
     }
 
-    /* Which listener serves a channel: "mode/NAME" or just "NAME" (main). */
+    /**
+     * @brief Which listener serves a channel: "mode/NAME" or just "NAME"
+     *        (main).
+     */
     static Mode modeOf(const std::string& name)
     {
         for(int i = 1; i < NMODES; ++i)
@@ -654,8 +660,10 @@ static Config config(double timeout = 30.0)
     return c;
 }
 
-/* The callbacks may run after a helper gave up waiting, so they keep their
- * results in shared state, never in the helper's stack frame. */
+/**
+ * @brief The callbacks may run after a helper gave up waiting, so they keep
+ *        their results in shared state, never in the helper's stack frame.
+ */
 template<typename T>
 struct Slot
 {

@@ -1,4 +1,9 @@
 // SPDX-License-Identifier: LicenseRef-PARAS
+/**
+ * @file OSALTimeFreeRTOS.cpp
+ * @brief OSAL time on FreeRTOS: monotonic ticks, sleeps and the wall clock
+ *        (host clock in the POSIX simulator). Implements OSALTime.h.
+ */
 #include "OSALTime.h"
 #include "OSALConfig.h"
 
@@ -37,8 +42,10 @@ int64_t g_baseSeconds = 0;
 int32_t g_baseNanoseconds = 0;
 uint64_t g_baseTicks = 0;
 
-// The tick count widened to 64 bits: FreeRTOS counts overflows in its
-// timeout state, so a 32-bit tick counter does not wrap after 49 days.
+/**
+ * @brief The tick count widened to 64 bits: FreeRTOS counts overflows in its
+ *        timeout state, so a 32-bit tick counter does not wrap after 49 days.
+ */
 uint64_t ticks64()
 {
     TimeOut_t state;
@@ -65,9 +72,12 @@ bool validTime(const TimeStamp& t)
 
 } // namespace
 
-// The current time: from the registered time provider if there is one,
-// else the calibrated clock (the time set last plus the ticks since). On
-// the POSIX simulator the host clock calibrates it once at first use.
+/**
+ * @brief The current time: from the registered time provider if there is one,
+ *        else the calibrated clock (the time set last plus the ticks since).
+ *
+ * On the POSIX simulator the host clock calibrates it once at first use.
+ */
 bool getCurrentTime(TimeStamp& now)
 {
     TimeProvider provider;
@@ -139,7 +149,7 @@ void setTimeProvider(TimeProvider provider, void* context)
     taskEXIT_CRITICAL();
 }
 
-// Calibrate the clock: remember this time and the tick count now.
+/** @brief Calibrate the clock: remember this time and the tick count now. */
 bool setCurrentTime(const TimeStamp& now)
 {
     if(!validTime(now))
@@ -168,9 +178,11 @@ uint64_t monotonicMilliseconds()
 }
 
 #if defined(PARAS_FREERTOS_A53_COUNTER) && defined(__aarch64__) && !defined(PARAS_FREERTOS_MONOTONIC_US)
-/* ZynqMP: microseconds from the ARM generic timer (CNTPCT_EL0 at
- * CNTFRQ_EL0, set up by the FSBL), instead of the 1 ms scheduler tick:
- * durations shorter than a tick (a DMA transfer) are measured, not 0. */
+/**
+ * @brief ZynqMP: microseconds from the ARM generic timer (CNTPCT_EL0 at
+ *        CNTFRQ_EL0, set up by the FSBL), instead of the 1 ms scheduler tick:
+ *        durations shorter than a tick (a DMA transfer) are measured, not 0.
+ */
 static uint64_t a53CounterMicroseconds()
 {
     uint64_t count, frequency;

@@ -1,7 +1,9 @@
 // SPDX-License-Identifier: LicenseRef-PARAS
-/*
- * The "Gateway" device support as a PARAS support module (ParasModule.h):
- * implementations devAiGateway ... devWaveformGateway, DTYP "Gateway".
+/**
+ * @file gatewayModule.cpp
+ * @brief The "Gateway" device support as a PARAS support module
+ *        (ParasModule.h): implementations devAiGateway ... devWaveformGateway,
+ *        DTYP "Gateway".
  */
 #include "DevGateway.h"
 #include "ParasModule.h"
@@ -11,9 +13,13 @@
 #endif
 
 namespace {
-// One DevGateway object per record type; Kind tells each what value type it
-// copies. The table below registers them and builds the .dbd lines, so a
-// database can say DTYP "Gateway" on any of these record types.
+/**
+ * @brief One DevGateway object per record type; Kind tells each what value type
+ *        it copies.
+ *
+ * The table below registers them and builds the .dbd lines, so a database can
+ * say DTYP "Gateway" on any of these record types.
+ */
 DevGateway s_ai(DevGateway::Ai);
 DevGateway s_ao(DevGateway::Ao);
 DevGateway s_bi(DevGateway::Bi);

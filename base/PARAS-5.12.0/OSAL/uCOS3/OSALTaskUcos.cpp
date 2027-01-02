@@ -1,4 +1,9 @@
 // SPDX-License-Identifier: LicenseRef-PARAS
+/**
+ * @file OSALTaskUcos.cpp
+ * @brief OSAL task (thread with name, priority and stack size) on uC/OS-III.
+ *        Implements OSALTask.h.
+ */
 #include "OSALTask.h"
 #include "OSALConfig.h"
 
@@ -71,8 +76,10 @@ void taskEntry(void* argument)
     /* Return: the kernel deletes this task. */
 }
 
-// Free the stacks of tasks that have ended, once uC/OS-III no longer uses
-// them (after two passes).
+/**
+ * @brief Free the stacks of tasks that have ended, once uC/OS-III no longer
+ *        uses them (after two passes).
+ */
 void reapFinishedTasks()
 {
     TaskBlock* toFree = 0;
@@ -104,7 +111,7 @@ void reapFinishedTasks()
     }
 }
 
-/* PARAS priority 0..99 to uC/OS-III (lower number runs first). */
+/** @brief PARAS priority 0..99 to uC/OS-III (lower number runs first). */
 OS_PRIO ucosPriority(int priority)
 {
     if(priority < 0)

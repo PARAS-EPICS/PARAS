@@ -1,6 +1,9 @@
 // SPDX-License-Identifier: LicenseRef-PARAS
-// DoutButtonFactory implementation: creates a button on first request and
-// returns the same one afterwards.
+/**
+ * @file doutbuttonfactory.cpp
+ * @brief DoutButtonFactory implementation: creates a button on first request
+ *        and returns the same one afterwards.
+ */
 #include "doutbuttonfactory.h"
 #include<DigitalOut/digitaloutbutton.h>
 #include<ConfigFileProcessing/configfileprocessing.h>

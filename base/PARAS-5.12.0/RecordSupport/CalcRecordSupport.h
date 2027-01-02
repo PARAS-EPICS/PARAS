@@ -2,10 +2,12 @@
 #ifndef PARAS_CALC_RECORD_SUPPORT_H
 #define PARAS_CALC_RECORD_SUPPORT_H
 
-/*
- * calc, calcout, fanout, dfanout and seq records, as in EPICS. Their links
- * (INPA..INPL, OUT, LNKn, DOLn, OUTA..) are read and written by the IOC
- * (IOC/PARASIOCLinks.cpp); record support only computes.
+/**
+ * @file CalcRecordSupport.h
+ * @brief calc, calcout, fanout, dfanout and seq records, as in EPICS.
+ *
+ * Their links (INPA..INPL, OUT, LNKn, DOLn, OUTA..) are read and written by the
+ * IOC (IOC/PARASIOCLinks.cpp); record support only computes.
  *
  *   calc     VAL = CALC(A..L, VAL); value alarms (HIHI..LOLO) as ai.
  *   calcout  as calc, then decides whether OUT is written (OOPT: Every Time,
@@ -28,22 +30,26 @@ public:
     explicit CalcRecordSupport(bool output) : output_(output) {}
     long initRecord(PVRecord& record, int pass) override;
     long process(PVRecord& record, DeviceSupport* device, void* data) override;
-    /* A client may write VAL; processing then recomputes it (as EPICS). */
+    /**
+     * @brief A client may write VAL; processing then recomputes it (as EPICS).
+     */
     long write(PVRecord&, DeviceSupport*, void*) override { return 0; }
 
 private:
-    bool output_;   // calcout
+    bool output_;   ///< calcout
 };
 
-/* fanout, dfanout, seq: all their work is in their links. */
+/** @brief fanout, dfanout, seq: all their work is in their links. */
 class LinkRecordSupport : public RecordSupport
 {
 public:
     explicit LinkRecordSupport(const std::string& type) : type_(type) {}
     long initRecord(PVRecord& record, int pass) override;
     long process(PVRecord& record, DeviceSupport* device, void* data) override;
-    /* dfanout: a client writes VAL (supervisory) and it goes to OUTA..;
-     * fanout/seq: a write processes the record. */
+    /**
+     * @brief dfanout: a client writes VAL (supervisory) and it goes to OUTA..;
+     *        fanout/seq: a write processes the record.
+     */
     long write(PVRecord&, DeviceSupport*, void*) override { return 0; }
 
 private:

@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: LicenseRef-PARAS
-/*
- * PARAS HAL: board files and resource lookup (backend independent).
+/**
+ * @file HalBoard.cpp
+ * @brief PARAS HAL: board files and resource lookup (backend independent).
  */
 #include <cerrno>
 #include "Hal.h"
@@ -24,8 +25,11 @@ std::string trim(const std::string& s)
     return s.substr(b, e - b);
 }
 
-// A board-file number (decimal or 0x hex); negative text is refused (strtoull
-// would read "-1" as 2^64-1) and out is left unchanged on error.
+/**
+ * @brief A board-file number (decimal or 0x hex); negative text is refused
+ *        (strtoull would read "-1" as 2^64-1) and out is left unchanged on
+ *        error.
+ */
 bool parseNumber(const std::string& text, uint64_t& out)
 {
     const std::string t = trim(text);
@@ -69,9 +73,12 @@ bool Board::loadFile(const std::string& path, std::string& error)
     return loadText(text.str(), path, error);
 }
 
-// The board file, line by line: "[name]" starts a device section, "key =
-// value" adds a key ('#' or ';' starts a comment). A key given twice in a section
-// is an error.
+/**
+ * @brief The board file, line by line: "[name]" starts a device section, "key =
+ *        value" adds a key ('#' or ';' starts a comment).
+ *
+ * A key given twice in a section is an error.
+ */
 bool Board::loadText(const std::string& text, const std::string& sourceName, std::string& error)
 {
     std::map<std::string, DeviceDesc> parsed;
@@ -141,10 +148,12 @@ std::vector<std::string> Board::devices() const
     return out;
 }
 
-// The register window of a device: "regs = <base> <size>" in its section,
-// provided by the backend: on a PC the sim backend routes accesses to the
-// device's model, on the board the ZynqMP backend uses the physical
-// address directly.
+/**
+ * @brief The register window of a device: "regs = \<base> \<size>" in its
+ *        section, provided by the backend: on a PC the sim backend routes
+ *        accesses to the device's model, on the board the ZynqMP backend uses
+ *        the physical address directly.
+ */
 Region* Board::region(const std::string& name, std::string& error, const std::string& key)
 {
     const std::string id = name + "/" + key;
@@ -171,7 +180,7 @@ Region* Board::region(const std::string& name, std::string& error, const std::st
     return r;
 }
 
-// The I2C bus of a device: its "<key> = <controller>" entry.
+/** @brief The I2C bus of a device: its "\<key> = \<controller>" entry. */
 I2cBus* Board::i2c(const std::string& name, std::string& error, const std::string& key)
 {
     const std::string id = name + "/" + key;
@@ -196,8 +205,10 @@ I2cBus* Board::i2c(const std::string& name, std::string& error, const std::strin
     return bus;
 }
 
-// The interrupt of a device: "irq = <number>", or "irq.<line>" for one of
-// several lines.
+/**
+ * @brief The interrupt of a device: "irq = \<number>", or "irq.\<line>" for one
+ *        of several lines.
+ */
 Interrupt* Board::interrupt(const std::string& name, const std::string& line, std::string& error)
 {
     const std::string key = line.empty() ? "irq" : "irq." + line;
@@ -228,8 +239,11 @@ const char* Board::backend() const
     return backend::name();
 }
 
-// The shell's HAL report: the backend, every device with its compatible
-// string, its register regions (base, size, faults) and interrupts (count).
+/**
+ * @brief The shell's HAL report: the backend, every device with its compatible
+ *        string, its register regions (base, size, faults) and interrupts
+ *        (count).
+ */
 std::string Board::report() const
 {
     std::ostringstream out;

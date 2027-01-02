@@ -1,9 +1,10 @@
 // SPDX-License-Identifier: LicenseRef-PARAS
-/*
- * DBLayer backend "files": daily JSON-lines files, no database.
+/**
+ * @file DBFiles.cpp
+ * @brief DBLayer backend "files": daily JSON-lines files, no database.
  *
- *   <directory>/<YYYY-MM-DD>.jsonl     archive documents, one per line (UTC day written)
- *   <directory>/snapshots/<id>.json    MASAR snapshots
+ *   \<directory>/\<YYYY-MM-DD>.jsonl     archive documents, one per line (UTC day written)
+ *   \<directory>/snapshots/\<id>.json    MASAR snapshots
  *
  * Writing is exactly what the archiver's file storage always did. Reading
  * scans the files, so it suits tests, commissioning and small sites; use a
@@ -90,9 +91,13 @@ bool sampleOrder(const Sample& a, const Sample& b)
     return a.time < b.time;
 }
 
-// The simplest store: one JSON-lines file per UTC day, each line one
-// archive document. No database needed; good for tests and small sites,
-// and the files can be imported into MongoDB later.
+/**
+ * @brief The simplest store: one JSON-lines file per UTC day, each line one
+ *        archive document.
+ *
+ * No database needed; good for tests and small sites, and the files can be
+ * imported into MongoDB later.
+ */
 class FileStore : public IArchiveStore
 {
 public:
@@ -109,7 +114,7 @@ public:
         return writeDocuments(docs, error);
     }
 
-    /* The documents as they are: the archiver's own format. */
+    /** @brief The documents as they are: the archiver's own format. */
     bool writeDocuments(const std::vector<std::string>& documents, std::string& error) override
     {
         if(!makeDirectories(directory_, error))
@@ -244,8 +249,11 @@ private:
 
     /* Every document of every day file; `pv` (if given) pre-filters lines
      * cheaply before they are decoded. */
-    // Queries read the daily files line by line and keep the matching PV:
-    // fine for small archives, slow for large ones (use a database then).
+    /**
+     * @brief Queries read the daily files line by line and keep the matching
+     *        PV: fine for small archives, slow for large ones (use a database
+     *        then).
+     */
     template<class F> void scan(const std::string& pv, F f)
     {
         std::string needle;

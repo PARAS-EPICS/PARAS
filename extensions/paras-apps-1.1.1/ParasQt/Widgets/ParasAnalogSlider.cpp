@@ -1,6 +1,9 @@
 // SPDX-License-Identifier: LicenseRef-PARAS
-// ParasAnalogSlider implementation (see the header for the layout and the
-// write-safety rule).
+/**
+ * @file ParasAnalogSlider.cpp
+ * @brief ParasAnalogSlider implementation (see the header for the layout and
+ *        the write-safety rule).
+ */
 #include "ParasAnalogSlider.h"
 #include "../Core/ParasPVManager.h"
 
@@ -28,7 +31,7 @@ public:
     double min = 0.0, max = 10.0, major = -1.0, minor = -1.0;
     double readback = 0.0;
     bool showReadback = false;
-    int margin = 8;           // slider handle half width: keeps ticks under the groove ends
+    int margin = 8;           ///< slider handle half width: keeps ticks under the groove ends
 
     static double niceStep(double range)
     {

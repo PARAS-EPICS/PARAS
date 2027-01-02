@@ -1,4 +1,10 @@
 /* SPDX-License-Identifier: LicenseRef-PARAS */
+/**
+ * @file PVASearchResponse.h
+ * @brief Encoding a SEARCH_RESPONSE: our GUID (a server identity), the sequence
+ *        id, where to connect (address, port, protocol) and the search ids of
+ *        the names we have.
+ */
 #ifndef PVASEARCHRESPONSE_H
 #define PVASEARCHRESPONSE_H
 
@@ -15,9 +21,7 @@ class PVASearchResponse
 {
 public:
 
-    /*
-     * PVA message header
-     */
+    /** @brief PVA message header */
     PVAHeader hdr;
 
     /*
@@ -28,8 +32,9 @@ public:
 
     int32_t searchSequenceID;
 
-    /*
-     * IPv6 address.
+    /**
+     * @brief IPv6 address.
+     *
      * IPv4 is represented as IPv4-mapped IPv6.
      */
     uint8_t serverAddress[16];
@@ -38,16 +43,13 @@ public:
 
     std::string protocol;
 
-    /*
-     * true  = IDs represent channels that were found
+    /**
+     * @brief true  = IDs represent channels that were found
      * false = IDs represent channels that were not found
      */
     bool found;
 
-    /*
-     * IMPORTANT:
-     * Count on wire is uint16, not PVA size.
-     */
+    /** @brief IMPORTANT: Count on wire is uint16, not PVA size. */
     std::vector<int32_t> searchInstanceIDs;
 
 

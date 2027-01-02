@@ -1,12 +1,15 @@
 /* SPDX-License-Identifier: LicenseRef-PARAS */
-// AnalogProcessValueViewer: name and current value (with units) of a
-// process PV, shown beside an analog control.
-//
-// Part of the linac console widgets (ParasQt/Linac), ported from a
-// QEFramework GUI to the PARAS native client. PVs are reached through
-// PvMonitor (pvmonitor.h) and ParasPVManager::shared(); the console
-// configuration comes from Settings.ini and the channel CSV files in
-// INI_FILE_PATH (set by the application's main()).
+/**
+ * @file analogprocessvalueviewer.h
+ * @brief AnalogProcessValueViewer: name and current value (with units) of a
+ *        process PV, shown beside an analog control.
+ *
+ * Part of the linac console widgets (ParasQt/Linac), ported from a
+ * QEFramework GUI to the PARAS native client. PVs are reached through
+ * PvMonitor (pvmonitor.h) and ParasPVManager::shared(); the console
+ * configuration comes from Settings.ini and the channel CSV files in
+ * INI_FILE_PATH (set by the application's main()).
+ */
 #ifndef ANALOGPROCESSVALUEVIEWER_H
 #define ANALOGPROCESSVALUEVIEWER_H
 

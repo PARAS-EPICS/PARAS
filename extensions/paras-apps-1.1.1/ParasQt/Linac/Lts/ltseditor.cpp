@@ -1,5 +1,8 @@
 // SPDX-License-Identifier: LicenseRef-PARAS
-// Implementation of ltseditor.h (see the header).
+/**
+ * @file ltseditor.cpp
+ * @brief Implementation of ltseditor.h (see the header).
+ */
 #include "ltseditor.h"
 #include "ParasPVManager.h"
 #include "ParasPVLineEdit.h"

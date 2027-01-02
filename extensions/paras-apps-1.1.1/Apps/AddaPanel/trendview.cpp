@@ -1,6 +1,9 @@
 // SPDX-License-Identifier: LicenseRef-PARAS
-// Implementation of trendview.h: the header describes what it shows,
-// which PVs it uses and how it is configured.
+/**
+ * @file trendview.cpp
+ * @brief Implementation of trendview.h: the header describes what it shows,
+ *        which PVs it uses and how it is configured.
+ */
 #include "trendview.h"
 #include <QPainter>
 #include <QPen>

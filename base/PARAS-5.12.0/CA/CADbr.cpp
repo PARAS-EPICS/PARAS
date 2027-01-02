@@ -1,9 +1,12 @@
 // SPDX-License-Identifier: LicenseRef-PARAS
-// DBR encoding and decoding (CADbr.h): value offsets and element sizes of
-// the db_access.h structs (the tables below), conversion between the
-// record's type and the DBR type the client asked for (saturating, as
-// EPICS does, when a number does not fit), and the STS/TIME/GR/CTRL
-// metadata blocks.
+/**
+ * @file CADbr.cpp
+ * @brief DBR encoding and decoding (CADbr.h): value offsets and element sizes
+ *        of the db_access.h structs (the tables below), conversion between the
+ *        record's type and the DBR type the client asked for (saturating, as
+ *        EPICS does, when a number does not fit), and the STS/TIME/GR/CTRL
+ *        metadata blocks.
+ */
 #include "CADbr.h"
 #include "CAWire.h"
 
@@ -21,8 +24,11 @@ namespace {
 
 enum Family { FAM_PLAIN = 0, FAM_STS = 1, FAM_TIME = 2, FAM_GR = 3, FAM_CTRL = 4 };
 
-/* Value offsets by family and base type, from the db_access.h structs.
- * Base order: STRING SHORT FLOAT ENUM CHAR LONG DOUBLE. */
+/**
+ * @brief Value offsets by family and base type, from the db_access.h structs.
+ *
+ * Base order: STRING SHORT FLOAT ENUM CHAR LONG DOUBLE.
+ */
 const uint16_t kOffset[5][7] = {
     {  0,  0,  0,   0,  0,  0,  0 },   // plain
     {  4,  4,  4,   4,  5,  4,  8 },   // STS:  char has RISC_pad, double RISC_pad(4)
@@ -36,8 +42,10 @@ inline Family familyOf(uint16_t type)  { return static_cast<Family>(type / 7); }
 inline uint16_t baseOf(uint16_t type)  { return static_cast<uint16_t>(type % 7); }
 
 template<typename T>
-// Converting to a smaller type (DBR_SHORT, DBR_CHAR): clamp to its range,
-// as EPICS's conversion routines do, instead of wrapping around.
+/**
+ * @brief Converting to a smaller type (DBR_SHORT, DBR_CHAR): clamp to its
+ *        range, as EPICS's conversion routines do, instead of wrapping around.
+ */
 T saturate(double v)
 {
     if(std::isnan(v))
@@ -57,7 +65,7 @@ float toFloat(double v)
     return static_cast<float>(v);
 }
 
-/* Write one numeric element of base type `base` at `p`. */
+/** @brief Write one numeric element of base type `base` at `p`. */
 void storeNumber(uint8_t* p, uint16_t base, double v)
 {
     switch(base)
@@ -84,7 +92,10 @@ double loadNumber(const uint8_t* p, uint16_t base)
     }
 }
 
-/* Copy text into a fixed field of `size` bytes, NUL-terminated, rest zero. */
+/**
+ * @brief Copy text into a fixed field of `size` bytes, NUL-terminated, rest
+ *        zero.
+ */
 void storeText(uint8_t* p, const std::string& s, std::size_t size)
 {
     const std::size_t n = s.size() < size - 1 ? s.size() : size - 1;
@@ -92,7 +103,10 @@ void storeText(uint8_t* p, const std::string& s, std::size_t size)
     std::memset(p + n, 0, size - n);
 }
 
-/* Read a fixed text field of up to `size` bytes (stops at the first NUL). */
+/**
+ * @brief Read a fixed text field of up to `size` bytes (stops at the first
+ *        NUL).
+ */
 std::string loadText(const uint8_t* p, std::size_t size)
 {
     std::size_t n = 0;
@@ -101,7 +115,7 @@ std::string loadText(const uint8_t* p, std::size_t size)
     return std::string(reinterpret_cast<const char*>(p), n);
 }
 
-/* Parse a whole string as a number; surrounding blanks allowed. */
+/** @brief Parse a whole string as a number; surrounding blanks allowed. */
 bool parseNumber(const std::string& s, double& out)
 {
     const char* begin = s.c_str();
@@ -125,7 +139,7 @@ bool parseNumber(const std::string& s, double& out)
     return true;
 }
 
-/* Metadata for the GR/CTRL families of a numeric base type. */
+/** @brief Metadata for the GR/CTRL families of a numeric base type. */
 void storeGraphic(uint8_t* out, uint16_t base, bool control, const DbrSource& s)
 {
     uint8_t* limits;
@@ -163,7 +177,7 @@ void storeEnumStrings(uint8_t* out, const DbrSource& s)
         storeText(out + 6 + i * kMaxEnumStringSize, s.enumStrings[i], kMaxEnumStringSize);
 }
 
-/* Text form of element `i` of `s`, for a DBR_STRING request. */
+/** @brief Text form of element `i` of `s`, for a DBR_STRING request. */
 std::string elementText(const DbrSource& s, std::size_t i)
 {
     if(s.nativeType == DBR_STRING)
@@ -175,7 +189,11 @@ std::string elementText(const DbrSource& s, std::size_t i)
     return formatNumber(v, s.nativeType, s.precision);
 }
 
-/* Numeric form of element `i` of `s`. False if a string does not parse. */
+/**
+ * @brief Numeric form of element `i` of `s`.
+ *
+ * False if a string does not parse.
+ */
 bool elementNumber(const DbrSource& s, std::size_t i, double& out)
 {
     if(s.nativeType == DBR_STRING)
@@ -205,10 +223,12 @@ std::size_t DbrSource::elementCount() const
     return nativeType == DBR_STRING ? strings.size() : numbers.size();
 }
 
-// The DBR type number tells the family and the value type: 0..6 plain
-// (STRING, SHORT, FLOAT, ENUM, CHAR, LONG, DOUBLE), +7 STS (with alarm),
-// +14 TIME (with time stamp), +21 GR (display limits), +28 CTRL (control
-// limits).
+/**
+ * @brief The DBR type number tells the family and the value type: 0..6 plain
+ *        (STRING, SHORT, FLOAT, ENUM, CHAR, LONG, DOUBLE), +7 STS (with alarm),
+ *        +14 TIME (with time stamp), +21 GR (display limits), +28 CTRL (control
+ *        limits).
+ */
 bool dbrReadable(uint16_t type)
 {
     return type <= DBR_CTRL_DOUBLE || type == DBR_STSACK_STRING || type == DBR_CLASS_NAME;
@@ -247,8 +267,10 @@ uint32_t dbrPayloadSize(uint16_t type, uint32_t count)
     return pad8(dbrValueOffset(type) + count * dbrElementSize(type));
 }
 
-// Encode a reply in the DBR type the client asked for: the metadata block
-// of its family, then count values converted to the type.
+/**
+ * @brief Encode a reply in the DBR type the client asked for: the metadata
+ *        block of its family, then count values converted to the type.
+ */
 uint32_t encodeDbr(uint16_t type, const DbrSource& src, uint32_t count,
                    uint8_t* out)
 {
@@ -316,7 +338,7 @@ uint32_t encodeDbr(uint16_t type, const DbrSource& src, uint32_t count,
     return ECA_NORMAL;
 }
 
-// Decode a DBR payload (the client side), mirroring encodeDbr.
+/** @brief Decode a DBR payload (the client side), mirroring encodeDbr. */
 uint32_t decodeDbr(uint16_t type, uint32_t count, const uint8_t* payload,
                    std::size_t len, DbrSource& out)
 {
@@ -407,8 +429,11 @@ uint32_t decodeDbr(uint16_t type, uint32_t count, const uint8_t* payload,
     return ECA_NORMAL;
 }
 
-// Decode a put's values. libca sends one DBR_STRING as just its text and
-// NUL padded to 8 bytes, so the last string may be shorter than 40 bytes.
+/**
+ * @brief Decode a put's values. libca sends one DBR_STRING as just its text and
+ *        NUL padded to 8 bytes, so the last string may be shorter than 40
+ *        bytes.
+ */
 uint32_t decodePut(uint16_t type, uint32_t count,
                    const uint8_t* payload, std::size_t len,
                    const DbrSource& target, DbrPut& out)
@@ -482,9 +507,11 @@ uint32_t decodePut(uint16_t type, uint32_t count,
     return ECA_NORMAL;
 }
 
-// A number as DBR_STRING text: NaN/Inf spelled out, integer types without
-// decimals (truncated), doubles with PREC digits (%f below 1e7, else %e),
-// or %g without a precision.
+/**
+ * @brief A number as DBR_STRING text: NaN/Inf spelled out, integer types
+ *        without decimals (truncated), doubles with PREC digits (%f below 1e7,
+ *        else %e), or %g without a precision.
+ */
 std::string formatNumber(double value, uint16_t nativeType, int precision)
 {
     char buf[64];

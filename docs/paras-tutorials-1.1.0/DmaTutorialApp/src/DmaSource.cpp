@@ -1,4 +1,10 @@
 // SPDX-License-Identifier: LicenseRef-PARAS
+/**
+ * @file DmaSource.cpp
+ * @brief What the "Kernel DMA" device support needs from a DMA ring (tutorial).
+ *
+ * Implements DmaSource.h.
+ */
 #include "DmaSource.h"
 
 #include <cerrno>
@@ -22,8 +28,10 @@ namespace
 {
 
 /* ---- /dev/parasdma --------------------------------------------------------- */
-// Frames from /dev/parasdma: wait for a descriptor, look at the slot through
-// the mmap'ed ring, release it when the record has copied it.
+/**
+ * @brief Frames from /dev/parasdma: wait for a descriptor, look at the slot
+ *        through the mmap'ed ring, release it when the record has copied it.
+ */
 class KernelDmaSource : public DmaSource
 {
 public:
@@ -103,9 +111,11 @@ private:
 };
 
 /* ---- In-process ring with the module's rules ------------------------------- */
-// The same rules in the process itself, for PCs without the kernel module
-// (make test): the record and device support code cannot tell the
-// difference.
+/**
+ * @brief The same rules in the process itself, for PCs without the kernel
+ *        module (make test): the record and device support code cannot tell the
+ *        difference.
+ */
 class SimDmaSource : public DmaSource
 {
 public:

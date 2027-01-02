@@ -1,4 +1,12 @@
 // SPDX-License-Identifier: LicenseRef-PARAS
+/**
+ * @file ScannerService.cpp
+ * @brief Portable periodic scanner. The scanner owns scheduling only; callbacks
+ *        perform the actual record processing and are always called without the
+ *        scanner registry lock held.
+ *
+ * Implements ScannerService.h.
+ */
 #include "ScannerService.h"
 
 namespace paras {
@@ -11,10 +19,13 @@ const char* const kScanTaskName[3] = { "PARASScan", "PARASScanM", "PARASScanH" }
 
 } // namespace
 
-// The periodic scanner (SCAN "1 second", ".1 second" ...): one task that
-// wakes every tick and processes each record whose period has elapsed.
-// Periods are counted in ticks, so a record's period is a whole number of
-// ticks.
+/**
+ * @brief The periodic scanner (SCAN "1 second", ".1 second" ...): one task that
+ *        wakes every tick and processes each record whose period has elapsed.
+ *
+ * Periods are counted in ticks, so a record's period is a whole number of
+ * ticks.
+ */
 ScannerService::ScannerService(unsigned int tickMs, int priority)
     : tickMs_(tickMs == 0 ? 10 : tickMs),
       priority_(priority < 0 ? 0 : (priority > 2 ? 2 : priority)),
@@ -32,8 +43,12 @@ ScannerService::~ScannerService()
     delete mutex_;
 }
 
-// Add a periodic callback (a record's scan). The period is rounded up to
-// whole ticks; only before start(), and one entry per name.
+/**
+ * @brief Add a periodic callback (a record's scan).
+ *
+ * The period is rounded up to whole ticks; only before start(), and one entry
+ * per name.
+ */
 bool ScannerService::registerPeriodic(
     const std::string& name,
     unsigned int periodMs,
@@ -64,7 +79,7 @@ bool ScannerService::unregister(const std::string& name)
     return entries_.erase(name) != 0;
 }
 
-// Start the task, if any record scans at this priority.
+/** @brief Start the task, if any record scans at this priority. */
 bool ScannerService::start()
 {
     if(started_ || timer_ == 0 || mutex_ == 0)
@@ -127,13 +142,16 @@ bool ScannerService::isRunning() const
     return running_;
 }
 
-// Wait for timer ticks, determine which callbacks are due, and run callbacks
-// outside the registry lock. Re-check registration before invocation so a
-// callback removed after the due-list snapshot is not started unnecessarily.
-// Each tick: under the lock, count every entry's ticks and collect those
-// that are due; then, with the lock released, process them. Processing
-// can take time and may register or remove entries, so it must never run
-// while the scanner's lock is held.
+/**
+ * @brief Wait for timer ticks, determine which callbacks are due, and run
+ *        callbacks outside the registry lock.
+ *
+ * Re-check registration before invocation so a callback removed after the
+ * due-list snapshot is not started unnecessarily. Each tick: under the lock,
+ * count every entry's ticks and collect those that are due; then, with the lock
+ * released, process them. Processing can take time and may register or remove
+ * entries, so it must never run while the scanner's lock is held.
+ */
 void ScannerService::run()
 {
     while(true)

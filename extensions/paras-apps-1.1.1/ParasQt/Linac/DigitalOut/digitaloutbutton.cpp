@@ -1,6 +1,10 @@
 // SPDX-License-Identifier: LicenseRef-PARAS
-// DigitalOutButton implementation. A click before the PV has delivered a
-// value writes nothing.
+/**
+ * @file digitaloutbutton.cpp
+ * @brief DigitalOutButton implementation.
+ *
+ * A click before the PV has delivered a value writes nothing.
+ */
 #include "digitaloutbutton.h"
 #include <QKeyEvent>   // came in through the QE headers before the port
 #include<QDebug>

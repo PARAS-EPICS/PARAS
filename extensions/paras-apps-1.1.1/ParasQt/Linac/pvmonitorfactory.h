@@ -1,12 +1,15 @@
 /* SPDX-License-Identifier: LicenseRef-PARAS */
-// PvMonitorFactory: one PvMonitor per PV name for the whole program
-// (a singleton): widgets showing the same PV share one monitor.
-//
-// Part of the linac console widgets (ParasQt/Linac), ported from a
-// QEFramework GUI to the PARAS native client. PVs are reached through
-// PvMonitor (pvmonitor.h) and ParasPVManager::shared(); the console
-// configuration comes from Settings.ini and the channel CSV files in
-// INI_FILE_PATH (set by the application's main()).
+/**
+ * @file pvmonitorfactory.h
+ * @brief PvMonitorFactory: one PvMonitor per PV name for the whole program (a
+ *        singleton): widgets showing the same PV share one monitor.
+ *
+ * Part of the linac console widgets (ParasQt/Linac), ported from a
+ * QEFramework GUI to the PARAS native client. PVs are reached through
+ * PvMonitor (pvmonitor.h) and ParasPVManager::shared(); the console
+ * configuration comes from Settings.ini and the channel CSV files in
+ * INI_FILE_PATH (set by the application's main()).
+ */
 #ifndef PVMONITORFACTORY_H
 #define PVMONITORFACTORY_H
 
@@ -21,7 +24,7 @@ public:
     ~PvMonitorFactory();
 
 
-    //explicit PvMonitorFactory(QObject *parent = 0);
+    /** @brief explicit PvMonitorFactory(QObject *parent = 0); */
     PvMonitor * getPvMonitor(const QString & pvnm);
 
 signals:

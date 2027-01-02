@@ -2,8 +2,9 @@
 #ifndef PARAS_MBB_RECORD_SUPPORT_H
 #define PARAS_MBB_RECORD_SUPPORT_H
 
-/*
- * Multi-bit binary records, as in EPICS:
+/**
+ * @file MbbRecordSupport.h
+ * @brief Multi-bit binary records, as in EPICS:
  *
  *   mbbi        value: state index (NTEnum); states ZRST..FFST with raw values
  *               ZRVL..FFVL and severities ZRSV..FFSV; UNSV for a raw value
@@ -28,12 +29,12 @@ class PVRecord;
 
 namespace paras {
 
-/* Shared helpers (also used by tests and the CA field view). */
-uint32_t mbbMask(const PVRecord& record);        // MASK, or NOBT bits << SHFT, or all bits
+/** @brief Shared helpers (also used by tests and the CA field view). */
+uint32_t mbbMask(const PVRecord& record);        ///< MASK, or NOBT bits << SHFT, or all bits
 bool     mbbStateValuesDefined(const PVRecord& record);
 uint32_t mbbStateValue(const PVRecord& record, int index);
-int      mbbStateSeverity(const PVRecord& record, int index);  // ZRSV..FFSV (0..3)
-/* Index of the state whose value equals `raw`, or -1. */
+int      mbbStateSeverity(const PVRecord& record, int index);  ///< ZRSV..FFSV (0..3)
+/** @brief Index of the state whose value equals `raw`, or -1. */
 int      mbbStateFromRaw(const PVRecord& record, uint32_t raw);
 
 } // namespace paras
@@ -43,8 +44,10 @@ class MbbiRecordSupport : public RecordSupport
 public:
     long initRecord(PVRecord& record, int pass) override;
     long process(PVRecord& record, DeviceSupport* device, void* data) override;
-    /* A client may write VAL, as EPICS allows for input records (e.g. a
-     * status written by a program); processing follows. */
+    /**
+     * @brief A client may write VAL, as EPICS allows for input records (e.g. a
+     *        status written by a program); processing follows.
+     */
     long write(PVRecord& record, DeviceSupport* device, void* data) override
     {
         return device ? device->write(record, data) : 0;

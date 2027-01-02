@@ -1,12 +1,16 @@
 // SPDX-License-Identifier: LicenseRef-PARAS
-// ContinousButtonsGroupBox implementation (rates in analogcontrolconstants.h).
+/**
+ * @file continousbuttonsgroupbox.cpp
+ * @brief ContinousButtonsGroupBox implementation (rates in
+ *        analogcontrolconstants.h).
+ */
 #include"continousbuttonsgroupbox.h"
 #include<QHBoxLayout>
 #include<QPushButton>
 #include<QTimer>
 #include<QDebug>
 #include<AnalogControl/analogcontrolconstants.h>
-//#include<lookfeelsettings.h>
+/** @brief #include\<lookfeelsettings.h> */
 ContinousButtonsGroupBox::ContinousButtonsGroupBox(QWidget *parent) :
     QWidget(parent)
 {

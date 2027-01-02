@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: LicenseRef-PARAS
-/*
- * pulser: a pulse generator, ported from an EPICS asynPortDriver.
+/**
+ * @file pulserDriver.cpp
+ * @brief pulser: a pulse generator, ported from an EPICS asynPortDriver.
  *
  *   asyn                                   PARAS
  *   class Pulser : asynPortDriver          class Pulser : paras::Driver
@@ -11,7 +12,7 @@
  *   return asynError + asynPrint           return false + error (the client sees it)
  *   epicsThreadCreate + lock()/unlock()    pva::osal::createTask; set/get are thread safe
  *   pulserConfigure (iocsh)                pulserConfigure (an st.cmd start-up command)
- *   DTYP asynInt32, @asyn(PORT,0)COUNT     DTYP Driver, @PORT COUNT
+ *   DTYP asynInt32, \@asyn(PORT,0)COUNT     DTYP Driver, \@PORT COUNT
  */
 #include "pulserDriver.h"
 
@@ -28,9 +29,12 @@
 
 namespace {
 
-// A driver is a set of named parameters plus the code that keeps them in
-// step with the device (here, a simulated pulse generator). Records reach
-// the parameters by name: DTYP "Driver", INP "@PULSER1 COUNT".
+/**
+ * @brief A driver is a set of named parameters plus the code that keeps them in
+ *        step with the device (here, a simulated pulse generator).
+ *
+ * Records reach the parameters by name: DTYP "Driver", INP "\@PULSER1 COUNT".
+ */
 class Pulser : public paras::Driver
 {
 public:
@@ -62,7 +66,9 @@ public:
 
     const char* typeName() const override { return "pulser"; }
 
-    /* After the records exist: the asyn constructor's epicsThreadCreate. */
+    /**
+     * @brief After the records exist: the asyn constructor's epicsThreadCreate.
+     */
     bool start(std::string& error) override
     {
         task_ = pva::osal::createTask([this]() { run(); }, "pulser", 0, pva::osal::kPriorityAcquisition);
@@ -84,8 +90,10 @@ public:
         return paras::Driver::writeInt32(index, value, error);   // keep the value
     }
 
-    // Validate before accepting: returning false refuses the put, the record
-    // gets a WRITE alarm and the client sees `error`.
+    /**
+     * @brief Validate before accepting: returning false refuses the put, the
+     *        record gets a WRITE alarm and the client sees `error`.
+     */
     bool writeFloat64(int index, double value, std::string& error) override
     {
         if(index == P_FREQ && !(value > 0 && value <= 1000))
@@ -103,9 +111,12 @@ public:
 
 private:
     /* The asyn task loop, without lock()/unlock(): get/set/publish lock inside. */
-    // The pulse task: one tick per period while ENABLE is set. Each set*() is
-    // thread-safe on its own; publish() sends the changed parameters to their
-    // I/O Intr records in one go.
+    /**
+     * @brief The pulse task: one tick per period while ENABLE is set.
+     *
+     * Each set*() is thread-safe on its own; publish() sends the changed
+     * parameters to their I/O Intr records in one go.
+     */
     void run()
     {
         while(!stop_.load())
@@ -125,7 +136,10 @@ private:
     pva::osal::ITask* task_;
 };
 
-/* The factory Driver::create() calls: the instance name is the asyn port name. */
+/**
+ * @brief The factory Driver::create() calls: the instance name is the asyn port
+ *        name.
+ */
 paras::Driver* makePulser(const std::string& port, const paras::hal::DeviceDesc& device, std::string&)
 {
     return new Pulser(port, std::atof(device.value("freq", "10").c_str()));
@@ -135,8 +149,10 @@ paras::Driver* makePulser(const std::string& port, const paras::hal::DeviceDesc&
 
 namespace pulser {
 
-// Registers the driver type and the st.cmd command that creates an
-// instance, as asyn's iocsh registration does.
+/**
+ * @brief Registers the driver type and the st.cmd command that creates an
+ *        instance, as asyn's iocsh registration does.
+ */
 bool registerDriver(paras::Ioc& ioc)
 {
     if(!paras::Driver::registerType("pulser", &makePulser))

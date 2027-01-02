@@ -1,5 +1,8 @@
 // SPDX-License-Identifier: LicenseRef-PARAS
-// DigitalOutTest (digitalouttest.h).
+/**
+ * @file digitalouttest.cpp
+ * @brief DigitalOutTest (digitalouttest.h).
+ */
 #include "digitalouttest.h"
 #include<QHBoxLayout>
 #include <QDebug>

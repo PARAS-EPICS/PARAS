@@ -1,8 +1,9 @@
 /* SPDX-License-Identifier: LicenseRef-PARAS */
-/*
- * DBLayer internal: a small PostgreSQL client (frontend/backend protocol 3.0,
- * PostgreSQL 10 or newer) on the OSAL socket API, so the archiver needs no
- * libpq.
+/**
+ * @file PgClient.h
+ * @brief DBLayer internal: a small PostgreSQL client (frontend/backend protocol
+ *        3.0, PostgreSQL 10 or newer) on the OSAL socket API, so the archiver
+ *        needs no libpq.
  *
  * Supported: TCP connections, authentication trust, password (clear text),
  * md5 and SCRAM-SHA-256 (the default since PostgreSQL 14), and the simple
@@ -27,7 +28,7 @@ struct PgResult
     std::vector<std::string> columns;
     std::vector<std::vector<std::string> > rows;
     std::vector<std::vector<bool> > nulls;
-    std::string command;          // "INSERT 0 12", "SELECT 3", ...
+    std::string command;          ///< "INSERT 0 12", "SELECT 3", ...
 };
 
 class PgClient
@@ -40,16 +41,24 @@ public:
     void close() { net_.close(); }
     bool isOpen() const { return net_.isOpen(); }
 
-    /* Run one or more SQL statements (one transaction unless they contain
-     * BEGIN/COMMIT). Results of statements that return rows are added to
-     * `results`. False with the server's message on any error. */
+    /**
+     * @brief Run one or more SQL statements (one transaction unless they
+     *        contain BEGIN/COMMIT).
+     *
+     * Results of statements that return rows are added to `results`. False with
+     * the server's message on any error.
+     */
     bool query(const std::string& sql, std::vector<PgResult>& results, std::string& error);
     bool exec(const std::string& sql, std::string& error);
     const std::string& serverVersion() const { return serverVersion_; }
 
-    /* SQL literal E'...' for any text (NUL characters are dropped). */
+    /** @brief SQL literal E'...' for any text (NUL characters are dropped). */
     static std::string literal(const std::string& text);
-    /* "identifier" (schema.table: each part quoted). False if not a plain name. */
+    /**
+     * @brief "identifier" (schema.table: each part quoted).
+     *
+     * False if not a plain name.
+     */
     static bool identifier(const std::string& name, std::string& quoted);
 
 private:

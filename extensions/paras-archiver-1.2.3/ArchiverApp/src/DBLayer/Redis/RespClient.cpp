@@ -1,6 +1,9 @@
 // SPDX-License-Identifier: LicenseRef-PARAS
-/*
- * DBLayer internal: Redis RESP2 client. See RespClient.h.
+/**
+ * @file RespClient.cpp
+ * @brief DBLayer internal: Redis RESP2 client.
+ *
+ * See RespClient.h.
  */
 #include "RespClient.h"
 
@@ -19,9 +22,11 @@ bool RespClient::connect(const std::string& host, uint16_t port, int timeoutMs, 
     return true;
 }
 
-// RESP, the Redis protocol: a command is an array of "bulk strings",
-//   *<count>\r\n  then for each word  $<length>\r\n<bytes>\r\n
-// Lengths are given, so a word may hold any bytes (binary waveforms too).
+/**
+ * @brief RESP, the Redis protocol: a command is an array of "bulk strings",
+ *   *\<count>\\r\\n  then for each word  $\<length>\\r\\n\<bytes>\\r\\n
+ * Lengths are given, so a word may hold any bytes (binary waveforms too).
+ */
 void RespClient::encode(std::string& out, const RespCommand& command)
 {
     out += '*';
@@ -37,9 +42,11 @@ void RespClient::encode(std::string& out, const RespCommand& command)
     }
 }
 
-// A reply starts with a type character: + simple string, - error,
-// : integer, $ bulk string, * array (whose elements are replies again,
-// hence the recursion; `depth` stops a malicious nesting).
+/**
+ * @brief A reply starts with a type character: + simple string, - error, :
+ *        integer, $ bulk string, * array (whose elements are replies again,
+ *        hence the recursion; `depth` stops a malicious nesting).
+ */
 bool RespClient::readReply(RespReply& reply, std::string& error, int depth)
 {
     if(depth > 16)

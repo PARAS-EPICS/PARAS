@@ -1,7 +1,12 @@
 /* SPDX-License-Identifier: LicenseRef-PARAS */
-/* Minimal FreeRTOS/Xilinx declarations for `make check-hal`: a syntax and
- * type check of Hal/HalZynqMP.cpp on a host without the aarch64 toolchain.
- * Signatures follow FreeRTOS-Kernel V11 (CA53 port) and Xilinx embeddedsw. */
+/**
+ * @file FreeRTOS.h
+ * @brief Minimal FreeRTOS/Xilinx declarations for `make check-hal`: a syntax
+ *        and type check of Hal/HalZynqMP.cpp on a host without the aarch64
+ *        toolchain.
+ *
+ * Signatures follow FreeRTOS-Kernel V11 (CA53 port) and Xilinx embeddedsw.
+ */
 #ifndef HALSTUB_FREERTOS_H
 #define HALSTUB_FREERTOS_H
 #include <stdint.h>

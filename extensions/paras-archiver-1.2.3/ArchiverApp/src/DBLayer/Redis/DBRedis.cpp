@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: LicenseRef-PARAS
-/*
- * DBLayer backend "redis": Redis 5 or newer, one stream per PV.
+/**
+ * @file DBRedis.cpp
+ * @brief DBLayer backend "redis": Redis 5 or newer, one stream per PV.
  *
  * storage.uri     redis://[user[:password]@]host[:port][/db]   (default redis://localhost:6379/0;
  *                 password also from storage.password or REDISCLI_AUTH)
@@ -8,13 +9,13 @@
  * storage.max_length  approximate maximum entries kept per PV (0: all)
  *
  * Keys:
- *   <prefix>:s:<pv>          STREAM, one entry per archived event; entry ID
- *                            <ms of the EPICS time>-<seq>, so XRANGE by time
+ *   \<prefix>:s:\<pv>          STREAM, one entry per archived event; entry ID
+ *                            \<ms of the EPICS time>-\<seq>, so XRANGE by time
  *                            works directly (redis-cli XREVRANGE paras:s:X + - COUNT 1)
- *   <prefix>:pvs             SET of archived PV names
- *   <prefix>:snap:<id>       STRING, a MASAR snapshot (JSON)
- *   <prefix>:snapinfo:<id>   HASH name, comment, author, created_ns, at_ns, count
- *   <prefix>:snaps           ZSET of snapshot ids by creation time (ms)
+ *   \<prefix>:pvs             SET of archived PV names
+ *   \<prefix>:snap:\<id>       STRING, a MASAR snapshot (JSON)
+ *   \<prefix>:snapinfo:\<id>   HASH name, comment, author, created_ns, at_ns, count
+ *   \<prefix>:snaps           ZSET of snapshot ids by creation time (ms)
  *
  * Stream entry fields:
  *   t   EPICS time, ns since 1970        ev   event        acq  acquisition
@@ -45,8 +46,11 @@ namespace db {
 
 namespace {
 
-// A Redis stream entry ID is "<ms>-<seq>". Using the EPICS time in ms as
-// the ID makes XRANGE a time-range query.
+/**
+ * @brief A Redis stream entry ID is "\<ms>-\<seq>".
+ *
+ * Using the EPICS time in ms as the ID makes XRANGE a time-range query.
+ */
 struct StreamId
 {
     uint64_t ms;
@@ -65,8 +69,10 @@ struct StreamId
     }
 };
 
-// A waveform as raw little-endian float64 bytes: compact and fast compared
-// with a text list.
+/**
+ * @brief A waveform as raw little-endian float64 bytes: compact and fast
+ *        compared with a text list.
+ */
 std::string packDoubles(const std::vector<double>& v)
 {
     std::string out(v.size() * 8, '\0');
@@ -117,10 +123,13 @@ public:
                " prefix " + config_.prefix;
     }
 
-    // Each sample becomes an XADD to its PV's stream, all sent in one
-    // pipeline (many commands, one round trip) inside MULTI ... EXEC, so Redis
-    // applies the batch as one. Stream IDs must grow, so the last ID of each
-    // PV is fetched once and remembered.
+    /**
+     * @brief Each sample becomes an XADD to its PV's stream, all sent in one
+     *        pipeline (many commands, one round trip) inside MULTI ...
+     *
+     * EXEC, so Redis applies the batch as one. Stream IDs must grow, so the
+     * last ID of each PV is fetched once and remembered.
+     */
     bool write(const std::vector<Sample>& batch, std::string& error) override
     {
         if(batch.empty())
@@ -491,7 +500,7 @@ private:
         return c;
     }
 
-    /* [id, [field, value, ...]] -> Sample. */
+    /** @brief [id, [field, value, ...]] -> Sample. */
     static bool entryToSample(const std::string& pv, const RespReply& entry, Sample& s, StreamId& id)
     {
         if(entry.type != RespReply::ARRAY || entry.items.size() != 2)
@@ -552,7 +561,7 @@ private:
     Uri uri_;
     std::string password_;
     RespClient client_;
-    std::map<std::string, StreamId> lastIds_;   // last entry written per PV (this connection)
+    std::map<std::string, StreamId> lastIds_;   ///< last entry written per PV (this connection)
 };
 
 } // namespace

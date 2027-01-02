@@ -1,7 +1,11 @@
 // SPDX-License-Identifier: LicenseRef-PARAS
-// The "llrf-clock" driver: the state machine of LlrfClock.h that brings the
-// RFSoC's clocks up (program the CLK104, wait for lock, start the data
-// converter tiles, multi-tile sync, NCO sync) and then watches the locks.
+/**
+ * @file LlrfClock.cpp
+ * @brief The "llrf-clock" driver: the state machine of LlrfClock.h that brings
+ *        the RFSoC's clocks up (program the CLK104, wait for lock, start the
+ *        data converter tiles, multi-tile sync, NCO sync) and then watches the
+ *        locks.
+ */
 #include "LlrfClock.h"
 
 #include "Clk104.h"
@@ -36,12 +40,14 @@ const char* const kSourceNames[] = { "INTERNAL", "EXT_REF_CLEAN", "EXT_REF_DIST"
 
 enum Mode { M_OFF = 0, M_OPEN_LOOP, M_CLOSED_LOOP, M_EMULATOR, M_CALIBRATION };
 
-const uint64_t kVcxoHz = 160000000ull;     // CLK104 LMK04828 OSCin
-const uint64_t kPll1PfdHz = 80000ull;      // bench PLL1 phase detector: keep the CLK104 loop filter happy
+const uint64_t kVcxoHz = 160000000ull;     ///< CLK104 LMK04828 OSCin
+const uint64_t kPll1PfdHz = 80000ull;      ///< bench PLL1 phase detector: keep the CLK104 loop filter happy
 const uint32_t kPll1Max = 16383;
 
-// Greatest common divisor: used to check a reference frequency divides
-// down to the PLL1 phase-detector frequency exactly.
+/**
+ * @brief Greatest common divisor: used to check a reference frequency divides
+ *        down to the PLL1 phase-detector frequency exactly.
+ */
 uint64_t gcd64(uint64_t a, uint64_t b)
 {
     while(b != 0)
@@ -53,8 +59,11 @@ uint64_t gcd64(uint64_t a, uint64_t b)
     return a;
 }
 
-/* PLL1 dividers locking the 160 MHz VCXO to refHz: R1 = ref/pfd, N1 = vcxo/pfd,
- * pfd = gcd/k closest to 80 kHz (same choice as tools/llrf-plan). */
+/**
+ * @brief PLL1 dividers locking the 160 MHz VCXO to refHz: R1 = ref/pfd, N1 =
+ *        vcxo/pfd, pfd = gcd/k closest to 80 kHz (same choice as
+ *        tools/llrf-plan).
+ */
 bool pll1Dividers(uint64_t refHz, uint32_t& r1, uint32_t& n1, std::string& error)
 {
     const uint64_t g = gcd64(refHz, kVcxoHz);
@@ -84,8 +93,10 @@ bool pll1Dividers(uint64_t refHz, uint32_t& r1, uint32_t& n1, std::string& error
     return true;
 }
 
-// A plan is a list of 24-bit register words (address << 8 | value): change
-// or read one register inside it.
+/**
+ * @brief A plan is a list of 24-bit register words (address << 8 | value):
+ *        change or read one register inside it.
+ */
 void setLmk(std::vector<uint32_t>& t, unsigned address, unsigned value)
 {
     for(std::size_t i = 0; i < t.size(); ++i)
@@ -105,8 +116,12 @@ unsigned getLmk(const std::vector<uint32_t>& t, unsigned address)
 }
 
 #if defined(PARAS_HAL_BACKEND_SIM)
-/* Tiles run when the CLK104 model delivers the plan's sample clocks; MTS
- * needs SYSREF. Latencies are fixed numbers of the model. */
+/**
+ * @brief Tiles run when the CLK104 model delivers the plan's sample clocks; MTS
+ *        needs SYSREF.
+ *
+ * Latencies are fixed numbers of the model.
+ */
 class RfdcSim : public RfdcControl
 {
 public:
@@ -443,7 +458,9 @@ private:
         publish();
     }
 
-    /* The plan's LMK table with the PLL1 input set for the clock source. */
+    /**
+     * @brief The plan's LMK table with the PLL1 input set for the clock source.
+     */
     bool lmkTable(const LlrfClockPlan& p, int source, std::vector<uint32_t>& t, double& refMhz, std::string& error)
     {
         t.assign(p.lmk, p.lmk + 136);
@@ -591,7 +608,7 @@ private:
         setAlarm(P_LMX_DAC_LOCK, l.lmxDac ? 0 : sev, l.lmxDac ? "NO_ALARM" : "STATE");
     }
 
-    /* READY: watch the locks; loss of lock is a fault. */
+    /** @brief READY: watch the locks; loss of lock is a fault. */
     void monitor()
     {
         std::string error;

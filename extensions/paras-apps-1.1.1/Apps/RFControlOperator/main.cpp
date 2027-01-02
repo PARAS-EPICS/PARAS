@@ -1,10 +1,14 @@
 // SPDX-License-Identifier: LicenseRef-PARAS
-// RFControlOperator: a single-file operator console for one LLRF cavity
-// (prefix LLRF:CAV01:), tabs Overview, RF Control, Analog Control, Digital
-// Control, Waveforms and Diagnostics. It is built only from ParasQt
-// widgets on one ParasPVManager, so it is also a compact example of a
-// complete panel: setpoints with readbacks (amplitude, phase, detune), RF
-// on/off and loop open/closed toggles, and waveform plots.
+/**
+ * @file main.cpp
+ * @brief RFControlOperator: a single-file operator console for one LLRF cavity
+ *        (prefix LLRF:CAV01:), tabs Overview, RF Control, Analog Control,
+ *        Digital Control, Waveforms and Diagnostics.
+ *
+ * It is built only from ParasQt widgets on one ParasPVManager, so it is also a
+ * compact example of a complete panel: setpoints with readbacks (amplitude,
+ * phase, detune), RF on/off and loop open/closed toggles, and waveform plots.
+ */
 #include <QApplication>
 #include <QMainWindow>
 #include <QWidget>

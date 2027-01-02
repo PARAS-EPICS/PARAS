@@ -1,9 +1,10 @@
 /* SPDX-License-Identifier: LicenseRef-PARAS */
 #ifndef PARAS_HAL_SIM_H
 #define PARAS_HAL_SIM_H
-/*
- * PARAS HAL, sim backend: devices are software models, so drivers run
- * unchanged on a PC (tests, CI, development before the hardware exists).
+/**
+ * @file HalSim.h
+ * @brief PARAS HAL, sim backend: devices are software models, so drivers run
+ *        unchanged on a PC (tests, CI, development before the hardware exists).
  *
  * A board-file device is simulated by the model named in "sim.model"
  * (default: "ram", a plain register file). A model sees register reads and
@@ -38,13 +39,16 @@ public:
     virtual ~Model() {}
     virtual uint32_t read32(uint32_t offset) = 0;
     virtual void write32(uint32_t offset, uint32_t value) = 0;
-    /* One or more lines for the board report (shell: dbior). */
+    /** @brief One or more lines for the board report (shell: dbior). */
     virtual std::string report() const { return std::string(); }
 };
 
-/* A model that also answers on an I2C bus ("i2c = <n>" of its device):
- * Board::i2c() of a device whose model implements this talks to it. The
- * model's lock is held around the calls. Return false for a NACK. */
+/**
+ * @brief A model that also answers on an I2C bus ("i2c = \<n>" of its device):
+ *        Board::i2c() of a device whose model implements this talks to it.
+ *
+ * The model's lock is held around the calls. Return false for a NACK.
+ */
 class I2cModel
 {
 public:
@@ -55,23 +59,36 @@ public:
 
 typedef Model* (*ModelFactory)(const DeviceDesc& device, std::string& error);
 
-/* Make a model available as "sim.model = <name>". */
+/** @brief Make a model available as "sim.model = \<name>". */
 bool registerModel(const std::string& name, ModelFactory factory);
 
-/* Model services (call with the model lock held, i.e. from read32/write32
- * or a runAfter function). */
+/**
+ * @brief Model services (call with the model lock held, i.e. from
+ *        read32/write32 or a runAfter function).
+ */
 void setLevel(unsigned line, bool asserted);
-/* Device-side bytes of a DMA buffer for [bus, bus + length); nullptr when
- * the range is not inside one live DmaBuffer (a DMA decode error). */
+/**
+ * @brief Device-side bytes of a DMA buffer for [bus, bus + length); nullptr
+ *        when the range is not inside one live DmaBuffer (a DMA decode error).
+ */
 uint8_t* deviceMemory(uint64_t bus, std::size_t length);
-/* Run fn after delayUs on the backend thread, with the model's lock held. */
+/**
+ * @brief Run fn after delayUs on the backend thread, with the model's lock
+ *        held.
+ */
 void runAfter(Model* model, uint32_t delayUs, const std::function<void()>& fn);
 
-/* The model behind a device (after its region was created), for tests. */
+/**
+ * @brief The model behind a device (after its region was created), for tests.
+ */
 Model* modelOf(const std::string& device);
 
-/* Wait until no runAfter work is due and no enabled interrupt is pending
- * (tests). False on timeout. */
+/**
+ * @brief Wait until no runAfter work is due and no enabled interrupt is pending
+ *        (tests).
+ *
+ * False on timeout.
+ */
 bool idle(uint32_t timeoutMs);
 
 } // namespace sim

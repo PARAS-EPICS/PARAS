@@ -1,7 +1,9 @@
 /* SPDX-License-Identifier: LicenseRef-PARAS */
-/*
- * MasarWindow: the MASAR Viewer (machine snapshot, archiving and retrieve)
- * on the PARAS archive service, in ParasQt (Qt 5.15 / Qt 6, C++).
+/**
+ * @file MasarWindow.h
+ * @brief MasarWindow: the MASAR Viewer (machine snapshot, archiving and
+ *        retrieve) on the PARAS archive service, in ParasQt (Qt 5.15 / Qt 6,
+ *        C++).
  *
  * Same layout and functions as the EPICS MASAR Viewer:
  *   left    System, Config Filter, Select Config(s), the config table;

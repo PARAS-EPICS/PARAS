@@ -1,8 +1,10 @@
 // SPDX-License-Identifier: LicenseRef-PARAS
-/*
- * StreamDevice parser, part 1: the text of a protocol file, down to quoted
- * strings and formats (%d, %{a|b}, %[set], %<sum>). Protocols, settings and
- * commands are in StreamProtocol.cpp.
+/**
+ * @file StreamParse.cpp
+ * @brief StreamDevice parser, part 1: the text of a protocol file, down to
+ *        quoted strings and formats (%d, %{a|b}, %[set], %\<sum>).
+ *
+ * Protocols, settings and commands are in StreamProtocol.cpp.
  */
 #include "StreamParse.h"
 
@@ -94,7 +96,9 @@ std::string Lexer::word()
     return s.substr(begin, at - begin);
 }
 
-// A quoted string of a protocol file; an escaped quote does not end it.
+/**
+ * @brief A quoted string of a protocol file; an escaped quote does not end it.
+ */
 bool Lexer::quoted(std::string& out, std::string& error)
 {
     skipSpace();
@@ -118,8 +122,10 @@ bool Lexer::quoted(std::string& out, std::string& error)
     return true;
 }
 
-// A { ... } block up to its matching brace (braces in strings and comments
-// do not count).
+/**
+ * @brief A { ... } block up to its matching brace (braces in strings and
+ *        comments do not count).
+ */
 bool Lexer::block(std::string& out, std::string& error)
 {
     int depth = 1;
@@ -156,7 +162,7 @@ bool Lexer::block(std::string& out, std::string& error)
     return false;
 }
 
-// One statement up to its ';' (a ';' in a string does not end it).
+/** @brief One statement up to its ';' (a ';' in a string does not end it). */
 bool Lexer::statement(std::string& out, std::string& error)
 {
     const std::size_t begin = at;
@@ -192,7 +198,7 @@ bool Lexer::statement(std::string& out, std::string& error)
 
 namespace {
 
-/* ASCII control names usable in expressions: Terminator = CR LF; */
+/** @brief ASCII control names usable in expressions: Terminator = CR LF; */
 const struct { const char* name; char byte; } kConstants[] = {
     { "NUL", 0x00 }, { "SOH", 0x01 }, { "STX", 0x02 }, { "ETX", 0x03 }, { "EOT", 0x04 }, { "ENQ", 0x05 },
     { "ACK", 0x06 }, { "BEL", 0x07 }, { "BS", 0x08 },  { "HT", 0x09 },  { "TAB", 0x09 }, { "LF", 0x0A },
@@ -221,8 +227,10 @@ int hexDigit(char h)
 
 } // namespace
 
-// A StreamDevice escape: \xHH, \ooo octal, or the character itself (\\ \"
-// \$ \% ...).
+/**
+ * @brief A StreamDevice escape: \\xHH, \\ooo octal, or the character itself (\\
+ *        \" \$ \% ...).
+ */
 bool escape(const std::string& s, std::size_t& i, std::string& out, std::string& error)
 {
     if(i + 1 >= s.size())
@@ -278,8 +286,10 @@ bool escape(const std::string& s, std::size_t& i, std::string& out, std::string&
 
 namespace {
 
-/* Flags, width and precision: the part of "%-08.3f" between '%' and the
- * conversion. */
+/**
+ * @brief Flags, width and precision: the part of "%-08.3f" between '%' and the
+ *        conversion.
+ */
 void parseFlagsWidthPrecision(const std::string& s, std::size_t& i, Format& f)
 {
     for(; i < s.size() && std::strchr("-+ 0#*?", s[i]) != 0; ++i)
@@ -310,8 +320,12 @@ void parseFlagsWidthPrecision(const std::string& s, std::size_t& i, Format& f)
     }
 }
 
-/* %{off|on} or %{off=0|on=5}: s[i] is '{'. Each choice's value is its
- * index unless it ends in "=number". A backslash escapes '|', '}' or '='. */
+/**
+ * @brief %{off|on} or %{off=0|on=5}: s[i] is '{'.
+ *
+ * Each choice's value is its index unless it ends in "=number". A backslash
+ * escapes '|', '}' or '='.
+ */
 bool parseEnum(const std::string& s, std::size_t& i, Format& f, std::string& error)
 {
     std::string choice;
@@ -355,7 +369,11 @@ bool parseEnum(const std::string& s, std::size_t& i, Format& f, std::string& err
     return false;
 }
 
-/* %<crc16>: s[i] is '<'. The name must be a checksum we compute. */
+/**
+ * @brief %\<crc16>: s[i] is '<'.
+ *
+ * The name must be a checksum we compute.
+ */
 bool parseChecksum(const std::string& s, std::size_t& i, Format& f, std::string& error)
 {
     const std::size_t close = s.find('>', i);
@@ -377,8 +395,12 @@ bool parseChecksum(const std::string& s, std::size_t& i, Format& f, std::string&
     return true;
 }
 
-/* %[A-Z0-9] or %[^\r]: s[i] is '['. Ranges are expanded into the set; a
- * ']' right after '[' (or '[^') is a member, not the end. */
+/**
+ * @brief %[A-Z0-9] or %[^\\r]: s[i] is '['.
+ *
+ * Ranges are expanded into the set; a ']' right after '[' (or '[^') is a
+ * member, not the end.
+ */
 bool parseCharset(const std::string& s, std::size_t& i, Format& f, std::string& error)
 {
     std::size_t k = i + 1;
@@ -418,10 +440,11 @@ bool parseCharset(const std::string& s, std::size_t& i, Format& f, std::string& 
     return true;
 }
 
-/*
- * One format; s[i] is the character after '%'. Leaves i after the format.
- * Refuses what PARAS does not implement, with a message saying so, rather
- * than reading it wrongly.
+/**
+ * @brief One format; s[i] is the character after '%'.
+ *
+ * Leaves i after the format. Refuses what PARAS does not implement, with a
+ * message saying so, rather than reading it wrongly.
  */
 bool parseFormat(const std::string& s, std::size_t& i, Format& f, std::string& error)
 {
@@ -454,7 +477,7 @@ bool parseFormat(const std::string& s, std::size_t& i, Format& f, std::string& e
     return true;
 }
 
-/* Append literal bytes, merging with a literal just before them. */
+/** @brief Append literal bytes, merging with a literal just before them. */
 void addLiteral(std::vector<Item>& items, const std::string& bytes)
 {
     if(!items.empty() && !items.back().isFormat)
@@ -467,8 +490,12 @@ void addLiteral(std::vector<Item>& items, const std::string& bytes)
     items.push_back(it);
 }
 
-/* A quoted string at text[i] (a quote): literals and, with `formats`,
- * formats. Leaves i after the closing quote. */
+/**
+ * @brief A quoted string at text[i] (a quote): literals and, with `formats`,
+ *        formats.
+ *
+ * Leaves i after the closing quote.
+ */
 bool parseQuoted(const std::string& text, std::size_t& i, bool formats, std::vector<Item>& items,
                  std::string& error)
 {
@@ -521,8 +548,10 @@ bool parseQuoted(const std::string& text, std::size_t& i, bool formats, std::vec
 
 } // namespace
 
-// The argument of out/in: strings, bytes by number (13, 0x0D, 015) or by
-// name (CR, LF, STX ...), and, when formats is true, %-conversions.
+/**
+ * @brief The argument of out/in: strings, bytes by number (13, 0x0D, 015) or by
+ *        name (CR, LF, STX ...), and, when formats is true, %-conversions.
+ */
 bool parseExpression(const std::string& text, bool formats, std::vector<Item>& items, std::string& error)
 {
     std::size_t i = 0;

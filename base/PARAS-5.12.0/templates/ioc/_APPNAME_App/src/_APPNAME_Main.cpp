@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: _LICENSE_
-/*
- * _APPNAME_: a PARAS IOC (paras::iocMain: st.cmd or db files on the command line).
+/**
+ * @file _APPNAME_Main.cpp
+ * @brief _APPNAME_: a PARAS IOC (paras::iocMain: st.cmd or db files on the
+ *        command line).
  *
  *   cd iocBoot/ioc_APPNAME_ && ../../bin/LINUX/_APPNAME_ st.cmd
  *

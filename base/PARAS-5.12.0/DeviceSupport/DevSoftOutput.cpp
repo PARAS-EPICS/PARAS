@@ -1,4 +1,11 @@
 // SPDX-License-Identifier: LicenseRef-PARAS
+/**
+ * @file DevSoftOutput.cpp
+ * @brief Soft output: the record value is authoritative; no readback copy is
+ *        needed.
+ *
+ * Implements DevSoftOutput.h.
+ */
 #include "DevSoftOutput.h"
 #include "PVRecord.h"
 long DevSoftOutput::initRecord(PVRecord& record, void* privateData)

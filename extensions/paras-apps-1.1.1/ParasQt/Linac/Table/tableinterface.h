@@ -1,13 +1,17 @@
 /* SPDX-License-Identifier: LicenseRef-PARAS */
-// TableInterface: one page of the parameter table: rows of name, PV values
-// and digital output buttons, sized and coloured from Settings.ini
-// (NUMBER_OF_ROWS, NUMBER_OF_COLUMNS, TABLE_COLUMN_NAMES, ROW_COLOR).
-//
-// Part of the linac console widgets (ParasQt/Linac), ported from a
-// QEFramework GUI to the PARAS native client. PVs are reached through
-// PvMonitor (pvmonitor.h) and ParasPVManager::shared(); the console
-// configuration comes from Settings.ini and the channel CSV files in
-// INI_FILE_PATH (set by the application's main()).
+/**
+ * @file tableinterface.h
+ * @brief TableInterface: one page of the parameter table: rows of name, PV
+ *        values and digital output buttons, sized and coloured from
+ *        Settings.ini (NUMBER_OF_ROWS, NUMBER_OF_COLUMNS, TABLE_COLUMN_NAMES,
+ *        ROW_COLOR).
+ *
+ * Part of the linac console widgets (ParasQt/Linac), ported from a
+ * QEFramework GUI to the PARAS native client. PVs are reached through
+ * PvMonitor (pvmonitor.h) and ParasPVManager::shared(); the console
+ * configuration comes from Settings.ini and the channel CSV files in
+ * INI_FILE_PATH (set by the application's main()).
+ */
 #ifndef TABLEINTERFACE_H
 #define TABLEINTERFACE_H
 
@@ -41,7 +45,7 @@ void error(QString);
 void logMessage(const QString &);
 public slots:
 
-    //void setTableAlternateRowColor(QColor);
+    /** @brief void setTableAlternateRowColor(QColor); */
     void setCellWidget(int r,int c, QWidget * w);
     void setCellData(int r , int c, QVariant val);
     void setSize(int,int);
@@ -62,7 +66,7 @@ public slots:
     void setDoutMonitorPv(int row,int col,QString pvnm);
 
     void setDiMonitorPv(int row,int col,QString pvnm);
-    //void setAiMonitorPv(int row,int col,QString pvnm);
+    /** @brief void setAiMonitorPv(int row,int col,QString pvnm); */
     void setAnalogParameterMonitorPv(int row,int col,QString pvnm);
     void updateDi(QString data,QString pvn);
     void updateAi(QString, QString pvn);
@@ -76,7 +80,7 @@ protected:
 
 private slots:
 
- //void processModbusResponse(QByteArray );
+ /** @brief void processModbusResponse(QByteArray ); */
     void onConnectionChanged(QString pvn, bool);
 
 private:
@@ -135,7 +139,7 @@ QStringList creationLog;
     int numberOfRows,numberOfColumns;
     GeneralPurposeTable *table;
     void createTable();
-    //QSpinBox *spinbox;
+    /** @brief QSpinBox *spinbox; */
     int rowNum;
     int colNum;
 
@@ -195,7 +199,7 @@ QStringList creationLog;
     QMap<QString,int> cellDiIndexMap;
 
 
-  //  GlobalSettings *gs;
+  /** @brief GlobalSettings *gs; */
     QString blankString,blankSpace;
 
 //InstrumentInfoInterface *instrumentInfo;

@@ -1,6 +1,9 @@
 // SPDX-License-Identifier: LicenseRef-PARAS
-// Periodic scanner: two periods (30 and 70 ms) run about the expected
-// number of times in 240 ms, and registering a name twice is refused.
+/**
+ * @file ScannerServiceTest.cpp
+ * @brief Periodic scanner: two periods (30 and 70 ms) run about the expected
+ *        number of times in 240 ms, and registering a name twice is refused.
+ */
 #include "Scanner/ScannerService.h"
 #include <cstdio>
 #include <cstdlib>

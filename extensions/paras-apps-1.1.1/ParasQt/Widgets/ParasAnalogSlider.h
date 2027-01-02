@@ -1,9 +1,10 @@
 /* SPDX-License-Identifier: LicenseRef-PARAS */
 #ifndef PARASANALOGSLIDER_H
 #define PARASANALOGSLIDER_H
-/*
- * ParasAnalogSlider: analog setpoint slider on the PARAS native client, a
- * replacement for QEFramework's QEAnalogSlider with the same layout:
+/**
+ * @file ParasAnalogSlider.h
+ * @brief ParasAnalogSlider: analog setpoint slider on the PARAS native client,
+ *        a replacement for QEFramework's QEAnalogSlider with the same layout:
  *
  *     left text            centre text (value EGU)            right text
  *     [====================|==============================]   slider
@@ -35,24 +36,24 @@ public:
     explicit ParasAnalogSlider(QWidget *parent = nullptr);
     ParasAnalogSlider(ParasPVManager *manager, QWidget *parent = nullptr);
 
-    // ---- QEAnalogSlider-compatible API ----
-    void setVariableNameProperty(const QString &pvName);    // setpoint (written)
+    /** @brief ---- QEAnalogSlider-compatible API ---- */
+    void setVariableNameProperty(const QString &pvName);    ///< setpoint (written)
     QString getVariableNameProperty() const { return m_setPV; }
-    void setReadbackNameProperty(const QString &pvName);    // readback marker
+    void setReadbackNameProperty(const QString &pvName);    ///< readback marker
     QString getReadbackNameProperty() const { return m_readbackPV; }
-    void setAutoScale(bool on);                              // range from DRVL/DRVH, else LOPR/HOPR
+    void setAutoScale(bool on);                              ///< range from DRVL/DRVH, else LOPR/HOPR
     bool getAutoScale() const { return m_autoScale; }
-    void setContinuousWrite(bool on);                        // write while dragging
+    void setContinuousWrite(bool on);                        ///< write while dragging
     bool getContinuousWrite() const { return m_continuousWrite; }
-    void setMajorInterval(double v);                         // <= 0: automatic
+    void setMajorInterval(double v);                         ///< <= 0: automatic
     void setMinorInterval(double v);
     void setMinimum(double v);
     void setMaximum(double v);
     double getMinimum() const { return m_min; }
     double getMaximum() const { return m_max; }
-    void setPrecision(int digits);                           // -1: the PV's PREC
+    void setPrecision(int digits);                           ///< -1: the PV's PREC
     void setLeftText(const QString &t);
-    void setAxisVisible(bool visible);                       // tick axis under the slider (default shown)
+    void setAxisVisible(bool visible);                       ///< tick axis under the slider (default shown)
     void setRightText(const QString &t);
 
     double getValue() const { return m_value; }
@@ -60,12 +61,12 @@ public:
     bool isConnected() const { return m_connected; }
 
 public slots:
-    void setValue(double value);    // move the slider (clamped); no write
-    void writeNow();                // write the slider value to the setpoint PV
+    void setValue(double value);    ///< move the slider (clamped); no write
+    void writeNow();                ///< write the slider value to the setpoint PV
 
 signals:
-    void valueChanged(double value);          // slider value changed (any cause)
-    void written(double value);               // a write was sent
+    void valueChanged(double value);          ///< slider value changed (any cause)
+    void written(double value);               ///< a write was sent
     void writeFailed(const QString &message);
 
 private slots:

@@ -1,4 +1,11 @@
 /* SPDX-License-Identifier: LicenseRef-PARAS */
+/**
+ * @file EpicsFieldNames.h
+ * @brief The field names EPICS 7 gives each record type (dbCommon plus the
+ *        type's own fields, from the base .dbd files). dbLoadRecords checks
+ *        every field a .db sets against this table, as EPICS does, and stops at
+ *        an unknown one.
+ */
 #ifndef PARAS_EPICS_FIELD_NAMES_H
 #define PARAS_EPICS_FIELD_NAMES_H
 
@@ -17,15 +24,22 @@ namespace paras {
  * structure types, whose fields describe the structure) is not checked.
  */
 
-/* True if the type's field names are known (then it is checked). */
+/** @brief True if the type's field names are known (then it is checked). */
 bool recordFieldsKnown(const std::string& type);
 bool isRecordField(const std::string& type, const std::string& field);
 
-/* An App record type's own fields, space-separated ("KX KY XOFF"); dbCommon
- * is added. Returns false if the type was declared before. */
+/**
+ * @brief An App record type's own fields, space-separated ("KX KY XOFF");
+ *        dbCommon is added.
+ *
+ * Returns false if the type was declared before.
+ */
 bool declareRecordFields(const std::string& type, const std::string& fields);
 
-/* The fields of `fields` that `type` does not have, if its names are known. */
+/**
+ * @brief The fields of `fields` that `type` does not have, if its names are
+ *        known.
+ */
 std::vector<std::string> unknownRecordFields(const std::string& type,
                                              const std::vector<std::string>& fields);
 

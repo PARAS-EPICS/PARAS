@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: LicenseRef-PARAS
-/*
- * LlrfControl [CONFIG]                 CONFIG: config directory, llrfcontrol.ini or llrfcontrol.bin
+/**
+ * @file main.cpp
+ * @brief LlrfControl [CONFIG]                 CONFIG: config directory, llrfcontrol.ini or llrfcontrol.bin
  * LlrfControl --cavity SB [CONFIG]     start with that station selected
  * LlrfControl --pack [CONFIG] [-o FILE]   write the configuration as one binary
  *                                      file (default llrfcontrol.bin next to the .ini)

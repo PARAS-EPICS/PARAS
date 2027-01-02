@@ -1,10 +1,13 @@
 // SPDX-License-Identifier: LicenseRef-PARAS
-/*
- * paras-keypad-test: headless test of two-key steering (MagnetKeyPad.h)
- * against a PARAS IOC. It runs the keypad's logic exactly (held-key set,
- * coalesce window, repeat while held, contradictory pairs cancel, one
- * in-flight put with latest-wins), but the key presses and releases come
- * from a script instead of a Qt window, so the run is repeatable.
+/**
+ * @file paras_keypad_test.cpp
+ * @brief paras-keypad-test: headless test of two-key steering (MagnetKeyPad.h)
+ *        against a PARAS IOC.
+ *
+ * It runs the keypad's logic exactly (held-key set, coalesce window, repeat
+ * while held, contradictory pairs cancel, one in-flight put with latest-wins),
+ * but the key presses and releases come from a script instead of a Qt window,
+ * so the run is repeatable.
  *
  *   paras-keypad-test [--pv MAG01:XY] [--step 100] [--min 0] [--max 100000]
  *                     [--coalesce 40] [--repeat 200] SCRIPT
@@ -54,7 +57,7 @@ struct Config
     long coalesceMs = 40, repeatMs = 200;
 };
 
-/* The keypad state machine, as in MagnetKeyPad.h. */
+/** @brief The keypad state machine, as in MagnetKeyPad.h. */
 struct KeyPad
 {
     Config cfg;
@@ -65,10 +68,10 @@ struct KeyPad
     bool coalesceActive = false, repeatActive = false;
     long long coalesceAt = 0, nextRepeat = 0;
 
-    std::mutex lock;                 // monitor / put callbacks run on client tasks
+    std::mutex lock;                 ///< monitor / put callbacks run on client tasks
     double curX = 0, curY = 0, pendX = 0, pendY = 0;
     bool haveValue = false, havePending = false, inFlight = false;
-    bool completed = false;          // a put finished; handled on the main loop (as Qt's queued call)
+    bool completed = false;          ///< a put finished; handled on the main loop (as Qt's queued call)
     std::string putError;
     long long sentAt = 0;
     int puts = 0, failures = 0;
@@ -170,8 +173,10 @@ struct KeyPad
     }
 };
 
-// The test script: events "TIME_MS:+KEY" (press) or "TIME_MS:-KEY"
-// (release), separated by spaces.
+/**
+ * @brief The test script: events "TIME_MS:+KEY" (press) or "TIME_MS:-KEY"
+ *        (release), separated by spaces.
+ */
 bool parseScript(const std::string& text, std::vector<Event>& out)
 {
     std::istringstream in(text);

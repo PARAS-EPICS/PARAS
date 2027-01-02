@@ -1,8 +1,10 @@
 // SPDX-License-Identifier: LicenseRef-PARAS
-/*
- * PARAS client core, CA provider, against a running PARAS CA server with
- * tests/db/ca_e2e.db (started by tests/client_ca_test.py, which also restarts
- * the server once: the test prints "RESTART" and waits for a line on stdin).
+/**
+ * @file ClientCATest.cpp
+ * @brief PARAS client core, CA provider, against a running PARAS CA server with
+ *        tests/db/ca_e2e.db (started by tests/client_ca_test.py, which also
+ *        restarts the server once: the test prints "RESTART" and waits for a
+ *        line on stdin).
  */
 #include "ParasClient.h"
 
@@ -35,7 +37,7 @@ static bool waitFor(F condition, double seconds)
     return condition();
 }
 
-/* A blocking get, for the test. */
+/** @brief A blocking get, for the test. */
 static bool getNow(const std::shared_ptr<Channel>& ch, Data& out, Status* status = 0)
 {
     std::mutex m;

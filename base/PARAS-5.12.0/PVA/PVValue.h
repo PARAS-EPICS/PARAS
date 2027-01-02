@@ -1,4 +1,8 @@
 /* SPDX-License-Identifier: LicenseRef-PARAS */
+/**
+ * @file PVValue.h
+ * @brief The value tree (PVValue.h): nodes found or created by dotted path.
+ */
 #ifndef PVVALUE_H_
 #define PVVALUE_H_
 
@@ -7,15 +11,17 @@
 #include <vector>
 #include <stdint.h>
 
-// A tree of values addressed by dotted paths, the content of a pvAccess
-// structure:
-//     record.value.setFloat64("value", 3.2);
-//     record.value.setInt32("alarm.severity", 2);
-//     const PVValue::Node* n = record.value.find("display.units");
-//     if(n && n->kind == PVValue::Kind::String) ... n->stringValue ...
-// Each Node holds one kind of value (Kind says which member is used) or,
-// for a structure, its children by name. find() returns null for a path
-// that does not exist; the set*() functions create it.
+/**
+ * @brief A tree of values addressed by dotted paths, the content of a pvAccess
+ * structure:
+ *     record.value.setFloat64("value", 3.2);
+ *     record.value.setInt32("alarm.severity", 2);
+ *     const PVValue::Node* n = record.value.find("display.units");
+ *     if(n && n->kind == PVValue::Kind::String) ... n->stringValue ...
+ * Each Node holds one kind of value (Kind says which member is used) or,
+ * for a structure, its children by name. find() returns null for a path
+ * that does not exist; the set*() functions create it.
+ */
 class PVValue
 {
 public:
@@ -51,13 +57,11 @@ public:
 
         std::vector<double> doubleArrayValue;
 
-        /*
-         * Normal structure members.
-         */
+        /** @brief Normal structure members. */
         std::map<std::string, Node> children;
 
-        /*
-         * Structure-array elements.
+        /**
+         * @brief Structure-array elements.
          *
          * Example:
          *
@@ -67,15 +71,18 @@ public:
          */
         std::vector<Node> structureArrayValue;
 
-        /*
-         * RawArray: pvData element type code (0x24 ubyte, 0x25 ushort,
-         * 0x42 float, ...) and the elements as little-endian bytes, so
-         * images are stored and sent without per-element conversion.
+        /**
+         * @brief RawArray: pvData element type code (0x24 ubyte, 0x25 ushort,
+         *        0x42 float, ...) and the elements as little-endian bytes, so
+         *        images are stored and sent without per-element conversion.
          */
         uint8_t elementCode;
         std::vector<uint8_t> rawBytes;
 
-        /* Union: name of the selected member; empty = no member selected. */
+        /**
+         * @brief Union: name of the selected member; empty = no member
+         *        selected.
+         */
         std::string unionSelector;
 
         Node()
@@ -95,10 +102,15 @@ public:
 
     Node root;
 
-    /* Merge only fields present in source; used for partial PVA PUTs. */
+    /**
+     * @brief Merge only fields present in source; used for partial PVA PUTs.
+     */
     void mergeFrom(const PVValue& source);
 
-    /* Ensure a path exists (primarily for decoding complete structure arrays). */
+    /**
+     * @brief Ensure a path exists (primarily for decoding complete structure
+     *        arrays).
+     */
     Node* ensureNode(const std::string& path);
 
     Node* find(
@@ -135,7 +147,9 @@ public:
         const std::string& path,
         const std::vector<double>& value);
 
-    /* Typed numeric array: `bytes` holds the elements little-endian. */
+    /**
+     * @brief Typed numeric array: `bytes` holds the elements little-endian.
+     */
     bool setRawArray(
         const std::string& path,
         uint8_t elementCode,
@@ -146,13 +160,15 @@ public:
         const void* bytes,
         std::size_t size);
 
-    /* Union: select `member` and set its value. */
+    /** @brief Union: select `member` and set its value. */
     bool setUnion(
         const std::string& path,
         const std::string& member,
         const Node& memberValue);
 
-    /* Variant: set a value (any node), or clear it with a None node. */
+    /**
+     * @brief Variant: set a value (any node), or clear it with a None node.
+     */
     bool setVariant(
         const std::string& path,
         const Node& content);

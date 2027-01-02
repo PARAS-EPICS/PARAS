@@ -1,6 +1,9 @@
 // SPDX-License-Identifier: LicenseRef-PARAS
-// Implementation of scopepanel.h: the header describes what it shows,
-// which PVs it uses and how it is configured.
+/**
+ * @file scopepanel.cpp
+ * @brief Implementation of scopepanel.h: the header describes what it shows,
+ *        which PVs it uses and how it is configured.
+ */
 #include "scopepanel.h"
 #include "scopeview.h"
 #include "ParasPVLabel.h"
@@ -78,7 +81,10 @@ ScopePanel::ScopePanel(ParasPVManager *pvs, const QString &prefix, QWidget *pare
     connect(pvs, &ParasPVManager::pvWriteCompleted, this, &ScopePanel::onWrite);
 }
 
-/* An mbbo as a combo box: its states come from the IOC (ZRST, ONST, ...). */
+/**
+ * @brief An mbbo as a combo box: its states come from the IOC (ZRST, ONST,
+ *        ...).
+ */
 QComboBox *ScopePanel::menu(const char *record)
 {
     QComboBox *box = new QComboBox;

@@ -1,10 +1,13 @@
 // SPDX-License-Identifier: LicenseRef-PARAS
-// PVA requests on a PVAConnection with a captured socket: .db parsing (and
-// a missing file), CREATE_CHANNEL for an existing PV (one channel, a
-// response) and an unknown one (no channel); malformed requests rejected by
-// each operation handler; a GET on an unknown channel id refused with an
-// error status but the connection kept; GET INIT then GET VALUE (VALUE
-// before INIT is refused) returning the live PV value.
+/**
+ * @file PVARequestIntegrationTest.cpp
+ * @brief PVA requests on a PVAConnection with a captured socket: .db parsing
+ *        (and a missing file), CREATE_CHANNEL for an existing PV (one channel,
+ *        a response) and an unknown one (no channel); malformed requests
+ *        rejected by each operation handler; a GET on an unknown channel id
+ *        refused with an error status but the connection kept; GET INIT then
+ *        GET VALUE (VALUE before INIT is refused) returning the live PV value.
+ */
 #include "PVA/PVAConnection.h"
 #include "PVA/Serialization.h"
 #include "PVA/BufferWriter.h"

@@ -1,9 +1,8 @@
 /* SPDX-License-Identifier: LicenseRef-PARAS */
-/*
- * TlsContext.h
- *
- * The server's TLS identity and policy, set up once from the keychain and
- * shared by every TLS connection:
+/**
+ * @file TlsContext.h
+ * @brief The server's TLS identity and policy, set up once from the keychain
+ *        and shared by every TLS connection:
  *
  *   - TLS 1.3 only, the SPVA cipher suites, groups and signature algorithms
  *     (spec 3.1-3.5); no session tickets or resumption (3.7), no early data
@@ -44,24 +43,33 @@ namespace spva {
 class TlsContext
 {
 public:
-    /* Null (with `error` set) when the keychain cannot be used. */
+    /** @brief Null (with `error` set) when the keychain cannot be used. */
     static TlsContext* create(const TlsServerConfig& config, std::string& error);
     ~TlsContext();
 
-    /* A TLS socket over an accepted connection (handshake not done yet);
-     * takes ownership of `accepted`. Null only if OpenSSL is out of memory,
-     * and then `accepted` is still the caller's. */
+    /**
+     * @brief A TLS socket over an accepted connection (handshake not done yet);
+     *        takes ownership of `accepted`.
+     *
+     * Null only if OpenSSL is out of memory, and then `accepted` is still the
+     * caller's.
+     */
     TlsSocket* wrap(pva::osal::ITcpSocket* accepted);
 
     const TlsServerConfig& config() const { return config_; }
 
-    /* This server's certificate subject and certificate ID, for logs. */
+    /**
+     * @brief This server's certificate subject and certificate ID, for logs.
+     */
     const std::string& identity() const { return identity_; }
     const std::string& certId() const { return certId_; }
 
-    /* For the certificate-status monitor: this server's certificate, its
-     * issuer, its status PV (empty: none), and the trust anchors. Valid while
-     * the context exists. */
+    /**
+     * @brief For the certificate-status monitor: this server's certificate, its
+     *        issuer, its status PV (empty: none), and the trust anchors.
+     *
+     * Valid while the context exists.
+     */
     X509* certificate() const { return cert_; }
     X509* issuer() const { return issuer_; }
     const std::string& statusPv() const { return statusPv_; }
@@ -81,14 +89,16 @@ private:
     std::string statusPv_;
     X509* cert_;
     X509* issuer_;
-    /* Mbed TLS backend: configuration, keys and trust anchors, shared with
-     * every session (a session may outlive this object). */
+    /**
+     * @brief Mbed TLS backend: configuration, keys and trust anchors, shared
+     *        with every session (a session may outlive this object).
+     */
     std::shared_ptr<MbedContext> mbed_;
 };
 
-/*
- * The client side (PARAS client library, OpenSSL only): the same TLS 1.3
- * profile, used to connect to SPVA servers.
+/**
+ * @brief The client side (PARAS client library, OpenSSL only): the same TLS 1.3
+ *        profile, used to connect to SPVA servers.
  *
  *   - trust anchors: the CA certificates of the client's keychain
  *     (EPICS_PVA_TLS_KEYCHAIN); a server certificate must chain to one, be
@@ -104,21 +114,30 @@ private:
 class TlsClientContext
 {
 public:
-    /* Null (with `error` set) when the keychain cannot be used. */
+    /** @brief Null (with `error` set) when the keychain cannot be used. */
     static TlsClientContext* create(const std::string& keychain, const std::string& passwordFile,
                                     std::string& error);
     ~TlsClientContext();
 
-    /* A client TLS socket over a connected socket (handshake not done yet:
-     * TlsSocket::connectHandshake); takes ownership of `connected`. Null only
-     * if OpenSSL is out of memory, and then `connected` is still the caller's. */
+    /**
+     * @brief A client TLS socket over a connected socket (handshake not done
+     *        yet: TlsSocket::connectHandshake); takes ownership of `connected`.
+     *
+     * Null only if OpenSSL is out of memory, and then `connected` is still the
+     * caller's.
+     */
     TlsSocket* wrap(pva::osal::ITcpSocket* connected);
 
-    /* A certificate to present: x509 authentication is possible. */
+    /** @brief A certificate to present: x509 authentication is possible. */
     bool hasCertificate() const { return cert_ != nullptr; }
-    /* Its subject ("CN=operator1, O=TIFR, OU=LINAC"); empty without one. */
+    /**
+     * @brief Its subject ("CN=operator1, O=TIFR, OU=LINAC"); empty without one.
+     */
     const std::string& identity() const { return identity_; }
-    /* Trust anchors (for the server certificate's status, CertStatusMonitor). */
+    /**
+     * @brief Trust anchors (for the server certificate's status,
+     *        CertStatusMonitor).
+     */
     X509_STORE* trustStore() const;
 
 private:

@@ -1,5 +1,8 @@
 /* SPDX-License-Identifier: LicenseRef-PARAS */
-// DigitalOutTest: a manual test window with one DigitalOut.
+/**
+ * @file digitalouttest.h
+ * @brief DigitalOutTest: a manual test window with one DigitalOut.
+ */
 #ifndef DIGITALOUTTEST_H
 #define DIGITALOUTTEST_H
 

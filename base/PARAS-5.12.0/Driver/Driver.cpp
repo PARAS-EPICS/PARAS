@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: LicenseRef-PARAS
-/*
- * PARAS driver support: parameters, publishing and the driver registry.
+/**
+ * @file Driver.cpp
+ * @brief PARAS driver support: parameters, publishing and the driver registry.
  */
 #include "Driver.h"
 
@@ -34,7 +35,7 @@ struct Driver::Param
     pva::osal::TimeStamp time;
     bool defined = false;
     bool changed = false;
-    IoScanList* list = 0;       // created on first use
+    IoScanList* list = 0;       ///< created on first use
 };
 
 namespace {
@@ -83,10 +84,14 @@ Driver::~Driver()
     delete mutex_;
 }
 
-// Parameters: each is a slot with a name, a type, a value, an alarm and a
-// time stamp. The driver's own tasks call set*() and publish(); the
-// device support reads them through snapshot(). All access is under the
-// driver's mutex, so a record never sees half of an update.
+/**
+ * @brief Parameters: each is a slot with a name, a type, a value, an alarm and
+ *        a time stamp.
+ *
+ * The driver's own tasks call set*() and publish(); the device support reads
+ * them through snapshot(). All access is under the driver's mutex, so a record
+ * never sees half of an update.
+ */
 Driver::Param* Driver::param(int index) const
 {
     return index >= 0 && static_cast<std::size_t>(index) < params_.size() ? params_[static_cast<std::size_t>(index)] : 0;
@@ -151,8 +156,11 @@ void stamp(pva::osal::TimeStamp& t)
 }
 } // namespace
 
-// set*(): store a new value, time-stamp it and mark it changed. Nothing is
-// sent to records until publish().
+/**
+ * @brief set*(): store a new value, time-stamp it and mark it changed.
+ *
+ * Nothing is sent to records until publish().
+ */
 void Driver::setInt32(int index, int32_t value)
 {
     LockGuard g(*mutex_);
@@ -249,9 +257,12 @@ std::string Driver::getString(int index) const
     return p == 0 ? std::string() : p->s;
 }
 
-// For every parameter changed since the last publish: scanIoRequest() its
-// scan list, so its I/O Intr records process and read it. Call it once
-// after a group of set*() calls, so records see them together.
+/**
+ * @brief For every parameter changed since the last publish: scanIoRequest()
+ *        its scan list, so its I/O Intr records process and read it.
+ *
+ * Call it once after a group of set*() calls, so records see them together.
+ */
 void Driver::publish()
 {
     std::vector<IoScanList*> lists;
@@ -269,9 +280,12 @@ void Driver::publish()
         scanIoRequest(lists[k]);
 }
 
-// Default write*() for a writable parameter: store the value. A driver
-// overrides them to send the value to the hardware first (and may refuse
-// it by returning false with a reason).
+/**
+ * @brief Default write*() for a writable parameter: store the value.
+ *
+ * A driver overrides them to send the value to the hardware first (and may
+ * refuse it by returning false with a reason).
+ */
 bool Driver::writeInt32(int index, int32_t value, std::string& error)
 {
     (void)error;
@@ -307,7 +321,9 @@ bool Driver::writeFloat64Array(int index, const std::vector<double>& value, std:
     return true;
 }
 
-// A copy of one parameter (value, alarm, time) under the driver's lock.
+/**
+ * @brief A copy of one parameter (value, alarm, time) under the driver's lock.
+ */
 bool Driver::snapshot(int index, Snapshot& out) const
 {
     LockGuard g(*mutex_);
@@ -339,8 +355,10 @@ IoScanList* Driver::scanList(int index)
     return p->list;
 }
 
-// Every parameter of this instance, with value and alarm, for the shell's
-// driver report.
+/**
+ * @brief Every parameter of this instance, with value and alarm, for the
+ *        shell's driver report.
+ */
 std::string Driver::report() const
 {
     std::ostringstream o;
@@ -415,8 +433,12 @@ void Driver::add(Driver* driver)
     r.drivers[driver->name()] = driver;
 }
 
-// Create a driver instance from a registered type (a board file's "driver
-// =" entry). An instance name can be used once.
+/**
+ * @brief Create a driver instance from a registered type (a board file's
+ *        "driver =" entry).
+ *
+ * An instance name can be used once.
+ */
 Driver* Driver::create(const std::string& type, const std::string& instance, const hal::DeviceDesc& device,
                        std::string& error)
 {
@@ -453,8 +475,10 @@ Driver* Driver::create(const std::string& type, const std::string& instance, con
     return d;
 }
 
-// Every "driver = <type> <instance>" line of the loaded board file creates
-// an instance through its type's factory.
+/**
+ * @brief Every "driver = \<type> \<instance>" line of the loaded board file
+ *        creates an instance through its type's factory.
+ */
 bool Driver::createFromBoard(std::string& error)
 {
     hal::Board& board = hal::board();
@@ -483,8 +507,10 @@ bool Driver::createFromBoard(std::string& error)
     return ok;
 }
 
-// Called once the records are initialised (iocInit): start() each driver,
-// so none can publish before its records exist.
+/**
+ * @brief Called once the records are initialised (iocInit): start() each
+ *        driver, so none can publish before its records exist.
+ */
 bool Driver::startAll(std::string& error)
 {
     const std::vector<Driver*> drivers = all();
@@ -535,10 +561,12 @@ std::string Driver::reportAll()
 }
 
 /* ---- board ----------------------------------------------------------------- */
-void registerBuiltinDrivers();     // DriverBuiltins.cpp
+void registerBuiltinDrivers();     ///< DriverBuiltins.cpp
 
-// The board file when the startup script loads none: PARAS_BOARD, else
-// /paras/board.hal if it exists.
+/**
+ * @brief The board file when the startup script loads none: PARAS_BOARD, else
+ *        /paras/board.hal if it exists.
+ */
 bool loadDefaultBoard(std::string& error)
 {
     registerBuiltinDrivers();

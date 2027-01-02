@@ -1,6 +1,9 @@
 // SPDX-License-Identifier: LicenseRef-PARAS
-// Connects the PVA server to the IOC: gets and puts on a channel become
-// reads and writes of the record (through IProcessVariable).
+/**
+ * @file PVAIOCBridge.cpp
+ * @brief Connects the PVA server to the IOC: gets and puts on a channel become
+ *        reads and writes of the record (through IProcessVariable).
+ */
 #include "PVAIOCBridge.h"
 
 PVAIOCBridge::PVAIOCBridge(IProcessVariable& service)

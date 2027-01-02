@@ -1,13 +1,14 @@
 // SPDX-License-Identifier: LicenseRef-PARAS
-/*
- * Device support DTYP "psu" (the EPICS DSETs devAipsu ...):
+/**
+ * @file devpsu.cpp
+ * @brief Device support DTYP "psu" (the EPICS DSETs devAipsu ...):
  *
- *   record(ai, "$(P)CURR")    { field(DTYP, "psu") field(INP, "@dev1 CURR_RB") field(SCAN, "1 second") }
- *   record(ao, "$(P)CURR:SP") { field(DTYP, "psu") field(OUT, "@dev1 CURR") }
- *   record(bi, "$(P)ON")      { field(DTYP, "psu") field(INP, "@dev1 ON_RB") ... }
- *   record(bo, "$(P)ON:SP")   { field(DTYP, "psu") field(OUT, "@dev1 ON") ... }
+ *   record(ai, "$(P)CURR")    { field(DTYP, "psu") field(INP, "\@dev1 CURR_RB") field(SCAN, "1 second") }
+ *   record(ao, "$(P)CURR:SP") { field(DTYP, "psu") field(OUT, "\@dev1 CURR") }
+ *   record(bi, "$(P)ON")      { field(DTYP, "psu") field(INP, "\@dev1 ON_RB") ... }
+ *   record(bo, "$(P)ON:SP")   { field(DTYP, "psu") field(OUT, "\@dev1 ON") ... }
  *
- * Link: "@<device> <channel>". Registered in psuModule.cpp; the DTYP
+ * Link: "@\<device> \<channel>". Registered in psuModule.cpp; the DTYP
  * names are in psuSupport.dbd (dbLoadDatabase in st.cmd).
  */
 #include "psuDevice.h"
@@ -21,13 +22,15 @@
 
 namespace {
 
-// The private data of one record: which device and channel it uses, and
-// whether its last access failed (for the alarm).
+/**
+ * @brief The private data of one record: which device and channel it uses, and
+ *        whether its last access failed (for the alarm).
+ */
 struct Link
 {
     psu::Device* device = nullptr;
     std::string channel;
-    bool failed = false;           // last I/O failed: INVALID alarm
+    bool failed = false;           ///< last I/O failed: INVALID alarm
 };
 
 bool parse(const PVRecord& record, const std::string& text, Link& link)
@@ -44,7 +47,7 @@ bool parse(const PVRecord& record, const std::string& text, Link& link)
     return true;
 }
 
-/* What every psu device support shares. */
+/** @brief What every psu device support shares. */
 class Base : public DeviceSupport
 {
 public:
@@ -64,12 +67,16 @@ public:
     }
 
 protected:
-    bool binary_;                  // bi/bo: value.index, else value
+    bool binary_;                  ///< bi/bo: value.index, else value
 };
 
-// Input records (ai, bi, avgin): read() fetches the channel's value into
-// the record. A failed read keeps the old value and sets `failed`, so
-// deviceAlarm() raises READ/INVALID after processing.
+/**
+ * @brief Input records (ai, bi, avgin): read() fetches the channel's value into
+ *        the record.
+ *
+ * A failed read keeps the old value and sets `failed`, so deviceAlarm() raises
+ * READ/INVALID after processing.
+ */
 class DevIn : public Base
 {
 public:
@@ -94,8 +101,12 @@ public:
     }
 };
 
-// Output records (ao, bo): write() sends the record's value to the device.
-// Returning -1 fails the put; the client sees the error.
+/**
+ * @brief Output records (ao, bo): write() sends the record's value to the
+ *        device.
+ *
+ * Returning -1 fails the put; the client sees the error.
+ */
 class DevOut : public Base
 {
 public:
@@ -122,8 +133,10 @@ public:
 } // namespace
 
 /* Used by psuModule.cpp. */
-// A function-local static object: created on first call, shared by every
-// record of that type.
+/**
+ * @brief A function-local static object: created on first call, shared by every
+ *        record of that type.
+ */
 DeviceSupport* psu_devAi() { static DevIn  d(false); return &d; }
 DeviceSupport* psu_devAo() { static DevOut d(false); return &d; }
 DeviceSupport* psu_devBi() { static DevIn  d(true);  return &d; }

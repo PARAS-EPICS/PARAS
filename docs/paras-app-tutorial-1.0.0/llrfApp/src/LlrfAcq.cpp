@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: LicenseRef-PARAS
-/*
- * Driver "llrf-acq": see LlrfAcq.h.
+/**
+ * @file LlrfAcq.cpp
+ * @brief Driver "llrf-acq": see LlrfAcq.h.
  */
 #include "LlrfAcq.h"
 
@@ -26,18 +27,25 @@ namespace {
 
 using paras::Driver;
 namespace hal = paras::hal;
-// paras::axidma drives a Xilinx AXI DMA engine (registers, start a
-// transfer, read its status) on top of a HAL Region: one implementation
-// for every board that has the IP.
+/**
+ * @brief paras::axidma drives a Xilinx AXI DMA engine (registers, start a
+ *        transfer, read its status) on top of a HAL Region: one implementation
+ *        for every board that has the IP.
+ */
 namespace axidma = paras::axidma;
 
-/* How long the task waits for a pulse before it reports "no trigger". */
+/**
+ * @brief How long the task waits for a pulse before it reports "no trigger".
+ */
 const uint32_t kTriggerTimeoutMs = 1000;
 
 class LlrfAcq : public Driver
 {
 public:
-    /* ---- Step 4: parameters ---------------------------------------------- */
+    /**
+     * @brief ---- Step 4: parameters
+     *        ----------------------------------------------
+     */
     LlrfAcq(const std::string& name, const hal::DeviceDesc& device)
         : Driver(name), device_(device.name), dmaDevice_(device.value("dma"))
     {
@@ -100,8 +108,11 @@ public:
     const char* typeName() const override { return "llrf-acq"; }
 
     /* ---- Step 5: resources and the task --------------------------------- */
-    /* Board resources: regions, interrupts, DMA buffer, events. Called by
-     * the factory; a failure leaves the driver in alarm, not absent. */
+    /**
+     * @brief Board resources: regions, interrupts, DMA buffer, events.
+     *
+     * Called by the factory; a failure leaves the driver in alarm, not absent.
+     */
     bool init(std::string& error)
     {
         hal::Board& b = hal::board();
@@ -138,9 +149,12 @@ public:
     }
 
     /* After every record is initialized (Driver::startAllDeferred). */
-    // Order matters: check the FPGA is there (ID register), attach the
-    // handlers, reset the DMA, clear stale status, and only then enable the
-    // interrupts, so no interrupt arrives before everything is ready.
+    /**
+     * @brief Order matters: check the FPGA is there (ID register), attach the
+     *        handlers, reset the DMA, clear stale status, and only then enable
+     *        the interrupts, so no interrupt arrives before everything is
+     *        ready.
+     */
     bool start(std::string& error) override
     {
         if(engine_ == 0)
@@ -191,7 +205,10 @@ public:
         return true;
     }
 
-    /* ---- Step 9: writes from records ------------------------------------- */
+    /**
+     * @brief ---- Step 9: writes from records
+     *        -------------------------------------
+     */
     bool writeInt32(int index, int32_t value, std::string& error) override
     {
         if(index == P_SAMPLES && (value < 16 || value > static_cast<int32_t>(maxSamples_)))
@@ -261,8 +278,10 @@ private:
     /* ---- Step 6: interrupt handlers --------------------------------------
      * Interrupt context: registers, atomics and events only. No processing,
      * no allocation, no locks, no logging, no set*()/publish(). */
-    // Read STATUS, write the same bits back to clear them (write 1 to clear),
-    // keep them for the task (atomic), and wake it.
+    /**
+     * @brief Read STATUS, write the same bits back to clear them (write 1 to
+     *        clear), keep them for the task (atomic), and wake it.
+     */
     static void onPulse(void* self)
     {
         LlrfAcq* d = static_cast<LlrfAcq*>(self);
@@ -278,9 +297,12 @@ private:
         d->dmaEvent_->signalFromIsr();
     }
 
-    /* ---- Step 7: the acquisition task ------------------------------------
-     * Runs at kPriorityAcquisition, above the scan, I/O Intr and network
-     * tasks: it must block (on the events) and never spin. */
+    /**
+     * @brief ---- Step 7: the acquisition task
+     *        ------------------------------------ Runs at kPriorityAcquisition,
+     *        above the scan, I/O Intr and network tasks: it must block (on the
+     *        events) and never spin.
+     */
     void loop()
     {
         for(;;)
@@ -299,9 +321,13 @@ private:
         }
     }
 
-    // One pulse: read the core's counters, move the samples by DMA, check the
-    // transfer, compute amplitude and phase, publish. Any error goes through
-    // fail(), which counts it, raises an alarm and resets the DMA.
+    /**
+     * @brief One pulse: read the core's counters, move the samples by DMA,
+     *        check the transfer, compute amplitude and phase, publish.
+     *
+     * Any error goes through fail(), which counts it, raises an alarm and
+     * resets the DMA.
+     */
     void acquire()
     {
         const uint32_t st = pulseStatus_.exchange(0);
@@ -398,7 +424,10 @@ private:
         publish();
     }
 
-    /* Count the error, raise the alarm, reset the DMA for the next pulse. */
+    /**
+     * @brief Count the error, raise the alarm, reset the DMA for the next
+     *        pulse.
+     */
     void fail(int counter, const std::string& status, const char* alarm)
     {
         setInt32(counter, getInt32(counter) + 1);
@@ -455,14 +484,14 @@ private:
     uint32_t lastCount_ = 0;
     bool haveLast_ = false;
     uint64_t lastWaveMs_ = 0;
-    std::vector<double> amp_, phase_;          // reused: no allocation per pulse after the first
+    std::vector<double> amp_, phase_;          ///< reused: no allocation per pulse after the first
 
     int P_RUN, P_SAMPLES, P_TRIG_US, P_AMP_SP, P_PHASE_SP, P_AMP_CAL, P_WIN_START, P_WIN_LEN, P_WAVE_MS,
         P_TIMEOUT_MS, P_RESET, P_AMP, P_PHASE, P_AMP_AVG, P_AMP_RMS, P_PHASE_AVG, P_PHASE_RMS, P_PULSES, P_FPGA_CNT,
         P_MISSED, P_DMA_ERRORS, P_TIMEOUTS, P_DMA_US, P_PROC_US, P_IRQ_PULSE, P_IRQ_DMA, P_STATUS;
 };
 
-/* The factory: the board file's "driver = llrf-acq llrf0" calls it. */
+/** @brief The factory: the board file's "driver = llrf-acq llrf0" calls it. */
 Driver* makeLlrfAcq(const std::string& instance, const hal::DeviceDesc& device, std::string& error)
 {
     LlrfAcq* d = new LlrfAcq(instance, device);

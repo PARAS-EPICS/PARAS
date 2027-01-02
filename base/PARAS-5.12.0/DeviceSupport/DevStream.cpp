@@ -1,9 +1,11 @@
 // SPDX-License-Identifier: LicenseRef-PARAS
-/*
- * "stream" device support: records run StreamDevice protocols on a port.
+/**
+ * @file DevStream.cpp
+ * @brief "stream" device support: records run StreamDevice protocols on a port.
+ *
  * See DevStream.h for the link and behaviour, docs/STREAM.md for the guide.
  *
- *   initRecord   parse the link, build the protocol, find the port, run @init
+ *   initRecord   parse the link, build the protocol, find the port, run \@init
  *   read/write   own the port, run the protocol, store what an "in" read
  *   getIoIntInfo I/O Intr: the port's listener hands matching unsolicited
  *                messages to the record, which then processes
@@ -43,8 +45,10 @@ namespace {
 
 /* ---- Per record state ------------------------------------------------- */
 
-/* The result of running commands: ok, or the alarm status and why; and the
- * value the last storing "in" read. */
+/**
+ * @brief The result of running commands: ok, or the alarm status and why; and
+ *        the value the last storing "in" read.
+ */
 struct Outcome
 {
     bool ok = true;
@@ -64,30 +68,37 @@ struct StreamRecord
     Port* port = 0;
     paras::IoScanList scanList;
 
-    /* mutex guards what other tasks hand to the record: */
+    /** @brief mutex guards what other tasks hand to the record: */
     pva::osal::IMutex* mutex = pva::osal::createMutex();
 
-    /* I/O Intr: the last matching unsolicited message, from the port's
-     * listener task. */
+    /**
+     * @brief I/O Intr: the last matching unsolicited message, from the port's
+     *        listener task.
+     */
     bool hasUnsolicited = false;
     std::string unsolicited;
 
-    /* Asynchronous processing: the IOC's completion callback; the outcome
-     * of the protocol the port's worker ran, waiting for the completing
-     * processing; and a generation, bumped by every run, so the outcome of
-     * a run overtaken by a put is dropped instead of stored. */
+    /**
+     * @brief Asynchronous processing: the IOC's completion callback; the
+     *        outcome of the protocol the port's worker ran, waiting for the
+     *        completing processing; and a generation, bumped by every run, so
+     *        the outcome of a run overtaken by a put is dropped instead of
+     *        stored.
+     */
     std::function<void()> completion;
     bool resultReady = false;
     Outcome staged;
     unsigned generation = 0;
     unsigned stagedGeneration = 0;
 
-    /* The alarm of the last processing, reported by deviceAlarm(). */
+    /** @brief The alarm of the last processing, reported by deviceAlarm(). */
     int severity = 3;
     const char* status = "UDF";
     std::string message = "UDF: not processed yet";
-    /* The device alarm currently on the record, so it can be cleared when
-     * the condition ends. */
+    /**
+     * @brief The device alarm currently on the record, so it can be cleared
+     *        when the condition ends.
+     */
     const char* raised = 0;
     int raisedSeverity = 0;
 
@@ -97,7 +108,7 @@ struct StreamRecord
     StreamRecord& operator=(const StreamRecord&) = delete;
 };
 
-/* severity 0 (and status 0) clears the alarm. */
+/** @brief severity 0 (and status 0) clears the alarm. */
 void setAlarm(StreamRecord& m, int severity, const char* status, const std::string& detail)
 {
     m.severity = severity;
@@ -107,7 +118,7 @@ void setAlarm(StreamRecord& m, int severity, const char* status, const std::stri
               : std::string(status) + ": " + detail;
 }
 
-/* Protocol files, each read once however many records use it. */
+/** @brief Protocol files, each read once however many records use it. */
 std::shared_ptr<ProtocolFile> protocolFile(const std::string& path, std::string& error)
 {
     static pva::osal::IMutex* mutex = pva::osal::createMutex();
@@ -123,7 +134,7 @@ std::shared_ptr<ProtocolFile> protocolFile(const std::string& path, std::string&
     return f;
 }
 
-/* "dbior stream": one line per port. */
+/** @brief "dbior stream": one line per port. */
 std::string streamReport()
 {
     std::ostringstream o;
@@ -151,8 +162,10 @@ ReportFunction g_report = &streamReport;
 
 /* ---- Record values <-> protocol values ----------------------------- */
 
-/* The first format of the commands of kind `op` that stores a value: it
- * says how the value is meant (double, integer, enum, text). */
+/**
+ * @brief The first format of the commands of kind `op` that stores a value: it
+ *        says how the value is meant (double, integer, enum, text).
+ */
 const Format* firstFormat(const std::vector<Command>& cmds, Command::Op op)
 {
     for(std::size_t i = 0; i < cmds.size(); ++i)
@@ -192,10 +205,12 @@ std::string recordText(const PVRecord& record)
     return v != 0 && v->kind == PVValue::Kind::String ? v->stringValue : std::string();
 }
 
-/*
- * The value an "out" prints, from the record. With an integer format, ao
- * and mbbo print RVAL (the record has converted VAL with ESLO/EOFF or the
- * state values); bo and mbbo with %{...} print the state index.
+/**
+ * @brief The value an "out" prints, from the record.
+ *
+ * With an integer format, ao and mbbo print RVAL (the record has converted VAL
+ * with ESLO/EOFF or the state values); bo and mbbo with %{...} print the state
+ * index.
  */
 Value outputValue(DevStream::Kind kind, const PVRecord& record, const Format* f)
 {
@@ -228,9 +243,13 @@ Value outputValue(DevStream::Kind kind, const PVRecord& record, const Format* f)
     return v;
 }
 
-/* ai/ao: a double (or text holding one) sets VAL; an integer sets RVAL for
- * the record to convert. `initOutput` (@init or an output's readback):
- * convert here, since the record's input conversion does not run. */
+/**
+ * @brief ai/ao: a double (or text holding one) sets VAL; an integer sets RVAL
+ *        for the record to convert.
+ *
+ * `initOutput` (\@init or an output's readback): convert here, since the
+ * record's input conversion does not run.
+ */
 long storeAnalog(PVRecord& record, const Value& v, bool isDouble, bool initOutput, std::string& error)
 {
     if(isDouble || v.isText)
@@ -256,8 +275,10 @@ long storeAnalog(PVRecord& record, const Value& v, bool isDouble, bool initOutpu
     return 0;
 }
 
-/* mbbi/mbbo: %{...} gives the state index; an integer is RVAL (matched
- * against the state values by the record, or here for outputs). */
+/**
+ * @brief mbbi/mbbo: %{...} gives the state index; an integer is RVAL (matched
+ *        against the state values by the record, or here for outputs).
+ */
 long storeMultiBit(PVRecord& record, const Value& v, bool isEnum, bool initOutput, std::string& error)
 {
     if(isEnum)
@@ -291,10 +312,11 @@ long storeMultiBit(PVRecord& record, const Value& v, bool isEnum, bool initOutpu
     return kDeviceReadRaw;
 }
 
-/*
- * Store what an "in" read into the record. Returns the read() status
- * (kDeviceReadRaw: the record converts RVAL), or -1 with a message when the
- * value does not fit the record.
+/**
+ * @brief Store what an "in" read into the record.
+ *
+ * Returns the read() status (kDeviceReadRaw: the record converts RVAL), or -1
+ * with a message when the value does not fit the record.
  */
 long storeValue(DevStream::Kind kind, PVRecord& record, const Value& v, const Format* f, bool initOutput,
                 std::string& error)
@@ -365,32 +387,36 @@ long storeValue(DevStream::Kind kind, PVRecord& record, const Value& v, const Fo
 
 /* ---- Running a protocol ------------------------------------------------ */
 
-/* Everything one run needs, so each command is a small function. */
+/** @brief Everything one run needs, so each command is a small function. */
 struct Run
 {
     StreamRecord& m;
     const Settings& settings;
-    const Value& out;                   // what "out" prints
-    const std::string* unsolicited;     // I/O Intr: the message the first "in" matches
-    bool runHandlers;                   // false inside a handler (no nesting)
-    bool flushed = false;               // stale input dropped before the first out
-    bool afterOut = false;              // the next "in" waits ReplyTimeout, else ReadTimeout
+    const Value& out;                   ///< what "out" prints
+    const std::string* unsolicited;     ///< I/O Intr: the message the first "in" matches
+    bool runHandlers;                   ///< false inside a handler (no nesting)
+    bool flushed = false;               ///< stale input dropped before the first out
+    bool afterOut = false;              ///< the next "in" waits ReplyTimeout, else ReadTimeout
     Outcome result;
 
     Run(StreamRecord& rec, const Value& value, const std::string* message, bool handlers)
         : m(rec), settings(rec.protocol.settings), out(value), unsolicited(message), runHandlers(handlers) {}
 };
 
-// Runs a protocol's commands in order (out, in, wait, event ...) on the
-// port the record owns for this run; the first failure ends the run with
-// its alarm (timeout, mismatch ...).
+/**
+ * @brief Runs a protocol's commands in order (out, in, wait, event ...) on the
+ *        port the record owns for this run; the first failure ends the run with
+ *        its alarm (timeout, mismatch ...).
+ */
 Outcome runCommands(StreamRecord& m, const std::vector<Command>& cmds, const Value& out,
                     const std::string* unsolicited, bool runHandlers);
 
-/*
- * Fail the run with an alarm `status`. If the protocol has a handler for
- * this failure (@mismatch, @replytimeout ...), run it; a value it reads is
- * kept (StreamDevice uses this to read an error reply).
+/**
+ * @brief Fail the run with an alarm `status`.
+ *
+ * If the protocol has a handler for this failure (\@mismatch, \@replytimeout
+ * ...), run it; a value it reads is kept (StreamDevice uses this to read an
+ * error reply).
  */
 void fail(Run& r, const char* status, const std::string& detail, const std::vector<Command>* handler)
 {
@@ -419,7 +445,7 @@ bool connect(Run& r, int timeoutMs)
     return false;
 }
 
-/* out: the formatted message plus OutTerminator. */
+/** @brief out: the formatted message plus OutTerminator. */
 bool runOut(Run& r, const Command& c)
 {
     if(!connect(r, 1000))
@@ -445,7 +471,7 @@ bool runOut(Run& r, const Command& c)
     return true;
 }
 
-/* in: read one message (or take the unsolicited one) and match it. */
+/** @brief in: read one message (or take the unsolicited one) and match it. */
 bool runIn(Run& r, const Command& c, bool first)
 {
     std::string message, error;
@@ -491,7 +517,11 @@ bool runIn(Run& r, const Command& c, bool first)
     return true;
 }
 
-/* The commands in order, until one fails. The caller owns the port. */
+/**
+ * @brief The commands in order, until one fails.
+ *
+ * The caller owns the port.
+ */
 Outcome runCommands(StreamRecord& m, const std::vector<Command>& cmds, const Value& out,
                     const std::string* unsolicited, bool runHandlers)
 {
@@ -525,7 +555,7 @@ Outcome runCommands(StreamRecord& m, const std::vector<Command>& cmds, const Val
     return r.result;
 }
 
-/* Own the port (up to LockTimeout) and run the commands. */
+/** @brief Own the port (up to LockTimeout) and run the commands. */
 Outcome runProtocol(StreamRecord& m, const std::vector<Command>& cmds, const Value& out,
                     const std::string* unsolicited)
 {
@@ -543,7 +573,7 @@ Outcome runProtocol(StreamRecord& m, const std::vector<Command>& cmds, const Val
 
 /* ---- The link -------------------------------------------------------------- */
 
-/* "a,b\,c" -> a, b,c: commas separate, a backslash escapes. */
+/** @brief "a,b\,c" -> a, b,c: commas separate, a backslash escapes. */
 std::vector<std::string> splitArgs(const std::string& text)
 {
     std::vector<std::string> args;
@@ -564,7 +594,7 @@ std::vector<std::string> splitArgs(const std::string& text)
     return args;
 }
 
-/* The words of a link; spaces inside (...) do not split. */
+/** @brief The words of a link; spaces inside (...) do not split. */
 bool linkWords(const std::string& link, std::vector<std::string>& words, std::string& error)
 {
     std::size_t i = link.find_first_not_of(" \t");
@@ -600,7 +630,9 @@ bool linkWords(const std::string& link, std::vector<std::string>& words, std::st
 
 } // namespace
 
-// The link: "@<file> <protocol>[(args)] <port>", as StreamDevice.
+/**
+ * @brief The link: "@\<file> \<protocol>[(args)] \<port>", as StreamDevice.
+ */
 bool DevStream::parseLink(const std::string& link, std::string& file, std::string& protocol,
                           std::vector<std::string>& args, std::string& port, std::string& error)
 {
@@ -661,8 +693,12 @@ void DevStream::destroyPrivateData(void* data)
     (void)data;
 }
 
-/* Link -> protocol file -> protocol (with the record's arguments) -> port.
- * `path` is the protocol file found. */
+/**
+ * @brief Link -> protocol file -> protocol (with the record's arguments) ->
+ *        port.
+ *
+ * `path` is the protocol file found.
+ */
 bool DevStream::prepare(void* privateData, std::string& path, std::string& error) const
 {
     StreamRecord& m = *static_cast<StreamRecord*>(privateData);
@@ -681,9 +717,13 @@ bool DevStream::prepare(void* privateData, std::string& path, std::string& error
     return m.port != 0;
 }
 
-// Load the protocol, open the port, and run @init if the protocol has it:
-// an output then starts from the device's value (bumpless) and is defined
-// (UDF cleared). A failing @init is logged; the record keeps its value.
+/**
+ * @brief Load the protocol, open the port, and run \@init if the protocol has
+ *        it: an output then starts from the device's value (bumpless) and is
+ *        defined (UDF cleared).
+ *
+ * A failing \@init is logged; the record keeps its value.
+ */
 long DevStream::initRecord(PVRecord& record, void* privateData)
 {
     StreamRecord& m = *static_cast<StreamRecord*>(privateData);
@@ -716,10 +756,12 @@ long DevStream::initRecord(PVRecord& record, void* privateData)
     return 0;
 }
 
-/*
- * I/O Intr. The port's listener task gets each unsolicited message; this
- * record keeps those that match its first "in" and asks to be processed.
- * read() then uses the kept message instead of reading the port.
+/**
+ * @brief I/O Intr.
+ *
+ * The port's listener task gets each unsolicited message; this record keeps
+ * those that match its first "in" and asks to be processed. read() then uses
+ * the kept message instead of reading the port.
  */
 long DevStream::getIoIntInfo(int cmd, PVRecord& record, void* privateData, paras::IoScanList*& list)
 {
@@ -757,9 +799,9 @@ long DevStream::getIoIntInfo(int cmd, PVRecord& record, void* privateData, paras
 
 namespace {
 
-/*
- * The protocol run for one processing, synchronous or asynchronous
- * (DeviceSupport.h, kDevicePending; PVRecord::asyncPhase):
+/**
+ * @brief The protocol run for one processing, synchronous or asynchronous
+ *        (DeviceSupport.h, kDevicePending; PVRecord::asyncPhase):
  *
  *   AsyncStart     queue the protocol on the port's worker and return
  *                  kDevicePending; the worker stores the outcome and calls
@@ -773,10 +815,13 @@ namespace {
  */
 enum RunResult { Ran, Pending, Dropped };
 
-// A protocol takes time (it waits for the device's reply), so the record
-// is asynchronous: the first processing starts the run on the port's task
-// and returns "pending"; the completion processes the record again, which
-// stores the result (DeviceSupport.h, asynchronous device support).
+/**
+ * @brief A protocol takes time (it waits for the device's reply), so the record
+ *        is asynchronous: the first processing starts the run on the port's
+ *        task and returns "pending"; the completion processes the record again,
+ *        which stores the result (DeviceSupport.h, asynchronous device
+ *        support).
+ */
 RunResult run(StreamRecord& m, PVRecord::AsyncPhase phase, const Value& out, Outcome& o)
 {
     std::string message;
@@ -839,8 +884,11 @@ RunResult run(StreamRecord& m, PVRecord::AsyncPhase phase, const Value& out, Out
 
 } // namespace
 
-// An input record: run the protocol and store the value. On an error the
-// value stays and the alarm says why.
+/**
+ * @brief An input record: run the protocol and store the value.
+ *
+ * On an error the value stays and the alarm says why.
+ */
 long DevStream::read(PVRecord& record, void* privateData)
 {
     StreamRecord& m = *static_cast<StreamRecord*>(privateData);
@@ -871,8 +919,11 @@ long DevStream::read(PVRecord& record, void* privateData)
     return rc;
 }
 
-// An output record: run the protocol with the value. An output protocol
-// may read back (out "WA %d"; in "%d";): that value is kept.
+/**
+ * @brief An output record: run the protocol with the value.
+ *
+ * An output protocol may read back (out "WA %d"; in "%d";): that value is kept.
+ */
 long DevStream::write(PVRecord& record, void* privateData)
 {
     StreamRecord& m = *static_cast<StreamRecord*>(privateData);
@@ -900,7 +951,7 @@ long DevStream::write(PVRecord& record, void* privateData)
     return 0;
 }
 
-/* Every stream record can run asynchronously; the IOC decides when. */
+/** @brief Every stream record can run asynchronously; the IOC decides when. */
 bool DevStream::asynchronous(void* privateData) const
 {
     return static_cast<StreamRecord*>(privateData)->port != 0;
@@ -911,10 +962,12 @@ void DevStream::setCompletion(void* privateData, const std::function<void()>& do
     static_cast<StreamRecord*>(privateData)->completion = done;
 }
 
-/*
- * The IOC applies device alarms by maximize-severity: a new alarm replaces
- * the one on the record only if more severe. So remember which alarm is
- * really on the record, and clear exactly that one when the run succeeds.
+/**
+ * @brief The IOC applies device alarms by maximize-severity: a new alarm
+ *        replaces the one on the record only if more severe.
+ *
+ * So remember which alarm is really on the record, and clear exactly that one
+ * when the run succeeds.
  */
 int DevStream::deviceAlarm(void* privateData, const char*& status, std::string& message) const
 {

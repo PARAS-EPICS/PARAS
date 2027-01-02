@@ -1,6 +1,9 @@
 // SPDX-License-Identifier: LicenseRef-PARAS
-// PVValue::mergeFrom: fields in the partial value replace those in the
-// original (an array wholesale); fields not in it are kept unchanged.
+/**
+ * @file PVValueMergeTest.cpp
+ * @brief PVValue::mergeFrom: fields in the partial value replace those in the
+ *        original (an array wholesale); fields not in it are kept unchanged.
+ */
 #include "PVA/PVValue.h"
 #include <cassert>
 #include <cstdio>

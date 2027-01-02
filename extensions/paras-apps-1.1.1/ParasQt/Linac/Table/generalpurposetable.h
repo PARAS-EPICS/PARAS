@@ -1,12 +1,15 @@
 /* SPDX-License-Identifier: LicenseRef-PARAS */
-// GeneralPurposeTable: a QTableWidget with the console's fonts and colours
-// (FONT_* keys of Settings.ini).
-//
-// Part of the linac console widgets (ParasQt/Linac), ported from a
-// QEFramework GUI to the PARAS native client. PVs are reached through
-// PvMonitor (pvmonitor.h) and ParasPVManager::shared(); the console
-// configuration comes from Settings.ini and the channel CSV files in
-// INI_FILE_PATH (set by the application's main()).
+/**
+ * @file generalpurposetable.h
+ * @brief GeneralPurposeTable: a QTableWidget with the console's fonts and
+ *        colours (FONT_* keys of Settings.ini).
+ *
+ * Part of the linac console widgets (ParasQt/Linac), ported from a
+ * QEFramework GUI to the PARAS native client. PVs are reached through
+ * PvMonitor (pvmonitor.h) and ParasPVManager::shared(); the console
+ * configuration comes from Settings.ini and the channel CSV files in
+ * INI_FILE_PATH (set by the application's main()).
+ */
 #ifndef GENERALPURPOSETABLE_H
 #define GENERALPURPOSETABLE_H
 
@@ -15,8 +18,7 @@
 #include<QColor>
 #include<DigitalOut/digitalout.h>
 #include <QTableWidgetItem>
-//#include<globalmessagelogger.h>
-//#include<globalsettings.h>
+/** @brief #include\<globalmessagelogger.h> #include\<globalsettings.h> */
 class GeneralPurposeTable : public QTableWidget
 {
     Q_OBJECT
@@ -43,7 +45,7 @@ public slots:
 
     void setHorizontalHeader(QStringList);
 
-    // void setCellFontSize(int r , int c , int fontSize );
+    /** @brief void setCellFontSize(int r , int c , int fontSize ); */
     void setCellBackgroundColor(int r,int c,QColor bgColor);
 
     void setCellFontColor(int /*r*/,int /*c*/,QColor /*cl*/);
@@ -69,7 +71,7 @@ private:
 
     int rowNum,colNum;
 
-    //GeneralPurposeTable *table;
+    /** @brief GeneralPurposeTable *table; */
     QList< QList<QTableWidgetItem *>  > cellItems;
 
 

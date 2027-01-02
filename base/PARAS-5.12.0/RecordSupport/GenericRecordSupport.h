@@ -1,4 +1,9 @@
 /* SPDX-License-Identifier: LicenseRef-PARAS */
+/**
+ * @file GenericRecordSupport.h
+ * @brief Record support for structure-valued types (structure, structureArray):
+ *        processing reads through the device support, a put writes through it.
+ */
 #ifndef PARAS_GENERIC_RECORD_SUPPORT_H
 #define PARAS_GENERIC_RECORD_SUPPORT_H
 
@@ -6,9 +11,11 @@
 #include <string>
 
 /* Record lifecycle for array-valued and arbitrary structured PVs. */
-// Used by record types whose value is not a single number (arrays,
-// structures): processing is "ask the device support to read"; a put is
-// passed to the device support's write().
+/**
+ * @brief Used by record types whose value is not a single number (arrays,
+ *        structures): processing is "ask the device support to read"; a put is
+ *        passed to the device support's write().
+ */
 class GenericRecordSupport : public RecordSupport
 {
 public:

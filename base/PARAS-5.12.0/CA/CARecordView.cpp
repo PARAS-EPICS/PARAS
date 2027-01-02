@@ -1,10 +1,14 @@
 // SPDX-License-Identifier: LicenseRef-PARAS
-// How a record looks over Channel Access. CA has no structures: a channel
-// is one field of one record, with a native DBR type (DOUBLE, LONG, ENUM,
-// STRING, CHAR ...) and an element count. This file maps PARAS records to
-// that view: VAL of an ai is DBR_DOUBLE with units and limits, a bi is
-// DBR_ENUM with its state names, .EGU is a string, .HIHI a double, and so
-// on, as an EPICS IOC serves them.
+/**
+ * @file CARecordView.cpp
+ * @brief How a record looks over Channel Access.
+ *
+ * CA has no structures: a channel is one field of one record, with a native DBR
+ * type (DOUBLE, LONG, ENUM, STRING, CHAR ...) and an element count. This file
+ * maps PARAS records to that view: VAL of an ai is DBR_DOUBLE with units and
+ * limits, a bi is DBR_ENUM with its state names, .EGU is a string, .HIHI a
+ * double, and so on, as an EPICS IOC serves them.
+ */
 #include "CARecordView.h"
 
 #include "PARASIOC.h"
@@ -25,7 +29,7 @@ namespace ca {
 
 namespace {
 
-/* epicsAlarmConditionStrings (STAT menu), in order. */
+/** @brief epicsAlarmConditionStrings (STAT menu), in order. */
 const char* const kConditions[] = {
     "NO_ALARM", "READ", "WRITE", "HIHI", "HIGH", "LOLO", "LOW", "STATE",
     "COS", "COMM", "TIMEOUT", "HWLIMIT", "CALC", "SCAN", "LINK", "SOFT",
@@ -34,7 +38,11 @@ const char* const kConditions[] = {
 const int kConditionCount = sizeof kConditions / sizeof kConditions[0];
 const int kConditionSoft = 15;
 
-/* menuAlarmSevr (SEVR, HHSV ... LLSV). */
+/**
+ * @brief menuAlarmSevr (SEVR, HHSV ...
+ *
+ * LLSV).
+ */
 const char* const kSeverities[] = { "NO_ALARM", "MINOR", "MAJOR", "INVALID" };
 
 struct FieldName { const char* name; FieldId id; };
@@ -60,7 +68,7 @@ bool isOneOf(const std::string& rtyp, const char* const* types, int n)
     return false;
 }
 
-/* Fields kept in PVRecord::fields that CA serves, by record type. */
+/** @brief Fields kept in PVRecord::fields that CA serves, by record type. */
 bool lookupStoreField(const std::string& name, const std::string& rtyp, int& kind)
 {
     static const char* const analog[] = { "ai", "ao" };
@@ -133,7 +141,9 @@ bool lookupStoreField(const std::string& name, const std::string& rtyp, int& kin
     return false;
 }
 
-/* B0..B9, BA..BF, B10..B1F (EPICS mbbiDirect/mbboDirect bit fields). */
+/**
+ * @brief B0..B9, BA..BF, B10..B1F (EPICS mbbiDirect/mbboDirect bit fields).
+ */
 bool lookupBit(const std::string& name, int& bit)
 {
     if(name.size() < 2 || name.size() > 3 || name[0] != 'B')
@@ -159,7 +169,7 @@ bool lookupField(const std::string& name, FieldId& id)
     return false;
 }
 
-/* Any numeric leaf as a double; NaN if absent or not numeric. */
+/** @brief Any numeric leaf as a double; NaN if absent or not numeric. */
 double number(const PVValue& v, const char* path)
 {
     const PVValue::Node* n = v.find(path);
@@ -193,8 +203,10 @@ const std::vector<std::string>* choices(const PVValue& v)
     return (n != 0 && n->kind == PVValue::Kind::StringArray) ? &n->stringArrayValue : 0;
 }
 
-// How the record's value is served over CA: double, integer, enum, string
-// or array, from the shape of its value field.
+/**
+ * @brief How the record's value is served over CA: double, integer, enum,
+ *        string or array, from the shape of its value field.
+ */
 RecordKind classify(const PVRecord& record)
 {
     const PVValue::Node* n = record.value.find("value");
@@ -228,8 +240,10 @@ uint16_t valueType(RecordKind kind)
 bool hasValueAlarm(const PVRecord& r) { return r.value.find("valueAlarm") != 0; }
 bool hasDisplay(const PVRecord& r)    { return r.value.find("display.units") != 0; }
 
-/* Native type of a field channel, or 0xFFFF if the record has no such
- * field. */
+/**
+ * @brief Native type of a field channel, or 0xFFFF if the record has no such
+ *        field.
+ */
 uint16_t fieldType(FieldId f, RecordKind kind, const PVRecord& r, const std::string& rtyp)
 {
     const uint16_t limitType = (kind == KIND_LONG) ? DBR_LONG : DBR_DOUBLE;
@@ -264,7 +278,10 @@ uint16_t fieldType(FieldId f, RecordKind kind, const PVRecord& r, const std::str
     return 0xFFFF;
 }
 
-/* An alarm limit as EPICS 7 reports it: NaN when its severity is NO_ALARM. */
+/**
+ * @brief An alarm limit as EPICS 7 reports it: NaN when its severity is
+ *        NO_ALARM.
+ */
 double alarmLimit(const PVValue& v, const char* limit, const char* severity)
 {
     return numberOr(v, severity, 0.0) > 0 ? number(v, limit)
@@ -282,9 +299,13 @@ void fillCommon(const PVRecord& r, const std::string& rtyp, DbrSource& s)
     s.className = rtyp;
 }
 
-// The value and its metadata (alarm, time, units, limits, enum strings)
-// for a DBR reply. Without PREC, a number put to a string record is
-// formatted with 6 digits, as EPICS dbConvert does (3.25 -> "3.250000").
+/**
+ * @brief The value and its metadata (alarm, time, units, limits, enum strings)
+ *        for a DBR reply.
+ *
+ * Without PREC, a number put to a string record is formatted with 6 digits, as
+ * EPICS dbConvert does (3.25 -> "3.250000").
+ */
 void fillValue(const PVRecord& r, RecordKind kind, DbrSource& s)
 {
     const PVValue& v = r.value;
@@ -331,8 +352,10 @@ void fillValue(const PVRecord& r, RecordKind kind, DbrSource& s)
     s.upperAlarm   = alarmLimit(v, "valueAlarm.highAlarmLimit",   "valueAlarm.highAlarmSeverity");
 }
 
-// A field other than VAL (.SEVR, .EGU, .HIHI, .SCAN, an App type's own
-// field ...).
+/**
+ * @brief A field other than VAL (.SEVR, .EGU, .HIHI, .SCAN, an App type's own
+ *        field ...).
+ */
 void fillField(const PVRecord& r, const ChannelInfo& ch, const PARASRecordInstance* inst,
                DbrSource& s)
 {
@@ -423,8 +446,10 @@ void fillField(const PVRecord& r, const ChannelInfo& ch, const PARASRecordInstan
 
 } // namespace
 
-// CA sends the alarm as a condition number (STAT: HIHI, COMM, UDF ...); the
-// PARAS record keeps it as the first word of alarm.message.
+/**
+ * @brief CA sends the alarm as a condition number (STAT: HIHI, COMM, UDF ...);
+ *        the PARAS record keeps it as the first word of alarm.message.
+ */
 int16_t alarmConditionFromMessage(const std::string& message, int32_t severity)
 {
     if(message.empty())
@@ -438,8 +463,10 @@ int16_t alarmConditionFromMessage(const std::string& message, int32_t severity)
     return severity > 0 ? kConditionSoft : 0;
 }
 
-// CA time stamps count from the EPICS epoch, 1990-01-01, not 1970: subtract
-// 631152000 seconds.
+/**
+ * @brief CA time stamps count from the EPICS epoch, 1990-01-01, not 1970:
+ *        subtract 631152000 seconds.
+ */
 uint32_t epicsSeconds(int64_t posixSeconds)
 {
     const int64_t s = posixSeconds - static_cast<int64_t>(kEpicsEpochOffset);
@@ -455,9 +482,13 @@ CARecordView::CARecordView(PVDatabase& database, PARASIOC& ioc)
 {
 }
 
-// Access security (IOC/AccessSecurity.h): the field is what follows the last
-// '.' of the channel name (VAL without one); READ keeps only read access,
-// NONE none. What describe() already refused stays refused.
+/**
+ * @brief Access security (IOC/AccessSecurity.h): the field is what follows the
+ *        last '.' of the channel name (VAL without one); READ keeps only read
+ *        access, NONE none.
+ *
+ * What describe() already refused stays refused.
+ */
 void CARecordView::applyAccessSecurity(const std::string& channelName, ChannelInfo& info,
                                        const std::string& user, const std::string& host) const
 {
@@ -475,11 +506,14 @@ void CARecordView::applyAccessSecurity(const std::string& channelName, ChannelIn
         info.rights &= ~kAccessRead;
 }
 
-// What a channel name is: "REC" or "REC.VAL" the value, "REC.FIELD" one
-// field. An App record type serves its own fields (bpm.KX), as EPICS CA
-// serves every field. Writable: VAL, PROC, calc A..L (processing the
-// record, as pp(TRUE)), SELN, DOn and DLYn of fanout/dfanout/seq, and the
-// bits of mbbo/mbbiDirect.
+/**
+ * @brief What a channel name is: "REC" or "REC.VAL" the value, "REC.FIELD" one
+ *        field.
+ *
+ * An App record type serves its own fields (bpm.KX), as EPICS CA serves every
+ * field. Writable: VAL, PROC, calc A..L (processing the record, as pp(TRUE)),
+ * SELN, DOn and DLYn of fanout/dfanout/seq, and the bits of mbbo/mbbiDirect.
+ */
 bool CARecordView::describe(const std::string& channelName, ChannelInfo& out) const
 {
     std::string record = channelName;
@@ -583,7 +617,7 @@ bool CARecordView::describe(const std::string& channelName, ChannelInfo& out) co
     return ok;
 }
 
-// Read a channel under the record lock; returns the ECA status.
+/** @brief Read a channel under the record lock; returns the ECA status. */
 uint32_t CARecordView::read(const ChannelInfo& ch, DbrSource& out) const
 {
     out = DbrSource();
@@ -615,8 +649,10 @@ uint32_t CARecordView::replyCount(const ChannelInfo& ch, const DbrSource& src,
     return 1;
 }
 
-// A CA put, converted to the field's type (numbers truncate to integers as
-// dbConvert does); calc A..L and mbboDirect.Bn process the record.
+/**
+ * @brief A CA put, converted to the field's type (numbers truncate to integers
+ *        as dbConvert does); calc A..L and mbboDirect.Bn process the record.
+ */
 uint32_t CARecordView::write(const ChannelInfo& ch, uint16_t type, uint32_t count,
                              const uint8_t* payload, std::size_t len) const
 {

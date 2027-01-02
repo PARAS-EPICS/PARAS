@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: LicenseRef-PARAS
-/*
- * LEHIPA operator console on ParasQt (PARAS native client).
+/**
+ * @file main.cpp
+ * @brief LEHIPA operator console on ParasQt (PARAS native client).
  *
  *   LEHIPA [config-dir] [--monitor]
  *

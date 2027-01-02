@@ -1,10 +1,11 @@
 /* SPDX-License-Identifier: LicenseRef-PARAS */
-/*
- * PeerCredentials.h
+/**
+ * @file PeerCredentials.h
+ * @brief Who is on the other end of one PVA connection, as the server's access
+ *        control sees it.
  *
- * Who is on the other end of one PVA connection, as the server's access
- * control sees it. The fields are the per-connection authorization inputs of
- * the SPVA specification, section 11.1:
+ * The fields are the per-connection authorization inputs of the SPVA
+ * specification, section 11.1:
  *
  *   method     "x509"      the client selected x509 and presented a
  *                          certificate that verified against our trust
@@ -41,19 +42,27 @@ struct PeerCredentials
     std::string peer;
     bool isTLS = false;
 
-    /* ---- From the verified client certificate (TLS with a certificate) ---- */
+    /**
+     * @brief ---- From the verified client certificate (TLS with a certificate)
+     *        ----
+     */
     bool hasCertificate = false;
-    std::string subject;           // "CN=<x>, O=<y>[, OU=<z>...]" (section 5.3)
-    std::string organization;      // O
-    std::string organizationUnit;  // OU (innermost first, ";" between units)
-    /* Certificate identity for the cert-status protocol (section 7.1):
-     * <issuer-skid>:<serial>, e.g. 27975e6b:07246297371190731775. */
+    std::string subject;           ///< "CN=\<x>, O=\<y>[, OU=\<z>...]" (section 5.3)
+    std::string organization;      ///< O
+    std::string organizationUnit;  ///< OU (innermost first, ";" between units)
+    /**
+     * @brief Certificate identity for the cert-status protocol (section 7.1):
+     *        \<issuer-skid>:\<serial>, e.g. 27975e6b:07246297371190731775.
+     */
     std::string certId;
-    /* SPvaCertStatusURI extension (section 4.3): the PV publishing this
-     * certificate's status; empty when the certificate does not carry it. */
+    /**
+     * @brief SPvaCertStatusURI extension (section 4.3): the PV publishing this
+     *        certificate's status; empty when the certificate does not carry
+     *        it.
+     */
     std::string statusPv;
 
-    /* One line for logs: "x509 CN=op1, O=TIFR from 10.0.0.5". */
+    /** @brief One line for logs: "x509 CN=op1, O=TIFR from 10.0.0.5". */
     std::string describe() const
     {
         std::string text = method;

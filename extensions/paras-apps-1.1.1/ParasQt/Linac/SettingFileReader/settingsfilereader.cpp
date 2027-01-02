@@ -1,5 +1,8 @@
 // SPDX-License-Identifier: LicenseRef-PARAS
-// SettingsFileReader implementation.
+/**
+ * @file settingsfilereader.cpp
+ * @brief SettingsFileReader implementation.
+ */
 #include "settingsfilereader.h"
 #include<QDebug>
 #include<QFile>

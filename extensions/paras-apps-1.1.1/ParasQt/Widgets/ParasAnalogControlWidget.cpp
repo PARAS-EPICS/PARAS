@@ -1,7 +1,11 @@
 // SPDX-License-Identifier: LicenseRef-PARAS
-// ParasAnalogControlWidget implementation. A setpoint update from the IOC
-// is not shown while the operator is editing the spin box (hasFocus), so
-// their typing is not overwritten.
+/**
+ * @file ParasAnalogControlWidget.cpp
+ * @brief ParasAnalogControlWidget implementation.
+ *
+ * A setpoint update from the IOC is not shown while the operator is editing the
+ * spin box (hasFocus), so their typing is not overwritten.
+ */
 #include "ParasAnalogControlWidget.h"
 #include "../Core/ParasPVManager.h"
 #include <QDoubleSpinBox>

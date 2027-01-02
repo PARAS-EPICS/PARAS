@@ -1,8 +1,13 @@
 // SPDX-License-Identifier: LicenseRef-PARAS
-// The pvAccess UDP side: name searches (clients broadcast "who has X?",
-// default port 5076) and beacons (the server announces itself, so clients
-// reconnect quickly after a restart). A search is answered only for names
-// this IOC serves, with the TCP (or TLS) address to connect to.
+/**
+ * @file PVAUDP.cpp
+ * @brief The pvAccess UDP side: name searches (clients broadcast "who has X?",
+ *        default port 5076) and beacons (the server announces itself, so
+ *        clients reconnect quickly after a restart).
+ *
+ * A search is answered only for names this IOC serves, with the TCP (or TLS)
+ * address to connect to.
+ */
 #include "PVAUDP.h"
 #include "Spva/SpvaBuild.h"
 #include "PVARpc.h"
@@ -33,14 +38,17 @@
 
 namespace
 {
-/* When this process's PVA server opened (openTCP): the IOC's start, for logs. */
+/**
+ * @brief When this process's PVA server opened (openTCP): the IOC's start, for
+ *        logs.
+ */
 uint64_t serverStartMs()
 {
     static const uint64_t start = pva::osal::monotonicMilliseconds();
     return start;
 }
 
-/* splitmix64: spreads every input bit over the whole output word. */
+/** @brief splitmix64: spreads every input bit over the whole output word. */
 uint64_t mix64(uint64_t x)
 {
     x += 0x9E3779B97F4A7C15ULL;
@@ -49,14 +57,16 @@ uint64_t mix64(uint64_t x)
     return x ^ (x >> 31);
 }
 
-/*
- * A GUID for this server, different for every server and every start, as
- * pvAccess requires: clients use it to tell servers apart (a restarted
- * server has a new GUID, so clients reconnect at once; two servers with the
- * same PV are reported as such). Like pvxs it is built from the start time
- * and local, changing values: the wall clock (if set), the microsecond
- * monotonic clock, this object's address, a per-process counter, and a stack
- * address. It needs to be unique, not secret, so no entropy source is used.
+/**
+ * @brief A GUID for this server, different for every server and every start, as
+ *        pvAccess requires: clients use it to tell servers apart (a restarted
+ *        server has a new GUID, so clients reconnect at once; two servers with
+ *        the same PV are reported as such).
+ *
+ * Like pvxs it is built from the start time and local, changing values: the
+ * wall clock (if set), the microsecond monotonic clock, this object's address,
+ * a per-process counter, and a stack address. It needs to be unique, not
+ * secret, so no entropy source is used.
  */
 void makeServerGuid(uint8_t guid[12], const void* self)
 {
@@ -84,9 +94,13 @@ void makeServerGuid(uint8_t guid[12], const void* self)
 }
 } // namespace
 
-// The PVA server. Its GUID, sent in search replies and beacons, is made
-// here, new for every server and start (makeServerGuid). At DEBUG level it
-// also dumps the NTScalar type description, for protocol debugging.
+/**
+ * @brief The PVA server.
+ *
+ * Its GUID, sent in search replies and beacons, is made here, new for every
+ * server and start (makeServerGuid). At DEBUG level it also dumps the NTScalar
+ * type description, for protocol debugging.
+ */
 PVAUDP::PVAUDP(PVDatabase& db,IProcessVariable& service):running_(false),database(db),service_(service)
 {
     sockfd = nullptr;
@@ -151,8 +165,10 @@ PVAUDP::~PVAUDP()
     delete gatesMutex_;
 }
 
-// Open the UDP search port (shared with other servers on the host) with
-// broadcast enabled.
+/**
+ * @brief Open the UDP search port (shared with other servers on the host) with
+ *        broadcast enabled.
+ */
 bool PVAUDP::open(uint16_t port)
 {
     pva::osal::IUdpSocket* socket =
@@ -180,8 +196,10 @@ bool PVAUDP::open(uint16_t port)
 
     return true;
 }
-// Start the server's tasks: UDP searches, TCP accept, TLS accept (Secure
-// PVA builds with an identity) and beacons.
+/**
+ * @brief Start the server's tasks: UDP searches, TCP accept, TLS accept (Secure
+ *        PVA builds with an identity) and beacons.
+ */
 void PVAUDP::run()
 {
     if(running_.exchange(true))
@@ -237,8 +255,10 @@ void PVAUDP::run()
         tcpTask = nullptr;
     }
 }
-// One datagram: check the header and dispatch by command (beacon, search
-// request, search response).
+/**
+ * @brief One datagram: check the header and dispatch by command (beacon, search
+ *        request, search response).
+ */
 bool PVAUDP::receivePacket()
 {
     uint8_t buffer[MAX_PACKET];
@@ -333,8 +353,12 @@ bool PVAUDP::parseHeader(const uint8_t* packet,
 
     return true;
 }
-// Send a search for one name (reply required, protocol "tcp"), as a client
-// would. Nothing in the IOC calls it; kept for debugging.
+/**
+ * @brief Send a search for one name (reply required, protocol "tcp"), as a
+ *        client would.
+ *
+ * Nothing in the IOC calls it; kept for debugging.
+ */
 bool PVAUDP::sendSearch(const std::string& pv)
 {
     PVASearchRequest request;
@@ -432,7 +456,7 @@ bool PVAUDP::sendSearch(const std::string& pv)
 }
 
 
-// Another server's beacon: decoded and logged (DEBUG) only.
+/** @brief Another server's beacon: decoded and logged (DEBUG) only. */
 void PVAUDP::onBeacon(const uint8_t* packet,
                       size_t len,
                       const char* ip)
@@ -454,12 +478,15 @@ void PVAUDP::onBeacon(const uint8_t* packet,
 
 
 
-// A client's search: answer with the names this IOC has, one reply per
-// search, to the address the client asked for. "tls" is answered (and
-// preferred) when this server has a TLS listener. The reply's address is
-// 0.0.0.0 (IPv4-mapped): "connect to where this reply came from", right on
-// every interface. A search with no names (pvlist) is answered only when a
-// reply is required.
+/**
+ * @brief A client's search: answer with the names this IOC has, one reply per
+ *        search, to the address the client asked for.
+ *
+ * "tls" is answered (and preferred) when this server has a TLS listener. The
+ * reply's address is 0.0.0.0 (IPv4-mapped): "connect to where this reply came
+ * from", right on every interface. A search with no names (pvlist) is answered
+ * only when a reply is required.
+ */
 void PVAUDP::onSearchRequest(
         const uint8_t* packet,
         size_t len,
@@ -708,7 +735,9 @@ void PVAUDP::onSearchRequest(
     PVA_LOG(LogLevel::DEBUG,"===============================\n");
 }
 
-// A search response (to sendSearch): decoded and logged (DEBUG) only.
+/**
+ * @brief A search response (to sendSearch): decoded and logged (DEBUG) only.
+ */
 void PVAUDP::onSearchResponse(const uint8_t* packet,
                               size_t len,
                               const char* ip)
@@ -741,8 +770,12 @@ void PVAUDP::onSearchResponse(const uint8_t* packet,
 
     response.print();
 }
-// Stop: signal every task (they use bounded waits), join them, then close
-// the sockets they use. Running sessions keep their own TLS objects.
+/**
+ * @brief Stop: signal every task (they use bounded waits), join them, then
+ *        close the sockets they use.
+ *
+ * Running sessions keep their own TLS objects.
+ */
 void PVAUDP::close()
 {
     // Workers use bounded receive/accept waits. Signal them and let them exit
@@ -810,9 +843,11 @@ void PVAUDP::close()
 }
 
 
-// Listen for TCP connections on the configured port or, if another server
-// already has it, on one the OS picks, announced in search replies and
-// beacons (as pvxs does).
+/**
+ * @brief Listen for TCP connections on the configured port or, if another
+ *        server already has it, on one the OS picks, announced in search
+ *        replies and beacons (as pvxs does).
+ */
 bool PVAUDP::openTCP(uint16_t port)
 {
     (void)serverStartMs();   // the IOC's start, for the session log
@@ -847,9 +882,13 @@ bool PVAUDP::openTCP(uint16_t port)
     return true;
 }
 
-// Accept one client and immediately hand its lifetime to a detached worker.
-// On any task-creation failure, this function remains responsible for closing
-// and deleting the accepted socket because ownership was never transferred.
+/**
+ * @brief Accept one client and immediately hand its lifetime to a detached
+ *        worker.
+ *
+ * On any task-creation failure, this function remains responsible for closing
+ * and deleting the accepted socket because ownership was never transferred.
+ */
 void PVAUDP::acceptTCP()
 {
     if(tcpListenSocket == nullptr)
@@ -901,10 +940,14 @@ void PVAUDP::acceptTCP()
     }
 }
 
-// Owns the accepted socket for the complete PVA session: handshake, message
-// loop, and final close/delete. The PVAConnection lives in an inner scope so
-// it (and its monitor sender task) is destroyed before the socket is closed:
-// the sender may still be writing to the socket until the destructor joins it.
+/**
+ * @brief Owns the accepted socket for the complete PVA session: handshake,
+ *        message loop, and final close/delete.
+ *
+ * The PVAConnection lives in an inner scope so it (and its monitor sender task)
+ * is destroyed before the socket is closed: the sender may still be writing to
+ * the socket until the destructor joins it.
+ */
 void PVAUDP::serviceConnection(
         pva::osal::ITcpSocket* clientSocket)
 {
@@ -918,9 +961,13 @@ void PVAUDP::serviceConnection(
     serviceSession(clientSocket, peer);
 }
 
-// One client connection, on its own task: handshake, then messages until
-// it closes. One log line per closed session with the reason: INFO when
-// the client closed it, WARN for anything else.
+/**
+ * @brief One client connection, on its own task: handshake, then messages until
+ *        it closes.
+ *
+ * One log line per closed session with the reason: INFO when the client closed
+ * it, WARN for anything else.
+ */
 void PVAUDP::serviceSession(pva::osal::ITcpSocket* clientSocket,
                             const paras::spva::PeerCredentials& peer,
                             const std::shared_ptr<paras::spva::SessionGate>& gate)
@@ -1028,9 +1075,12 @@ bool PVAUDP::buildBeacon(std::vector<uint8_t>& packet)
     return true;
 }
 
-// A beacon every 15 s (PVA_BEACON_PERIOD_MS) to each address of
-// EPICS_PVAS_BEACON_ADDR_LIST (default the broadcast address), port
-// EPICS_PVAS_BROADCAST_PORT, so clients notice a restarted server quickly.
+/**
+ * @brief A beacon every 15 s (PVA_BEACON_PERIOD_MS) to each address of
+ *        EPICS_PVAS_BEACON_ADDR_LIST (default the broadcast address), port
+ *        EPICS_PVAS_BROADCAST_PORT, so clients notice a restarted server
+ *        quickly.
+ */
 void PVAUDP::beaconLoop()
 {
     std::vector<std::string> destinations;
@@ -1083,12 +1133,14 @@ void PVAUDP::beaconLoop()
 #if PARAS_PROTO_SPVA
 
 namespace {
-/* Time a client gets to complete the TLS handshake. */
+/** @brief Time a client gets to complete the TLS handshake. */
 constexpr int kTlsHandshakeTimeoutMs = 5000;
 }
 
-// Run fn on the admission gate of every TLS session: to close them all, or
-// to tell them the server's own certificate status changed.
+/**
+ * @brief Run fn on the admission gate of every TLS session: to close them all,
+ *        or to tell them the server's own certificate status changed.
+ */
 void PVAUDP::forEachGate(const std::function<void(paras::spva::SessionGate&)>& fn)
 {
     if(gatesMutex_ == nullptr)
@@ -1147,9 +1199,12 @@ void PVAUDP::onOwnStatus(const paras::spva::StatusReport& report)
 }
 #endif
 
-// Secure PVA: load the identity and open the TLS port. A new client waits
-// at most PARAS_SPVA_ADMISSION_WAIT_MS (default 20 s) for its certificate's
-// first status. The identity and policy are logged once.
+/**
+ * @brief Secure PVA: load the identity and open the TLS port.
+ *
+ * A new client waits at most PARAS_SPVA_ADMISSION_WAIT_MS (default 20 s) for
+ * its certificate's first status. The identity and policy are logged once.
+ */
 bool PVAUDP::openTLS()
 {
     if(tlsListenSocket_ != nullptr)
@@ -1236,9 +1291,13 @@ bool PVAUDP::openTLS()
     return true;
 }
 
-// Accept TLS clients. While this server's own certificate is not GOOD no
-// TLS is offered. The session object is created here and the handshake
-// runs on the client's own task.
+/**
+ * @brief Accept TLS clients.
+ *
+ * While this server's own certificate is not GOOD no TLS is offered. The
+ * session object is created here and the handshake runs on the client's own
+ * task.
+ */
 void PVAUDP::acceptTLS()
 {
     if(tlsListenSocket_ == nullptr || tls_ == nullptr)
@@ -1283,10 +1342,12 @@ void PVAUDP::acceptTLS()
     delete tls;
 }
 
-// One TLS client: handshake, then the certificate gate (spec 7.3): the
-// client is admitted once its certificate status is GOOD, and refused
-// (logged at WARN with the reason) when the status cannot be watched, is
-// not GOOD, or does not arrive in time; then the same session as TCP.
+/**
+ * @brief One TLS client: handshake, then the certificate gate (spec 7.3): the
+ *        client is admitted once its certificate status is GOOD, and refused
+ *        (logged at WARN with the reason) when the status cannot be watched, is
+ *        not GOOD, or does not arrive in time; then the same session as TCP.
+ */
 void PVAUDP::serviceTlsConnection(paras::spva::TlsSocket* tls, bool noRevocationCheck)
 {
     using paras::spva::StatusClass;

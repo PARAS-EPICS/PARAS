@@ -1,5 +1,8 @@
 // SPDX-License-Identifier: LicenseRef-PARAS
-// Implementation of metergauge.h (see the header).
+/**
+ * @file metergauge.cpp
+ * @brief Implementation of metergauge.h (see the header).
+ */
 #include "metergauge.h"
 #include <QPainter>
 #include <QPainterPath>
@@ -14,8 +17,8 @@
 #include <cmath>
 
 namespace {
-const QColor kPanel(0xd8, 0xf8, 0xd8);       // light green (as on the LEHIPA console)
-const QColor kPanelBorder(0x2e, 0x8b, 0x57);  // sea green
+const QColor kPanel(0xd8, 0xf8, 0xd8);       ///< light green (as on the LEHIPA console)
+const QColor kPanelBorder(0x2e, 0x8b, 0x57);  ///< sea green
 const QColor kScale(0x30, 0x30, 0x30);
 const QColor kNeedle(0x1a, 0x1a, 0xa0);
 const QColor kHigh(0xd0, 0x20, 0x20);

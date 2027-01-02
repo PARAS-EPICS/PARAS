@@ -2,8 +2,9 @@
 #ifndef PARAS_RECORD_ALARM_H
 #define PARAS_RECORD_ALARM_H
 
-/*
- * Clearing the "undefined" alarm.
+/**
+ * @file RecordAlarm.h
+ * @brief Clearing the "undefined" alarm.
  *
  * Records are created with status 2 (UDF), message "UDF" and the severity
  * of their UDFS field (INVALID by default): the value has never been read
@@ -19,8 +20,10 @@
 
 namespace paras {
 
-// Device support may call this too, from initRecord() after it has read
-// the device's present value (a readback), so the record starts defined.
+/**
+ * @brief Device support may call this too, from initRecord() after it has read
+ *        the device's present value (a readback), so the record starts defined.
+ */
 inline void clearUndefinedAlarm(PVRecord& record)
 {
     const PVValue::Node* status = record.value.find("alarm.status");

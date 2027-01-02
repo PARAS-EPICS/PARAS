@@ -1,11 +1,14 @@
 // SPDX-License-Identifier: LicenseRef-PARAS
-// RFControl: the RF control console (table + sliders).
-//
-//   RFControl <config-dir>
-//
-// <config-dir> holds Settings.ini, the channel CSV files and Database/;
-// it is published to the widgets as INI_FILE_PATH. Without it the program
-// prints a message and exits.
+/**
+ * @file main.cpp
+ * @brief RFControl: the RF control console (table + sliders).
+ *
+ *   RFControl \<config-dir>
+ *
+ * \<config-dir> holds Settings.ini, the channel CSV files and Database/;
+ * it is published to the widgets as INI_FILE_PATH. Without it the program
+ * prints a message and exits.
+ */
 #include "mainwindow.h"
 #include<QDebug>
 #include <QApplication>

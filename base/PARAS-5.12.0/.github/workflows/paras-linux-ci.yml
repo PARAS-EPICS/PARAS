@@ -85,3 +85,29 @@ jobs:
           path: coverage/
           if-no-files-found: warn
           retention-days: 14
+
+  # Doxygen pages of PARAS base (make docs-api) and the commenting rules
+  # (docs/COMMENTING.md). The pages are the run's paras-api-docs artifact.
+  api-docs:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - name: Checkout PARAS
+        uses: actions/checkout@v4
+
+      - name: Install doxygen
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends doxygen graphviz python3
+
+      - name: Commenting rules (make check-comments)
+        run: make OS=LINUX check-comments
+
+      - name: API documentation (make docs-api)
+        run: make OS=LINUX docs-api
+
+      - name: Upload the pages
+        uses: actions/upload-artifact@v4
+        with:
+          name: paras-api-docs
+          path: build/docs/api/html

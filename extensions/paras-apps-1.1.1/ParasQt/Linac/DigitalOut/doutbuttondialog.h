@@ -1,6 +1,9 @@
 /* SPDX-License-Identifier: LicenseRef-PARAS */
-// DoutButtonDialog: the dialog for a digital output button's text colours
-// and font size.
+/**
+ * @file doutbuttondialog.h
+ * @brief DoutButtonDialog: the dialog for a digital output button's text
+ *        colours and font size.
+ */
 #ifndef DOUTBUTTONDIALOG_H
 #define DOUTBUTTONDIALOG_H
 

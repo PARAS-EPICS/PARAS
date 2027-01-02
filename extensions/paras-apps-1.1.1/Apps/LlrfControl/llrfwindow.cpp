@@ -1,6 +1,9 @@
 // SPDX-License-Identifier: LicenseRef-PARAS
-// Implementation of llrfwindow.h: the header describes what it shows,
-// which PVs it uses and how it is configured.
+/**
+ * @file llrfwindow.cpp
+ * @brief Implementation of llrfwindow.h: the header describes what it shows,
+ *        which PVs it uses and how it is configured.
+ */
 #include "llrfwindow.h"
 
 #include "ParasAnalogSlider.h"
@@ -29,7 +32,7 @@
 #include <QVBoxLayout>
 
 namespace {
-const int kFirstCavityColumn = 2;      // Parameter, Units, then the cavities
+const int kFirstCavityColumn = 2;      ///< Parameter, Units, then the cavities
 const QColor kTraceColors[] = {QColor("#3fb950"), QColor("#f0883e"), QColor("#58a6ff"),
                                QColor("#d2a8ff"), QColor("#ffd866")};
 }

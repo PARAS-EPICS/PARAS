@@ -1,9 +1,9 @@
 /* SPDX-License-Identifier: LicenseRef-PARAS */
-/*
- * BufferReader.h
- *
- *  Created on: Aug 7, 2026
- *      Author: radhika
+/**
+ * @file BufferReader.h
+ * @brief Byte order of the message being decoded.
+ * @date Aug 7, 2026
+ * @author radhika
  */
 
 #ifndef BUFFERREADER_H_
@@ -41,11 +41,12 @@ public:
     bool good() const;
     size_t remaining() const;
 
-    /*
-     * Byte order of the message being decoded. The "LE" readers of
-     * Serialization and pvawire decode multi-byte values in this order, so
-     * a handler marks its reader with the order declared in the message
-     * header (flags bit 7) and every value is read correctly. Default:
+    /**
+     * @brief Byte order of the message being decoded.
+     *
+     * The "LE" readers of Serialization and pvawire decode multi-byte values in
+     * this order, so a handler marks its reader with the order declared in the
+     * message header (flags bit 7) and every value is read correctly. Default:
      * little-endian.
      */
     void setByteOrder(Endian order) { order_ = order; }

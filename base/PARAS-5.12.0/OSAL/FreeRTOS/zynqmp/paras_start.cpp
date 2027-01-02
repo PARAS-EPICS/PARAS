@@ -1,8 +1,10 @@
 // SPDX-License-Identifier: LicenseRef-PARAS
-/*
- * PARAS - start-up for the FreeRTOS ZynqMP image (C++: see paras_app_main)
+/**
+ * @file paras_start.cpp
+ * @brief PARAS - start-up for the FreeRTOS ZynqMP image (C++: see
+ *        paras_app_main)
  *
- * The PARAS demo mains (Demo/<demo>/main.cpp) are compiled with
+ * The PARAS demo mains (Demo/\<demo>/main.cpp) are compiled with
  * -Dmain=paras_app_main by the PARAS Makefile (FREERTOS_PORT=ZYNQMP), the
  * same idea as rtems_init.c on RTEMS: this file owns the real main(), sets
  * up the console and passes the database and DBD paths, which live in the
@@ -17,7 +19,7 @@
  * register record/device support, load DBD and database, FreeRTOSNetworkInit(),
  * create the server task and start the scheduler.
  *
- * Built with PARAS_START_APP_IOC (lib/<target>/libparas-start.a, for the IOC
+ * Built with PARAS_START_APP_IOC (lib/\<target>/libparas-start.a, for the IOC
  * of an application TOP): the App's main() (paras::iocMain) is compiled as
  * paras_app_main and expects the scheduler and the network to be running.
  * So main() here starts the network, creates the task "PARASIOC" and starts
@@ -91,12 +93,18 @@ extern "C" void paras_time_init( void )
 #define PARAS_ROOTFS_DBD    "/paras/parasSupport.dbd"
 #endif
 
-/* The renamed demo main(). C++ linkage: -Dmain=... drops main's implicit
- * C linkage, so this declaration must stay in a C++ file. */
+/**
+ * @brief The renamed demo main().
+ *
+ * C++ linkage: -Dmain=... drops main's implicit C linkage, so this declaration
+ * must stay in a C++ file.
+ */
 int paras_app_main( int argc, char ** argv );
 
-/* Environment from the image (Makefile ZYNQMP_ROOTFS_ENV): NAME=VALUE per
- * line; blank lines and lines starting with # are skipped. */
+/**
+ * @brief Environment from the image (Makefile ZYNQMP_ROOTFS_ENV): NAME=VALUE
+ *        per line; blank lines and lines starting with # are skipped.
+ */
 static void paras_image_env( void )
 {
     std::FILE * f = std::fopen( "/paras/env", "r" );
@@ -129,7 +137,7 @@ static void paras_image_env( void )
     std::fclose( f );
 }
 
-/* TLS identity linked into the image (Makefile ZYNQMP_ROOTFS_ID). */
+/** @brief TLS identity linked into the image (Makefile ZYNQMP_ROOTFS_ID). */
 static void paras_tls_identity( void )
 {
     if( std::getenv( "EPICS_PVAS_TLS_KEYCHAIN" ) != nullptr )
@@ -172,8 +180,10 @@ extern "C" void paras_time_init( void )
 #endif
 #endif
 
-// The IOC task: wait for the network, set the clock, then run the startup
-// script /paras/st.cmd like an EPICS IOC's st.cmd.
+/**
+ * @brief The IOC task: wait for the network, set the clock, then run the
+ *        startup script /paras/st.cmd like an EPICS IOC's st.cmd.
+ */
 static void paras_ioc_task( void * )
 {
     static char a0[] = "ioc";
@@ -190,9 +200,11 @@ static void paras_ioc_task( void * )
     vTaskDelete( nullptr );
 }
 
-// Board entry (application image): console and fault reporting, TOP=/paras,
-// the image's environment and TLS identity, the network, then the IOC task
-// and the scheduler.
+/**
+ * @brief Board entry (application image): console and fault reporting,
+ *        TOP=/paras, the image's environment and TLS identity, the network,
+ *        then the IOC task and the scheduler.
+ */
 int main( void )
 {
     paras_console_init();
@@ -226,8 +238,11 @@ int main( void )
 
 #else /* the core's demo images */
 
-// Board entry (the core's demo images): load the built-in database and DBD
-// named at build time (PARAS_ROOTFS_DB, PARAS_ROOTFS_DBD) and run the IOC.
+/**
+ * @brief Board entry (the core's demo images): load the built-in database and
+ *        DBD named at build time (PARAS_ROOTFS_DB, PARAS_ROOTFS_DBD) and run
+ *        the IOC.
+ */
 int main( void )
 {
     static char a0[] = "paras";

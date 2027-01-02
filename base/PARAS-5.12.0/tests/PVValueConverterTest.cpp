@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: LicenseRef-PARAS
-/*
- * PVValueConverterTest - NTScalar -> PVValue conversion.
+/**
+ * @file PVValueConverterTest.cpp
+ * @brief PVValueConverterTest - NTScalar -> PVValue conversion.
  *
  * Checks that every NTScalar member lands in the right PVValue field with the
  * right kind and value, that a second conversion overwrites the first, and

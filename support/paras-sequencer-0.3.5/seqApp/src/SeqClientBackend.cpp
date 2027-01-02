@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: LicenseRef-PARAS
-/*
- * SeqClientBackend.cpp: the engine's PVs through the PARAS client
- * (SeqClientBackend.h).
+/**
+ * @file SeqClientBackend.cpp
+ * @brief SeqClientBackend.cpp: the engine's PVs through the PARAS client
+ *        (SeqClientBackend.h).
  */
 #include "SeqClientBackend.h"
 
@@ -19,9 +20,12 @@ using pva::osal::LockGuard;
 
 namespace {
 
-// A function-local static is created the first time the function runs.
-// The mutex makes sure two machines starting at once do not both create
-// a client context.
+/**
+ * @brief A function-local static is created the first time the function runs.
+ *
+ * The mutex makes sure two machines starting at once do not both create a
+ * client context.
+ */
 pva::osal::IMutex& contextMutex()
 {
     static pva::osal::IMutex* m = pva::osal::createMutex();
@@ -30,9 +34,12 @@ pva::osal::IMutex& contextMutex()
 
 } // namespace
 
-// One client context for the whole IOC: it owns the network sockets and
-// the client's tasks, and searches for every PV of every machine. It is
-// never deleted: it must outlive any callback still on its way.
+/**
+ * @brief One client context for the whole IOC: it owns the network sockets and
+ *        the client's tasks, and searches for every PV of every machine.
+ *
+ * It is never deleted: it must outlive any callback still on its way.
+ */
 paras::client::Context& clientContext()
 {
     static paras::client::Context* context = 0;
@@ -48,10 +55,13 @@ std::string defaultProvider()
     return v != 0 && std::string(v) == "ca" ? "ca" : "pva";
 }
 
-// The two protocols address a field differently. pvAccess serves one
-// structure per PV, so a field is a path inside it ("alarm.severity").
-// Channel Access serves each record field as its own channel, so the field
-// becomes part of the name ("M1R1:LLRF:AMP.HIHI").
+/**
+ * @brief The two protocols address a field differently. pvAccess serves one
+ *        structure per PV, so a field is a path inside it ("alarm.severity").
+ *
+ * Channel Access serves each record field as its own channel, so the field
+ * becomes part of the name ("M1R1:LLRF:AMP.HIHI").
+ */
 void resolvePv(const PvSpec& spec, std::string& channelName, std::string& field, bool& pva)
 {
     std::string name = spec.pv;
@@ -78,9 +88,12 @@ void resolvePv(const PvSpec& spec, std::string& channelName, std::string& field,
     channelName = (pva ? "pva://" : "ca://") + name;
 }
 
-// Converts what the client delivers (Data: value, alarm, time stamp and,
-// for pvAccess, the whole structure) into the engine's simpler PvData. A
-// guard works on numbers, so every value is also given as a double.
+/**
+ * @brief Converts what the client delivers (Data: value, alarm, time stamp and,
+ *        for pvAccess, the whole structure) into the engine's simpler PvData.
+ *
+ * A guard works on numbers, so every value is also given as a double.
+ */
 PvData toPvData(const Data& d, const std::string& field)
 {
     PvData p;
@@ -118,7 +131,7 @@ PvData toPvData(const Data& d, const std::string& field)
     return p;
 }
 
-/* What the client tasks may touch after close(): nothing but this. */
+/** @brief What the client tasks may touch after close(): nothing but this. */
 struct ClientBackend::Shared
 {
     pva::osal::IMutex* mutex;
@@ -134,9 +147,11 @@ ClientBackend::~ClientBackend()
     close();
 }
 
-// For each PV of the machine: create a channel (the client searches for it
-// and connects in the background), ask to be told about connection changes
-// and, for monitored PVs, subscribe.
+/**
+ * @brief For each PV of the machine: create a channel (the client searches for
+ *        it and connects in the background), ask to be told about connection
+ *        changes and, for monitored PVs, subscribe.
+ */
 bool ClientBackend::open(const Definition& def, unsigned defaultQueue, IPvSink& sink, std::string& error)
 {
     (void)error;
@@ -192,9 +207,13 @@ bool ClientBackend::open(const Definition& def, unsigned defaultQueue, IPvSink& 
     return true;
 }
 
-// A put always asks for completion: the server answers when the record
-// has processed (put-callback). The engine decides whether to wait for it.
-// putFields() writes a field inside the structure instead of value.
+/**
+ * @brief A put always asks for completion: the server answers when the record
+ *        has processed (put-callback).
+ *
+ * The engine decides whether to wait for it. putFields() writes a field inside
+ * the structure instead of value.
+ */
 bool ClientBackend::sendPut(int pv, bool isString, double number, const std::string& text, bool wait,
                             uint64_t token)
 {
@@ -251,8 +270,10 @@ bool ClientBackend::get(int pv, uint64_t token)
     return true;
 }
 
-// First cut the sink (callbacks arriving now are dropped), then cancel
-// subscriptions and close channels.
+/**
+ * @brief First cut the sink (callbacks arriving now are dropped), then cancel
+ *        subscriptions and close channels.
+ */
 void ClientBackend::close()
 {
     {

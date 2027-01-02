@@ -1,8 +1,12 @@
 // SPDX-License-Identifier: LicenseRef-PARAS
-/*
- * IrqTutorial support module: the record type "irqin" (IrqInRecordSupport)
- * and its device support "Kernel IRQ" (DevIrqKernel). The DTYP line is in
- * IrqTutorialSupport.dbd, which st.cmd loads after the module is added.
+/**
+ * @file IrqTutorialModule.cpp
+ * @brief IrqTutorial support module: the record type "irqin"
+ *        (IrqInRecordSupport) and its device support "Kernel IRQ"
+ *        (DevIrqKernel).
+ *
+ * The DTYP line is in IrqTutorialSupport.dbd, which st.cmd loads after the
+ * module is added.
  *
  * An IOC uses it with:
  *   PARAS_USE_MODULE(IrqTutorial);

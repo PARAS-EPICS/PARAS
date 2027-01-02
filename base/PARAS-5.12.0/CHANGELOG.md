@@ -14,7 +14,8 @@ command together with the protocols built in.
 ## [5.12.0] - 2027-01-02
 
 Access security: EPICS `.acf` files decide which clients may read and write
-which records, over Channel Access and pvAccess.
+which records, over Channel Access and pvAccess. The code is documented with
+Doxygen.
 
 ### Added
 - **Access security** (`IOC/AccessSecurity.h`, docs/ACCESS_SECURITY.md).
@@ -42,6 +43,15 @@ which records, over Channel Access and pvAccess.
   too (`PeerCredentials::host`), for access security.
 - `make test-access-security`: `tests/AccessSecurityTest.cpp` and
   `tests/access_security_test.py` (paras-ioc, CA and PVA clients).
+- **Doxygen API documentation.** Every comment in PARAS base (and in the
+  site's packages) is now a Doxygen (Javadoc) comment: a `/** @file @brief */`
+  block in every file, `/** @brief ... */` above classes and functions,
+  `///<` after members. `make docs-api` (`tools/api_docs.py`, `Doxyfile`)
+  writes the HTML pages to `build/docs/api/html`; the same target is in every
+  TOP's `configure/RULES_TOP`.
+- **Commenting rules** (docs/COMMENTING.md) and `make check-comments`
+  (`tools/check_comments.py`): every file, type and function documented.
+  Comments inside function bodies stay plain `//` comments.
 
 ## [5.11.0] - 2026-12-30
 

@@ -2,8 +2,9 @@
 #ifndef PARAS_REGISTRY_TYPES_H
 #define PARAS_REGISTRY_TYPES_H
 
-/*
- * Registry categories used by PARAS.
+/**
+ * @file PARASRegistryTypes.h
+ * @brief Registry categories used by PARAS.
  *
  * Keep these names stable. They are analogous to the
  * registry categories used by the IOC infrastructure.

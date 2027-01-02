@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: LicenseRef-PARAS
-/*
- * psu: a PARAS IOC with the psu support module.
+/**
+ * @file psuMain.cpp
+ * @brief psu: a PARAS IOC with the psu support module.
  *
  *   cd iocBoot/iocpsu && ../../bin/LINUX/psu st.cmd
  */
@@ -9,14 +10,16 @@
 
 PARAS_USE_MODULE(psu);
 
-// How a PARAS IOC program starts (as an EPICS IOC's main() with iocsh):
-//   1. paras::iocMain() creates the IOC and calls the setup function
-//      (the lambda) with it. This is where modules are added: their record
-//      types, device supports, drivers and st.cmd commands become known.
-//   2. It then runs the start-up script given on the command line (st.cmd):
-//      environment, board file, dbLoadRecords, iocInit.
-//   3. On Linux it then offers the interactive shell (paras>) until exit.
-// Returning false from the setup function stops the program with an error.
+/**
+ * @brief How a PARAS IOC program starts (as an EPICS IOC's main() with iocsh):
+ *   1. paras::iocMain() creates the IOC and calls the setup function
+ *      (the lambda) with it. This is where modules are added: their record
+ *      types, device supports, drivers and st.cmd commands become known.
+ *   2. It then runs the start-up script given on the command line (st.cmd):
+ *      environment, board file, dbLoadRecords, iocInit.
+ *   3. On Linux it then offers the interactive shell (paras>) until exit.
+ * Returning false from the setup function stops the program with an error.
+ */
 int main(int argc, char** argv)
 {
     return paras::iocMain(argc, argv, [](paras::Ioc& ioc) {

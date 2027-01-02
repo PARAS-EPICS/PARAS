@@ -1,9 +1,14 @@
 // SPDX-License-Identifier: LicenseRef-PARAS
-// The .db file parser (dbLoadRecords): record(TYPE, "NAME") { field(F, "v")
-// info(N, "v") }, with comments; macros are expanded before (ParasIoc.cpp).
-// A record defined twice is merged, record("*", ...) adds to an existing one
-// (addOrMerge), as EPICS does. alias("NAME") inside a record and
-// alias("RECORD", "NAME") after it give a record other names.
+/**
+ * @file DBParser.cpp
+ * @brief The .db file parser (dbLoadRecords): record(TYPE, "NAME") { field(F,
+ *        "v") info(N, "v") }, with comments; macros are expanded before
+ *        (ParasIoc.cpp).
+ *
+ * A record defined twice is merged, record("*", ...) adds to an existing one
+ * (addOrMerge), as EPICS does. alias("NAME") inside a record and
+ * alias("RECORD", "NAME") after it give a record other names.
+ */
 #include "DBParser.h"
 
 #include <cctype>
@@ -19,8 +24,10 @@ DBParser::Lexer::Lexer(const std::string& text)
 {
 }
 
-// A braced value taken as raw text up to its matching '}' (nesting and
-// strings respected), as EPICS allows for JSON in info(name, {...}).
+/**
+ * @brief A braced value taken as raw text up to its matching '}' (nesting and
+ *        strings respected), as EPICS allows for JSON in info(name, {...}).
+ */
 bool DBParser::Lexer::rawBraced(std::string& out, bool& error)
 {
     error = false;
@@ -63,8 +70,10 @@ int DBParser::Lexer::currentLine() const
     return _line;
 }
 
-// Skip spaces and '#' comments (to the end of the line), counting lines
-// for error messages.
+/**
+ * @brief Skip spaces and '#' comments (to the end of the line), counting lines
+ *        for error messages.
+ */
 void DBParser::Lexer::skipWhitespaceAndComments()
 {
     while(_pos < _text.size())
@@ -103,7 +112,7 @@ void DBParser::Lexer::skipWhitespaceAndComments()
     }
 }
 
-// A "quoted" string, with C escapes (\n, \t, \", \\ ...).
+/** @brief A "quoted" string, with C escapes (\\n, \\t, \", \\ ...). */
 bool DBParser::Lexer::parseQuoted(std::string& token)
 {
     token.clear();
@@ -209,7 +218,7 @@ bool DBParser::Lexer::parseQuoted(std::string& token)
     return false;
 }
 
-// A bare word: it ends at whitespace or one of ( ) { } ,
+/** @brief A bare word: it ends at whitespace or one of ( ) { } , */
 bool DBParser::Lexer::parseUnquoted(std::string& token)
 {
     token.clear();
@@ -245,7 +254,7 @@ bool DBParser::Lexer::parseUnquoted(std::string& token)
     return !token.empty();
 }
 
-// The next token and whether it was quoted, with its line number.
+/** @brief The next token and whether it was quoted, with its line number. */
 bool DBParser::Lexer::next(std::string& token,
                            bool& quoted,
                            int& line)
@@ -291,7 +300,7 @@ bool DBParser::Lexer::next(std::string& token,
 }
 
 
-// The next token must be `expected`, otherwise a syntax error.
+/** @brief The next token must be `expected`, otherwise a syntax error. */
 bool DBParser::expect(Lexer& lexer,
                       const std::string& expected,
                       std::string& token,
@@ -322,7 +331,7 @@ bool DBParser::expect(Lexer& lexer,
 }
 
 
-// One argument of a construct; a missing one is a syntax error.
+/** @brief One argument of a construct; a missing one is a syntax error. */
 bool DBParser::parseArgument(Lexer& lexer,
                              std::string& value,
                              bool& quoted,
@@ -414,7 +423,7 @@ bool DBParser::parseRecord(Lexer& lexer,
 }
 
 
-// field(NAME, "value") inside a record body.
+/** @brief field(NAME, "value") inside a record body. */
 bool DBParser::parseField(Lexer& lexer,
                           DBRecordDef& record)
 {
@@ -544,9 +553,13 @@ bool DBParser::parseField(Lexer& lexer,
 }
 
 
-// A record defined again adds to (and overrides) the first definition's
-// fields and info, as in EPICS; its type must be the same, or "*" ("add to
-// the existing record"). "*" for a record that does not exist is an error.
+/**
+ * @brief A record defined again adds to (and overrides) the first definition's
+ *        fields and info, as in EPICS; its type must be the same, or "*" ("add
+ *        to the existing record").
+ *
+ * "*" for a record that does not exist is an error.
+ */
 bool DBParser::addOrMerge(std::vector<DBRecordDef>& records,
                           std::map<std::string, std::size_t>& index,
                           const DBRecordDef& def,
@@ -586,7 +599,9 @@ bool DBParser::addOrMerge(std::vector<DBRecordDef>& records,
     return true;
 }
 
-// Read a .db file and parse it (parseText); a missing file is an error.
+/**
+ * @brief Read a .db file and parse it (parseText); a missing file is an error.
+ */
 bool DBParser::parseFile(
     const std::string& filename,
     std::vector<DBRecordDef>& records)
@@ -611,9 +626,13 @@ bool DBParser::parseFile(
     return parseText(buffer.str(), records);
 }
 
-// Parse .db text: record(TYPE, "NAME") { field(...) info(...) alias(...) }
-// blocks (grecord is the same) and top-level alias(RECORD, NAME); anything
-// else is an error. Stops at the first error, with its line.
+/**
+ * @brief Parse .db text: record(TYPE, "NAME") { field(...) info(...) alias(...)
+ *        } blocks (grecord is the same) and top-level alias(RECORD, NAME);
+ *        anything else is an error.
+ *
+ * Stops at the first error, with its line.
+ */
 bool DBParser::parseText(
     const std::string& text,
     std::vector<DBRecordDef>& records)

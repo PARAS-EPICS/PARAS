@@ -1,8 +1,9 @@
 // SPDX-License-Identifier: LicenseRef-PARAS
-/*
- * DriverArrayTest (make test-driver-array): array outputs into a driver, the
- * aao record with DTYP "Driver" (PARAS 5.2.0), as a DAC table or a set of
- * coefficients reaches its driver:
+/**
+ * @file DriverArrayTest.cpp
+ * @brief DriverArrayTest (make test-driver-array): array outputs into a driver,
+ *        the aao record with DTYP "Driver" (PARAS 5.2.0), as a DAC table or a
+ *        set of coefficients reaches its driver:
  *
  *   - a put to an aao record calls the driver's writeFloat64Array (or
  *     writeInt32Array for an Int32Array parameter, values rounded)
@@ -39,8 +40,10 @@ static int g_checks = 0, g_failures = 0;
 
 namespace {
 
-/* A DAC-like driver: TABLE (up to 8 doubles, |x| <= 1), STEPS (int codes),
- * GAIN (scalar), INFO (read-only array). */
+/**
+ * @brief A DAC-like driver: TABLE (up to 8 doubles, |x| <= 1), STEPS (int
+ *        codes), GAIN (scalar), INFO (read-only array).
+ */
 class TestDac : public paras::Driver
 {
 public:

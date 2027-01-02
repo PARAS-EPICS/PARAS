@@ -1,8 +1,7 @@
 // SPDX-License-Identifier: LicenseRef-PARAS
-/*
- * X509Info.cpp
- *
- * Reading the SPVA identity fields from a certificate (see X509Info.h).
+/**
+ * @file X509Info.cpp
+ * @brief Reading the SPVA identity fields from a certificate (see X509Info.h).
  */
 #include "X509Info.h"
 
@@ -33,8 +32,10 @@ std::string asn1Text(const ASN1_STRING* value)
     return text;
 }
 
-/* Every value of one attribute (CN, O, OU) in the order of the subject's
- * string form (last RDN first, as "CN=..., O=..." prints). */
+/**
+ * @brief Every value of one attribute (CN, O, OU) in the order of the subject's
+ *        string form (last RDN first, as "CN=..., O=..." prints).
+ */
 std::vector<std::string> nameValues(X509_NAME* name, int nid)
 {
     std::vector<std::string> values;
@@ -73,7 +74,9 @@ std::string hex(const unsigned char* data, int length)
     return text;
 }
 
-/* SPvaCertStatusURI: an IA5String inside the extension's OCTET STRING. */
+/**
+ * @brief SPvaCertStatusURI: an IA5String inside the extension's OCTET STRING.
+ */
 std::string statusPvOf(X509* cert)
 {
     ASN1_OBJECT* oid = OBJ_txt2obj(kCertStatusUriOid, 1);
@@ -99,7 +102,9 @@ std::string statusPvOf(X509* cert)
     return pv;
 }
 
-/* Serial in decimal, left-padded with zeroes to 20 digits (section 7.1). */
+/**
+ * @brief Serial in decimal, left-padded with zeroes to 20 digits (section 7.1).
+ */
 std::string serialText(X509* cert)
 {
     BIGNUM* number = ASN1_INTEGER_to_BN(X509_get0_serialNumber(cert), nullptr);
@@ -116,9 +121,11 @@ std::string serialText(X509* cert)
     return text;
 }
 
-// The key id of the certificate's issuer: the issuer's subject key id, or
-// without the issuer the certificate's authority key id (decoded by hand
-// so OpenSSL 1.1.1 works too).
+/**
+ * @brief The key id of the certificate's issuer: the issuer's subject key id,
+ *        or without the issuer the certificate's authority key id (decoded by
+ *        hand so OpenSSL 1.1.1 works too).
+ */
 std::string issuerKeyId(X509* cert, X509* issuer)
 {
     if(issuer != nullptr)
@@ -151,9 +158,11 @@ std::string commonName(X509* cert)
     return cn.empty() ? std::string() : cn.front();
 }
 
-// What the server needs from a certificate: subject, issuer, serial and
-// the name of its status PV (CERT:STATUS:<issuer>:<serial>), used for the
-// peer's credentials and our own identity.
+/**
+ * @brief What the server needs from a certificate: subject, issuer, serial and
+ *        the name of its status PV (CERT:STATUS:\<issuer>:\<serial>), used for
+ *        the peer's credentials and our own identity.
+ */
 CertificateSummary summarizeCertificate(X509* cert, X509* issuer)
 {
     CertificateSummary summary;

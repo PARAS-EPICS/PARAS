@@ -1,15 +1,16 @@
 /* SPDX-License-Identifier: LicenseRef-PARAS */
 #ifndef PARAS_FRAMEWORK_MODULE_H
 #define PARAS_FRAMEWORK_MODULE_H
-/*
- * PARAS-FRAMEWORK support modules.
+/**
+ * @file ParasModule.h
+ * @brief PARAS-FRAMEWORK support modules.
  *
  * A support module is a library built OUTSIDE the PARAS tree (its own
  * repository) that adds device support to an IOC, like an EPICS support
  * module. It is linked into the application and added with one call:
  *
  *     // mydevice.cpp, in the module
- *     #include <paras/ParasModule.h>
+ *     #include \<paras/ParasModule.h>
  *     class DevMyAi : public DeviceSupport { ... };
  *     static DevMyAi s_myAi;
  *
@@ -59,35 +60,58 @@ namespace paras {
 class Ioc;
 
 /* What a module's registration function gets. */
-// What a module's registration function receives as `module`: the calls
-// that add things to the IOC (recordType, deviceSupport, dbd, and ioc() for
-// start-up commands). Every call returns false on a problem (a duplicate
-// name, say) so the registration can stop at once.
+/**
+ * @brief What a module's registration function receives as `module`: the calls
+ *        that add things to the IOC (recordType, deviceSupport, dbd, and ioc()
+ *        for start-up commands).
+ *
+ * Every call returns false on a problem (a duplicate name, say) so the
+ * registration can stop at once.
+ */
 class ModuleRegistrar
 {
 public:
-    /* Publish device-support implementation `name` (the third field of a DBD
-     * device() line). False if the name is taken. */
+    /**
+     * @brief Publish device-support implementation `name` (the third field of a
+     *        DBD device() line).
+     *
+     * False if the name is taken.
+     */
     bool deviceSupport(const std::string& name, DeviceSupport* implementation);
-    /* Add record type `name`: `create` builds the PV structure of a record
-     * of this type, `support` processes it. False if the type exists. */
+    /**
+     * @brief Add record type `name`: `create` builds the PV structure of a
+     *        record of this type, `support` processes it.
+     *
+     * False if the type exists.
+     */
     typedef bool (*RecordCreateFunction)(const DBRecordDef& def, PVRecord& record);
     bool recordType(const std::string& name, RecordCreateFunction create, RecordSupport* support);
-    /* Same, with the type's own field names, space-separated ("KX KY XOFF").
+    /**
+     * @brief Same, with the type's own field names, space-separated ("KX KY
+     *        XOFF").
+     *
      * The common fields (DESC, SCAN, DTYP, INP, ... and the ai-style display
      * and limit fields when the type uses createAnalogScalar) must be listed
-     * too if the type has them; dbCommon is added. A .db that sets a field
-     * not in the list then fails to load, as in EPICS. Without a list the
-     * type's fields are not checked. */
+     * too if the type has them; dbCommon is added. A .db that sets a field not
+     * in the list then fails to load, as in EPICS. Without a list the type's
+     * fields are not checked.
+     */
     bool recordType(const std::string& name, RecordCreateFunction create, RecordSupport* support,
                     const char* fields);
-    /* DBD text with device() lines; loaded after the registration function
-     * returns true. May be called several times. */
+    /**
+     * @brief DBD text with device() lines; loaded after the registration
+     *        function returns true.
+     *
+     * May be called several times.
+     */
     void dbd(const std::string& text);
-    /* The IOC the module is added to (configuration, shell commands, ...). */
+    /**
+     * @brief The IOC the module is added to (configuration, shell commands,
+     *        ...).
+     */
     Ioc& ioc() { return ioc_; }
 
-    /* Used by the framework. */
+    /** @brief Used by the framework. */
     ModuleRegistrar(Ioc& ioc, const std::string& moduleName);
     const std::vector<std::string>& dbdTexts() const { return dbd_; }
     bool ok() const { return ok_; }
@@ -99,12 +123,12 @@ private:
     bool ok_;
 };
 
-/* Description of a module (returned by PARAS_MODULE_REF(name)). */
+/** @brief Description of a module (returned by PARAS_MODULE_REF(name)). */
 struct Module
 {
     const char* name;
     const char* version;
-    /* Framework version the module was built against ("4.8.0"). */
+    /** @brief Framework version the module was built against ("4.8.0"). */
     const char* frameworkVersion;
     bool (*registerFunction)(ModuleRegistrar& module);
 };
@@ -114,9 +138,12 @@ struct Module
 #define PARAS_MODULE_STR_(x) #x
 #define PARAS_MODULE_STR(x) PARAS_MODULE_STR_(x)
 
-/* Define module NAME (a C identifier). The block that follows is the
- * registration function; it has a `paras::ModuleRegistrar& module`
- * parameter and returns true on success. */
+/**
+ * @brief Define module NAME (a C identifier).
+ *
+ * The block that follows is the registration function; it has a
+ * `paras::ModuleRegistrar& module` parameter and returns true on success.
+ */
 #define PARAS_MODULE(NAME, VERSION)                                                     \
     static bool paras_module_register_##NAME(::paras::ModuleRegistrar& module);          \
     extern "C" const ::paras::Module* paras_module_##NAME()                             \
@@ -127,10 +154,10 @@ struct Module
     }                                                                                   \
     static bool paras_module_register_##NAME(::paras::ModuleRegistrar& module)
 
-/* In the application: declare a module defined in a linked library. */
+/** @brief In the application: declare a module defined in a linked library. */
 #define PARAS_USE_MODULE(NAME) extern "C" const ::paras::Module* paras_module_##NAME()
 
-/* The module's description, for Ioc::addModule(). */
+/** @brief The module's description, for Ioc::addModule(). */
 #define PARAS_MODULE_REF(NAME) (*paras_module_##NAME())
 
 #ifndef PARAS_FRAMEWORK_BUILT_WITH

@@ -1,12 +1,15 @@
 // SPDX-License-Identifier: LicenseRef-PARAS
-// Tasks (OSALTask.h): a named thread with a PARAS priority 0..99 (higher
-// runs first) and a stack size, running a std::function. A joinable task
-// can be waited for with join(), which is how modules stop their workers.
-// Linux: std::thread, named with pthread_setname_np (shown by top -H).
-// Tasks are time-shared unless real-time priorities are asked for
-// (PARAS_LINUX_RT_PRIORITIES): then SCHED_FIFO at the PARAS priority,
-// which needs CAP_SYS_NICE; if refused, a warning and tasks stay
-// time-shared.
+/**
+ * @file OSALTaskLinux.cpp
+ * @brief Tasks (OSALTask.h): a named thread with a PARAS priority 0..99 (higher
+ *        runs first) and a stack size, running a std::function.
+ *
+ * A joinable task can be waited for with join(), which is how modules stop
+ * their workers. Linux: std::thread, named with pthread_setname_np (shown by
+ * top -H). Tasks are time-shared unless real-time priorities are asked for
+ * (PARAS_LINUX_RT_PRIORITIES): then SCHED_FIFO at the PARAS priority, which
+ * needs CAP_SYS_NICE; if refused, a warning and tasks stay time-shared.
+ */
 #include "OSALTask.h"
 #include <cerrno>
 #include <time.h>
@@ -54,9 +57,13 @@ public:
         return true;
     }
 
-    // Detached workers are used for client connections: an idle client must
-    // not block acceptance of other TCP clients. The callable is copied into
-    // the std::thread before the temporary task wrapper can be destroyed.
+    /**
+     * @brief Detached workers are used for client connections: an idle client
+     *        must not block acceptance of other TCP clients.
+     *
+     * The callable is copied into the std::thread before the temporary task
+     * wrapper can be destroyed.
+     */
     bool startDetached() override
     {
         try
@@ -80,9 +87,13 @@ public:
 
 private:
 
-    /* The task body, first naming the thread as the RTOS ports name their
-     * tasks, so `top -H`, `ps -L` and gdb show which task is which. Linux
-     * limits the name to 15 characters. */
+    /**
+     * @brief The task body, first naming the thread as the RTOS ports name
+     *        their tasks, so `top -H`, `ps -L` and gdb show which task is
+     *        which.
+     *
+     * Linux limits the name to 15 characters.
+     */
     std::function<void()> named() const
     {
         const std::function<void()> function = function_;
@@ -97,8 +108,10 @@ private:
         };
     }
 
-    /* SCHED_FIFO at the PARAS priority, only when asked for (see
-     * OSALTask.h); otherwise the thread stays time-shared. */
+    /**
+     * @brief SCHED_FIFO at the PARAS priority, only when asked for (see
+     *        OSALTask.h); otherwise the thread stays time-shared.
+     */
     static void applyPriority(int priority, const std::string& name)
     {
         if(priority < 0 || !realTimeRequested())

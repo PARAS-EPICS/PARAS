@@ -1,8 +1,9 @@
 // SPDX-License-Identifier: LicenseRef-PARAS
-/*
- * EPICS monitor semantics in IOC/MonitorDeadband.h: MDEL/ADEL deadbands
- * (recGblCheckDeadband), alarm events (recGblResetAlarms), and the enum,
- * string and array record behaviour.
+/**
+ * @file MonitorDeadbandTest.cpp
+ * @brief EPICS monitor semantics in IOC/MonitorDeadband.h: MDEL/ADEL deadbands
+ *        (recGblCheckDeadband), alarm events (recGblResetAlarms), and the enum,
+ *        string and array record behaviour.
  */
 #include "MonitorDeadband.h"
 

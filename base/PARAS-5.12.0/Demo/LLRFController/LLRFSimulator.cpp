@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: LicenseRef-PARAS
-/*
- * Simulated LLRF controller: see LLRFSimulator.h for the model.
+/**
+ * @file LLRFSimulator.cpp
+ * @brief Simulated LLRF controller: see LLRFSimulator.h for the model.
  */
 #include "LLRFSimulator.h"
 #include "LLRFNetDriver.h"
@@ -17,13 +18,13 @@ namespace {
 const double kPi = 3.14159265358979323846;
 const double kHalfBandwidthHz = 100.0;
 const double kFillTimeS = 0.05;
-const double kNominalFwdW = 1000.0;     // at 100 % field, tuned
+const double kNominalFwdW = 1000.0;     ///< at 100 % field, tuned
 const double kMaxFwdW = 5000.0;
 const double kCablePhaseDeg = -37.0;
 const double kFullScaleCounts = 30000.0;
-const unsigned kIfPeriodSamples = 64;   // IF: 64 cycles per 4096-sample frame
+const unsigned kIfPeriodSamples = 64;   ///< IF: 64 cycles per 4096-sample frame
 
-/* The "hardware" outranks every IOC task, as a real FPGA does. */
+/** @brief The "hardware" outranks every IOC task, as a real FPGA does. */
 const int kFpgaTaskPriority = pva::osal::kPriorityAcquisition + 5;
 
 double wrapDeg(double d)
@@ -80,9 +81,12 @@ bool channelFromName(const std::string& name, Channel& ch)
     return false;
 }
 
-// The driver for a link's device name: "sim" or "sim:<name>" (this
-// simulator), "net" or "net:<address>:<port>" (NetDriver). A board adds its
-// FPGA device here.
+/**
+ * @brief The driver for a link's device name: "sim" or "sim:\<name>" (this
+ *        simulator), "net" or "net:\<address>:\<port>" (NetDriver).
+ *
+ * A board adds its FPGA device here.
+ */
 Driver* createDriver(const std::string& device, std::string& error)
 {
     if(device == "sim" || device.compare(0, 4, "sim:") == 0)
@@ -120,7 +124,7 @@ Simulator::Simulator(const std::string& name)
     regs_[REG_FPGA_VERSION] = 0x0103;    // "1.3"
 }
 
-// Stop and join the simulation task, then its timer.
+/** @brief Stop and join the simulation task, then its timer. */
 Simulator::~Simulator()
 {
     running_ = false;
@@ -143,8 +147,10 @@ void Simulator::setInterruptHandler(InterruptHandler handler, void* arg)
     handlerArg_ = arg;
 }
 
-// Start the simulation task ("LLRFSimFPGA", playing the FPGA): it steps
-// the cavity model and raises the frame interrupt.
+/**
+ * @brief Start the simulation task ("LLRFSimFPGA", playing the FPGA): it steps
+ *        the cavity model and raises the frame interrupt.
+ */
 bool Simulator::start(std::string& error)
 {
     if(running_)
@@ -174,8 +180,12 @@ bool Simulator::readRegister(Register reg, int32_t& value)
     return true;
 }
 
-// A setpoint write. Read-only registers are refused; FAULT_RESET is a pulse
-// that clears a latched interlock and reads back 0.
+/**
+ * @brief A setpoint write.
+ *
+ * Read-only registers are refused; FAULT_RESET is a pulse that clears a latched
+ * interlock and reads back 0.
+ */
 bool Simulator::writeRegister(Register reg, int32_t value)
 {
     if(!registerWritable(reg))
@@ -207,7 +217,7 @@ bool Simulator::latestFrame(Frame& frame)
     return true;
 }
 
-/* The "FPGA": one frame per timer tick, then its interrupt. */
+/** @brief The "FPGA": one frame per timer tick, then its interrupt. */
 void Simulator::run()
 {
     const double dt = 1.0 / kFrameHz;
@@ -241,10 +251,12 @@ void Simulator::run()
     }
 }
 
-// Advance the cavity model by dt: microphonics detuning (150 Hz and 30 Hz
-// lines and a slow random walk), the feedback loop on the measured phase,
-// first-order filling, and the interlock (reflected power above half the
-// forward power, over 50 W, for 30 ms).
+/**
+ * @brief Advance the cavity model by dt: microphonics detuning (150 Hz and 30
+ *        Hz lines and a slow random walk), the feedback loop on the measured
+ *        phase, first-order filling, and the interlock (reflected power above
+ *        half the forward power, over 50 W, for 30 ms).
+ */
 void Simulator::step(double dt)
 {
     time_ += dt;
@@ -315,8 +327,10 @@ void Simulator::step(double dt)
                         std::fabs(wrapDeg(measuredPhase - phaseSp)) < 0.5;
 }
 
-/* IF signals: reference at constant amplitude, the others scaled by their
- * power (forward, reflected) or field (pickup), with their phases. */
+/**
+ * @brief IF signals: reference at constant amplitude, the others scaled by
+ *        their power (forward, reflected) or field (pickup), with their phases.
+ */
 void Simulator::synthesize(Frame& f)
 {
     const double w = 2.0 * kPi / kIfPeriodSamples;

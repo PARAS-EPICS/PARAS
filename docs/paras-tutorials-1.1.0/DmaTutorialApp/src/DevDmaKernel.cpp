@@ -1,4 +1,11 @@
 // SPDX-License-Identifier: LicenseRef-PARAS
+/**
+ * @file DevDmaKernel.cpp
+ * @brief Device support "Kernel DMA" for ndarray (CAM) records (tutorial, part
+ *        2).
+ *
+ * Implements DevDmaKernel.h.
+ */
 #include "DevDmaKernel.h"
 
 #include "DmaSource.h"
@@ -19,8 +26,8 @@
 namespace
 {
 
-const uint8_t UINT8_CODE = 0x24;    // pvData element code of ubyte (FTVL UCHAR)
-const uint8_t UINT16_CODE = 0x25;   // pvData element code of ushort (FTVL USHORT)
+const uint8_t UINT8_CODE = 0x24;    ///< pvData element code of ubyte (FTVL UCHAR)
+const uint8_t UINT16_CODE = 0x25;   ///< pvData element code of ushort (FTVL USHORT)
 
 struct DmaChannel
 {
@@ -33,14 +40,14 @@ struct DmaChannel
     std::thread reader;
     std::atomic<bool> stop;
 
-    std::mutex lock;              // protects pending / havePending / skipped
-    parasdma_frame pending;       // newest completed frame, slot owned by us
+    std::mutex lock;              ///< protects pending / havePending / skipped
+    parasdma_frame pending;       ///< newest completed frame, slot owned by us
     bool havePending;
     uint64_t skipped;
-    uint64_t integrityErrors;     // used only from read(), under the record lock
+    uint64_t integrityErrors;     ///< used only from read(), under the record lock
 };
 
-/* Reader thread: one descriptor per DMA-complete interrupt. */
+/** @brief Reader thread: one descriptor per DMA-complete interrupt. */
 void readerLoop(DmaChannel* ch)
 {
     while(!ch->stop.load())
@@ -70,9 +77,11 @@ void readerLoop(DmaChannel* ch)
     }
 }
 
-// The frame goes into an NTNDArray (the areaDetector image structure);
-// attributes carry extra facts per frame (number, overruns) that image
-// viewers show next to the picture.
+/**
+ * @brief The frame goes into an NTNDArray (the areaDetector image structure);
+ *        attributes carry extra facts per frame (number, overruns) that image
+ *        viewers show next to the picture.
+ */
 ntndarray::Attribute attribute(const char* name, const char* descriptor, int64_t value)
 {
     ntndarray::Attribute a;

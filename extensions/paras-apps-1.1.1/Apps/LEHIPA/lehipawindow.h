@@ -1,8 +1,9 @@
 /* SPDX-License-Identifier: LicenseRef-PARAS */
 #ifndef LEHIPAWINDOW_H
 #define LEHIPAWINDOW_H
-/*
- * LEHIPA Operator Console on ParasQt.
+/**
+ * @file lehipawindow.h
+ * @brief LEHIPA Operator Console on ParasQt.
  *
  *  Page: [n]  File  Setting  Help  About  Page  User  Option
  * +-[Table]-[Vacuum Graph]---------------------------------------------+
@@ -12,7 +13,7 @@
  * | | 6 analog control windows (2 rows of 3)                        |  |
  * +--------------------------------------------------------------------+
  *
- * Title: "<WINDOW_TITLE>-Control Mode, Instance Number -<n>". Monitor mode
+ * Title: "\<WINDOW_TITLE>-Control Mode, Instance Number -\<n>". Monitor mode
  * (User menu, or --monitor) makes the whole console read-only.
  */
 #include <QMainWindow>

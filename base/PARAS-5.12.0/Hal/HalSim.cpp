@@ -1,6 +1,9 @@
 // SPDX-License-Identifier: LicenseRef-PARAS
-/*
- * PARAS HAL, sim backend (host builds). See HalSim.h.
+/**
+ * @file HalSim.cpp
+ * @brief PARAS HAL, sim backend (host builds).
+ *
+ * See HalSim.h.
  */
 #include "HalSim.h"
 
@@ -34,7 +37,7 @@ struct Line
     bool enabled = false;
     bool level = false;
     unsigned long count = 0;
-    unsigned long burst = 0;     // dispatches while the level never dropped
+    unsigned long burst = 0;     ///< dispatches while the level never dropped
 };
 
 struct Timer
@@ -58,23 +61,27 @@ struct Buffer
     uint8_t* device;
 };
 
-/* All backend state. Never destroyed: the thread may run until exit. */
+/**
+ * @brief All backend state.
+ *
+ * Never destroyed: the thread may run until exit.
+ */
 struct State
 {
-    std::mutex mutex;                       // lines, timers, buffers (never held while calling out)
+    std::mutex mutex;                       ///< lines, timers, buffers (never held while calling out)
     std::condition_variable wake;
-    std::condition_variable quiet;          // idle() waiters
+    std::condition_variable quiet;          ///< idle() waiters
     std::map<unsigned, Line> lines;
     std::vector<Timer> timers;
     unsigned long timerSeq = 0;
-    bool busy = false;                      // the thread is running a timer or a handler
+    bool busy = false;                      ///< the thread is running a timer or a handler
     std::thread* thread = 0;
 
     std::map<std::string, ModelFactory> factories;
     std::map<std::string, ModelEntry> modelsByDevice;
     std::map<Model*, std::recursive_mutex*> locks;
 
-    std::map<uint64_t, Buffer> buffers;     // by bus address
+    std::map<uint64_t, Buffer> buffers;     ///< by bus address
     uint64_t nextBus = 0x10000000ull;
 };
 
@@ -86,8 +93,10 @@ State& state()
 
 thread_local bool t_inInterrupt = false;
 
-// Whether any simulated interrupt is pending (enabled, asserted, with a
-// handler) or any timer is due; next is the earliest future timer.
+/**
+ * @brief Whether any simulated interrupt is pending (enabled, asserted, with a
+ *        handler) or any timer is due; next is the earliest future timer.
+ */
 bool pendingLocked(State& s, Clock::time_point now, Clock::time_point& next, bool& haveNext)
 {
     haveNext = false;
@@ -107,10 +116,13 @@ bool pendingLocked(State& s, Clock::time_point now, Clock::time_point& next, boo
     return false;
 }
 
-// The sim scheduler thread (named "HalSim"): runs the models' timed
-// actions (runAfter) in time order, and delivers interrupts to the
-// handlers drivers attached, as hardware would. Drivers cannot tell it
-// from a real board.
+/**
+ * @brief The sim scheduler thread (named "HalSim"): runs the models' timed
+ *        actions (runAfter) in time order, and delivers interrupts to the
+ *        handlers drivers attached, as hardware would.
+ *
+ * Drivers cannot tell it from a real board.
+ */
 void threadMain()
 {
 #if defined(__linux__)
@@ -199,7 +211,10 @@ void ensureThread()
     }
 }
 
-/* ---- default model: a register file --------------------------------------- */
+/**
+ * @brief ---- default model: a register file
+ *        ---------------------------------------
+ */
 class RamModel : public Model
 {
 public:
@@ -346,7 +361,7 @@ public:
     }
 
 private:
-    /* Whole cache lines, as the hardware does them. */
+    /** @brief Whole cache lines, as the hardware does them. */
     void range(std::size_t& offset, std::size_t& length) const
     {
         if(offset >= size())
@@ -373,8 +388,10 @@ bool registerModel(const std::string& name, ModelFactory factory)
     return s.factories.insert(std::make_pair(name, factory)).second;
 }
 
-// A model drives an interrupt line high or low; the handler runs when the
-// line is asserted and the interrupt is enabled.
+/**
+ * @brief A model drives an interrupt line high or low; the handler runs when
+ *        the line is asserted and the interrupt is enabled.
+ */
 void setLevel(unsigned line, bool asserted)
 {
     State& s = state();
@@ -424,7 +441,9 @@ Model* modelOf(const std::string& device)
     return it == s.modelsByDevice.end() ? 0 : it->second.model;
 }
 
-// Wait until no simulated work is due and no interrupt pending (tests).
+/**
+ * @brief Wait until no simulated work is due and no interrupt pending (tests).
+ */
 bool idle(uint32_t timeoutMs)
 {
     State& s = state();
@@ -451,7 +470,7 @@ const char* name() { return "sim"; }
 
 namespace {
 
-/* The model of a device, created on first use (region or I2C bus). */
+/** @brief The model of a device, created on first use (region or I2C bus). */
 sim::ModelEntry ensureModel(const DeviceDesc& device, uint64_t size, std::string& error)
 {
     sim::State& s = sim::state();
@@ -566,9 +585,11 @@ Interrupt* createInterrupt(const DeviceDesc& device, const std::string& line, un
     return new sim::SimInterrupt(device.name + (line.empty() ? "" : "." + line), number);
 }
 
-// A simulated DMA buffer with its own bus address, a 4 KiB guard gap
-// between buffers, and different garbage on each side so stale data shows
-// as a mismatch.
+/**
+ * @brief A simulated DMA buffer with its own bus address, a 4 KiB guard gap
+ *        between buffers, and different garbage on each side so stale data
+ *        shows as a mismatch.
+ */
 DmaBuffer* allocDmaBuffer(std::size_t size)
 {
     if(size == 0)

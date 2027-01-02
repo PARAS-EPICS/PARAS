@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: LicenseRef-PARAS
-/*
- * Full example database, record write paths, and the IOC shell commands.
+/**
+ * @file IocDatabaseTest.cpp
+ * @brief Full example database, record write paths, and the IOC shell commands.
  *
  * Before this test no regression test loaded tests/db/paras_all_records.db as a
  * whole, so waveform records (factory, WaveformRecordSupport, soft device),
@@ -66,7 +67,9 @@ int64_t secondsOf(PARASIOC& ioc, const std::string& name)
     return s ? s->int64Value : -1;
 }
 
-/* Runs shell commands through the registry and captures their output. */
+/**
+ * @brief Runs shell commands through the registry and captures their output.
+ */
 struct Shell
 {
     paras::shell::CommandRegistry registry;
@@ -171,8 +174,11 @@ void testRecordWrites(PARASIOC& ioc)
     CHECK(!ioc.put("NO:SUCH:PV", ao));
 }
 
-/* structure / structureArray records carry alarm_t and timeStamp. With PINI
- * YES they are processed at IOC start: UDF cleared, time stamped. */
+/**
+ * @brief structure / structureArray records carry alarm_t and timeStamp.
+ *
+ * With PINI YES they are processed at IOC start: UDF cleared, time stamped.
+ */
 void testStructureMetadata(PARASIOC& ioc)
 {
     const char* names[] = { "TEST:STRUCT", "TEST:NESTED", "TEST:READING" };

@@ -1,8 +1,7 @@
 // SPDX-License-Identifier: LicenseRef-PARAS
-/*
- * TlsContext.cpp
- *
- * Server TLS setup from a PKCS#12 keychain (see TlsContext.h).
+/**
+ * @file TlsContext.cpp
+ * @brief Server TLS setup from a PKCS#12 keychain (see TlsContext.h).
  */
 #include "TlsContext.h"
 #include "X509Info.h"
@@ -19,12 +18,12 @@ namespace spva {
 
 namespace {
 
-/* Spec 3.3, strongest first. */
+/** @brief Spec 3.3, strongest first. */
 const char* const kCipherSuites =
     "TLS_AES_256_GCM_SHA384:TLS_CHACHA20_POLY1305_SHA256:TLS_AES_128_GCM_SHA256";
-/* Spec 3.4. */
+/** @brief Spec 3.4. */
 const char* const kGroups = "X25519:P-256:P-384";
-/* Spec 3.5: what we accept in CertificateVerify (no PKCS#1 v1.5). */
+/** @brief Spec 3.5: what we accept in CertificateVerify (no PKCS#1 v1.5). */
 const char* const kSignatureAlgorithms =
     "ecdsa_secp256r1_sha256:ecdsa_secp384r1_sha384:ed25519:"
     "rsa_pss_rsae_sha256:rsa_pss_rsae_sha384:rsa_pss_rsae_sha512";
@@ -48,9 +47,13 @@ bool selfIssued(X509* cert)
     return X509_check_issued(cert, cert) == X509_V_OK;
 }
 
-/* Spec 4.2: an entity certificate MUST list its role in the extended key
- * usage. OpenSSL's purpose check alone accepts a certificate with no
- * extended key usage at all. */
+/**
+ * @brief Spec 4.2: an entity certificate MUST list its role in the extended key
+ *        usage.
+ *
+ * OpenSSL's purpose check alone accepts a certificate with no extended key
+ * usage at all.
+ */
 bool hasExtendedKeyUsage(X509* cert, uint32_t usage)
 {
     return (X509_get_extension_flags(cert) & EXFLAG_XKUSAGE) != 0 &&
@@ -79,7 +82,7 @@ int verifyServer(int ok, X509_STORE_CTX* store)
     return ok;
 }
 
-/* The TLS 1.3 profile of spec section 3, for either side. */
+/** @brief The TLS 1.3 profile of spec section 3, for either side. */
 bool applyProfile(SSL_CTX* ctx)
 {
     if(SSL_CTX_set_min_proto_version(ctx, TLS1_3_VERSION) != 1 ||
@@ -107,8 +110,10 @@ struct Keychain
     }
 };
 
-/* `needIdentity`: the keychain must hold a key and its certificate (a
- * server); a client may use CA certificates alone. */
+/**
+ * @brief `needIdentity`: the keychain must hold a key and its certificate (a
+ *        server); a client may use CA certificates alone.
+ */
 bool readKeychain(const std::string& path, const std::string& passwordFile, bool needIdentity,
                   Keychain& keychain, std::string& error)
 {
@@ -195,9 +200,11 @@ TlsContext* TlsContext::create(const TlsServerConfig& config, std::string& error
     return context;
 }
 
-// OpenSSL build: read the keychain (key, our certificate, intermediates,
-// trust anchors) and set the profile: TLS 1.3, no session tickets, no early
-// data, client-certificate policy from the options.
+/**
+ * @brief OpenSSL build: read the keychain (key, our certificate, intermediates,
+ *        trust anchors) and set the profile: TLS 1.3, no session tickets, no
+ *        early data, client-certificate policy from the options.
+ */
 bool TlsContext::load(std::string& error)
 {
     Keychain keychain;
@@ -337,9 +344,12 @@ TlsClientContext* TlsClientContext::create(const std::string& keychain, const st
     return context;
 }
 
-// The client side: trust anchors from the keychain, and our certificate
-// only if it verifies against them (a server would check the same). No
-// session resumption or early data.
+/**
+ * @brief The client side: trust anchors from the keychain, and our certificate
+ *        only if it verifies against them (a server would check the same).
+ *
+ * No session resumption or early data.
+ */
 bool TlsClientContext::load(const std::string& path, const std::string& passwordFile, std::string& error)
 {
     Keychain keychain;

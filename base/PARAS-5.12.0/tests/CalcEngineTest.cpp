@@ -1,7 +1,9 @@
 // SPDX-License-Identifier: LicenseRef-PARAS
-/*
- * EPICS calc expressions (IOC/CalcEngine) and database link text
- * (IOC/DbLink), including the expressions of the Danfysik SYS8X00 templates.
+/**
+ * @file CalcEngineTest.cpp
+ * @brief EPICS calc expressions (IOC/CalcEngine) and database link text
+ *        (IOC/DbLink), including the expressions of the Danfysik SYS8X00
+ *        templates.
  */
 #include "CalcEngine.h"
 #include "DbLink.h"

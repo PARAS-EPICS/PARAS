@@ -1,7 +1,12 @@
 // SPDX-License-Identifier: LicenseRef-PARAS
-// "Soft Channel" device support for the bpm record: nothing to initialise and
-// nothing to read. Other records write A, B, C, D into the bpm record with
-// output links before it processes; this class only lets the record process.
+/**
+ * @file DevBpmSoft.cpp
+ * @brief "Soft Channel" device support for the bpm record: nothing to
+ *        initialise and nothing to read.
+ *
+ * Other records write A, B, C, D into the bpm record with output links before
+ * it processes; this class only lets the record process.
+ */
 #include "DevBpmSoft.h"
 
 long DevBpmSoft::initRecord(PVRecord& record, void* privateData)

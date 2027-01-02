@@ -1,5 +1,9 @@
 /* SPDX-License-Identifier: LicenseRef-PARAS */
-/* TEST ONLY (zephyr_host_shim): the console "device" is the host's stdin. */
+/**
+ * @file device.h
+ * @brief TEST ONLY (zephyr_host_shim): the console "device" is the host's
+ *        stdin.
+ */
 #ifndef PARAS_ZEPHYR_HOST_SHIM_DEVICE_H
 #define PARAS_ZEPHYR_HOST_SHIM_DEVICE_H
 #include <stdbool.h>

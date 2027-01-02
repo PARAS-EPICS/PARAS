@@ -1,14 +1,11 @@
 /* SPDX-License-Identifier: LicenseRef-asyn (see ../LICENSE.asyn) */
-/*
- * testAsynPortDriver.cpp
- *
- * Asyn driver that inherits from the asynPortDriver class to demonstrate its use.
+/**
+ * @file testAsynPortDriver.cpp
+ * @brief Asyn driver that inherits from the asynPortDriver class to demonstrate its use.
  * It simulates a digital scope looking at a 1kHz 1000-point noisy sine wave.  Controls are
  * provided for time/division, volts/division, volt offset, trigger delay, noise amplitude, update time,
  * and run/stop.
  * Readbacks are provides for the waveform data, min, max and mean values.
- *
- * Author: Mark Rivers
  *
  * Created Feb. 5, 2009
  *
@@ -42,6 +39,8 @@
  *   epicsEventId / WaitWithTimeout            hal::Event / wait(ms)
  *   lock() / unlock()                         (set/get/publish lock inside)
  *   iocshRegister(testAsynPortDriverConfigure) ioc.addStartupCommand(...)
+ *
+ * @author Mark Rivers
  */
 #include "testAsynPortDriver.h"
 
@@ -57,9 +56,13 @@
 #include <string>
 #include <vector>
 
-// The simulated scope: a 1 kHz sine of 1 V amplitude, sampled over 10
-// divisions. The settings below (time/div, volts/div, offset, trigger
-// delay, noise) behave like the knobs of a real oscilloscope.
+/**
+ * @brief The simulated scope: a 1 kHz sine of 1 V amplitude, sampled over 10
+ *        divisions.
+ *
+ * The settings below (time/div, volts/div, offset, trigger delay, noise) behave
+ * like the knobs of a real oscilloscope.
+ */
 #define FREQUENCY 1000       /* Frequency in Hz */
 #define AMPLITUDE 1.0        /* Plus and minus peaks of sin wave */
 #define NUM_DIVISIONS 10     /* Number of scope divisions in X and Y */
@@ -142,8 +145,10 @@ public:
 
     const char* typeName() const override { return "testAsynPortDriver"; }
 
-    /* Called once every record is initialized: the asyn constructor's
-     * epicsThreadCreate("testAsynPortDriverTask", ...). */
+    /**
+     * @brief Called once every record is initialized: the asyn constructor's
+     *        epicsThreadCreate("testAsynPortDriverTask", ...).
+     */
     bool start(std::string& error) override
     {
         if(eventId_ == nullptr)
@@ -161,8 +166,12 @@ public:
         return true;
     }
 
-    /** Called when a record writes an Int32 parameter (pasynInt32->write()).
-      * Sends a signal to the simTask thread if the value of P_Run has changed. */
+    /**
+     * @brief Called when a record writes an Int32 parameter
+     *        (pasynInt32->write()).
+     *
+     * Sends a signal to the simTask thread if the value of P_Run has changed.
+     */
     bool writeInt32(int function, int32_t value, std::string& error) override
     {
         /* Set the parameter in the parameter library. */
@@ -187,8 +196,13 @@ public:
         return true;
     }
 
-    /** Called when a record writes a Float64 parameter (pasynFloat64->write()).
-      * Sends a signal to the simTask thread if the value of P_UpdateTime has changed. */
+    /**
+     * @brief Called when a record writes a Float64 parameter
+     *        (pasynFloat64->write()).
+     *
+     * Sends a signal to the simTask thread if the value of P_UpdateTime has
+     * changed.
+     */
     bool writeFloat64(int function, double value, std::string& error) override
     {
         if(function == P_UpdateTime && value < MIN_UPDATE_TIME) {
@@ -211,11 +225,15 @@ private:
     /** Simulation task. When P_Run is 1 it computes a 1 kHz sine wave with 1V
       * amplitude and user-controllable noise, displays it on a simulated scope
       * and computes statistics about the waveform. */
-    // The simulation task. The event is the task's "doorbell": a put to RUN
-    // or UPDATE_TIME rings it, so a change takes effect at once instead of at
-    // the end of the current wait. Each pass reads the settings from the
-    // parameters (get*), computes one sweep and its statistics, then sets the
-    // results and publishes them in one go.
+    /**
+     * @brief The simulation task.
+     *
+     * The event is the task's "doorbell": a put to RUN or UPDATE_TIME rings it,
+     * so a change takes effect at once instead of at the end of the current
+     * wait. Each pass reads the settings from the parameters (get*), computes
+     * one sweep and its statistics, then sets the results and publishes them in
+     * one go.
+     */
     void simTask()
     {
         double timePerDiv, voltsPerDiv, voltOffset, triggerDelay, noiseAmplitude;
@@ -289,7 +307,10 @@ private:
         setFloat64(P_TimePerDiv, getInt32(P_TimePerDivSelect) / 1000000.);
     }
 
-    /** Values used for pasynUser->reason, and indexes into the parameter library. */
+    /**
+     * @brief Values used for pasynUser->reason, and indexes into the parameter
+     *        library.
+     */
     int P_Run, P_MaxPoints, P_TimePerDiv, P_TimePerDivSelect, P_VertGain, P_VertGainSelect;
     int P_VoltsPerDiv, P_VoltsPerDivSelect, P_VoltOffset, P_TriggerDelay, P_NoiseAmplitude;
     int P_UpdateTime, P_Waveform, P_TimeBase, P_MinValue, P_MaxValue, P_MeanValue;
@@ -300,7 +321,10 @@ private:
     std::vector<double> pData_;
 };
 
-/* The factory Driver::create() calls: the instance name is the asyn port name. */
+/**
+ * @brief The factory Driver::create() calls: the instance name is the asyn port
+ *        name.
+ */
 paras::Driver* makeDriver(const std::string& portName, const paras::hal::DeviceDesc& device, std::string&)
 {
     return new testAsynPortDriver(portName, std::atoi(device.value("maxpoints", "1000").c_str()));
@@ -310,9 +334,12 @@ paras::Driver* makeDriver(const std::string& portName, const paras::hal::DeviceD
 
 namespace scope {
 
-// Two ways to create the driver: a board file line "driver =
-// testAsynPortDriver testAPD", or, as in the asyn original, the st.cmd
-// command testAsynPortDriverConfigure, registered here as a start-up command.
+/**
+ * @brief Two ways to create the driver: a board file line "driver =
+ *        testAsynPortDriver testAPD", or, as in the asyn original, the st.cmd
+ *        command testAsynPortDriverConfigure, registered here as a start-up
+ *        command.
+ */
 bool registerDriver(paras::Ioc& ioc)
 {
     if(!paras::Driver::registerType("testAsynPortDriver", &makeDriver))

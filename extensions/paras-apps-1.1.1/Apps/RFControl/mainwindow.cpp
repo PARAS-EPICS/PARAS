@@ -1,6 +1,9 @@
 // SPDX-License-Identifier: LicenseRef-PARAS
-// RFControl main window (mainwindow.h): sized to the screen, the table
-// above the "Sliders" tab.
+/**
+ * @file mainwindow.cpp
+ * @brief RFControl main window (mainwindow.h): sized to the screen, the table
+ *        above the "Sliders" tab.
+ */
 #include "mainwindow.h"
 #include "ui_mainwindow.h"
 #include<Table/tableinterface.h>

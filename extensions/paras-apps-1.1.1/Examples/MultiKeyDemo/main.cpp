@@ -1,8 +1,13 @@
 // SPDX-License-Identifier: LicenseRef-PARAS
-// MultiKeyDemo: two-key steering of two supplies with ParasMultiKeyWidget.
-// Z/X move X, . and / move Y, while the window has focus; typing in a text
-// field never moves anything. Set the PV names to the real supplies and
-// check their units before using it on powered hardware.
+/**
+ * @file main.cpp
+ * @brief MultiKeyDemo: two-key steering of two supplies with
+ *        ParasMultiKeyWidget.
+ *
+ * Z/X move X, . and / move Y, while the window has focus; typing in a text
+ * field never moves anything. Set the PV names to the real supplies and check
+ * their units before using it on powered hardware.
+ */
 #include <QApplication>
 #include <QMainWindow>
 #include <QVBoxLayout>

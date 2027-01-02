@@ -1,15 +1,16 @@
 /* SPDX-License-Identifier: LicenseRef-PARAS */
 #ifndef PARAS_DEV_LLRF_H
 #define PARAS_DEV_LLRF_H
-/*
- * Device support DTYP "LLRF" (PARAS tutorial part 3, README.md): records for
- * an LLRF controller through its driver (LLRFDriver.h).
+/**
+ * @file DevLLRF.h
+ * @brief Device support DTYP "LLRF" (PARAS tutorial part 3, README.md): records
+ *        for an LLRF controller through its driver (LLRFDriver.h).
  *
- * Link (INP or OUT):  "@<device> <what> [group=<group>]"
- *   <device>   sim, sim:<name>, or a board's driver name
- *   <what>     reg=<REGISTER>          a register (LLRFDriver.h names)
- *              wave=<channel>          pickup, forward, reflected, reference
- *              diag=<DIAGNOSTIC>       measurements of the IOC itself (below)
+ * Link (INP or OUT):  "@\<device> \<what> [group=\<group>]"
+ *   \<device>   sim, sim:\<name>, or a board's driver name
+ *   \<what>     reg=\<REGISTER>          a register (LLRFDriver.h names)
+ *              wave=\<channel>          pickup, forward, reflected, reference
+ *              diag=\<DIAGNOSTIC>       measurements of the IOC itself (below)
  *   group      for SCAN "I/O Intr" records: which notification processes it
  *              acq     every frame (100 Hz)
  *              wave    every WAVE_DIVIDER-th frame (default 10: 10 Hz)
@@ -22,7 +23,7 @@
  *
  * How a frame reaches the records:
  *   1. interrupt   the driver calls onInterrupt() (ISR context): it stores
- *                  the frame's sequence and time in osal::Atomic<uint32_t>s
+ *                  the frame's sequence and time in osal::Atomic\<uint32_t>s
  *                  and signals the acquisition task with signalFromIsr()
  *   2. task        the acquisition task (kPriorityAcquisition) copies the
  *                  frame and registers once, for every record, and requests

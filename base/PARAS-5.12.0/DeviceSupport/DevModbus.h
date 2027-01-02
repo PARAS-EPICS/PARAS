@@ -2,11 +2,13 @@
 #ifndef PARAS_DEV_MODBUS_H
 #define PARAS_DEV_MODBUS_H
 
-/*
- * "Modbus TCP" device support: ai, ao, bi, bo, longin, longout, mbbi, mbbo,
- * mbbiDirect, mbboDirect talking to any Modbus TCP device (PLC, power
- * supply, meter, gateway). Link syntax: DeviceSupport/ModbusProtocol.h,
- * guide: docs/MODBUS.md.
+/**
+ * @file DevModbus.h
+ * @brief "Modbus TCP" device support: ai, ao, bi, bo, longin, longout, mbbi,
+ *        mbbo, mbbiDirect, mbboDirect talking to any Modbus TCP device (PLC,
+ *        power supply, meter, gateway).
+ *
+ * Link syntax: DeviceSupport/ModbusProtocol.h, guide: docs/MODBUS.md.
  *
  *   record(ai, "PS1:CURRENT") {
  *       field(DTYP, "Modbus TCP")

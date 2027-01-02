@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: LicenseRef-PARAS
-/*
- * The drivers (and, in sim builds, the device models) built into PARAS,
- * registered on first use of the driver layer (loadDefaultBoard).
+/**
+ * @file DriverBuiltins.cpp
+ * @brief The drivers (and, in sim builds, the device models) built into PARAS,
+ *        registered on first use of the driver layer (loadDefaultBoard).
  */
 #include "Driver.h"
 
@@ -22,8 +23,10 @@
 
 namespace paras {
 
-// Register the driver types compiled into this build (AXI DMA, Clk104 ...,
-// each behind its PARAS_DRIVER_* option); once.
+/**
+ * @brief Register the driver types compiled into this build (AXI DMA, Clk104
+ *        ..., each behind its PARAS_DRIVER_* option); once.
+ */
 void registerBuiltinDrivers()
 {
     static bool done = false;

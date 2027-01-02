@@ -1,6 +1,9 @@
 /* SPDX-License-Identifier: LicenseRef-PARAS */
-// PARASIOCDemo: the IOC object of PARASIOCTest (PARASIOCDemo.cpp): load a
-// database, start PVA on TCP 5075 / UDP 5076, run until stop().
+/**
+ * @file PARASIOCDemo.h
+ * @brief PARASIOCDemo: the IOC object of PARASIOCTest (PARASIOCDemo.cpp): load
+ *        a database, start PVA on TCP 5075 / UDP 5076, run until stop().
+ */
 #include "PVDatabase.h"
 #include "PVAUDP.h"
 #include "PARASIOC.h"

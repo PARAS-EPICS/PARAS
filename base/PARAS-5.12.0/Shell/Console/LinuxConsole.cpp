@@ -1,6 +1,9 @@
 // SPDX-License-Identifier: LicenseRef-PARAS
-// Linux console of the IOC shell: lines from stdin; output under the log
-// mutex so shell output and log lines do not interleave.
+/**
+ * @file LinuxConsole.cpp
+ * @brief Linux console of the IOC shell: lines from stdin; output under the log
+ *        mutex so shell output and log lines do not interleave.
+ */
 #include "LinuxConsole.h"
 
 #include <iostream>

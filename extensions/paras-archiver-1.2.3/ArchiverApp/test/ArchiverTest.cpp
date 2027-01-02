@@ -1,10 +1,12 @@
 // SPDX-License-Identifier: LicenseRef-PARAS
-/*
- * PARAS archiver against a running PARAS CA+PVA server with tests/db/ca_e2e.db
- * and tests/db/group_llrf.db (started by tests/archiver_test.py, which restarts
- * it once: the test prints "RESTART" and waits for a line on stdin).
+/**
+ * @file ArchiverTest.cpp
+ * @brief PARAS archiver against a running PARAS CA+PVA server with
+ *        tests/db/ca_e2e.db and tests/db/group_llrf.db (started by
+ *        tests/archiver_test.py, which restarts it once: the test prints
+ *        "RESTART" and waits for a line on stdin).
  *
- *     ArchiverTest <scratch directory>
+ *     ArchiverTest \<scratch directory>
  */
 #include "Archiver.h"
 #include "Json.h"
@@ -41,7 +43,7 @@ static bool waitFor(F condition, double seconds)
     return condition();
 }
 
-/* Keeps documents in memory; can be made to fail. */
+/** @brief Keeps documents in memory; can be made to fail. */
 class MemoryStorage : public Storage
 {
 public:

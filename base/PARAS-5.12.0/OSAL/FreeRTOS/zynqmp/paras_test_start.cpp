@@ -1,7 +1,9 @@
 // SPDX-License-Identifier: LicenseRef-PARAS
-/*
- * PARAS - start-up for a driver bring-up program on the ZynqMP
- * (make ... ZYNQMP_TEST_SRC=my_test.cpp zynqmp-bootbin, docs/HAL.md section 7)
+/**
+ * @file paras_test_start.cpp
+ * @brief PARAS - start-up for a driver bring-up program on the ZynqMP (make ...
+ *
+ * ZYNQMP_TEST_SRC=my_test.cpp zynqmp-bootbin, docs/HAL.md section 7)
  *
  * The test program is an ordinary main(), compiled with
  * -Dmain=paras_test_main so the same file also builds and runs on a PC
@@ -41,7 +43,7 @@ void paras_fault_init( void );
 
 int paras_test_main( int argc, char ** argv );
 
-// The driver test task: runs the test with PARAS_TEST_ARGS.
+/** @brief The driver test task: runs the test with PARAS_TEST_ARGS. */
 static void prvTestTask( void * pvParameters )
 {
     static char a0[] = "drvtest";
@@ -58,8 +60,10 @@ static void prvTestTask( void * pvParameters )
     vTaskSuspend( nullptr );
 }
 
-// Driver test image entry: console, fault reporting, the test task, the
-// scheduler.
+/**
+ * @brief Driver test image entry: console, fault reporting, the test task, the
+ *        scheduler.
+ */
 int main( void )
 {
     paras_console_init();

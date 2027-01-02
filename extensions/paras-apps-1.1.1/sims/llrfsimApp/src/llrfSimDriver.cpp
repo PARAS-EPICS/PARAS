@@ -1,8 +1,10 @@
 // SPDX-License-Identifier: LicenseRef-PARAS
-/*
- * llrfSimDriver: a simulated LLRF board for one cavity, behind the site's own
- * records (llrf_lehipa_pv.db, llrf_lehipa_float.db converted from asyn to
- * DTYP "Driver" by asyn2paras.py), to test LlrfControl without hardware.
+/**
+ * @file llrfSimDriver.cpp
+ * @brief llrfSimDriver: a simulated LLRF board for one cavity, behind the
+ *        site's own records (llrf_lehipa_pv.db, llrf_lehipa_float.db converted
+ *        from asyn to DTYP "Driver" by asyn2paras.py), to test LlrfControl
+ *        without hardware.
  *
  *   llrfSimConfigure(port, fullScale, outputCalDeg, loadedQ)
  *
@@ -39,16 +41,19 @@ namespace {
 
 typedef std::complex<double> cplx;
 const double kPi = 3.14159265358979323846;
-const double kCounts = 8192.0;        // I/Q counts for amplitude 1.0 (SP 0.18 @ 90 deg -> Q 1474)
-const double kAdcFull = 32767.0;      // SRAM samples: 16-bit
-const int kMaxPoints = 8192;          // NELM of the SRAM waveforms
+const double kCounts = 8192.0;        ///< I/Q counts for amplitude 1.0 (SP 0.18 @ 90 deg -> Q 1474)
+const double kAdcFull = 32767.0;      ///< SRAM samples: 16-bit
+const int kMaxPoints = 8192;          ///< NELM of the SRAM waveforms
 
 cplx polar(double amp, double deg) { return std::polar(amp, deg * kPi / 180.0); }
 double deg(cplx v) { return std::arg(v) * 180.0 / kPi; }
 
 struct ParamDef { const char* name; bool isInt; double value; };
 
-// Every parameter of the site records, with the CSS panel's values as defaults.
+/**
+ * @brief Every parameter of the site records, with the CSS panel's values as
+ *        defaults.
+ */
 const ParamDef kParams[] = {
     // bo (Stop = 0 / Run = 1)
     {"RF_ON", true, 0}, {"RF_ON_OP", true, 1}, {"PI_DDS", true, 0}, {"FB", true, 1},

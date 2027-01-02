@@ -2,11 +2,14 @@
 #ifndef PARAS_BINARY_STATE_ALARM_H
 #define PARAS_BINARY_STATE_ALARM_H
 
-/*
- * State alarms of bi and bo, as EPICS biRecord/boRecord checkAlarms():
- * ZSV while the value is 0, OSV while it is 1 (status STATE), and COSV when
- * the value differs from the last alarmed value LALM (status COS, if more
- * severe). Sets the alarm to NO_ALARM when none applies; a device alarm
+/**
+ * @file BinaryStateAlarm.h
+ * @brief State alarms of bi and bo, as EPICS biRecord/boRecord checkAlarms():
+ *        ZSV while the value is 0, OSV while it is 1 (status STATE), and COSV
+ *        when the value differs from the last alarmed value LALM (status COS,
+ *        if more severe).
+ *
+ * Sets the alarm to NO_ALARM when none applies; a device alarm
  * (DeviceSupport::deviceAlarm) is applied after this by the IOC.
  */
 
@@ -18,7 +21,7 @@
 
 namespace paras {
 
-// A severity field as the .db writes it ("MAJOR") or as a number.
+/** @brief A severity field as the .db writes it ("MAJOR") or as a number. */
 inline int binarySeverityOf(const PVRecord& record, const char* field)
 {
     const std::string t = fieldText(record, field, "NO_ALARM");
@@ -28,9 +31,13 @@ inline int binarySeverityOf(const PVRecord& record, const char* field)
     return 0;
 }
 
-// Example: a vacuum valve bi with ZSV "MAJOR" is in MAJOR alarm while it
-// reads 0 (closed); with COSV "MINOR" every change of state is a MINOR
-// alarm for one processing. LALM remembers the last state seen.
+/**
+ * @brief Example: a vacuum valve bi with ZSV "MAJOR" is in MAJOR alarm while it
+ *        reads 0 (closed); with COSV "MINOR" every change of state is a MINOR
+ *        alarm for one processing.
+ *
+ * LALM remembers the last state seen.
+ */
 inline void setBinaryStateAlarm(PVRecord& record)
 {
     const PVValue::Node* v = record.value.find("value.index");

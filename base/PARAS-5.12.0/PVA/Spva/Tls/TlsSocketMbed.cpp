@@ -1,11 +1,12 @@
 // SPDX-License-Identifier: LicenseRef-PARAS
-/*
- * TlsSocketMbed.cpp
+/**
+ * @file TlsSocketMbed.cpp
+ * @brief TlsSocket with Mbed TLS 3.6 (PARAS_TLS_BACKEND=mbedtls): the same
+ *        memory-transport design as TlsSocket.cpp.
  *
- * TlsSocket with Mbed TLS 3.6 (PARAS_TLS_BACKEND=mbedtls): the same
- * memory-transport design as TlsSocket.cpp. Mbed TLS reads and writes two
- * byte buffers in MbedSession; this class moves bytes between them and the
- * wrapped OSAL socket, waiting for the network outside every lock.
+ * Mbed TLS reads and writes two byte buffers in MbedSession; this class moves
+ * bytes between them and the wrapped OSAL socket, waiting for the network
+ * outside every lock.
  *
  * Locks: mutex_ (this session, as with OpenSSL), then mbedLock() (all of
  * Mbed TLS; it is built without its own threading). Always in that order.
@@ -28,7 +29,7 @@ namespace spva {
 namespace {
 
 constexpr std::size_t kChunk = 16384;
-constexpr std::size_t kWriteChunk = 16384;    // Mbed TLS writes one record at a time
+constexpr std::size_t kWriteChunk = 16384;    ///< Mbed TLS writes one record at a time
 
 /* ---- Memory transport ---------------------------------------------------------- */
 
@@ -39,7 +40,10 @@ int sendToBuffer(void* context, const unsigned char* data, std::size_t size)
     return static_cast<int>(size);
 }
 
-// mbedTLS read callback: hand over bytes already received from the network.
+/**
+ * @brief mbedTLS read callback: hand over bytes already received from the
+ *        network.
+ */
 int receiveFromBuffer(void* context, unsigned char* data, std::size_t size)
 {
     MbedSession* session = static_cast<MbedSession*>(context);
@@ -62,8 +66,10 @@ bool sameName(const mbedtls_x509_buf& a, const mbedtls_x509_buf& b)
     return a.len == b.len && std::memcmp(a.p, b.p, a.len) == 0;
 }
 
-/* The certificate that issued `cert`: from what the client sent, else from
- * our trust anchors; null if none. */
+/**
+ * @brief The certificate that issued `cert`: from what the client sent, else
+ *        from our trust anchors; null if none.
+ */
 const mbedtls_x509_crt* issuerOf(const mbedtls_x509_crt* cert, const mbedtls_x509_crt* sent,
                                  const mbedtls_x509_crt* trust)
 {
@@ -142,7 +148,7 @@ void TlsSocket::markBroken()
     broken_ = true;
 }
 
-/* Under mutex_ (not mbedLock): send what Mbed TLS produced. */
+/** @brief Under mutex_ (not mbedLock): send what Mbed TLS produced. */
 bool TlsSocket::flushLocked()
 {
     std::string pending;
@@ -168,7 +174,7 @@ void TlsSocket::feed(const uint8_t* raw, int count)
     mbed_->in.append(reinterpret_cast<const char*>(raw), static_cast<std::size_t>(count));
 }
 
-// Decrypt what is buffered: data, "need more bytes", or closed.
+/** @brief Decrypt what is buffered: data, "need more bytes", or closed. */
 TlsSocket::ReadResult TlsSocket::readLocked(uint8_t* data, std::size_t size, int& count)
 {
     int n;
@@ -190,17 +196,22 @@ TlsSocket::ReadResult TlsSocket::readLocked(uint8_t* data, std::size_t size, int
     return ReadResult::Failed;
 }
 
-/* The Mbed TLS build is server only (paras_mbedtls_config.h has no TLS
- * client): the PARAS client speaks Secure PVA with OpenSSL, on Linux. */
+/**
+ * @brief The Mbed TLS build is server only (paras_mbedtls_config.h has no TLS
+ *        client): the PARAS client speaks Secure PVA with OpenSSL, on Linux.
+ */
 bool TlsSocket::connectHandshake(int, std::string& error)
 {
     error = "Secure PVA client needs the OpenSSL build (PARAS_TLS_BACKEND=openssl)";
     return false;
 }
 
-// Server side of the handshake, within timeoutMs. With an optional client
-// certificate, a certificate that was sent must still verify (as the
-// OpenSSL build does with SSL_VERIFY_PEER).
+/**
+ * @brief Server side of the handshake, within timeoutMs.
+ *
+ * With an optional client certificate, a certificate that was sent must still
+ * verify (as the OpenSSL build does with SSL_VERIFY_PEER).
+ */
 bool TlsSocket::acceptHandshake(int timeoutMs, std::string& error)
 {
     const uint64_t deadline = pva::osal::monotonicMilliseconds() +
@@ -299,8 +310,11 @@ X509* TlsSocket::peerIssuer() const
     return nullptr;
 }
 
-// After the handshake: the peer's certificate, if any, becomes the
-// connection's credentials (subject, issuer, serial) for the access rules.
+/**
+ * @brief After the handshake: the peer's certificate, if any, becomes the
+ *        connection's credentials (subject, issuer, serial) for the access
+ *        rules.
+ */
 void TlsSocket::readCertificate()
 {
     credentials_.isTLS = true;
@@ -334,7 +348,7 @@ void TlsSocket::readCertificate()
     }
 }
 
-// Encrypt and send all of it, or fail.
+/** @brief Encrypt and send all of it, or fail. */
 int TlsSocket::send(const uint8_t* data, std::size_t size)
 {
     if(size == 0)
@@ -365,8 +379,10 @@ int TlsSocket::send(const uint8_t* data, std::size_t size)
     return static_cast<int>(done);
 }
 
-// Return decrypted bytes, reading from the network as needed with the
-// wrapped socket's receive timeout.
+/**
+ * @brief Return decrypted bytes, reading from the network as needed with the
+ *        wrapped socket's receive timeout.
+ */
 int TlsSocket::receive(uint8_t* data, std::size_t size)
 {
     uint8_t raw[kChunk];
@@ -400,7 +416,9 @@ int TlsSocket::receive(uint8_t* data, std::size_t size)
     }
 }
 
-// The same with its own timeout: 0 if nothing arrived, -1 if closed.
+/**
+ * @brief The same with its own timeout: 0 if nothing arrived, -1 if closed.
+ */
 int TlsSocket::receiveFor(uint8_t* data, std::size_t size, int timeoutMs)
 {
     if(data == nullptr || size == 0)

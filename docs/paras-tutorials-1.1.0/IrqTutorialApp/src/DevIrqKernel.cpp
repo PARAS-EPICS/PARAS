@@ -1,4 +1,11 @@
 // SPDX-License-Identifier: LicenseRef-PARAS
+/**
+ * @file DevIrqKernel.cpp
+ * @brief Device support "Kernel IRQ" (tutorial): reads the parasirq kernel
+ *        module.
+ *
+ * Implements DevIrqKernel.h.
+ */
 #include "DevIrqKernel.h"
 
 #include "IoScan.h"
@@ -22,9 +29,11 @@ namespace
 {
 
 /* Per-record state: the open device, its reader thread and the latest sample. */
-// std::thread, std::mutex and std::atomic: this device support talks to a
-// Linux kernel module, so it is Linux-only and may use the C++ standard
-// library's threads directly instead of the OSAL.
+/**
+ * @brief std::thread, std::mutex and std::atomic: this device support talks to
+ *        a Linux kernel module, so it is Linux-only and may use the C++
+ *        standard library's threads directly instead of the OSAL.
+ */
 struct IrqChannel
 {
     explicit IrqChannel(const std::string& recordName)
@@ -35,16 +44,18 @@ struct IrqChannel
 
     std::string path;
     int fd;
-    paras::IoScanList scanList;   // one interrupt source -> one scan list
+    paras::IoScanList scanList;   ///< one interrupt source -> one scan list
     std::thread reader;
     std::atomic<bool> stop;
 
-    std::mutex lock;              // protects latest / haveSample
+    std::mutex lock;              ///< protects latest / haveSample
     parasirq_sample latest;
     bool haveSample;
 };
 
-/* INP "@/dev/parasirq" -> "/dev/parasirq"; empty -> the default device. */
+/**
+ * @brief INP "@/dev/parasirq" -> "/dev/parasirq"; empty -> the default device.
+ */
 std::string devicePath(const std::string& inp)
 {
     std::string path = inp;
@@ -55,10 +66,10 @@ std::string devicePath(const std::string& inp)
     return path.empty() ? std::string(PARASIRQ_DEVICE) : path;
 }
 
-/*
- * Reader thread: wait for an interrupt, fetch its sample, ask the IOC to
- * process the record. poll() times out every 200 ms only so that stop is
- * noticed at shutdown; it does not poll the device.
+/**
+ * @brief Reader thread: wait for an interrupt, fetch its sample, ask the IOC to
+ *        process the record. poll() times out every 200 ms only so that stop is
+ *        noticed at shutdown; it does not poll the device.
  */
 void readerLoop(IrqChannel* ch)
 {

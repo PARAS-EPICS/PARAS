@@ -1,10 +1,13 @@
 /* SPDX-License-Identifier: LicenseRef-PARAS */
-/*
- * Qt stand-in for compile checks only (make check-masar-viewer): declares the
- * subset of Qt 5.15 / Qt 6 that ParasArchiveClient and the MasarViewer use,
- * with the real signatures, so the code is checked by the compiler on hosts
- * without Qt. Nothing here is implemented or linked. Build the viewer for
- * real with qmake against Qt.
+/**
+ * @file qtstub_all.h
+ * @brief Qt stand-in for compile checks only (make check-masar-viewer):
+ *        declares the subset of Qt 5.15 / Qt 6 that ParasArchiveClient and the
+ *        MasarViewer use, with the real signatures, so the code is checked by
+ *        the compiler on hosts without Qt.
+ *
+ * Nothing here is implemented or linked. Build the viewer for real with qmake
+ * against Qt.
  */
 #pragma once
 #include <cstdint>
@@ -150,7 +153,10 @@ class QObject
 {
 public:
     explicit QObject(QObject* parent = nullptr); virtual ~QObject();
-    /* Signal and slot must be callables of the right kinds (checked here). */
+    /**
+     * @brief Signal and slot must be callables of the right kinds (checked
+     *        here).
+     */
     template<class S, class Sig, class R, class Slot>
     static QMetaObjectConnection connect(const S* sender, Sig signal, const R* receiver, Slot slot)
     {

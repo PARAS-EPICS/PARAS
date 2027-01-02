@@ -2,8 +2,9 @@
 #ifndef OSAL_LOG_MUTEX_H_
 #define OSAL_LOG_MUTEX_H_
 
-/*
- * Lock that serialises console and log output (g_logMutex, PVA_LOG).
+/**
+ * @file OSALLogMutex.h
+ * @brief Lock that serialises console and log output (g_logMutex, PVA_LOG).
  *
  * An OSAL recursive mutex on every OS (FreeRTOS and uC/OS-III: a kernel
  * mutex, so a task waiting for the console blocks in the kernel, and the

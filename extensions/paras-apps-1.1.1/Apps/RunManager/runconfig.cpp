@@ -1,6 +1,9 @@
 // SPDX-License-Identifier: LicenseRef-PARAS
-// Implementation of runconfig.h: the header describes what it shows,
-// which PVs it uses and how it is configured.
+/**
+ * @file runconfig.cpp
+ * @brief Implementation of runconfig.h: the header describes what it shows,
+ *        which PVs it uses and how it is configured.
+ */
 #include "runconfig.h"
 
 #include <QFileInfo>

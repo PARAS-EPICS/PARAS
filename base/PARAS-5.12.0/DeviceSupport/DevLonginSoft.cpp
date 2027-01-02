@@ -1,6 +1,9 @@
 // SPDX-License-Identifier: LicenseRef-PARAS
-// longin Soft Channel: INP may be a 32-bit integer constant, the initial
-// VAL; other input links are refused at init with an error.
+/**
+ * @file DevLonginSoft.cpp
+ * @brief longin Soft Channel: INP may be a 32-bit integer constant, the initial
+ *        VAL; other input links are refused at init with an error.
+ */
 #include "DevLonginSoft.h"
 #include "ConstantLink.h"
 #include "PVRecord.h"

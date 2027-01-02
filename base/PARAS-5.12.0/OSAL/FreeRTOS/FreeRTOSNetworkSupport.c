@@ -1,12 +1,11 @@
 /* SPDX-License-Identifier: LicenseRef-PARAS */
-/******************************************************************************
- * FreeRTOSNetworkSupport.c
- *
- * FreeRTOS POSIX/Linux simulator support for the PVA server.
+/**
+ * @file FreeRTOSNetworkSupport.c
+ * @brief FreeRTOS POSIX/Linux simulator support for the PVA server.
  *
  * This file contains the application hooks required by FreeRTOS kernel and
  * FreeRTOS+TCP.  It intentionally does NOT contain the TCP echo application.
- ******************************************************************************/
+ */
 
 #include <stdio.h>
 #include <stdarg.h>
@@ -30,15 +29,17 @@
  * FreeRTOS+TCP / libslirp network initialization
  * -------------------------------------------------------------------------- */
 
-/*
- * The POSIX FreeRTOS demo uses one physical interface and several possible
- * endpoints. We only need endpoint 0 for the PVA application.
+/**
+ * @brief The POSIX FreeRTOS demo uses one physical interface and several
+ *        possible endpoints.
+ *
+ * We only need endpoint 0 for the PVA application.
  */
 static NetworkInterface_t xInterfaces[1];
 static NetworkEndPoint_t xEndPoints[4];
 
-/*
- * Static network configuration.
+/**
+ * @brief Static network configuration.
  *
  * These values come from FreeRTOSConfig.h, exactly as used by the
  * FreeRTOS POSIX/libslirp demo.
@@ -85,16 +86,15 @@ static const uint8_t ucMACAddress[6] =
     configMAC_ADDR5
 };
 
-/*
- * Set when FreeRTOS+TCP reports eNetworkUp.
- */
+/** @brief Set when FreeRTOS+TCP reports eNetworkUp. */
 static volatile int xPVA_NetworkUp = 0;
 
 
-/*
- * Start FreeRTOS+TCP on the simulator's libslirp interface (user-mode NAT,
- * no host configuration needed). The network is up when the IP event hook
- * below reports it.
+/**
+ * @brief Start FreeRTOS+TCP on the simulator's libslirp interface (user-mode
+ *        NAT, no host configuration needed).
+ *
+ * The network is up when the IP event hook below reports it.
  */
 int FreeRTOSNetworkInit(void)
 {
@@ -178,9 +178,9 @@ int FreeRTOSNetworkIsUp(void)
 
 
 
-/*
- * FreeRTOS+TCP calls this when the network goes up (the address is known)
- * or down; FreeRTOSNetworkIsUp() reports it.
+/**
+ * @brief FreeRTOS+TCP calls this when the network goes up (the address is
+ *        known) or down; FreeRTOSNetworkIsUp() reports it.
  */
 void vApplicationIPNetworkEventHook_Multi(
     eIPCallbackEvent_t eNetworkEvent,
@@ -225,7 +225,9 @@ void vApplicationMallocFailedHook( void )
 }
 
 
-/* The FreeRTOS POSIX port uses the idle hook.
+/**
+ * @brief The FreeRTOS POSIX port uses the idle hook.
+ *
  * Keep the same small delay used by the standard POSIX demo.
  */
 void vApplicationIdleHook( void )
@@ -234,8 +236,9 @@ void vApplicationIdleHook( void )
 }
 
 
-/* Stack overflow checking is not really functional in the POSIX simulator,
- * but FreeRTOS still requires the hook when enabled.
+/**
+ * @brief Stack overflow checking is not really functional in the POSIX
+ *        simulator, but FreeRTOS still requires the hook when enabled.
  */
 void vApplicationStackOverflowHook( TaskHandle_t pxTask,
                                     char * pcTaskName )
@@ -253,7 +256,7 @@ void vApplicationTickHook( void )
 }
 
 
-/* Called once when the FreeRTOS timer/daemon task starts. */
+/** @brief Called once when the FreeRTOS timer/daemon task starts. */
 void vApplicationDaemonTaskStartupHook( void )
 {
     /* Nothing required for the PVA application. */
@@ -310,7 +313,7 @@ void vAssertCalled( const char * const pcFileName,
 static UBaseType_t ulNextRand;
 
 
-/* Same algorithm used by the FreeRTOS POSIX demo. */
+/** @brief Same algorithm used by the FreeRTOS POSIX demo. */
 static UBaseType_t uxRand( void )
 {
     const uint32_t ulMultiplier = 0x015a4e35UL;
@@ -323,7 +326,7 @@ static UBaseType_t uxRand( void )
 }
 
 
-/* Seed the pseudo-random generator. */
+/** @brief Seed the pseudo-random generator. */
 static void prvSeedRandom( void )
 {
     time_t xTimeNow;
@@ -409,9 +412,7 @@ const char * pcApplicationHostnameHook( void )
 #if defined( ipconfigIPv4_BACKWARD_COMPATIBLE ) && \
     ( ipconfigIPv4_BACKWARD_COMPATIBLE == 0 )
 
-/*
- * LLMNR/NBNS name queries: answer only for the name "PVA".
- */
+/** @brief LLMNR/NBNS name queries: answer only for the name "PVA". */
 BaseType_t xApplicationDNSQueryHook_Multi(
     struct xNetworkEndPoint * pxEndPoint,
     const char * pcName )

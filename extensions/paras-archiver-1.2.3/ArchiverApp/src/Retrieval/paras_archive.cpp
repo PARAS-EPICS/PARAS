@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: LicenseRef-PARAS
-/*
- * paras-archive: read the PARAS archive and restore values to PVs.
+/**
+ * @file paras_archive.cpp
+ * @brief paras-archive: read the PARAS archive and restore values to PVs.
  *
  *   paras-archive --config archiver.json [--json] COMMAND ...     (reads the database)
  *   paras-archive --service PARAS:ARCHIVE [--json] COMMAND ...     (asks paras-archive-service)
@@ -147,9 +148,11 @@ void printResult(const QueryResult& r)
 
 } // namespace
 
-// The paras-archive command: parse function and arguments, open the archive
-// directly (the configuration's storage) or call the RPC service, run the
-// query and print it as text or JSON.
+/**
+ * @brief The paras-archive command: parse function and arguments, open the
+ *        archive directly (the configuration's storage) or call the RPC
+ *        service, run the query and print it as text or JSON.
+ */
 int main(int argc, char** argv)
 {
     std::string configPath, service;

@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: LicenseRef-PARAS
-/*
- * RunManager: the console of the PARAS RunManager (paras-sequencer seqApp).
+/**
+ * @file main.cpp
+ * @brief RunManager: the console of the PARAS RunManager (paras-sequencer
+ *        seqApp).
  *
  *   RunManager [--config runmanager.ini]
  *

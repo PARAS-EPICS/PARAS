@@ -1,4 +1,9 @@
 // SPDX-License-Identifier: LicenseRef-PARAS
+/**
+ * @file json.hpp
+ * @brief Test stub of bsoncxx/json.hpp (from_json, to_json) so the archiver
+ *        tests build without the MongoDB C++ driver.
+ */
 #pragma once
 #include <string>
 #include "document.hpp"

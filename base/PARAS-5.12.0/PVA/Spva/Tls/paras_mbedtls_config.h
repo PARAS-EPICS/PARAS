@@ -1,11 +1,12 @@
 /* SPDX-License-Identifier: LicenseRef-PARAS */
-/*
- * paras_mbedtls_config.h
+/**
+ * @file paras_mbedtls_config.h
+ * @brief Mbed TLS 3.6 configuration for the PARAS SPVA server
+ *        (PARAS_TLS_BACKEND= mbedtls): TLS 1.3 only, server side, the SPVA
+ *        profile (spec section 3), nothing else.
  *
- * Mbed TLS 3.6 configuration for the PARAS SPVA server (PARAS_TLS_BACKEND=
- * mbedtls): TLS 1.3 only, server side, the SPVA profile (spec section 3),
- * nothing else. Used for every OS, Linux included, so that the board's TLS
- * code is tested on the host exactly as it runs on FreeRTOS:
+ * Used for every OS, Linux included, so that the board's TLS code is tested on
+ * the host exactly as it runs on FreeRTOS:
  *
  *   - no file system, no sockets, no OS entropy inside Mbed TLS: PARAS hands
  *     it memory buffers (TlsSocketMbed.cpp), files it read itself, and
@@ -46,7 +47,10 @@ time_t paras_mbedtls_time(time_t* timer);
 #define MBEDTLS_CTR_DRBG_C
 #define MBEDTLS_HMAC_DRBG_C                /* deterministic ECDSA */
 
-/* ---- Cryptography (PSA, as TLS 1.3 requires) ----------------------------- */
+/**
+ * @brief ---- Cryptography (PSA, as TLS 1.3 requires)
+ *        -----------------------------
+ */
 #define MBEDTLS_PSA_CRYPTO_C
 #define MBEDTLS_USE_PSA_CRYPTO
 #define MBEDTLS_CIPHER_C
@@ -85,16 +89,25 @@ time_t paras_mbedtls_time(time_t* timer);
 #define MBEDTLS_BASE64_C
 #define MBEDTLS_PEM_PARSE_C
 
-/* ---- X.509 --------------------------------------------------------------- */
+/**
+ * @brief ---- X.509
+ *        ---------------------------------------------------------------
+ */
 #define MBEDTLS_X509_USE_C
 #define MBEDTLS_X509_CRT_PARSE_C
-/* Needed to verify an RSA client's TLS 1.3 CertificateVerify (rsa_pss_rsae_*):
- * without it Mbed TLS 3.6 passes no PSS options and the check fails with
- * "handshake negotiation failed". PVACMS keys are RSA. Also lets
- * certificates signed with RSASSA-PSS be read. */
+/**
+ * @brief Needed to verify an RSA client's TLS 1.3 CertificateVerify
+ *        (rsa_pss_rsae_*): without it Mbed TLS 3.6 passes no PSS options and
+ *        the check fails with "handshake negotiation failed".
+ *
+ * PVACMS keys are RSA. Also lets certificates signed with RSASSA-PSS be read.
+ */
 #define MBEDTLS_X509_RSASSA_PSS_SUPPORT
 
-/* ---- TLS 1.3 server only ------------------------------------------------- */
+/**
+ * @brief ---- TLS 1.3 server only
+ *        -------------------------------------------------
+ */
 #define MBEDTLS_SSL_TLS_C
 #define MBEDTLS_SSL_SRV_C
 #define MBEDTLS_SSL_PROTO_TLS1_3
@@ -106,8 +119,10 @@ time_t paras_mbedtls_time(time_t* timer);
  * file I/O (MBEDTLS_FS_IO), sockets (MBEDTLS_NET_C), threading (PARAS
  * serialises Mbed TLS calls itself). */
 
-/* Records: full 16 KB in both directions (TLS records from PVXS may be full
- * size; waveforms go out in full records). */
+/**
+ * @brief Records: full 16 KB in both directions (TLS records from PVXS may be
+ *        full size; waveforms go out in full records).
+ */
 #define MBEDTLS_SSL_IN_CONTENT_LEN  16384
 #define MBEDTLS_SSL_OUT_CONTENT_LEN 16384
 

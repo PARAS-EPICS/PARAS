@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: LicenseRef-PARAS
-/*
- * DBLayer: Sample <-> archive document, snapshots as JSON, time helpers.
+/**
+ * @file DBSample.cpp
+ * @brief DBLayer: Sample <-> archive document, snapshots as JSON, time helpers.
  *
  * The archive document is the one-line MongoDB extended JSON the archiver
  * has always written (Archiver.h). Keeping it as the common form means the
@@ -25,7 +26,7 @@ namespace db {
 
 // ---- JSON writing helpers (DBJson.h) ---------------------------------------------
 
-// JSON text helpers shared by every backend.
+/** @brief JSON text helpers shared by every backend. */
 void jsonQuote(std::string& out, const std::string& s)
 {
     out += '"';
@@ -125,9 +126,12 @@ std::string jsonText(const JsonValue& v)
 
 namespace {
 
-// Integer division rounding down (towards minus infinity). C++ rounds
-// towards zero, which is wrong for times before 1970: -1 ns must be in the
-// second -1, not 0.
+/**
+ * @brief Integer division rounding down (towards minus infinity).
+ *
+ * C++ rounds towards zero, which is wrong for times before 1970: -1 ns must be
+ * in the second -1, not 0.
+ */
 int64_t floorDiv(int64_t a, int64_t b)
 {
     int64_t q = a / b;
@@ -136,9 +140,12 @@ int64_t floorDiv(int64_t a, int64_t b)
     return q;
 }
 
-// MongoDB extended JSON for a date: {"$date": {"$numberLong": "<ms>"}}.
-// Using MongoDB's format for every backend means a file archive or a
-// spool can be imported into MongoDB as it is.
+/**
+ * @brief MongoDB extended JSON for a date: {"$date": {"$numberLong": "\<ms>"}}.
+ *
+ * Using MongoDB's format for every backend means a file archive or a spool can
+ * be imported into MongoDB as it is.
+ */
 void jsonDate(std::string& out, int64_t ms)
 {
     out += "{\"$date\":{\"$numberLong\":\"";
@@ -146,7 +153,7 @@ void jsonDate(std::string& out, int64_t ms)
     out += "\"}}";
 }
 
-/* "2026-12-06T08:15:30.25Z" etc. (see parseTime). */
+/** @brief "2026-12-06T08:15:30.25Z" etc. (see parseTime). */
 bool parseIso(const std::string& text, TimeNs& out)
 {
     int year, month, day, hour = 0, minute = 0;
@@ -210,9 +217,11 @@ bool parseIso(const std::string& text, TimeNs& out)
 }
 
 /* Extended JSON number or date wrappers ({"$numberDouble": "1.5"}, ...). */
-// A number may come as plain JSON or in MongoDB's extended forms
-// ({"$numberDouble": "NaN"}, {"$numberLong": "..."}), as mongocxx returns
-// documents: accept all of them.
+/**
+ * @brief A number may come as plain JSON or in MongoDB's extended forms
+ *        ({"$numberDouble": "NaN"}, {"$numberLong": "..."}), as mongocxx
+ *        returns documents: accept all of them.
+ */
 bool extendedNumber(const JsonValue& v, double& out)
 {
     if(v.type == JsonValue::NUMBER)
@@ -249,7 +258,10 @@ bool extendedNumber(const JsonValue& v, double& out)
     return true;
 }
 
-/* {"$date": {"$numberLong": "ms"}} | {"$date": "ISO"} | {"$date": ms} -> ms */
+/**
+ * @brief {"$date": {"$numberLong": "ms"}} | {"$date": "ISO"} | {"$date": ms} ->
+ *        ms
+ */
 bool extendedDate(const JsonValue& v, int64_t& ms)
 {
     const JsonValue* d = v.type == JsonValue::OBJECT ? v.get("$date") : 0;
@@ -465,7 +477,7 @@ std::size_t elementSize(const std::string& c)
 
 // ---- Archive document ------------------------------------------------------------------
 
-// Sample -> one line of JSON (the archive document of Archiver.h).
+/** @brief Sample -> one line of JSON (the archive document of Archiver.h). */
 std::string encodeDocument(const Sample& s)
 {
     const int64_t ms = floorDiv(s.time, 1000000);
@@ -597,7 +609,7 @@ static bool decodeParsed(const JsonValue& root, Sample& s, std::string& error)
     return true;
 }
 
-// The reverse: one archive document -> Sample.
+/** @brief The reverse: one archive document -> Sample. */
 bool decodeDocument(const std::string& json, Sample& s, std::string& error)
 {
     JsonValue root;
@@ -808,9 +820,13 @@ std::string formatTime(TimeNs t)
 
 // ---- Shared helpers ----------------------------------------------------------------------
 
-// A batch that failed half-way and was replayed from the spool may have
-// been stored twice in part. Duplicates have the same time stamp, so only
-// neighbours with an equal time are compared (the list is time-ordered).
+/**
+ * @brief A batch that failed half-way and was replayed from the spool may have
+ *        been stored twice in part.
+ *
+ * Duplicates have the same time stamp, so only neighbours with an equal time
+ * are compared (the list is time-ordered).
+ */
 void removeDuplicates(std::vector<Sample>& samples)
 {
     std::vector<Sample> out;
@@ -836,8 +852,10 @@ void removeDuplicates(std::vector<Sample>& samples)
     samples.swap(out);
 }
 
-// A readable, sortable id: the creation time in UTC plus a short hash, so
-// two snapshots taken in the same second still differ.
+/**
+ * @brief A readable, sortable id: the creation time in UTC plus a short hash,
+ *        so two snapshots taken in the same second still differ.
+ */
 std::string newSnapshotId(TimeNs created)
 {
     static uint64_t counter = 0;
@@ -857,7 +875,9 @@ std::string newSnapshotId(TimeNs created)
 
 // ---- IArchiveStore defaults ---------------------------------------------------------------
 
-// Default implementations, used by stores that do not have a faster way.
+/**
+ * @brief Default implementations, used by stores that do not have a faster way.
+ */
 bool IArchiveStore::writeDocuments(const std::vector<std::string>& documents, std::string& error)
 {
     std::vector<Sample> batch;

@@ -1,4 +1,12 @@
 // SPDX-License-Identifier: LicenseRef-PARAS
+/**
+ * @file CAWire.cpp
+ * @brief Channel Access message framing: the 16-byte header, the 24-byte
+ *        extended header (CA >= 4.9), payload padding, and big-endian field
+ *        access.
+ *
+ * Implements CAWire.h.
+ */
 #include "CAWire.h"
 #include "CAProtocol.h"
 
@@ -7,9 +15,12 @@
 namespace paras {
 namespace ca {
 
-// The CA header is big-endian ("network order"). With payload size 0xFFFF
-// and count 0 it is the extended form: two more 32-bit words give the real
-// payload size and count (for arrays larger than 64 KiB).
+/**
+ * @brief The CA header is big-endian ("network order").
+ *
+ * With payload size 0xFFFF and count 0 it is the extended form: two more 32-bit
+ * words give the real payload size and count (for arrays larger than 64 KiB).
+ */
 int decodeHeader(const uint8_t* in, std::size_t len, Header& out,
                  uint16_t peerMinor, uint32_t maxPayload,
                  bool requireAlignment)
@@ -55,8 +66,10 @@ bool needsExtendedHeader(const Header& h)
     return h.payloadSize > kMaxSmallPayload || h.dataCount > kMaxSmallCount;
 }
 
-// A CA header: 16 bytes, or the extended form (payload size and count in
-// 32 bits) when they do not fit 16 bits and the peer supports it.
+/**
+ * @brief A CA header: 16 bytes, or the extended form (payload size and count in
+ *        32 bits) when they do not fit 16 bits and the peer supports it.
+ */
 std::size_t encodeHeader(const Header& h, uint16_t peerMinor, uint8_t* out)
 {
     store16(out, h.command);

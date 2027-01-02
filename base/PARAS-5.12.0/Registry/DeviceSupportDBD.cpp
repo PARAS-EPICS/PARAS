@@ -1,10 +1,14 @@
 // SPDX-License-Identifier: LicenseRef-PARAS
-// Reads .dbd text for its device() lines: device(<record type>, <link
-// type>, <implementation>, "<DTYP>"). Each binds a DTYP name to a device
-// support implementation registered in code, so a .db can say DTYP "BPM
-// Sim" and get DevBpmSim. Only device() lines are accepted; any other .dbd
-// statement (recordtype, menu, ...) is reported as an error, since PARAS
-// record types are defined in code.
+/**
+ * @file DeviceSupportDBD.cpp
+ * @brief Reads .dbd text for its device() lines: device(\<record type>, \<link
+ *        type>, \<implementation>, "\<DTYP>").
+ *
+ * Each binds a DTYP name to a device support implementation registered in code,
+ * so a .db can say DTYP "BPM Sim" and get DevBpmSim. Only device() lines are
+ * accepted; any other .dbd statement (recordtype, menu, ...) is reported as an
+ * error, since PARAS record types are defined in code.
+ */
 #include "DeviceSupportDBD.h"
 
 #include "DeviceImplementationRegistry.h"
@@ -159,9 +163,13 @@ bool PARAS_loadDeviceSupportDBD(const std::string& filename)
     return PARAS_loadDeviceSupportDBDText(contents.str(), filename);
 }
 
-// Load device() declarations: pass 1 validates every one (record support
-// exists, no duplicate mapping) without touching the live registry, pass 2
-// applies them. An empty DBD is valid (a build with no device supports).
+/**
+ * @brief Load device() declarations: pass 1 validates every one (record support
+ *        exists, no duplicate mapping) without touching the live registry, pass
+ *        2 applies them.
+ *
+ * An empty DBD is valid (a build with no device supports).
+ */
 bool PARAS_loadDeviceSupportDBDText(const std::string& text, const std::string& sourceName)
 {
     const std::string& filename = sourceName;

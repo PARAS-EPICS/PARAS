@@ -1,9 +1,12 @@
 // SPDX-License-Identifier: LicenseRef-PARAS
-/*
- * Display, control and alarm limits built by PVRecordFactory for ai, ao,
- * longin and longout. Expected values are the ones EPICS 7 softIocPVA
- * (QSRV) reports for the same records (tests/db/limits_test.db), so PVA and CA
- * clients see the same ranges from PARAS as from an EPICS IOC.
+/**
+ * @file RecordLimitsTest.cpp
+ * @brief Display, control and alarm limits built by PVRecordFactory for ai, ao,
+ *        longin and longout.
+ *
+ * Expected values are the ones EPICS 7 softIocPVA (QSRV) reports for the same
+ * records (tests/db/limits_test.db), so PVA and CA clients see the same ranges
+ * from PARAS as from an EPICS IOC.
  */
 #include "PVRecordFactory.h"
 #include "DBRecord.h"

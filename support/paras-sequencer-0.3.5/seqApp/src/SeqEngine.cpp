@@ -1,18 +1,22 @@
 /* SPDX-License-Identifier: LicenseRef-PARAS */
-// The state machine engine: how one Machine reacts to events. Read with
-// SeqEngine.h. The rule numbers in comments and log messages ("rule 9") are
-// the behaviour rules of the design note "paras-sequencer: PVA state
-// machine for the site" (kept outside this package).
-//
-// The life of an event:
-//   1. a client task calls pvValue() (or a CMD put calls command()): the
-//      event is posted into the inbox under inboxMutex_ and the engine task
-//      is woken
-//   2. the engine task calls process(): drainInbox() moves events into
-//      queue_, then step() handles them one by one
-//   3. in RUNNING, every value or connection change re-evaluates the
-//      current state's transitions; the first one that fires enters the
-//      next state, whose entry actions then run one per step()
+/**
+ * @file SeqEngine.cpp
+ * @brief The state machine engine: how one Machine reacts to events.
+ *
+ * Read with SeqEngine.h. The rule numbers in comments and log messages ("rule
+ * 9") are the behaviour rules of the design note "paras-sequencer: PVA state
+ * machine for the site" (kept outside this package).
+ *
+ * The life of an event:
+ *   1. a client task calls pvValue() (or a CMD put calls command()): the
+ *      event is posted into the inbox under inboxMutex_ and the engine task
+ *      is woken
+ *   2. the engine task calls process(): drainInbox() moves events into
+ *      queue_, then step() handles them one by one
+ *   3. in RUNNING, every value or connection change re-evaluates the
+ *      current state's transitions; the first one that fires enters the
+ *      next state, whose entry actions then run one per step()
+ */
 #include "SeqEngine.h"
 
 #include "OSALMutex.h"
@@ -31,8 +35,10 @@ namespace pseq {
 
 /* ---- clock, registry, settings ------------------------------------------ */
 
-// Monotonic time: never jumps when the wall clock is set (NTP), so timers
-// measured with it are always right.
+/**
+ * @brief Monotonic time: never jumps when the wall clock is set (NTP), so
+ *        timers measured with it are always right.
+ */
 uint64_t OsalClock::nowUs()
 {
     return pva::osal::monotonicMicroseconds();
@@ -40,9 +46,13 @@ uint64_t OsalClock::nowUs()
 
 namespace {
 
-// The BSP functions a "call" action may run, by name. A function-local
-// static (registry()) is built on first use, so it exists before any
-// module registers into it, whatever the order of static initialisation.
+/**
+ * @brief The BSP functions a "call" action may run, by name.
+ *
+ * A function-local static (registry()) is built on first use, so it exists
+ * before any module registers into it, whatever the order of static
+ * initialisation.
+ */
 struct Registry
 {
     std::unique_ptr<pva::osal::IMutex> mutex;
@@ -56,9 +66,12 @@ Registry& registry()
     return r;
 }
 
-// A PSEQ_* setting from the environment: a whole number in [low, high].
-// Anything else is reported and the default is kept, so a typo never
-// gives a machine a surprising limit.
+/**
+ * @brief A PSEQ_* setting from the environment: a whole number in [low, high].
+ *
+ * Anything else is reported and the default is kept, so a typo never gives a
+ * machine a surprising limit.
+ */
 long envNumber(const char* name, long fallback, long low, long high)
 {
     const char* v = std::getenv(name);
@@ -124,9 +137,12 @@ Settings Settings::fromEnvironment()
 
 /* ---- machine ------------------------------------------------------------ */
 
-// The definition is shared and const: the machine never changes it. Every
-// PV starts disconnected (disconnected_ = number of PVs) until the client
-// reports otherwise.
+/**
+ * @brief The definition is shared and const: the machine never changes it.
+ *
+ * Every PV starts disconnected (disconnected_ = number of PVs) until the client
+ * reports otherwise.
+ */
 Machine::Machine(std::shared_ptr<const Definition> def, IPvBackend& backend, IClock& clock, IStatusSink* status,
                  const Settings& settings)
     : def_(def), backend_(backend), clock_(clock), status_(status), settings_(settings),
@@ -143,8 +159,10 @@ Machine::~Machine()
     backend_.close();
 }
 
-// Start: open the PVs and wait (CONNECTING) for the PVs the start state
-// uses. connectTimeoutMs bounds that wait.
+/**
+ * @brief Start: open the PVs and wait (CONNECTING) for the PVs the start state
+ *        uses. connectTimeoutMs bounds that wait.
+ */
 bool Machine::start(std::string& error)
 {
     startUs_ = clock_.nowUs();
@@ -175,11 +193,14 @@ void Machine::setWakeup(const std::function<void()>& wakeup)
     wakeup_ = wakeup;
 }
 
-// The only way into the machine from other threads. A full inbox is not
-// silently ignored: the overflow is remembered and process() sends the
-// machine to its on_fault state (rule 8), because a machine that missed
-// events may be acting on a wrong picture. The wakeup is called outside the
-// lock, so the woken task never waits for us.
+/**
+ * @brief The only way into the machine from other threads.
+ *
+ * A full inbox is not silently ignored: the overflow is remembered and
+ * process() sends the machine to its on_fault state (rule 8), because a machine
+ * that missed events may be acting on a wrong picture. The wakeup is called
+ * outside the lock, so the woken task never waits for us.
+ */
 void Machine::post(const Event& e)
 {
     std::function<void()> wake;
@@ -198,10 +219,14 @@ void Machine::post(const Event& e)
         wake();
 }
 
-// Checked here, in the caller's thread, so a refused command fails the
-// put at once with a reason. The check uses the snapshot of the current
-// state; process() checks again when it handles the command, because the
-// state may have changed in between (rule R3).
+/**
+ * @brief Checked here, in the caller's thread, so a refused command fails the
+ *        put at once with a reason.
+ *
+ * The check uses the snapshot of the current state; process() checks again when
+ * it handles the command, because the state may have changed in between (rule
+ * R3).
+ */
 bool Machine::command(const std::string& name, std::string& error)
 {
     bool known = false;
@@ -289,8 +314,11 @@ bool Machine::overrideState(const std::string& state, const std::string& who, st
     return true;
 }
 
-// IPvSink: each callback from the client becomes an Event in the inbox.
-// Nothing here touches the machine's working state.
+/**
+ * @brief IPvSink: each callback from the client becomes an Event in the inbox.
+ *
+ * Nothing here touches the machine's working state.
+ */
 void Machine::pvConnection(int pv, bool up)
 {
     Event e;
@@ -330,8 +358,10 @@ void Machine::pvGetDone(uint64_t token, bool ok, const PvData& data, const std::
     post(e);
 }
 
-// Take everything posted so far, under the lock, into the task's own
-// queue; the lock is then free again for other threads while we work.
+/**
+ * @brief Take everything posted so far, under the lock, into the task's own
+ *        queue; the lock is then free again for other threads while we work.
+ */
 void Machine::drainInbox()
 {
     LockGuard g(*inboxMutex_);
@@ -342,10 +372,14 @@ void Machine::drainInbox()
     }
 }
 
-// Runs until there is nothing left to do now: each step() handles one
-// event, one entry action or one due timer. The loop limit is only a
-// safety net against a bug; rule 19 (too many transitions) stops real
-// loops. computeDeadline() then tells the engine task when to call again.
+/**
+ * @brief Runs until there is nothing left to do now: each step() handles one
+ *        event, one entry action or one due timer.
+ *
+ * The loop limit is only a safety net against a bug; rule 19 (too many
+ * transitions) stops real loops. computeDeadline() then tells the engine task
+ * when to call again.
+ */
 bool Machine::process()
 {
     if(phase_ == IDLE)
@@ -378,14 +412,16 @@ bool Machine::process()
     return worked;
 }
 
-// One unit of work, chosen by phase:
-//   CONNECTING  apply connection/value events; enter the start state when
-//               its PVs are connected, or fail after connectTimeoutMs
-//   ENTERING    run the next entry action, or wait for the pending put/get;
-//               while waiting only urgent events are handled
-//   RUNNING     first check the transitions once (rule 4: a guard that is
-//               already true fires at once), then handle events and timers
-// Returns false when there is nothing to do.
+/**
+ * @brief One unit of work, chosen by phase:
+ *   CONNECTING  apply connection/value events; enter the start state when
+ *               its PVs are connected, or fail after connectTimeoutMs
+ *   ENTERING    run the next entry action, or wait for the pending put/get;
+ *               while waiting only urgent events are handled
+ *   RUNNING     first check the transitions once (rule 4: a guard that is
+ *               already true fires at once), then handle events and timers
+ * Returns false when there is nothing to do.
+ */
 bool Machine::step()
 {
     const uint64_t now = clock_.nowUs();
@@ -466,8 +502,10 @@ bool Machine::step()
     return false;
 }
 
-// A disconnected PV loses its value: a guard must not act on a number from
-// before the connection dropped (rule 9 makes such a guard false).
+/**
+ * @brief A disconnected PV loses its value: a guard must not act on a number
+ *        from before the connection dropped (rule 9 makes such a guard false).
+ */
 void Machine::applyConnection(int pv, bool up)
 {
     if(pv < 0 || pv >= static_cast<int>(values_.size()))
@@ -531,10 +569,12 @@ void Machine::handleConnecting(const Event& e)
     }
 }
 
-// While an entry action waits for its completion, the other events wait
-// in the queue in order, except these: the completion itself, an operator
-// override or enable, and the loss of a PV the current state uses (that
-// must stop the state at once, rule 10).
+/**
+ * @brief While an entry action waits for its completion, the other events wait
+ *        in the queue in order, except these: the completion itself, an
+ *        operator override or enable, and the loss of a PV the current state
+ *        uses (that must stop the state at once, rule 10).
+ */
 bool Machine::isUrgent(const Event& e) const
 {
     switch(e.type)
@@ -656,8 +696,10 @@ bool Machine::startReady() const
     return true;
 }
 
-// Where to go on a disconnect or a failed put: the current state's own
-// choice, else the machine's (-1: nowhere, stay and report).
+/**
+ * @brief Where to go on a disconnect or a failed put: the current state's own
+ *        choice, else the machine's (-1: nowhere, stay and report).
+ */
 int Machine::disconnectTarget() const
 {
     if(current_ >= 0 && def_->states[current_].onDisconnect >= 0)
@@ -685,10 +727,14 @@ void Machine::setEnabledLocal(bool on)
         status_->enabledChanged(on);
 }
 
-// Enter a state: count the transition, reset the per-state timers (held
-// guards, the time of entry for "after"), publish the new state and start
-// its entry actions (phase ENTERING). The reason ("command lock", "guard
-// trip [trip=1]") goes to the log, so an operator can see why it moved.
+/**
+ * @brief Enter a state: count the transition, reset the per-state timers (held
+ *        guards, the time of entry for "after"), publish the new state and
+ *        start its entry actions (phase ENTERING).
+ *
+ * The reason ("command lock", "guard trip [trip=1]") goes to the log, so an
+ * operator can see why it moved.
+ */
 void Machine::enterState(int index, const std::string& reason, bool fault)
 {
     if(index < 0)
@@ -744,8 +790,10 @@ void Machine::enterState(int index, const std::string& reason, bool fault)
     }
 }
 
-// Something went wrong (disconnect, failed put, full queue): go to the
-// fault target and mark the state as entered through a fault.
+/**
+ * @brief Something went wrong (disconnect, failed put, full queue): go to the
+ *        fault target and mark the state as entered through a fault.
+ */
 void Machine::failTo(int target, const std::string& reason)
 {
     /* A failure in the fault state's own entry actions (its put to a PV of a
@@ -802,10 +850,14 @@ void Machine::actionFailed(const std::string& reason)
     failTo(putFailureTarget(), reason + " (rule 3)");
 }
 
-// Runs the entry action at entryIndex_. A log or call action finishes at
-// once. A put or get is started; with wait, the machine stays ENTERING,
-// waiting_ true, until the completion (handleUrgent) or the deadline. When
-// the last action is done the state is RUNNING.
+/**
+ * @brief Runs the entry action at entryIndex_.
+ *
+ * A log or call action finishes at once. A put or get is started; with wait,
+ * the machine stays ENTERING, waiting_ true, until the completion
+ * (handleUrgent) or the deadline. When the last action is done the state is
+ * RUNNING.
+ */
 void Machine::runOneAction()
 {
     const State& s = def_->states[current_];
@@ -910,9 +962,13 @@ void Machine::runOneAction()
     }
 }
 
-// Rule 9: an expression is only evaluated when every input is connected,
-// has a value and is not INVALID. Otherwise a guard is false and a computed
-// put fails: the machine never acts on data it cannot trust.
+/**
+ * @brief Rule 9: an expression is only evaluated when every input is connected,
+ *        has a value and is not INVALID.
+ *
+ * Otherwise a guard is false and a computed put fails: the machine never acts
+ * on data it cannot trust.
+ */
 bool Machine::validIn(const std::vector<PvData>& values, const Expression& e, std::string* why) const
 {
     for(std::size_t i = 0; i < e.inputs.size(); ++i)
@@ -930,7 +986,7 @@ bool Machine::validIn(const std::vector<PvData>& values, const Expression& e, st
     return true;
 }
 
-// The inputs, in A..L order, then the EPICS calc engine.
+/** @brief The inputs, in A..L order, then the EPICS calc engine. */
 double Machine::evalIn(const std::vector<PvData>& values, const Expression& e)
 {
     double args[kMaxCalcInputs] = {0};
@@ -960,10 +1016,14 @@ std::string Machine::valuesIn(const std::vector<PvData>& values, const Expressio
     return out.str();
 }
 
-// Checks the current state's transitions in file order and takes the first
-// that fires. `command` is the operator command being handled, or null.
-// A guard with "held" must stay true for heldMs: heldSince_ remembers when
-// it became true and is reset whenever it is false.
+/**
+ * @brief Checks the current state's transitions in file order and takes the
+ *        first that fires.
+ *
+ * `command` is the operator command being handled, or null. A guard with "held"
+ * must stay true for heldMs: heldSince_ remembers when it became true and is
+ * reset whenever it is false.
+ */
 bool Machine::evaluate(const std::string* command)
 {
     if(phase_ != RUNNING || current_ < 0 || !enabled())
@@ -1036,9 +1096,12 @@ bool Machine::timeDue(uint64_t now) const
     return false;
 }
 
-// The earliest time something will be due without an event (a connect or
-// put timeout, an "after", a held guard). The service uses it to know when
-// the machine needs the tick.
+/**
+ * @brief The earliest time something will be due without an event (a connect or
+ *        put timeout, an "after", a held guard).
+ *
+ * The service uses it to know when the machine needs the tick.
+ */
 void Machine::computeDeadline()
 {
     int64_t best = -1;
@@ -1072,8 +1135,10 @@ int64_t Machine::nextDeadlineUs() const
     return deadlineUs_;
 }
 
-// A ring of the last logLines lines, each stamped with seconds since start;
-// seqShow prints the tail.
+/**
+ * @brief A ring of the last logLines lines, each stamped with seconds since
+ *        start; seqShow prints the tail.
+ */
 void Machine::logLine(const std::string& line)
 {
     const uint64_t t = clock_.nowUs() - startUs_;
@@ -1119,9 +1184,11 @@ std::vector<std::string> Machine::logTail(std::size_t n) const
     return out;
 }
 
-// seqShow MACHINE: everything an operator needs to see why a machine does
-// (or does not) move: PV values and alarms, and each transition's guard
-// evaluated with the current values.
+/**
+ * @brief seqShow MACHINE: everything an operator needs to see why a machine
+ *        does (or does not) move: PV values and alarms, and each transition's
+ *        guard evaluated with the current values.
+ */
 std::string Machine::show() const
 {
     std::vector<PvData> values;

@@ -1,4 +1,9 @@
 /* SPDX-License-Identifier: LicenseRef-PARAS */
+/**
+ * @file BpmRecordSupport.h
+ * @brief Record support for the bpm record type: how one processing turns four
+ *        button amplitudes into a beam position, with its alarms.
+ */
 #ifndef BPM_RECORD_SUPPORT_H
 #define BPM_RECORD_SUPPORT_H
 
@@ -43,27 +48,32 @@
  * Alarms, most severe wins: the ai limits on X, then no beam / window, then
  * the device's own alarm (applied by the IOC afterwards).
  */
-// RecordSupport is the base class for the behaviour of a record type (EPICS
-// "record support", the rset of an xxxRecord.c). The IOC calls:
-//   initRecord(record, pass)  twice at iocInit, pass 0 then pass 1 (as EPICS
-//                             init_record), after the device support's own
-//                             initRecord
-//   process(record, ...)      each time the record is processed: by its SCAN,
-//                             by an I/O interrupt, by a forward link or a put
-//   write(record, ...)        when a client writes VAL (a put); returning -1
-//                             refuses the put
-// The PVRecord passed in is one record: its name, its .db fields and its
-// pvAccess value tree (record.value). deviceSupport/devicePrivate are the
-// DTYP's device support and that record's private data.
+/**
+ * @brief RecordSupport is the base class for the behaviour of a record type (EPICS
+ * "record support", the rset of an xxxRecord.c). The IOC calls:
+ *   initRecord(record, pass)  twice at iocInit, pass 0 then pass 1 (as EPICS
+ *                             init_record), after the device support's own
+ *                             initRecord
+ *   process(record, ...)      each time the record is processed: by its SCAN,
+ *                             by an I/O interrupt, by a forward link or a put
+ *   write(record, ...)        when a client writes VAL (a put); returning -1
+ *                             refuses the put
+ * The PVRecord passed in is one record: its name, its .db fields and its
+ * pvAccess value tree (record.value). deviceSupport/devicePrivate are the
+ * DTYP's device support and that record's private data.
+ */
 class BpmRecordSupport : public RecordSupport
 {
 public:
     long initRecord(PVRecord& record, int pass);
     long process(PVRecord& record, DeviceSupport* deviceSupport, void* devicePrivate);
-    /* A bpm is an input: client writes to VAL are refused. */
+    /** @brief A bpm is an input: client writes to VAL are refused. */
     long write(PVRecord& record, DeviceSupport* deviceSupport, void* devicePrivate);
 
-    /* Builds the PV structure; registered by module.recordType("bpm", ...). */
+    /**
+     * @brief Builds the PV structure; registered by module.recordType("bpm",
+     *        ...).
+     */
     static bool createRecord(const DBRecordDef& def, PVRecord& record);
 };
 

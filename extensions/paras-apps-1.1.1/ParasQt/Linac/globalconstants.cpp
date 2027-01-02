@@ -1,5 +1,8 @@
 // SPDX-License-Identifier: LicenseRef-PARAS
-// GlobalConstants (globalconstants.h).
+/**
+ * @file globalconstants.cpp
+ * @brief GlobalConstants (globalconstants.h).
+ */
 #include "globalconstants.h"
 
 GlobalConstants::GlobalConstants(QObject *parent) : QObject(parent)

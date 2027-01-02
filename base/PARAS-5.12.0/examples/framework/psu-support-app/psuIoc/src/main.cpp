@@ -1,7 +1,9 @@
 // SPDX-License-Identifier: LicenseRef-PARAS
-/*
- * psuIoc: IOC application for power supplies, built on the installed
- * PARAS-FRAMEWORK and the psuSupport module (both outside the PARAS tree).
+/**
+ * @file main.cpp
+ * @brief psuIoc: IOC application for power supplies, built on the installed
+ *        PARAS-FRAMEWORK and the psuSupport module (both outside the PARAS
+ *        tree).
  *
  *   psuIoc --port PS1=192.168.1.50:5025[,pollMs] [--port ...]
  *          [-m "P=..,PORT=PS1"] db-file... [--no-shell]

@@ -1,13 +1,18 @@
 // SPDX-License-Identifier: LicenseRef-PARAS
-// Record support for the bpm record type: how one processing turns four button
-// amplitudes into a beam position, with its alarms. The class is described in
-// BpmRecordSupport.h; this file is the implementation.
-//
-// Two places hold a record's data, and this file writes both:
-//   - record fields (KX, X, SUM ...): what the .db sets and what links, CA and
-//     dbpr see; read with paras::fieldNumber(), written with setFieldNumber()
-//   - record.value: the pvAccess structure clients get (value, alarm,
-//     timeStamp, bpm.x ...); written with record.value.setFloat64() etc.
+/**
+ * @file BpmRecordSupport.cpp
+ * @brief Record support for the bpm record type: how one processing turns four
+ *        button amplitudes into a beam position, with its alarms.
+ *
+ * The class is described in BpmRecordSupport.h; this file is the
+ * implementation.
+ *
+ * Two places hold a record's data, and this file writes both:
+ *   - record fields (KX, X, SUM ...): what the .db sets and what links, CA and
+ *     dbpr see; read with paras::fieldNumber(), written with setFieldNumber()
+ *   - record.value: the pvAccess structure clients get (value, alarm,
+ *     timeStamp, bpm.x ...); written with record.value.setFloat64() etc.
+ */
 #include "BpmRecordSupport.h"
 
 #include "DeviceSupport.h"
@@ -21,15 +26,20 @@
 #include <cstdio>
 #include <string>
 
-// Helpers used only in this file (an unnamed namespace keeps them private to
-// it, like "static" functions in C).
+/**
+ * @brief Helpers used only in this file (an unnamed namespace keeps them
+ *        private to it, like "static" functions in C).
+ */
 namespace
 {
 
 /* "NO_ALARM" "MINOR" "MAJOR" "INVALID" (or 0..3) -> 0..3. */
-// A severity field (NBSV, PLSV) may be written as text, as in a .db
-// (field(NBSV, "MAJOR")), or as a number. EPICS severities are 0 NO_ALARM,
-// 1 MINOR, 2 MAJOR, 3 INVALID.
+/**
+ * @brief A severity field (NBSV, PLSV) may be written as text, as in a .db
+ *        (field(NBSV, "MAJOR")), or as a number.
+ *
+ * EPICS severities are 0 NO_ALARM, 1 MINOR, 2 MAJOR, 3 INVALID.
+ */
 int severityField(const PVRecord& record, const char* name, int fallback)
 {
     const std::string s = paras::fieldText(record, name);
@@ -42,17 +52,23 @@ int severityField(const PVRecord& record, const char* name, int fallback)
     return (n >= 0 && n <= 3) ? static_cast<int>(n) : fallback;
 }
 
-// Reads an int32 from the pvAccess value tree by its dotted path
-// ("alarm.severity"); 0 if the path does not exist or has another type.
+/**
+ * @brief Reads an int32 from the pvAccess value tree by its dotted path
+ *        ("alarm.severity"); 0 if the path does not exist or has another type.
+ */
 int32_t int32At(const PVRecord& record, const char* path)
 {
     const PVValue::Node* n = record.value.find(path);
     return n && n->kind == PVValue::Kind::Int32 ? n->int32Value : 0;
 }
 
-// The pvAccess alarm structure has three fields: severity (0..3, as above),
-// status (a pvAccess code: 0 NONE, 1 DEVICE, 2 DRIVER, 3 RECORD ...) and a
-// message. Channel Access shows the message's first word as STAT.
+/**
+ * @brief The pvAccess alarm structure has three fields: severity (0..3, as
+ *        above), status (a pvAccess code: 0 NONE, 1 DEVICE, 2 DRIVER, 3 RECORD
+ *        ...) and a message.
+ *
+ * Channel Access shows the message's first word as STAT.
+ */
 void setAlarm(PVRecord& record, int severity, const std::string& message)
 {
     record.value.setInt32("alarm.severity", severity);
@@ -61,11 +77,15 @@ void setAlarm(PVRecord& record, int severity, const std::string& message)
 }
 
 /* The extra structure, added to the ai layout before its offsets are fixed. */
-// A record's pvAccess structure is described by a TypeDef (field names and
-// types). createAnalogScalar() builds the usual NTScalar layout of an ai
-// (value, alarm, timeStamp, display, control, valueAlarm) and calls this hook
-// so we can add our own sub-structure before the layout is fixed. Clients
-// then see e.g. "bpm.x" next to "value".
+/**
+ * @brief A record's pvAccess structure is described by a TypeDef (field names
+ *        and types). createAnalogScalar() builds the usual NTScalar layout of
+ *        an ai (value, alarm, timeStamp, display, control, valueAlarm) and
+ *        calls this hook so we can add our own sub-structure before the layout
+ *        is fixed.
+ *
+ * Clients then see e.g. "bpm.x" next to "value".
+ */
 void addBpmFields(TypeDef& type, TypeDef::Field* root)
 {
     TypeDef::Field* bpm = type.addStruct(root, "bpm", "");
@@ -75,16 +95,22 @@ void addBpmFields(TypeDef& type, TypeDef::Field* root)
     type.addField(bpm, PVATypeCode::Bool, "valid");
 }
 
-/* Our own alarm is remembered in field BALM so it can be cleared when the
- * condition goes away (the limit check leaves the alarm alone when no limits
- * are set, so a stale "no beam" would otherwise stay). */
+/**
+ * @brief Our own alarm is remembered in field BALM so it can be cleared when
+ *        the condition goes away (the limit check leaves the alarm alone when
+ *        no limits are set, so a stale "no beam" would otherwise stay).
+ */
 const char* const OWN_ALARM = "BALM";
 
 } // namespace
 
-// createRecord() runs once per bpm record while the database is loaded
-// (dbLoadRecords), before iocInit. def is the record as the .db wrote it:
-// its name, type and fields. Returning false stops the load with an error.
+/**
+ * @brief createRecord() runs once per bpm record while the database is loaded
+ *        (dbLoadRecords), before iocInit. def is the record as the .db wrote
+ *        it: its name, type and fields.
+ *
+ * Returning false stops the load with an error.
+ */
 bool BpmRecordSupport::createRecord(const DBRecordDef& def, PVRecord& record)
 {
     /* EGU defaults to mm: a position. */
@@ -103,10 +129,14 @@ bool BpmRecordSupport::createRecord(const DBRecordDef& def, PVRecord& record)
     return true;
 }
 
-// initRecord() is called at iocInit. Everything here needs only the record
-// itself, so it runs in pass 0; pass 1 is for work that needs other records
-// to be initialised first (links). A non-zero return stops the IOC: bad
-// settings are found at start-up, not at the first beam.
+/**
+ * @brief initRecord() is called at iocInit.
+ *
+ * Everything here needs only the record itself, so it runs in pass 0; pass 1 is
+ * for work that needs other records to be initialised first (links). A non-zero
+ * return stops the IOC: bad settings are found at start-up, not at the first
+ * beam.
+ */
 long BpmRecordSupport::initRecord(PVRecord& record, int pass)
 {
     if(pass != 0)
@@ -129,10 +159,14 @@ long BpmRecordSupport::initRecord(PVRecord& record, int pass)
     return 0;
 }
 
-// process() runs with the record locked, so nothing else changes the record
-// while we compute. The IOC does the rest after we return: time stamp (unless
-// the device support gives one), monitors to clients (only fields that
-// changed), and the forward link (FLNK).
+/**
+ * @brief process() runs with the record locked, so nothing else changes the
+ *        record while we compute.
+ *
+ * The IOC does the rest after we return: time stamp (unless the device support
+ * gives one), monitors to clients (only fields that changed), and the forward
+ * link (FLNK).
+ */
 long BpmRecordSupport::process(PVRecord& record, DeviceSupport* deviceSupport, void* devicePrivate)
 {
     // A bpm without DTYP has nothing to read the buttons from.
@@ -229,9 +263,13 @@ long BpmRecordSupport::process(PVRecord& record, DeviceSupport* deviceSupport, v
     return 0;
 }
 
-// A measured position cannot be set by a client: refuse every put to VAL.
-// Fields used as settings (KX, XLIM ...) are still writable through CA,
-// for example caput LINAC:BPM01.XLIM 3.
+/**
+ * @brief A measured position cannot be set by a client: refuse every put to
+ *        VAL.
+ *
+ * Fields used as settings (KX, XLIM ...) are still writable through CA, for
+ * example caput LINAC:BPM01.XLIM 3.
+ */
 long BpmRecordSupport::write(PVRecord& record, DeviceSupport* deviceSupport, void* devicePrivate)
 {
     (void)record;

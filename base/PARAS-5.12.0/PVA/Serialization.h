@@ -1,9 +1,11 @@
 /* SPDX-License-Identifier: LicenseRef-PARAS */
-/*
- * Serialization.h
- *
- *  Created on: Aug 7, 2026
- *      Author: radhika
+/**
+ * @file Serialization.h
+ * @brief Changed set describing `after` relative to `before`: the bit of every
+ *        leaf field (scalar, array, union, variant, structure array) whose
+ *        value differs.
+ * @date Aug 7, 2026
+ * @author radhika
  */
 
 #ifndef SERIALIZATION_H_
@@ -174,11 +176,13 @@ static bool buildChangedBitSet(
         const TypeDef& type,
         BitSet& changed);
 
-/*
- * Changed set describing `after` relative to `before`: the bit of every
- * leaf field (scalar, array, union, variant, structure array) whose value
- * differs. Structures themselves are never marked; their leaves are. Bits
- * are OR-ed into `changed`, which is not cleared first.
+/**
+ * @brief Changed set describing `after` relative to `before`: the bit of every
+ *        leaf field (scalar, array, union, variant, structure array) whose
+ *        value differs.
+ *
+ * Structures themselves are never marked; their leaves are. Bits are OR-ed into
+ * `changed`, which is not cleared first.
  *
  * Used to publish what a PUT really changed: record processing may update
  * alarm, timeStamp and other fields the client never wrote.

@@ -1,8 +1,10 @@
 // SPDX-License-Identifier: LicenseRef-PARAS
-/*
- * paras-archiver: logs PVs over Channel Access or pvAccess to PostgreSQL,
- * Redis, MongoDB, JSON-lines files, or hybrid HDF5 waveforms + one of those
- * (storage.type; the DBLayer backends built in are listed by --help).
+/**
+ * @file main.cpp
+ * @brief paras-archiver: logs PVs over Channel Access or pvAccess to
+ *        PostgreSQL, Redis, MongoDB, JSON-lines files, or hybrid HDF5 waveforms
+ *        + one of those (storage.type; the DBLayer backends built in are listed
+ *        by --help).
  *
  *     paras-archiver --config archiver.json [--status-seconds 10] [--status-file status.json]
  *
@@ -25,9 +27,13 @@
 using namespace paras::archiver;
 
 static std::atomic<bool> stopRequested(false);
-// A signal handler may do almost nothing safely; it only sets a flag that
-// the main loop checks every 100 ms. The real shutdown (store or spool
-// what is queued) then happens in normal code.
+/**
+ * @brief A signal handler may do almost nothing safely; it only sets a flag
+ *        that the main loop checks every 100 ms.
+ *
+ * The real shutdown (store or spool what is queued) then happens in normal
+ * code.
+ */
 static void onSignal(int) { stopRequested.store(true); }
 
 static void usage()
@@ -39,9 +45,11 @@ static void usage()
     std::fprintf(stderr, "%s\n", hdf5Available() ? " hybrid(HDF5)" : "");
 }
 
-// 1. read and check the configuration, 2. open the storage (fails early if
-// the database cannot be reached), 3. start the archiver threads, 4. print
-// statistics every --status-seconds until Ctrl-C/SIGTERM, 5. stop cleanly.
+/**
+ * @brief 1. read and check the configuration, 2. open the storage (fails early if
+ * the database cannot be reached), 3. start the archiver threads, 4. print
+ * statistics every --status-seconds until Ctrl-C/SIGTERM, 5. stop cleanly.
+ */
 int main(int argc, char** argv)
 {
     std::string configPath;

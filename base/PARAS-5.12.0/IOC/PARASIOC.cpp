@@ -1,25 +1,29 @@
 // SPDX-License-Identifier: LicenseRef-PARAS
-// The IOC's record engine: what happens to a record from the .db file to
-// every processing. Read with PARASIOC.h. The sections below follow a
-// record's life:
-//
-//   loading      loadRecords() -> createInstance(): parse SCAN, EVNT, FLNK,
-//                find the record and device support (record type + DTYP),
-//                build the pvAccess structure (PVRecordFactory)
-//   init         initializeSupports(0), initRecordPass(0 and 1) for every
-//                record, initializeSupports(1), then PINI records process
-//                once (processAtInit)
-//   scanning     the scanner and I/O scan tasks call processRecord()
-//   processing   processChain(): input links -> processOne() -> output links
-//                -> forward link (FLNK), on the caller's task, one record at
-//                a time, each under its own lock
-//
-// processOne() in order (EPICS dbProcess):
-//   1. output records: write() hands the value to the device
-//   2. record support process(): read the device, convert, limit alarms
-//   3. clear UDF, apply LINK alarms (MS links) and the device's alarm
-//   4. time stamp (TSE), decide which monitor events to post (MDEL, ADEL)
-//   5. after the record is unlocked: publish to PVA/CA monitors
+/**
+ * @file PARASIOC.cpp
+ * @brief The IOC's record engine: what happens to a record from the .db file to
+ *        every processing.
+ *
+ * Read with PARASIOC.h. The sections below follow a record's life:
+ *
+ *   loading      loadRecords() -> createInstance(): parse SCAN, EVNT, FLNK,
+ *                find the record and device support (record type + DTYP),
+ *                build the pvAccess structure (PVRecordFactory)
+ *   init         initializeSupports(0), initRecordPass(0 and 1) for every
+ *                record, initializeSupports(1), then PINI records process
+ *                once (processAtInit)
+ *   scanning     the scanner and I/O scan tasks call processRecord()
+ *   processing   processChain(): input links -> processOne() -> output links
+ *                -> forward link (FLNK), on the caller's task, one record at
+ *                a time, each under its own lock
+ *
+ * processOne() in order (EPICS dbProcess):
+ *   1. output records: write() hands the value to the device
+ *   2. record support process(): read the device, convert, limit alarms
+ *   3. clear UDF, apply LINK alarms (MS links) and the device's alarm
+ *   4. time stamp (TSE), decide which monitor events to post (MDEL, ADEL)
+ *   5. after the record is unlocked: publish to PVA/CA monitors
+ */
 #include "PARASIOC.h"
 #include "AccessSecurity.h"
 #include "RecordTimeStamp.h"
@@ -51,12 +55,16 @@
 
 namespace {
 
-/* Device alarm (DeviceSupport::deviceAlarm), maximize severity as EPICS
- * recGblSetSevr: applied only when more severe than the alarm already set
- * by record support or links. An alarm the device itself put on the record
- * (`own`, its condition kept in the instance) is the device's to change:
- * a new condition or a lower severity replaces it, and severity 0 clears
- * it, whatever condition the device names then. */
+/**
+ * @brief Device alarm (DeviceSupport::deviceAlarm), maximize severity as EPICS
+ *        recGblSetSevr: applied only when more severe than the alarm already
+ *        set by record support or links.
+ *
+ * An alarm the device itself put on the record (`own`, its condition kept in
+ * the instance) is the device's to change: a new condition or a lower severity
+ * replaces it, and severity 0 clears it, whatever condition the device names
+ * then.
+ */
 bool messageIs(const PVRecord& record, const std::string& status)
 {
     const PVValue::Node* m = record.value.find("alarm.message");
@@ -66,10 +74,13 @@ bool messageIs(const PVRecord& record, const std::string& status)
     return t.compare(0, status.size(), status) == 0 && (t.size() == status.size() || t[status.size()] == ':');
 }
 
-// The device's own alarm (DeviceSupport::deviceAlarm) is combined with
-// the record's alarm, the more severe winning (EPICS recGblSetSevr).
-// `ownStatus` remembers what the device raised last, so the device can
-// later lower or clear exactly that alarm.
+/**
+ * @brief The device's own alarm (DeviceSupport::deviceAlarm) is combined with
+ *        the record's alarm, the more severe winning (EPICS recGblSetSevr).
+ *
+ * `ownStatus` remembers what the device raised last, so the device can later
+ * lower or clear exactly that alarm.
+ */
 void applyDeviceAlarm(PVRecord& record, const DeviceSupport& device, void* devicePrivate,
                       std::string& ownStatus)
 {
@@ -111,8 +122,11 @@ void applyDeviceAlarm(PVRecord& record, const DeviceSupport& device, void* devic
 }
 
 
-/* Longest forward-link chain followed from one processing request. EPICS
- * has no fixed limit (PACT stops loops); this bounds stack use. */
+/**
+ * @brief Longest forward-link chain followed from one processing request.
+ *
+ * EPICS has no fixed limit (PACT stops loops); this bounds stack use.
+ */
 const std::size_t MAX_FORWARD_LINK_DEPTH = 64;
 
 std::string trim(const std::string& text)
@@ -124,12 +138,12 @@ std::string trim(const std::string& text)
     return text.substr(first, last - first + 1);
 }
 
-/*
- * Parse the SCAN field:
+/**
+ * @brief Parse the SCAN field:
  *   Passive (or empty)               -> ScanPassive
  *   "I/O Intr"                       -> ScanIoIntr
  *   "Event"                          -> ScanEvent
- *   "<number> second|s|ms|..."       -> ScanPeriodic, e.g. ".5 second",
+ *   "\<number> second|s|ms|..."       -> ScanPeriodic, e.g. ".5 second",
  *                                       "1 second", "100 ms"
  * Case and spaces are ignored. Numbers are parsed in the classic "C"
  * locale, so ".5 second" means half a second whatever setlocale() says.
@@ -150,8 +164,12 @@ bool validBinaryInitialValue(const DBRecordDef& def)
     return false;
 }
 
-// SCAN: "Passive", "I/O Intr", "Event", or a period ("1 second", ".1
-// second", "2 seconds"). Periods are rounded up to the scanner's tick.
+/**
+ * @brief SCAN: "Passive", "I/O Intr", "Event", or a period ("1 second", ".1
+ *        second", "2 seconds").
+ *
+ * Periods are rounded up to the scanner's tick.
+ */
 bool parseScan(const std::string& raw,
                PARASRecordInstance::ScanMode& mode,
                unsigned int& periodMs)
@@ -206,10 +224,11 @@ bool parseScan(const std::string& raw,
     return true;
 }
 
-/*
- * Parse a forward link: "NAME", "NAME.PROC", optionally followed by the
- * EPICS modifiers PP, NPP, MS, NMS, MSS or MSI (accepted and ignored: a
- * forward link always processes its target if that target is Passive).
+/**
+ * @brief Parse a forward link: "NAME", "NAME.PROC", optionally followed by the
+ *        EPICS modifiers PP, NPP, MS, NMS, MSS or MSI (accepted and ignored: a
+ *        forward link always processes its target if that target is Passive).
+ *
  * CA, CP and CPP name Channel Access links, which PARAS does not have.
  */
 bool parseForwardLink(const std::string& raw, std::string& target, std::string& error)
@@ -266,8 +285,10 @@ const char* scanModeName(PARASRecordInstance::ScanMode mode)
 
 } // anonymous namespace
 
-// The IOC engine over a record database: one periodic and one I/O Intr
-// scan task per priority, created here and started by startScanner().
+/**
+ * @brief The IOC engine over a record database: one periodic and one I/O Intr
+ *        scan task per priority, created here and started by startScanner().
+ */
 PARASIOC::PARASIOC(PVDatabase& database)
     : cpDependents_(),
       worker_(0),
@@ -291,8 +312,10 @@ PARASIOC::PARASIOC(PVDatabase& database)
 #endif
 }
 
-// Close the gate for asynchronous completions still to come from device
-// tasks, then join every scan task before the records they use go.
+/**
+ * @brief Close the gate for asynchronous completions still to come from device
+ *        tasks, then join every scan task before the records they use go.
+ */
 PARASIOC::~PARASIOC()
 {
     /* Completions still to come from device tasks find the gate closed. */
@@ -363,9 +386,13 @@ bool PARASIOC::initializeSupports(int after)
     return true;
 }
 
-// Everything that needs only this record's own definition: SCAN, EVNT, FLNK
-// syntax, the PVA representation, record and device support, link checks
-// and private data. Called before pass 0.
+/**
+ * @brief Everything that needs only this record's own definition: SCAN, EVNT,
+ *        FLNK syntax, the PVA representation, record and device support, link
+ *        checks and private data.
+ *
+ * Called before pass 0.
+ */
 bool PARASIOC::createInstance(const DBRecordDef& def,
                               PARASRecordInstance& instance)
 {
@@ -595,8 +622,12 @@ bool PARASIOC::createInstance(const DBRecordDef& def,
     return true;
 }
 
-// Pass 0: record-local initialization. Pass 1: initialization that may depend
-// on other records, device support initRecord(), and I/O interrupt binding.
+/**
+ * @brief Pass 0: record-local initialization.
+ *
+ * Pass 1: initialization that may depend on other records, device support
+ * initRecord(), and I/O interrupt binding.
+ */
 bool PARASIOC::initRecordPass(PARASRecordInstance& instance, int pass)
 {
     if(instance.recordSupport->initRecord(instance.record, pass) != 0)
@@ -634,8 +665,10 @@ bool PARASIOC::initRecordPass(PARASRecordInstance& instance, int pass)
     return true;
 }
 
-// Resolve FLNK to the target record's instance (a missing target is an
-// error, as in EPICS).
+/**
+ * @brief Resolve FLNK to the target record's instance (a missing target is an
+ *        error, as in EPICS).
+ */
 bool PARASIOC::resolveForwardLink(PARASRecordInstance& instance,
                                   const std::vector<PARASRecordInstance*>& pending)
 {
@@ -663,8 +696,10 @@ bool PARASIOC::resolveForwardLink(PARASRecordInstance& instance,
     return true;
 }
 
-// All or nothing: if any record cannot be created, none of the new records
-// is added, so a bad database never leaves a half-loaded IOC.
+/**
+ * @brief All or nothing: if any record cannot be created, none of the new
+ *        records is added, so a bad database never leaves a half-loaded IOC.
+ */
 bool PARASIOC::loadRecords(const std::vector<DBRecordDef>& defs)
 {
     // A malformed BI/BO VAL is a bad record, not a process-level exception.
@@ -818,8 +853,12 @@ bool PARASIOC::initializeRecord(const DBRecordDef& def,
            initRecordPass(instance, 1);
 }
 
-// Add one initialized record: at start-up only, so the scan tasks can read
-// their tables without a lock. The PVRecord moves into the database.
+/**
+ * @brief Add one initialized record: at start-up only, so the scan tasks can
+ *        read their tables without a lock.
+ *
+ * The PVRecord moves into the database.
+ */
 bool PARASIOC::addRecord(PARASRecordInstance& instance)
 {
     const std::string name = instance.record.name;
@@ -930,9 +969,12 @@ bool PARASIOC::scanningRunning() const
  * value and UDF state. Each record is processed at most once, however often
  * the IOC is started.
  */
-// PINI "YES": process once when the IOC starts, in load order. Use it for
-// setpoints, so their value is written to the device and they are not left
-// UDF INVALID.
+/**
+ * @brief PINI "YES": process once when the IOC starts, in load order.
+ *
+ * Use it for setpoints, so their value is written to the device and they are
+ * not left UDF INVALID.
+ */
 void PARASIOC::processAtInit()
 {
     for(std::size_t i = 0; i < initOrder_.size(); ++i)
@@ -947,7 +989,10 @@ void PARASIOC::processAtInit()
     }
 }
 
-// Start the periodic and I/O Intr scan tasks and process the PINI records.
+/**
+ * @brief Start the periodic and I/O Intr scan tasks and process the PINI
+ *        records.
+ */
 bool PARASIOC::startScanner()
 {
     if(!startWorker())
@@ -997,10 +1042,14 @@ bool PARASIOC::postEvent(const std::string& eventName)
 // Processing
 // ---------------------------------------------------------------------------
 
-// Run record support processing while the record is locked, copy the result
-// with its update sequence number, and publish after the lock is released.
-// Publishing outside the record lock avoids lock-order coupling with the
-// network layer; the sequence number keeps monitor delivery ordered.
+/**
+ * @brief Run record support processing while the record is locked, copy the
+ *        result with its update sequence number, and publish after the lock is
+ *        released.
+ *
+ * Publishing outside the record lock avoids lock-order coupling with the
+ * network layer; the sequence number keeps monitor delivery ordered.
+ */
 bool PARASIOC::processOne(PARASRecordInstance& instance, const LinkInputs* inputs, bool completing,
                           bool* pending)
 {
@@ -1083,10 +1132,14 @@ bool PARASIOC::processOne(PARASRecordInstance& instance, const LinkInputs* input
     return true;
 }
 
-// EPICS dbScanFwdLink: the target is processed only if its SCAN is Passive,
-// and, as in EPICS, whether or not this record's processing succeeded.
-// `chain` holds every record processed by this request; a record already on
-// it is skipped, which plays the role of EPICS PACT in breaking loops.
+/**
+ * @brief EPICS dbScanFwdLink: the target is processed only if its SCAN is
+ *        Passive, and, as in EPICS, whether or not this record's processing
+ *        succeeded.
+ *
+ * `chain` holds every record processed by this request; a record already on it
+ * is skipped, which plays the role of EPICS PACT in breaking loops.
+ */
 void PARASIOC::followForwardLink(PARASRecordInstance& instance,
                                  std::vector<const PARASRecordInstance*>& chain)
 {
@@ -1096,10 +1149,13 @@ void PARASIOC::followForwardLink(PARASRecordInstance& instance,
     processChain(*target, chain);
 }
 
-// dbProcess: input links first (processing PP targets), then the record,
-// then output and forward links. A record already in this chain is not
-// processed again (a loop is broken); one whose I/O is still running
-// (PACT) skips this scan, as in EPICS.
+/**
+ * @brief dbProcess: input links first (processing PP targets), then the record,
+ *        then output and forward links.
+ *
+ * A record already in this chain is not processed again (a loop is broken); one
+ * whose I/O is still running (PACT) skips this scan, as in EPICS.
+ */
 bool PARASIOC::processChain(PARASRecordInstance& instance,
                             std::vector<const PARASRecordInstance*>& chain, bool completing)
 {
@@ -1134,9 +1190,10 @@ bool PARASIOC::processChain(PARASRecordInstance& instance,
     return ok;
 }
 
-/*
- * Asynchronous device support (DeviceSupport.h, kDevicePending). The
- * completion runs on the device's task: it only marks the record Done and
+/**
+ * @brief Asynchronous device support (DeviceSupport.h, kDevicePending).
+ *
+ * The completion runs on the device's task: it only marks the record Done and
  * queues the completing processing on the IOC worker, so device tasks never
  * process records themselves.
  */
@@ -1207,10 +1264,13 @@ bool PARASIOC::withRecord(const std::string& name,
     return readOnlyDatabase.withRecord(name, fn);
 }
 
-// Access security for a client: the record's ASG group (its ASG field,
-// DEFAULT when empty) and the field's level (VAL 0, others 1). A group PV:
-// the lowest access of its members' records, so a group never reads or
-// writes more than its members allow.
+/**
+ * @brief Access security for a client: the record's ASG group (its ASG field,
+ *        DEFAULT when empty) and the field's level (VAL 0, others 1).
+ *
+ * A group PV: the lowest access of its members' records, so a group never reads
+ * or writes more than its members allow.
+ */
 int PARASIOC::access(const std::string& name, const std::string& field,
                      const std::string& user, const std::string& host)
 {
@@ -1246,7 +1306,7 @@ int PARASIOC::access(const std::string& name, const std::string& field,
     return result;
 }
 
-// A record name or an alias to the record's own name.
+/** @brief A record name or an alias to the record's own name. */
 const std::string& PARASIOC::ownName(const std::string& name) const
 {
     std::map<std::string, std::string>::const_iterator a = aliases_.find(name);
@@ -1259,9 +1319,12 @@ PARASRecordInstance* PARASIOC::findRecord(const std::string& name)
     return it == records_.end() ? 0 : it->second;
 }
 
-// Return a consistent snapshot of the named PV, copied under its lock.
-// The protocol servers' side (IProcessVariable): a client GET copies the
-// record's current value; a PUT writes the value and processes the record.
+/**
+ * @brief Return a consistent snapshot of the named PV, copied under its lock.
+ *
+ * The protocol servers' side (IProcessVariable): a client GET copies the
+ * record's current value; a PUT writes the value and processes the record.
+ */
 bool PARASIOC::get(const std::string& name, PVSnapshot& snapshot)
 {
     const bool found = database_.withRecord(
@@ -1278,10 +1341,14 @@ bool PARASIOC::get(const std::string& name, PVSnapshot& snapshot)
     return found;
 }
 
-// Apply a client PUT through record support: merge (a PVA PUT may carry only
-// some fields), write, process; on failure restore the value and resync
-// private state without device I/O. The caller publishes the record itself;
-// its forward link is followed here, as an EPICS put to VAL would.
+/**
+ * @brief Apply a client PUT through record support: merge (a PVA PUT may carry
+ *        only some fields), write, process; on failure restore the value and
+ *        resync private state without device I/O.
+ *
+ * The caller publishes the record itself; its forward link is followed here, as
+ * an EPICS put to VAL would.
+ */
 bool PARASIOC::put(const std::string& name, const PVValue& value)
 {
     std::string error;
@@ -1302,10 +1369,12 @@ bool PARASIOC::put(const std::string& name, const PVValue& value, std::string& e
     return putChain(*instance, value, chain, &error);
 }
 
-// A client put: read the input links (with OMSL closed_loop, DOL overrides
-// the value written), merge the value (enum puts must be a valid index;
-// the ZNAM/ONAM labels cannot be changed), process the record, then its
-// links as in processChain.
+/**
+ * @brief A client put: read the input links (with OMSL closed_loop, DOL
+ *        overrides the value written), merge the value (enum puts must be a
+ *        valid index; the ZNAM/ONAM labels cannot be changed), process the
+ *        record, then its links as in processChain.
+ */
 bool PARASIOC::putChain(PARASRecordInstance& target, const PVValue& value,
                         std::vector<const PARASRecordInstance*>& chain, std::string* error)
 {

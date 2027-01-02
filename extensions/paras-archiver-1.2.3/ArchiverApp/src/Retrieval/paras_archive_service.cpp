@@ -1,7 +1,9 @@
 // SPDX-License-Identifier: LicenseRef-PARAS
-/*
- * paras-archive-service: the PARAS archive as a pvAccess RPC service
- * (MASAR-style retrieval and snapshots) for the Python and Qt snapshot tools.
+/**
+ * @file paras_archive_service.cpp
+ * @brief paras-archive-service: the PARAS archive as a pvAccess RPC service
+ *        (MASAR-style retrieval and snapshots) for the Python and Qt snapshot
+ *        tools.
  *
  *   paras-archive-service --config archiver.json [--service NAME] [--shell] [-d file.dbd] [db-file...]
  *

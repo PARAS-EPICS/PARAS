@@ -1,13 +1,17 @@
 /* SPDX-License-Identifier: LicenseRef-PARAS */
-// TableWidget: the paged parameter table (a spin box selects the page).
-// The pages and their rows come from the table database,
-// TABLE_ENTRY_DATABASE_FILE_NAME or <ini path>/Database/TableDataBase.ini.
-//
-// Part of the linac console widgets (ParasQt/Linac), ported from a
-// QEFramework GUI to the PARAS native client. PVs are reached through
-// PvMonitor (pvmonitor.h) and ParasPVManager::shared(); the console
-// configuration comes from Settings.ini and the channel CSV files in
-// INI_FILE_PATH (set by the application's main()).
+/**
+ * @file tablewidget.h
+ * @brief TableWidget: the paged parameter table (a spin box selects the page).
+ *
+ * The pages and their rows come from the table database,
+ * TABLE_ENTRY_DATABASE_FILE_NAME or \<ini path>/Database/TableDataBase.ini.
+ *
+ * Part of the linac console widgets (ParasQt/Linac), ported from a
+ * QEFramework GUI to the PARAS native client. PVs are reached through
+ * PvMonitor (pvmonitor.h) and ParasPVManager::shared(); the console
+ * configuration comes from Settings.ini and the channel CSV files in
+ * INI_FILE_PATH (set by the application's main()).
+ */
 #ifndef TABLEWIDGET_H
 #define TABLEWIDGET_H
 
@@ -24,11 +28,11 @@ public:
     explicit TableWidget(QWidget *parent = 0);
     void setupPage(int num);
     void setupPages();
-    int pageCount() const;               // tables (pages) read from the table database
-    QString pageTitle(int page) const;   // TABLE_<page>_NAME, empty if none
+    int pageCount() const;               ///< tables (pages) read from the table database
+    QString pageTitle(int page) const;   ///< TABLE_\<page>_NAME, empty if none
 
 signals:
-    void pageChanged(int page);          // the page shown changed (onSpinboxValueChange)
+    void pageChanged(int page);          ///< the page shown changed (onSpinboxValueChange)
 
 public slots:
    void onSpinboxValueChange(int num);

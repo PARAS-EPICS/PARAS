@@ -1,10 +1,11 @@
 /* SPDX-License-Identifier: LicenseRef-PARAS */
 #ifndef PARAS_FRAMEWORK_H
 #define PARAS_FRAMEWORK_H
-/*
- * PARAS-FRAMEWORK umbrella header for applications and support modules.
+/**
+ * @file ParasFramework.h
+ * @brief PARAS-FRAMEWORK umbrella header for applications and support modules.
  *
- *   #include <paras/ParasFramework.h>
+ *   #include \<paras/ParasFramework.h>
  *
  * Applications:   paras::Ioc, paras::iocMain()            (ParasIoc.h)
  * Modules:        PARAS_MODULE(), DeviceSupport, PVRecord  (ParasModule.h,

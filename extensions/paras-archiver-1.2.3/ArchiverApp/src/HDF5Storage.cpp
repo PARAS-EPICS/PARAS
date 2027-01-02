@@ -1,17 +1,18 @@
 // SPDX-License-Identifier: LicenseRef-PARAS
-/*
- * PARAS hybrid waveform storage.
+/**
+ * @file HDF5Storage.cpp
+ * @brief PARAS hybrid waveform storage.
  *
  * Layout appendable-v3 stores one appendable, chunked stream per PV and waveform length:
- *   /waveforms/<encoded-pv>/length_<N>/samples       [records, N]
- *   /waveforms/<encoded-pv>/length_<N>/timestamp_ns  [records]
- *   /waveforms/<encoded-pv>/length_<N>/sample_count  [records]
- *   /waveforms/<encoded-pv>/length_<N>/sequence       [records]
- *   /waveforms/<encoded-pv>/length_<N>/acquisition   [records]
- *   /waveforms/<encoded-pv>/length_<N>/event_id       [records]
- *   /waveforms/<encoded-pv>/length_<N>/alarm_severity [records] int16, -1 = not recorded
- *   /waveforms/<encoded-pv>/length_<N>/alarm_status   [records] int16, -1 = not recorded
- *   /waveforms/<encoded-pv>/length_<N>/commit         [records]
+ *   /waveforms/\<encoded-pv>/length_\<N>/samples       [records, N]
+ *   /waveforms/\<encoded-pv>/length_\<N>/timestamp_ns  [records]
+ *   /waveforms/\<encoded-pv>/length_\<N>/sample_count  [records]
+ *   /waveforms/\<encoded-pv>/length_\<N>/sequence       [records]
+ *   /waveforms/\<encoded-pv>/length_\<N>/acquisition   [records]
+ *   /waveforms/\<encoded-pv>/length_\<N>/event_id       [records]
+ *   /waveforms/\<encoded-pv>/length_\<N>/alarm_severity [records] int16, -1 = not recorded
+ *   /waveforms/\<encoded-pv>/length_\<N>/alarm_status   [records] int16, -1 = not recorded
+ *   /waveforms/\<encoded-pv>/length_\<N>/commit         [records]
  *
  * commit is 0 while a row is being written and 1 after all row data has
  * been flushed. Recovery retains only the contiguous prefix of committed rows.
@@ -59,9 +60,13 @@ namespace {
 
 const std::size_t kRecentIds = 8192;
 
-// HDF5 identifies files, groups and datasets by integer handles that must
-// be closed. H5Handle closes its handle in its destructor (RAII), so no
-// path through the code can leak one.
+/**
+ * @brief HDF5 identifies files, groups and datasets by integer handles that
+ *        must be closed.
+ *
+ * H5Handle closes its handle in its destructor (RAII), so no path through the
+ * code can leak one.
+ */
 class H5Handle
 {
 public:
@@ -195,7 +200,9 @@ int64_t timestampNs(const JsonValue& doc)
     return (ms / 1000) * 1000000000LL + ns;
 }
 
-// The open datasets of one PV and waveform length, appended row by row.
+/**
+ * @brief The open datasets of one PV and waveform length, appended row by row.
+ */
 struct Stream
 {
     std::string groupPath;
@@ -212,8 +219,8 @@ struct Stream
     hid_t status;
     hid_t commit;
     uint64_t nextSequence;
-    std::unordered_map<std::string, hsize_t> recentIds;   // event id -> row
-    std::deque<std::string> recentOrder;                  // oldest first
+    std::unordered_map<std::string, hsize_t> recentIds;   ///< event id -> row
+    std::deque<std::string> recentOrder;                  ///< oldest first
     Stream() : points(0), rows(0), samples(-1), timestamps(-1), sampleCount(-1),
                sequence(-1), acquisition(-1), eventIds(-1), severity(-1), status(-1), commit(-1), nextSequence(0) {}
     ~Stream()
@@ -232,8 +239,10 @@ struct Stream
     Stream& operator=(const Stream&) = delete;
 };
 
-// An extendible, chunked dataset: HDF5 can only grow a dataset that was
-// created chunked with an unlimited maximum size.
+/**
+ * @brief An extendible, chunked dataset: HDF5 can only grow a dataset that was
+ *        created chunked with an unlimited maximum size.
+ */
 bool createExtendible1D(hid_t group, const char* name, hid_t type, hsize_t chunk, hid_t& out, std::string& error,
                         hsize_t rows = 0, const int16_t* fill = 0)
 {
@@ -400,9 +409,12 @@ bool append1D(hid_t dataset, hsize_t row, hid_t memType, const void* value)
            H5Dwrite(dataset, memType, memSpace, fileSpace, H5P_DEFAULT, value) >= 0;
 }
 
-// Append one waveform: mark its commit flag 0, write the row's data,
-// flush, then set commit to 1 and flush again. After a crash, only the
-// committed rows are trusted.
+/**
+ * @brief Append one waveform: mark its commit flag 0, write the row's data,
+ *        flush, then set commit to 1 and flush again.
+ *
+ * After a crash, only the committed rows are trusted.
+ */
 bool appendStream(hid_t file, Stream& s, const std::vector<double>& samples, int64_t timestamp,
                   const std::string& eventId, uint8_t acquisition, int16_t severity, int16_t status,
                   hsize_t& row, std::string& error)
@@ -483,9 +495,13 @@ public:
         : config_(c), metadata_(std::move(metadata)), file_(-1) {}
     ~HybridStorage() { closeFile(); }
 
-    // Split each batch: numeric waveforms to the HDF5 file, everything else to
-    // the metadata store. A document already in the file (same event id, as
-    // after a spool replay) is not appended again.
+    /**
+     * @brief Split each batch: numeric waveforms to the HDF5 file, everything
+     *        else to the metadata store.
+     *
+     * A document already in the file (same event id, as after a spool replay)
+     * is not appended again.
+     */
     bool write(const std::vector<std::string>& documents, std::string& error) override
     {
         if(!openFile(error)) return false;
@@ -598,7 +614,10 @@ private:
         streams_.clear();
         if(file_ >= 0) { H5Fflush(file_, H5F_SCOPE_GLOBAL); H5Fclose(file_); file_ = -1; }
     }
-    // Index only the newest kRecentIds rows: enough to recognise a spool replay.
+    /**
+     * @brief Index only the newest kRecentIds rows: enough to recognise a spool
+     *        replay.
+     */
     bool indexExisting(Stream& s, std::string& error)
     {
         if(s.rows == 0) return true;
@@ -628,10 +647,12 @@ private:
 
 
 // ---- Reading (hybrid archive) -------------------------------------------------------
-/*
- * The waveform rows of a hybrid archive, for the retrieval CLI and the MASAR
- * service. The file is opened read-only for each query. Rows count only up
- * to the first uncommitted one (the writer's recovery rule).
+/**
+ * @brief The waveform rows of a hybrid archive, for the retrieval CLI and the
+ *        MASAR service.
+ *
+ * The file is opened read-only for each query. Rows count only up to the first
+ * uncommitted one (the writer's recovery rule).
  *
  * A file the archiver is writing is locked by HDF5 1.10+ against other
  * processes: set HDF5_USE_FILE_LOCKING=FALSE for the reader (rows are
@@ -655,14 +676,14 @@ std::string decodePath(const std::string& value)
     return out;
 }
 
-// Read access to the HDF5 file for the retrieval side.
+/** @brief Read access to the HDF5 file for the retrieval side. */
 class WaveformFile
 {
 public:
     explicit WaveformFile(const std::string& path) : path_(path), file_(-1) {}
     ~WaveformFile() { if(file_ >= 0) H5Fclose(file_); }
 
-    /* False with `error` if the file exists but cannot be opened. */
+    /** @brief False with `error` if the file exists but cannot be opened. */
     bool open(std::string& error)
     {
         if(::access(path_.c_str(), F_OK) != 0)
@@ -703,7 +724,7 @@ public:
         return out;
     }
 
-    /* Committed rows of one PV: (time, group, row). */
+    /** @brief Committed rows of one PV: (time, group, row). */
     struct Row { int64_t time; std::string group; hsize_t row; };
     bool rows(const std::string& pv, std::vector<Row>& out, std::string& error)
     {
@@ -829,8 +850,10 @@ private:
     hid_t file_;
 };
 
-// Reading hybrid storage: history and latest from the metadata store, with
-// the waveform rows from HDF5 merged in by time.
+/**
+ * @brief Reading hybrid storage: history and latest from the metadata store,
+ *        with the waveform rows from HDF5 merged in by time.
+ */
 class HybridReader : public db::IArchiveStore
 {
 public:

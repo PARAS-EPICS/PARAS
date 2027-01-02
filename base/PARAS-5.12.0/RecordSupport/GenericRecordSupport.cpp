@@ -1,6 +1,9 @@
 // SPDX-License-Identifier: LicenseRef-PARAS
-// Record support for structure-valued types (structure, structureArray):
-// processing reads through the device support, a put writes through it.
+/**
+ * @file GenericRecordSupport.cpp
+ * @brief Record support for structure-valued types (structure, structureArray):
+ *        processing reads through the device support, a put writes through it.
+ */
 #include "GenericRecordSupport.h"
 #include "DeviceSupport.h"
 #include "PVRecord.h"

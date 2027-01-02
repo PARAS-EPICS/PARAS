@@ -1,4 +1,9 @@
 // SPDX-License-Identifier: LicenseRef-PARAS
+/**
+ * @file OSALTaskRtems.cpp
+ * @brief OSAL task (thread with name, priority and stack size) on RTEMS.
+ *        Implements OSALTask.h.
+ */
 #include "OSALTask.h"
 #include "OSALConfig.h"
 
@@ -46,7 +51,7 @@ rtems_task taskEntry(rtems_task_argument argument)
     rtems_task_exit();
 }
 
-/* PARAS priority 0..99 to RTEMS (lower number runs first). */
+/** @brief PARAS priority 0..99 to RTEMS (lower number runs first). */
 rtems_task_priority rtemsPriority(int priority)
 {
     if(priority < 0)
@@ -191,8 +196,9 @@ int nativeTaskPriority(int priority)
     return static_cast<int>(rtemsPriority(priority));
 }
 
-/*
- * RTEMS has no per-task "minimum free stack" call in the Classic API.
+/**
+ * @brief RTEMS has no per-task "minimum free stack" call in the Classic API.
+ *
  * Build with CONFIGURE_STACK_CHECKER_ENABLED and use
  * rtems_stack_checker_report_usage() to size stacks instead.
  */

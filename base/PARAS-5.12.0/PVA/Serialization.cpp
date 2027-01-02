@@ -1,9 +1,13 @@
 // SPDX-License-Identifier: LicenseRef-PARAS
-/*
- * Serialization.cpp
+/**
+ * @file Serialization.cpp
+ * @brief Changed set describing `after` relative to `before`: the bit of every
+ *        leaf field (scalar, array, union, variant, structure array) whose
+ *        value differs.
  *
- *  Created on: Aug 7, 2026
- *      Author: radhika
+ * Implements Serialization.h.
+ * @date Aug 7, 2026
+ * @author radhika
  */
 #include <cstring>
 #include <map>
@@ -125,7 +129,9 @@ bool Serialization::writeGUID(BufferWriter& out,
     out.putBytes(guid,12);
     return out.good();
 }
-// Read an 8-byte message header (magic, version, flags, command, size).
+/**
+ * @brief Read an 8-byte message header (magic, version, flags, command, size).
+ */
 bool Serialization::read(BufferReader& in,
           PVAHeader& h)
 {
@@ -161,10 +167,12 @@ bool Serialization::read(BufferReader& in,
     return b.deserialize(in);
 }
 
-/*
- * pvData size encoding: 0-253 in one byte; 254 followed by a 32-bit size;
- * 255 means null (read as 0). The 32-bit size uses the connection byte order,
- * which PARAS announces as little-endian.
+/**
+ * @brief pvData size encoding: 0-253 in one byte; 254 followed by a 32-bit
+ *        size; 255 means null (read as 0).
+ *
+ * The 32-bit size uses the connection byte order, which PARAS announces as
+ * little-endian.
  */
 bool Serialization::readSize(BufferReader& in,
                              uint32_t& value)
@@ -201,7 +209,10 @@ bool Serialization::writeSize(BufferWriter& out,
     return true;
 }
 
-// A pvAccess string: a size (Serialization.h) then that many UTF-8 bytes.
+/**
+ * @brief A pvAccess string: a size (Serialization.h) then that many UTF-8
+ *        bytes.
+ */
 bool Serialization::readString(BufferReader& in,
                                std::string& value)
 {
@@ -232,9 +243,12 @@ bool Serialization::writeString(BufferWriter& out,
             value.size());
 }
 
-// The same into a fixed char buffer. A string that does not fit is cut
-// (still NUL-terminated), the rest skipped, and false returned so the
-// caller knows it was truncated.
+/**
+ * @brief The same into a fixed char buffer.
+ *
+ * A string that does not fit is cut (still NUL-terminated), the rest skipped,
+ * and false returned so the caller knows it was truncated.
+ */
 bool Serialization::readString(BufferReader& in,
                                 char* dst,
                                 size_t maxlen)
@@ -351,7 +365,9 @@ bool Serialization::readLE16(
     return true;
 }
 
-// A little-endian 32-bit value, whatever the connection's byte order.
+/**
+ * @brief A little-endian 32-bit value, whatever the connection's byte order.
+ */
 bool  Serialization::readLE32(BufferReader& in, uint32_t& v)
 {
     uint8_t b0, b1, b2, b3;
@@ -460,9 +476,11 @@ bool Serialization::write(BufferWriter& out,
     }
 }
 
-// NTScalar value fields, little-endian, in the order of
-// writeNTScalarStructure: value, alarm, timeStamp, display, control,
-// valueAlarm.
+/**
+ * @brief NTScalar value fields, little-endian, in the order of
+ *        writeNTScalarStructure: value, alarm, timeStamp, display, control,
+ *        valueAlarm.
+ */
 bool Serialization::writeNTScalar(
         BufferWriter& out,
         const NTScalar& v)
@@ -592,7 +610,7 @@ bool Serialization::writeNTScalar(
     return out.good();
 }
 
-// The same, big-endian (for a client that chose big-endian).
+/** @brief The same, big-endian (for a client that chose big-endian). */
 bool Serialization::writeNTScalarBE(
         BufferWriter& out,
         const NTScalar& v)
@@ -714,9 +732,11 @@ bool Serialization::writeNTScalarBE(
     return out.good();
 }
 
-// The NTScalar type description (introspection), field by field as pvget
-// -v shows it: the id "epics:nt/NTScalar:1.0" and each member's type code
-// and name.
+/**
+ * @brief The NTScalar type description (introspection), field by field as pvget
+ *        -v shows it: the id "epics:nt/NTScalar:1.0" and each member's type
+ *        code and name.
+ */
 bool Serialization::writeNTScalarStructure(BufferWriter& out)
 {
     /*
@@ -1112,7 +1132,7 @@ bool Serialization::writeNTScalarStructure(BufferWriter& out)
     return out.good();
 }
 
-// Only the fields whose bit is set in changed (a monitor update).
+/** @brief Only the fields whose bit is set in changed (a monitor update). */
 bool Serialization::writeNTScalar(
     BufferWriter& out,
     const NTScalar& v,
@@ -1414,7 +1434,7 @@ bool Serialization::read(BufferReader& in,
     return in.good();
 }
 
-// A 64-bit integer in the given byte order.
+/** @brief A 64-bit integer in the given byte order. */
 bool Serialization::read(BufferReader& in,
                            uint64_t& value,
                            Endian endian)
@@ -1449,7 +1469,7 @@ Serialization::getEndian(uint8_t flags)
 
     return Endian::Little;
 }
-// A BitSet from raw bytes: the byte count (a size) then the bytes.
+/** @brief A BitSet from raw bytes: the byte count (a size) then the bytes. */
 bool Serialization::writeBitSet(
     BufferWriter& out,
     const uint8_t* data,
@@ -1470,10 +1490,11 @@ bool Serialization::writeBitSet(
     return out.good();
 }
 
-// A BitSet as pvAccess sends it: the byte count, then whole 64-bit words
-// little-endian and the last partial word byte by byte, trailing zero bytes
-// the byte count covering only the
-// bytes actually sent.
+/**
+ * @brief A BitSet as pvAccess sends it: the byte count, then whole 64-bit words
+ *        little-endian and the last partial word byte by byte, trailing zero
+ *        bytes the byte count covering only the bytes actually sent.
+ */
 bool Serialization::writeBitSet(
     BufferWriter& out,
     const BitSet& bitset)
@@ -1523,10 +1544,13 @@ bool Serialization::writeBitSet(
 
 
 
-// The type description of one field, recursively: its type code, and for a
-// structure or union its id and each member's name and description, for an
-// array of them the element description. This is the introspection the
-// client uses to read the values that follow.
+/**
+ * @brief The type description of one field, recursively: its type code, and for
+ *        a structure or union its id and each member's name and description,
+ *        for an array of them the element description.
+ *
+ * This is the introspection the client uses to read the values that follow.
+ */
 bool Serialization::writeFieldDesc(
     BufferWriter& out,
     const TypeDef::Field* field)
@@ -1722,7 +1746,7 @@ bool Serialization::writeFieldDesc(
             return false;
     }
 }
-// Mark every field (structure and leaves) as changed.
+/** @brief Mark every field (structure and leaves) as changed. */
 static void buildChangedBitSetRecursive(
     const TypeDef::Field* field,
     BitSet& changed)
@@ -1797,7 +1821,7 @@ bool sameChildren(const std::map<std::string, PVValue::Node>& a,
     return true;
 }
 
-// Whether two value nodes hold the same value (kind and contents).
+/** @brief Whether two value nodes hold the same value (kind and contents). */
 bool sameNode(const PVValue::Node& a, const PVValue::Node& b)
 {
     if(a.kind != b.kind)
@@ -1845,7 +1869,7 @@ const PVValue::Node* childNode(const PVValue::Node* parent, const std::string& n
     return it == parent->children.end() ? nullptr : &it->second;
 }
 
-// Mark each leaf that differs between before and after.
+/** @brief Mark each leaf that differs between before and after. */
 void buildDiffBitSetRecursive(const TypeDef::Field* field,
                               const PVValue::Node* before,
                               const PVValue::Node* after,
@@ -1877,8 +1901,10 @@ void buildDiffBitSetRecursive(const TypeDef::Field* field,
 }
 } // namespace
 
-// The changed-bits between two values of one type: what a monitor update
-// needs to send.
+/**
+ * @brief The changed-bits between two values of one type: what a monitor update
+ *        needs to send.
+ */
 bool Serialization::buildDiffBitSet(
     const TypeDef& type,
     const PVValue& before,
@@ -1900,8 +1926,10 @@ bool Serialization::buildDiffBitSet(
     return true;
 }
 
-// The changed-bits with every field set: a complete value (GET, the first
-// monitor event).
+/**
+ * @brief The changed-bits with every field set: a complete value (GET, the
+ *        first monitor event).
+ */
 bool Serialization::buildChangedBitSet(
     const TypeDef& type,
     BitSet& changed)
@@ -1925,8 +1953,10 @@ bool Serialization::buildChangedBitSet(
 
     return true;
 }
-// Values of the fields set in changed, in field-offset order (the order
-// the client expects).
+/**
+ * @brief Values of the fields set in changed, in field-offset order (the order
+ *        the client expects).
+ */
 bool Serialization::writePVValue(
     BufferWriter& out,
     const TypeDef& type,
@@ -1960,7 +1990,10 @@ bool Serialization::writePVValue(
     return out.good();
 }
 
-// One NTScalar field (and, for a structure, its members) if set in changed.
+/**
+ * @brief One NTScalar field (and, for a structure, its members) if set in
+ *        changed.
+ */
 bool Serialization::writePVField(
     BufferWriter& out,
     const TypeDef::Field* field,
@@ -2029,7 +2062,10 @@ bool Serialization::writePVField(
         currentPath);
 }
 
-// The value of one NTScalar field, found by its path ("alarm.severity" ...).
+/**
+ * @brief The value of one NTScalar field, found by its path ("alarm.severity"
+ *        ...).
+ */
 bool Serialization::writeNTScalarField(
     BufferWriter& out,
     const TypeDef::Field* field,
@@ -2247,8 +2283,12 @@ bool Serialization::writeNTScalarField(
     return false;
 }
 
-// Any value tree of the given type: the fields set in changed, in offset
-// order. This is what records of every type use.
+/**
+ * @brief Any value tree of the given type: the fields set in changed, in offset
+ *        order.
+ *
+ * This is what records of every type use.
+ */
 bool Serialization::writeGenericPVValue(
     BufferWriter& out,
     const TypeDef& type,
@@ -2277,9 +2317,11 @@ bool Serialization::writeGenericPVValue(
     return out.good();
 }
 
-// One field and, for a structure, its members, with the encoding of each
-// type code (scalars, strings, arrays with their size, unions with the
-// selector, variant anys with their own type description).
+/**
+ * @brief One field and, for a structure, its members, with the encoding of each
+ *        type code (scalars, strings, arrays with their size, unions with the
+ *        selector, variant anys with their own type description).
+ */
 bool Serialization::writeGenericPVField(
     BufferWriter& out,
     const TypeDef::Field* field,
@@ -2738,7 +2780,7 @@ bool Serialization::writeGenericPVField(
             return false;
     }
 }
-// Read a changed BitSet (the inverse of writeBitSet).
+/** @brief Read a changed BitSet (the inverse of writeBitSet). */
 bool Serialization::readBitSet(
     BufferReader& in,
     BitSet& bitset)
@@ -2774,9 +2816,13 @@ bool Serialization::readBitSet(
 }
 
 
-// Read the fields set in changed into a value tree (the data of a PUT, or
-// of a monitor update on the client side). Declared sizes are checked
-// against the bytes received before anything is allocated.
+/**
+ * @brief Read the fields set in changed into a value tree (the data of a PUT,
+ *        or of a monitor update on the client side).
+ *
+ * Declared sizes are checked against the bytes received before anything is
+ * allocated.
+ */
 bool Serialization::readGenericPVValue(
     BufferReader& in,
     const TypeDef& type,
@@ -2804,8 +2850,11 @@ bool Serialization::readGenericPVValue(
 
     return in.good();
 }
-// Read a whole field (every member, no changed-bits): used for a structure
-// whose bit is set, and for structure-array and union elements.
+/**
+ * @brief Read a whole field (every member, no changed-bits): used for a
+ *        structure whose bit is set, and for structure-array and union
+ *        elements.
+ */
 bool Serialization::readGenericPVStructureNode(
     BufferReader& in,
     const TypeDef::Field* field,
@@ -3083,8 +3132,10 @@ bool Serialization::readGenericPVStructureNode(
     }
 }
 
-// One field of readGenericPVValue: skipped unless its bit (or a parent's) is
-// set.
+/**
+ * @brief One field of readGenericPVValue: skipped unless its bit (or a
+ *        parent's) is set.
+ */
 bool Serialization::readGenericPVField(
     BufferReader& in,
     const TypeDef::Field* field,
@@ -3174,7 +3225,7 @@ bool Serialization::readGenericPVField(
         currentPath);
 }
 
-// One scalar, string or array field into the value tree.
+/** @brief One scalar, string or array field into the value tree. */
 bool Serialization::readGenericPVLeaf(
     BufferReader& in,
     const TypeDef::Field* field,

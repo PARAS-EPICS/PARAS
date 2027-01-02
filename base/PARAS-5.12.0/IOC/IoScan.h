@@ -1,4 +1,13 @@
 /* SPDX-License-Identifier: LicenseRef-PARAS */
+/**
+ * @file IoScan.h
+ * @brief Typical use in a device support: struct Channel { paras::IoScanList
+ *        scanList; ... }; // private data long getIoIntInfo(int, PVRecord&,
+ *        void* p, paras::IoScanList*& list) { list =
+ *        &static_cast\<Channel*>(p)->scanList; return 0; } in the acquisition
+ *        task, when new data is there:
+ *        paras::scanIoRequest(&channel->scanList);
+ */
 #ifndef PARAS_IO_SCAN_H
 #define PARAS_IO_SCAN_H
 
@@ -26,12 +35,14 @@ namespace paras {
  * Without the scanner component (PARAS_SCANNER=n), or before the scan task
  * starts, a request only sets the pending flag.
  */
-// Typical use in a device support:
-//     struct Channel { paras::IoScanList scanList; ... };       // private data
-//     long getIoIntInfo(int, PVRecord&, void* p, paras::IoScanList*& list)
-//     { list = &static_cast<Channel*>(p)->scanList; return 0; }
-// in the acquisition task, when new data is there:
-//     paras::scanIoRequest(&channel->scanList);
+/**
+ * @brief Typical use in a device support:
+ *     struct Channel { paras::IoScanList scanList; ... };       // private data
+ *     long getIoIntInfo(int, PVRecord&, void* p, paras::IoScanList*& list)
+ *     { list = &static_cast\<Channel*>(p)->scanList; return 0; }
+ * in the acquisition task, when new data is there:
+ *     paras::scanIoRequest(&channel->scanList);
+ */
 class IoScanList
 {
 public:
@@ -42,13 +53,14 @@ public:
     void request();
     void requestFromIsr();
 
-    /*
-     * Scan-service interface. Records on one list may have different PRIO
-     * (LOW, MEDIUM, HIGH): each priority's service attaches to its own slot
-     * (0..kPriorities-1), and a request wakes every attached slot, as EPICS
-     * scanIoRequest() queues the list on each priority's callback task.
-     * attach() is called only while that service is stopped; takePending()
-     * only by that service's task.
+    /**
+     * @brief Scan-service interface.
+     *
+     * Records on one list may have different PRIO (LOW, MEDIUM, HIGH): each
+     * priority's service attaches to its own slot (0..kPriorities-1), and a
+     * request wakes every attached slot, as EPICS scanIoRequest() queues the
+     * list on each priority's callback task. attach() is called only while that
+     * service is stopped; takePending() only by that service's task.
      */
     static const int kPriorities = 3;
     void attach(pva::osal::IEvent* wakeup, int priority = 0);
@@ -63,7 +75,11 @@ private:
     pva::osal::Atomic<pva::osal::IEvent*> wakeup_[kPriorities];
 };
 
-/* EPICS-style entry points for device support. Safe with a null list. */
+/**
+ * @brief EPICS-style entry points for device support.
+ *
+ * Safe with a null list.
+ */
 void scanIoRequest(IoScanList* list);
 void scanIoRequestFromIsr(IoScanList* list);
 

@@ -1,4 +1,10 @@
 /* SPDX-License-Identifier: LicenseRef-PARAS */
+/**
+ * @file PVASearchRequest.h
+ * @brief Decoding a SEARCH message: sequence id, flags (unicast or broadcast,
+ *        "reply required"), the reply address and port, the protocols the
+ *        client accepts ("tcp", "tls"), then the list of (search id, PV name).
+ */
 #ifndef PVASEARCHREQUEST_H
 #define PVASEARCHREQUEST_H
 
@@ -16,9 +22,7 @@ class PVASearchRequest
 {
 public:
 
-    /*
-     * PVA message header
-     */
+    /** @brief PVA message header */
     PVAHeader hdr;
 
     /*
@@ -27,16 +31,13 @@ public:
 
     int32_t searchSequenceID;
 
-    /*
-     * bit 0 = replyRequired
-     * bit 7 = sentAsUnicast
-     */
+    /** @brief bit 0 = replyRequired bit 7 = sentAsUnicast */
     uint8_t flags;
 
     uint8_t reserved[3];
 
-    /*
-     * IPv6 response address.
+    /**
+     * @brief IPv6 response address.
      *
      * All zero:
      * use address from which request was received.
@@ -45,8 +46,8 @@ public:
 
     uint16_t responsePort;
 
-    /*
-     * Protocols supported by client.
+    /**
+     * @brief Protocols supported by client.
      *
      * Example:
      *     "tcp"
@@ -62,8 +63,8 @@ public:
     };
 
 
-    /*
-     * Channel list.
+    /**
+     * @brief Channel list.
      *
      * Wire count is uint16.
      */
@@ -74,48 +75,37 @@ public:
 
     PVASearchRequest();
 
-    /*
-     * Serialize complete PVA message:
+    /**
+     * @brief Serialize complete PVA message:
      *
      * Header + payload
      */
     bool serialize(BufferWriter& out) const;
 
-    /*
-     * Deserialize complete PVA message:
+    /**
+     * @brief Deserialize complete PVA message:
      *
      * Header + payload
      */
     bool deserialize(BufferReader& in);
 
-    /*
-     * Add protocol.
-     */
+    /** @brief Add protocol. */
     bool addProtocol(const std::string& protocol);
 
     void setResponsePort(uint16_t port);
 
-    /*
-     * Add channel.
-     */
+    /** @brief Add channel. */
     bool addChannel(int32_t searchInstanceID,
                     const std::string& channelName);
 
-    /*
-     * Set IPv4 response address as
-     * IPv4-mapped IPv6.
-     */
+    /** @brief Set IPv4 response address as IPv4-mapped IPv6. */
     void setIPv4ResponseAddress(
         const uint8_t addr[4]);
 
-    /*
-     * Clear response address.
-     */
+    /** @brief Clear response address. */
     void clearResponseAddress();
 
-    /*
-     * Print contents.
-     */
+    /** @brief Print contents. */
     void print() const;
 };
 

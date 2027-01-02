@@ -1,12 +1,15 @@
 // SPDX-License-Identifier: LicenseRef-PARAS
-/*
- * sinegen: an example PARAS-FRAMEWORK support module, built outside the
- * PARAS tree. It simulates signal generators:
+/**
+ * @file SineGen.cpp
+ * @brief sinegen: an example PARAS-FRAMEWORK support module, built outside the
+ *        PARAS tree.
  *
- *   record(ai, "$(P)SIG")  { field(DTYP, "Sine Generator") field(INP, "@G1 amp=10 period=5")
+ * It simulates signal generators:
+ *
+ *   record(ai, "$(P)SIG")  { field(DTYP, "Sine Generator") field(INP, "\@G1 amp=10 period=5")
  *                            field(SCAN, ".1 second") }
- *   record(ao, "$(P)AMP")  { field(DTYP, "Sine Generator") field(OUT, "@G1 amp") }
- *   record(ao, "$(P)OFS")  { field(DTYP, "Sine Generator") field(OUT, "@G1 offset") }
+ *   record(ao, "$(P)AMP")  { field(DTYP, "Sine Generator") field(OUT, "\@G1 amp") }
+ *   record(ao, "$(P)OFS")  { field(DTYP, "Sine Generator") field(OUT, "\@G1 offset") }
  *
  * The ai reads offset + amp * sin(2 pi t / period) of generator G1; the ao
  * records change its parameters. Several records may share a generator.
@@ -31,7 +34,7 @@ struct Generator
 };
 
 std::mutex g_lock;
-std::map<std::string, Generator> g_generators;   // by name
+std::map<std::string, Generator> g_generators;   ///< by name
 
 double nowSeconds()
 {
@@ -39,7 +42,10 @@ double nowSeconds()
     return duration<double>(steady_clock::now().time_since_epoch()).count();
 }
 
-/* "@G1 amp=10 period=5" -> name G1 and settings (applied to the generator). */
+/**
+ * @brief "\@G1 amp=10 period=5" -> name G1 and settings (applied to the
+ *        generator).
+ */
 bool parseLink(const std::string& link, std::string& name, std::string& rest)
 {
     std::string text = link;
@@ -55,7 +61,7 @@ bool parseLink(const std::string& link, std::string& name, std::string& rest)
 struct Private
 {
     std::string generator;
-    std::string parameter;   // ao: amp | period | offset
+    std::string parameter;   ///< ao: amp | period | offset
 };
 
 class DevSineAi : public DeviceSupport
@@ -145,7 +151,7 @@ public:
     }
 };
 
-DevSineAi s_sineAi;   // static lifetime: the framework keeps plain pointers
+DevSineAi s_sineAi;   ///< static lifetime: the framework keeps plain pointers
 DevSineAo s_sineAo;
 
 } // namespace

@@ -2,10 +2,11 @@
 #ifndef PSEQ_SERVICE_H
 #define PSEQ_SERVICE_H
 
-/*
- * The sequencer service of seqApp: the machines loaded by seqLoad, the one
- * engine task that runs them all, and what each publishes for its status
- * records (DevSeq.h).
+/**
+ * @file SeqService.h
+ * @brief The sequencer service of seqApp: the machines loaded by seqLoad, the
+ *        one engine task that runs them all, and what each publishes for its
+ *        status records (DevSeq.h).
  *
  * Life of a machine:
  *   seqLoad (st.cmd, before iocInit)  the definition is read and checked; the
@@ -37,10 +38,14 @@ namespace pva { namespace osal { class IMutex; class IEvent; class ITask; class 
 namespace pseq {
 
 /* What a machine publishes (IStatusSink), for its records. Thread-safe. */
-// The bridge from a machine to its status records. The machine reports on
-// the engine task; records read on the IOC's scan tasks. MachineStatus keeps
-// the latest values (Snapshot) under a mutex and, on every change, calls
-// scanIoRequest() on that field's scan list so the record processes.
+/**
+ * @brief The bridge from a machine to its status records.
+ *
+ * The machine reports on the engine task; records read on the IOC's scan tasks.
+ * MachineStatus keeps the latest values (Snapshot) under a mutex and, on every
+ * change, calls scanIoRequest() on that field's scan list so the record
+ * processes.
+ */
 class MachineStatus : public IStatusSink
 {
 public:
@@ -53,7 +58,7 @@ public:
         bool enabled;
         std::vector<std::string> commands;
         std::string message;
-        std::string since;            // local time of the last state change
+        std::string since;            ///< local time of the last state change
         uint64_t transitions;
         int disconnected;
         Snapshot() : state("(not started)"), fault(false), enabled(true), transitions(0), disconnected(0) {}
@@ -62,11 +67,13 @@ public:
     explicit MachineStatus(const std::string& machine);
     ~MachineStatus();
     void attach(Machine* machine) { machine_ = machine; }
-    /* The states the definition names as fault targets (on_disconnect,
-     * on_put_failure, on_fault, machine- or state-wide). */
+    /**
+     * @brief The states the definition names as fault targets (on_disconnect,
+     *        on_put_failure, on_fault, machine- or state-wide).
+     */
     void setFaultStates(const Definition& def);
     bool isFaultState(const std::string& state) const;
-    /* The machine started: "(connecting)" until its start state. */
+    /** @brief The machine started: "(connecting)" until its start state. */
     void connecting();
 
     Snapshot snapshot() const;
@@ -86,12 +93,14 @@ private:
     void refreshCommands();
 };
 
-// Everything the service keeps for one loaded machine. unique_ptr: the entry
-// owns these objects and frees them with it.
+/**
+ * @brief Everything the service keeps for one loaded machine. unique_ptr: the
+ *        entry owns these objects and frees them with it.
+ */
 struct MachineEntry
 {
     std::shared_ptr<Definition> def;
-    std::string type;                         // "json seq/cav.json"
+    std::string type;                         ///< "json seq/cav.json"
     std::string macros;
     std::unique_ptr<ClientBackend> backend;
     std::unique_ptr<MachineStatus> status;
@@ -100,39 +109,53 @@ struct MachineEntry
     MachineEntry() : started(false) {}
 };
 
-// The sequencer inside seqApp. It is a singleton (instance()): shell
-// commands, device supports and the run control all find it the same way.
-// IMachines is the small interface the run control uses to command machines.
+/**
+ * @brief The sequencer inside seqApp.
+ *
+ * It is a singleton (instance()): shell commands, device supports and the run
+ * control all find it the same way. IMachines is the small interface the run
+ * control uses to command machines.
+ */
 class Service : public IMachines
 {
 public:
     static Service& instance();
 
-    /* seqLoad: read and check `path` with `macros`; make the machine. On
-     * success `records` and `recordMacros` are the status database to load
-     * (Ioc::loadDatabaseText). */
+    /**
+     * @brief seqLoad: read and check `path` with `macros`; make the machine.
+     *
+     * On success `records` and `recordMacros` are the status database to load
+     * (Ioc::loadDatabaseText).
+     */
     bool load(const std::string& path, const std::string& macros, std::string& records, std::string& recordMacros,
               std::string& error);
 
-    /* After iocInit: start the engine task and every machine. Once. */
+    /**
+     * @brief After iocInit: start the engine task and every machine.
+     *
+     * Once.
+     */
     bool startAll(std::string& error);
     bool started() const { return started_; }
 
     MachineEntry* find(const std::string& machine);
     std::vector<MachineEntry*> machines();
 
-    /* Shell reports. */
+    /** @brief Shell reports. */
     std::string list() const;
     std::string show(const std::string& machine, std::string& error);
 
     Settings settings() const { return settings_; }
 
-    /* Run control (SeqRun.h): seqRunSetup configures it and loads its records. */
+    /**
+     * @brief Run control (SeqRun.h): seqRunSetup configures it and loads its
+     *        records.
+     */
     Runner& runner() { return runner_; }
     bool setupRuns(const std::string& idName, const std::string& sequenceDir, std::string& records,
                    std::string& error);
 
-    /* IMachines, for the runs. */
+    /** @brief IMachines, for the runs. */
     bool exists(const std::string& machine) override;
     bool command(const std::string& machine, const std::string& command, std::string& error) override;
     bool state(const std::string& machine, std::string& state, bool& fault) override;
@@ -156,9 +179,12 @@ private:
     void tickLoop();
 };
 
-/* The status records of one machine (macros S = status prefix, M = machine). */
+/**
+ * @brief The status records of one machine (macros S = status prefix, M =
+ *        machine).
+ */
 const char* machineRecords();
-/* The run control records (macro P = $(SEQ)). */
+/** @brief The run control records (macro P = $(SEQ)). */
 const char* runRecords();
 
 } // namespace pseq

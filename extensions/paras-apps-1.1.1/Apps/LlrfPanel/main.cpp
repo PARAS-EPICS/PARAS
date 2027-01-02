@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: LicenseRef-PARAS
-/*
- * LlrfPanel [PREFIX]    e.g. LlrfPanel LLRF:CAV1:
+/**
+ * @file main.cpp
+ * @brief LlrfPanel [PREFIX]    e.g. LlrfPanel LLRF:CAV1:
  * Finds the IOC with the EPICS_PVA_* environment (EPICS_PVA_ADDR_LIST ...).
  */
 #include "llrfpanel.h"

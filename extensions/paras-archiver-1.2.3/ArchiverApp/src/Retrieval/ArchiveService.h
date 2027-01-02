@@ -1,7 +1,9 @@
 /* SPDX-License-Identifier: LicenseRef-PARAS */
-/*
- * PARAS archive service: the retrieval API (ArchiveQuery.h) as a pvAccess
- * RPC service, for the Python and Qt MASAR snapshot tools and `pvcall`.
+/**
+ * @file ArchiveService.h
+ * @brief PARAS archive service: the retrieval API (ArchiveQuery.h) as a
+ *        pvAccess RPC service, for the Python and Qt MASAR snapshot tools and
+ *        `pvcall`.
  *
  * One channel (masar.service in the configuration, default PARAS:ARCHIVE),
  * the function chosen by the argument `function`, as MASAR's masarService:
@@ -50,7 +52,7 @@ public:
 
     bool call(const PVValue& arguments, TypeDef& resultType, PVValue& result, std::string& error) override;
 
-    /* Build the pvAccess result of a query (exposed for tests). */
+    /** @brief Build the pvAccess result of a query (exposed for tests). */
     static void toPV(const QueryResult& r, TypeDef& type, PVValue& value);
 
 private:
@@ -59,7 +61,7 @@ private:
     pva::osal::IMutex* mutex_;
 };
 
-/* The argument names the service reads from an NTURI query. */
+/** @brief The argument names the service reads from an NTURI query. */
 const std::vector<std::string>& serviceArgumentNames();
 
 } // namespace archiver

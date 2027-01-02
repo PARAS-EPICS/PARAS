@@ -1,13 +1,18 @@
 /* SPDX-License-Identifier: LicenseRef-PARAS */
-// AnalogControlPanel: the grid of analog control windows ("Sliders" tab).
-// It reads the channel list from "Ao Channel Settings.csv" in INI_FILE_PATH
-// and gives each window its names, PVs, step sizes and scale intervals.
-//
-// Part of the linac console widgets (ParasQt/Linac), ported from a
-// QEFramework GUI to the PARAS native client. PVs are reached through
-// PvMonitor (pvmonitor.h) and ParasPVManager::shared(); the console
-// configuration comes from Settings.ini and the channel CSV files in
-// INI_FILE_PATH (set by the application's main()).
+/**
+ * @file analogcontrolpanel.h
+ * @brief AnalogControlPanel: the grid of analog control windows ("Sliders"
+ *        tab).
+ *
+ * It reads the channel list from "Ao Channel Settings.csv" in INI_FILE_PATH and
+ * gives each window its names, PVs, step sizes and scale intervals.
+ *
+ * Part of the linac console widgets (ParasQt/Linac), ported from a
+ * QEFramework GUI to the PARAS native client. PVs are reached through
+ * PvMonitor (pvmonitor.h) and ParasPVManager::shared(); the console
+ * configuration comes from Settings.ini and the channel CSV files in
+ * INI_FILE_PATH (set by the application's main()).
+ */
 #ifndef ANALOGCONTROLPANEL_H
 #define ANALOGCONTROLPANEL_H
 

@@ -1,10 +1,13 @@
 /* SPDX-License-Identifier: LicenseRef-PARAS */
-/*
- * PARAS archive service client: call paras-archive-service (pvAccess RPC,
- * format=json) with the PARAS client and get the same QueryResult the
- * service computed. For C++ tools and the Qt snapshot GUI
- * (tools/masar/qt/ParasArchiveClient.h); `paras-archive --service NAME`
- * uses it, so an operator machine needs no database access.
+/**
+ * @file ArchiveRpcClient.h
+ * @brief PARAS archive service client: call paras-archive-service (pvAccess
+ *        RPC, format=json) with the PARAS client and get the same QueryResult
+ *        the service computed.
+ *
+ * For C++ tools and the Qt snapshot GUI (tools/masar/qt/ParasArchiveClient.h);
+ * `paras-archive --service NAME` uses it, so an operator machine needs no
+ * database access.
  *
  *     paras::client::Context ctx;
  *     ArchiveRpcClient archive(ctx, "PARAS:ARCHIVE");
@@ -28,9 +31,12 @@ class ArchiveRpcClient
 public:
     ArchiveRpcClient(client::Context& context, const std::string& service, double timeoutSeconds = 10.0);
 
-    /* Blocking call; false with `error` (not connected, timeout, service error). */
+    /**
+     * @brief Blocking call; false with `error` (not connected, timeout, service
+     *        error).
+     */
     bool call(const std::string& function, const QueryArgs& args, QueryResult& result, std::string& error);
-    /* The same, with the raw JSON text of the result. */
+    /** @brief The same, with the raw JSON text of the result. */
     bool callJson(const std::string& function, const QueryArgs& args, std::string& json, std::string& error);
 
 private:

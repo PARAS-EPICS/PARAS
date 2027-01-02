@@ -1,6 +1,9 @@
 // SPDX-License-Identifier: LicenseRef-PARAS
-// Shell commands for the CA server: casr (report, like EPICS's casr) and
-// catrace (log every request).
+/**
+ * @file CAShell.cpp
+ * @brief Shell commands for the CA server: casr (report, like EPICS's casr) and
+ *        catrace (log every request).
+ */
 #include "CAShell.h"
 
 #include "paras_config.h"
@@ -18,8 +21,10 @@ namespace ca {
 using shell::CommandContext;
 using shell::CommandInfo;
 
-// Shell commands casr [level] (CA server report; level 1 lists channels)
-// and catrace [0|1] (log searches, connections, channel creations).
+/**
+ * @brief Shell commands casr [level] (CA server report; level 1 lists channels)
+ *        and catrace [0|1] (log searches, connections, channel creations).
+ */
 void registerCACommands(shell::CommandRegistry& registry, CAServer& server)
 {
     std::string error;

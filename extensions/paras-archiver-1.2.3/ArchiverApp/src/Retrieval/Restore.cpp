@@ -1,6 +1,9 @@
 // SPDX-License-Identifier: LicenseRef-PARAS
-/*
- * PARAS archive restore. See Restore.h.
+/**
+ * @file Restore.cpp
+ * @brief PARAS archive restore.
+ *
+ * See Restore.h.
  */
 #include "Restore.h"
 
@@ -42,9 +45,12 @@ const char* outcomeName(RestoreResult::Outcome o)
     }
 }
 
-// Restoring a snapshot puts archived values back into the PVs. Only plain
-// values can be written back: a connection event, or a PV archived only as
-// a whole structure, is reported as skipped with the reason.
+/**
+ * @brief Restoring a snapshot puts archived values back into the PVs.
+ *
+ * Only plain values can be written back: a connection event, or a PV archived
+ * only as a whole structure, is reported as skipped with the reason.
+ */
 bool restoreValue(const db::Sample& s, client::Value& value, std::string& why)
 {
     if(!s.isValue())
@@ -75,9 +81,11 @@ bool restoreValue(const db::Sample& s, client::Value& value, std::string& why)
     }
 }
 
-// Connect every channel first, then write every value with completion, all
-// within one timeout; each PV gets its own outcome (done, failed, skipped)
-// so the operator sees exactly what was restored.
+/**
+ * @brief Connect every channel first, then write every value with completion,
+ *        all within one timeout; each PV gets its own outcome (done, failed,
+ *        skipped) so the operator sees exactly what was restored.
+ */
 std::vector<RestoreResult> restore(client::Context& context, const std::vector<db::Sample>& samples,
                                    const RestoreOptions& options)
 {

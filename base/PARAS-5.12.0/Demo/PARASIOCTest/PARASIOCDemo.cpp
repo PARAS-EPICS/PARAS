@@ -1,7 +1,12 @@
 // SPDX-License-Identifier: LicenseRef-PARAS
-// PARASIOCTest's IOC object: a smaller PVAServerDemo for testing record
-// loading. It does not start the scanner, so periodic scans do not run;
-// only PINI records are processed, once, at start.
+/**
+ * @file PARASIOCDemo.cpp
+ * @brief PARASIOCTest's IOC object: a smaller PVAServerDemo for testing record
+ *        loading.
+ *
+ * It does not start the scanner, so periodic scans do not run; only PINI
+ * records are processed, once, at start.
+ */
 #include "PARASIOCDemo.h"
 
 #include "DBParser.h"
@@ -29,7 +34,7 @@ bool PARASIOCDemo::loadDatabase(const char *filename)
     return createRecordsFromDatabase(filename);
 }
 
-// Parse the .db and create the records in the EPICS iocInit order.
+/** @brief Parse the .db and create the records in the EPICS iocInit order. */
 bool PARASIOCDemo::createRecordsFromDatabase(
     const char* filename)
 {
@@ -67,8 +72,10 @@ bool PARASIOCDemo::createRecordsFromDatabase(
 }
 
 
-// Open the PVA UDP and TCP sockets; without the scanner, PINI records are
-// processed here.
+/**
+ * @brief Open the PVA UDP and TCP sockets; without the scanner, PINI records
+ *        are processed here.
+ */
 bool PARASIOCDemo::start(uint16_t tcpPort, uint16_t udpPort)
 {
     if(!server.open(udpPort))

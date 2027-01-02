@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: LicenseRef-PARAS
-/*
- * Unit tests for CA/CAWire: header framing, extended headers, alignment,
- * big-endian access and payload strings.
+/**
+ * @file CAWireTest.cpp
+ * @brief Unit tests for CA/CAWire: header framing, extended headers, alignment,
+ *        big-endian access and payload strings.
  */
 #include "CA/CAWire.h"
 #include "CA/CAProtocol.h"

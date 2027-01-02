@@ -1,9 +1,10 @@
 // SPDX-License-Identifier: LicenseRef-PARAS
-/*
- * Hybrid storage (HDF5 waveforms + metadata documents) without MongoDB:
- * daily JSON-lines file storage stands in for the metadata store.
+/**
+ * @file ArchiverHDF5Test.cpp
+ * @brief Hybrid storage (HDF5 waveforms + metadata documents) without MongoDB:
+ *        daily JSON-lines file storage stands in for the metadata store.
  *
- *     ArchiverHDF5Test <scratch directory>
+ *     ArchiverHDF5Test \<scratch directory>
  *
  * Runs twice: split storage (default: no waveform document in the metadata)
  * and storage.waveform_references. Checks: waveform rows, their contents and
@@ -105,7 +106,7 @@ static std::vector<int16_t> column16(const std::string& file, const std::string&
     return out;
 }
 
-/* A stream written before 2.17.2 had no alarm columns. */
+/** @brief A stream written before 2.17.2 had no alarm columns. */
 static void dropAlarmColumns(const std::string& file, const std::string& group)
 {
     hid_t f = H5Fopen(file.c_str(), H5F_ACC_RDWR, H5P_DEFAULT);
@@ -114,8 +115,10 @@ static void dropAlarmColumns(const std::string& file, const std::string& group)
     H5Fclose(f);
 }
 
-/* A crash between "row written" and "row committed": extend every dataset of
- * the stream by one row and leave its commit marker at 0. */
+/**
+ * @brief A crash between "row written" and "row committed": extend every
+ *        dataset of the stream by one row and leave its commit marker at 0.
+ */
 static void appendUncommittedRow(const std::string& file, const std::string& group, hsize_t points)
 {
     hid_t f = H5Fopen(file.c_str(), H5F_ACC_RDWR, H5P_DEFAULT);

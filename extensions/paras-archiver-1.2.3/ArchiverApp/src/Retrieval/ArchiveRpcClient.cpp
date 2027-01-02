@@ -1,6 +1,9 @@
 // SPDX-License-Identifier: LicenseRef-PARAS
-/*
- * PARAS archive service client. See ArchiveRpcClient.h.
+/**
+ * @file ArchiveRpcClient.cpp
+ * @brief PARAS archive service client.
+ *
+ * See ArchiveRpcClient.h.
  */
 #include "ArchiveRpcClient.h"
 

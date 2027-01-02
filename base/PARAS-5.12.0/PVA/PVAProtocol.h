@@ -1,9 +1,10 @@
 /* SPDX-License-Identifier: LicenseRef-PARAS */
-/*
- * PVAProtocol.h
- *
- *  Created on: Aug 7, 2026
- *      Author: radhika
+/**
+ * @file PVAProtocol.h
+ * @brief pvAccess protocol constants: default ports, the header magic and
+ *        version, and the message command codes.
+ * @date Aug 7, 2026
+ * @author radhika
  */
 
 #ifndef PVAPROTOCOL_H_
@@ -21,7 +22,7 @@ constexpr uint8_t PVA_VERSION = 2;
 
 
 
-// PVA Application Commands
+/** @brief PVA Application Commands */
 static constexpr uint8_t CMD_BEACON             = 0x00;
 static constexpr uint8_t CMD_CONNECTION_VALIDATION = 0x01;
 static constexpr uint8_t CMD_ECHO               = 0x02;
@@ -41,7 +42,7 @@ static constexpr uint8_t CMD_DESTROY_REQUEST    = 0x0F;
 #define PVA_MAX_MESSAGE_BYTES (64u * 1024u * 1024u)
 #endif
 
-/* Interval between server beacons. */
+/** @brief Interval between server beacons. */
 static constexpr unsigned int PVA_BEACON_PERIOD_MS = 15000;
 
 static constexpr uint8_t CMD_GET_FIELD          = 0x11;

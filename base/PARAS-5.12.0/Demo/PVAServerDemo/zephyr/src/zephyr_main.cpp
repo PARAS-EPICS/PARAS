@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: LicenseRef-PARAS
-/*
- * PARAS PVAServerDemo on Zephyr: entry point, embedded files, console.
+/**
+ * @file zephyr_main.cpp
+ * @brief PARAS PVAServerDemo on Zephyr: entry point, embedded files, console.
  *
  * Zephyr brings up the kernel, the network stack and (with
  * CONFIG_NET_CONFIG_SETTINGS) the static IPv4 address before calling
@@ -73,10 +74,13 @@ extern "C" void paras_console_write(const char *text, unsigned length)
 #define PARAS_GEM_NODE DT_COMPAT_GET_ANY_STATUS_OKAY(xlnx_gem)
 #define PARAS_MDIO_NODE DT_COMPAT_GET_ANY_STATUS_OKAY(xlnx_gem_mdio)
 
-/* Zephyr's PHY driver uses the address in the devicetree; the FreeRTOS build
- * detected it. Scan the bus once and say where a PHY answers, so a wrong
- * address is visible on the first boot instead of as a link that never
- * comes up. Read-only. */
+/**
+ * @brief Zephyr's PHY driver uses the address in the devicetree; the FreeRTOS
+ *        build detected it.
+ *
+ * Scan the bus once and say where a PHY answers, so a wrong address is visible
+ * on the first boot instead of as a link that never comes up. Read-only.
+ */
 static void paras_check_phy_address(void)
 {
     const struct device *const mdio = DEVICE_DT_GET(PARAS_MDIO_NODE);
@@ -116,8 +120,10 @@ extern "C" int paras_pvaserver_main(int argc, char **argv);
 #define PARAS_ZEPHYR_DB_NAME "ioc.db"
 #endif
 
-// Zephyr entry: the database and DBD are compiled into the image (no file
-// system); their names here are only for messages.
+/**
+ * @brief Zephyr entry: the database and DBD are compiled into the image (no
+ *        file system); their names here are only for messages.
+ */
 int main(void)
 {
     static char arg0[] = "PVAServerDemo";

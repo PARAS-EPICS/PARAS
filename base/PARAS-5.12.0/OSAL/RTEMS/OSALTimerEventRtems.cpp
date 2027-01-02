@@ -1,4 +1,8 @@
 // SPDX-License-Identifier: LicenseRef-PARAS
+/**
+ * @file OSALTimerEventRtems.cpp
+ * @brief OSAL periodic timer event on RTEMS. Implements OSALTimerEvent.h.
+ */
 #include "OSALTimerEvent.h"
 #include "OSALConfig.h"
 
@@ -9,10 +13,12 @@
 namespace pva {
 namespace osal {
 
-/*
- * Timer event without a separate timer task: wait() obtains a wake-up
- * semaphore with a timeout that ends at the next deadline. A timeout means
- * the period elapsed (returns true); a release means stop() (returns false).
+/**
+ * @brief Timer event without a separate timer task: wait() obtains a wake-up
+ *        semaphore with a timeout that ends at the next deadline.
+ *
+ * A timeout means the period elapsed (returns true); a release means stop()
+ * (returns false).
  *
  * Same behaviour as the FreeRTOS and uC/OS-III versions:
  *  - deadlines keep their phase from start(): start + n * period;

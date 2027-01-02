@@ -2,8 +2,9 @@
 #ifndef PARAS_DB_LINK_H
 #define PARAS_DB_LINK_H
 
-/*
- * EPICS database link text, as in INP, OUT, DOL, INPA, LNK1, ...:
+/**
+ * @file DbLink.h
+ * @brief EPICS database link text, as in INP, OUT, DOL, INPA, LNK1, ...:
  *
  *   ""                      no link
  *   "1.5", "0x30", "\"text\""   CONSTANT
@@ -18,27 +19,31 @@
 
 namespace paras {
 
-// Example: INP "PSU:CURR PP MS" is a DATABASE link to record PSU:CURR,
-// field VAL; PP processes PSU:CURR first if it is passive; MS gives this
-// record PSU:CURR's alarm severity (as a LINK alarm).
+/**
+ * @brief Example: INP "PSU:CURR PP MS" is a DATABASE link to record PSU:CURR,
+ *        field VAL; PP processes PSU:CURR first if it is passive; MS gives this
+ *        record PSU:CURR's alarm severity (as a LINK alarm).
+ */
 struct DbLink
 {
     enum Type { NONE, CONSTANT, HARDWARE, DATABASE };
     Type        type;
-    std::string text;      // as written
-    std::string record;    // DATABASE: target record
-    std::string field;     // DATABASE: target field (VAL by default)
-    bool        pp;        // process passive (PP)
-    bool        cp;        // process this record when the target posts (CP)
-    bool        cpp;       // CP, but only if this record is passive (CPP)
-    bool        ms;        // maximize severity (MS, MSS, MSI)
-    /* Which one, as EPICS: MS the source's severity as a LINK alarm; MSI
-     * only when the source is INVALID; MSS the severity and the source's
-     * status and message. */
+    std::string text;      ///< as written
+    std::string record;    ///< DATABASE: target record
+    std::string field;     ///< DATABASE: target field (VAL by default)
+    bool        pp;        ///< process passive (PP)
+    bool        cp;        ///< process this record when the target posts (CP)
+    bool        cpp;       ///< CP, but only if this record is passive (CPP)
+    bool        ms;        ///< maximize severity (MS, MSS, MSI)
+    /**
+     * @brief Which one, as EPICS: MS the source's severity as a LINK alarm; MSI
+     *        only when the source is INVALID; MSS the severity and the source's
+     *        status and message.
+     */
     enum MsMode { MS_NONE, MS_MS, MS_MSS, MS_MSI };
     MsMode      msMode;
-    double      number;    // CONSTANT: numeric value (if numeric)
-    bool        isNumber;  // CONSTANT: parsed as a number
+    double      number;    ///< CONSTANT: numeric value (if numeric)
+    bool        isNumber;  ///< CONSTANT: parsed as a number
 
     DbLink()
         : type(NONE), text(), record(), field("VAL"), pp(false), cp(false),
@@ -47,7 +52,11 @@ struct DbLink
     }
 };
 
-/* Parse link text. False (with `error` set) for malformed database links. */
+/**
+ * @brief Parse link text.
+ *
+ * False (with `error` set) for malformed database links.
+ */
 bool parseDbLink(const std::string& text, DbLink& out, std::string& error);
 
 } // namespace paras

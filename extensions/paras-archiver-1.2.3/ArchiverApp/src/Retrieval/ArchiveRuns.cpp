@@ -1,6 +1,9 @@
 // SPDX-License-Identifier: LicenseRef-PARAS
-/*
- * PARAS archive runs. See ArchiveRuns.h.
+/**
+ * @file ArchiveRuns.cpp
+ * @brief PARAS archive runs.
+ *
+ * See ArchiveRuns.h.
  */
 #include "ArchiveRuns.h"
 #include "DBJson.h"
@@ -36,7 +39,7 @@ bool exists(const std::string& path)
     return ::stat(path.c_str(), &st) == 0;
 }
 
-/* Files (relative) and their total size under dir. */
+/** @brief Files (relative) and their total size under dir. */
 void walk(const std::string& dir, const std::string& rel, std::vector<std::string>& files, uint64_t& bytes)
 {
     DIR* d = ::opendir(dir.c_str());
@@ -102,9 +105,12 @@ std::string runsDirectory(const StorageConfig& s)
     return "runs";
 }
 
-// A "run" is a time window of selected PVs copied out of the archive into
-// a directory of its own (with a manifest), so an experiment's data stays
-// together and is kept when the archive's retention deletes old data.
+/**
+ * @brief A "run" is a time window of selected PVs copied out of the archive
+ *        into a directory of its own (with a manifest), so an experiment's data
+ *        stays together and is kept when the archive's retention deletes old
+ *        data.
+ */
 bool saveRun(db::IArchiveStore& source, const std::string& runsDir, const RunRequest& r, RunInfo& info,
              std::string& error, void (*progress)(const std::string&, uint64_t))
 {

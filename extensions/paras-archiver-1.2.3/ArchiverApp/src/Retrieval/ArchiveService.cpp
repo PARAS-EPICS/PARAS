@@ -1,6 +1,9 @@
 // SPDX-License-Identifier: LicenseRef-PARAS
-/*
- * PARAS archive service (pvAccess RPC). See ArchiveService.h.
+/**
+ * @file ArchiveService.cpp
+ * @brief PARAS archive service (pvAccess RPC).
+ *
+ * See ArchiveService.h.
  */
 #include "ArchiveService.h"
 #include "OSALMutex.h"
@@ -32,8 +35,10 @@ template<class T> std::vector<uint8_t> littleEndian(const std::vector<T>& v)
     return out;
 }
 
-// Results are returned as an NTTable (columns of equal length), the
-// pvAccess normative type for tabular data that MASAR clients expect.
+/**
+ * @brief Results are returned as an NTTable (columns of equal length), the
+ *        pvAccess normative type for tabular data that MASAR clients expect.
+ */
 struct Table
 {
     TypeDef type;
@@ -232,10 +237,14 @@ void ArchiveService::toPV(const QueryResult& r, TypeDef& type, PVValue& value)
     }
 }
 
-// A pvAccess RPC call (pvcall PARAS:ARCHIVE function=history pv=X ...):
-// the arguments are a structure of strings; the reply is an NTTable or,
-// with format=json, one string. The store is used by one call at a time
-// (DBLayer stores are not shared between threads), hence the mutex.
+/**
+ * @brief A pvAccess RPC call (pvcall PARAS:ARCHIVE function=history pv=X ...):
+ *        the arguments are a structure of strings; the reply is an NTTable or,
+ *        with format=json, one string.
+ *
+ * The store is used by one call at a time (DBLayer stores are not shared
+ * between threads), hence the mutex.
+ */
 bool ArchiveService::call(const PVValue& arguments, TypeDef& resultType, PVValue& result, std::string& error)
 {
     QueryArgs args;

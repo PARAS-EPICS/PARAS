@@ -1,4 +1,9 @@
 /* SPDX-License-Identifier: LicenseRef-PARAS */
+/**
+ * @file PVRecord.h
+ * @brief PVRecord: one record of the database as device and record support see
+ *        it (name, pvAccess value, EPICS fields, INP/OUT).
+ */
 #ifndef PVRECORD_H_
 #define PVRECORD_H_
 
@@ -18,49 +23,59 @@ enum class PVDataType {
     StructureArray
 };
 
-// One record of the database, as device and record support see it:
-//   name          the PV name ("LINAC:BPM01")
-//   type, value   the pvAccess structure: its layout (TypeDef) and the
-//                 current values (PVValue), e.g. value, alarm.severity,
-//                 timeStamp.secondsPastEpoch, display.units
-//   fields        the EPICS fields as text (ESLO, HIHI, RVAL ...), read and
-//                 written through RecordFields.h
-//   deviceInput/deviceOutput   the INP/OUT text for the device support
-// The IOC holds the record's lock while it calls device and record support,
-// so code there may read and write all of this freely; code on another task
-// must not touch a record directly (use scanIoRequest, or a driver's
-// parameters, and let the record copy the data when it processes).
+/**
+ * @brief One record of the database, as device and record support see it:
+ *   name          the PV name ("LINAC:BPM01")
+ *   type, value   the pvAccess structure: its layout (TypeDef) and the
+ *                 current values (PVValue), e.g. value, alarm.severity,
+ *                 timeStamp.secondsPastEpoch, display.units
+ *   fields        the EPICS fields as text (ESLO, HIHI, RVAL ...), read and
+ *                 written through RecordFields.h
+ *   deviceInput/deviceOutput   the INP/OUT text for the device support
+ * The IOC holds the record's lock while it calls device and record support,
+ * so code there may read and write all of this freely; code on another task
+ * must not touch a record directly (use scanIoRequest, or a driver's
+ * parameters, and let the record copy the data when it processes).
+ */
 struct PVRecord {
 
     std::string name;
     PVDataType dataType;
     TypeDef type;
 
-    // Existing NTScalar storage
+    /** @brief Existing NTScalar storage */
     NTScalar scalar;
 
-    // New generic PV storage
+    /** @brief New generic PV storage */
     PVValue value;
 
-    // Device-link configuration needed during initialization.
+    /** @brief Device-link configuration needed during initialization. */
     std::string deviceInput;
     std::string deviceOutput;
 
-    /* Maximum allowed length for a primary waveform/array value; 0 = unlimited. */
+    /**
+     * @brief Maximum allowed length for a primary waveform/array value; 0 =
+     *        unlimited.
+     */
     size_t maxArrayElements;
-    /* EPICS fields that are not part of the record's pvData structure, by
-     * name: every field of the database definition as loaded (text), and
-     * fields record support keeps up to date (RVAL, ...). Read and written
-     * under the record lock, through RecordFields.h. */
+    /**
+     * @brief EPICS fields that are not part of the record's pvData structure,
+     *        by name: every field of the database definition as loaded (text),
+     *        and fields record support keeps up to date (RVAL, ...).
+     *
+     * Read and written under the record lock, through RecordFields.h.
+     */
     std::map<std::string, std::string> fields;
 
-    /* Asynchronous device support (DeviceSupport.h, kDevicePending), set
+    /**
+     * @brief Asynchronous device support (DeviceSupport.h, kDevicePending), set
      * by the IOC under the record lock for the duration of one processing:
      *   AsyncNone      a put or DOL write: the device must finish its I/O now
      *   AsyncStart     a scan, event, I/O Intr or link: it may start I/O and
      *                  return kDevicePending
      *   AsyncComplete  the processing after the device's completion: it
-     *                  returns the result of that I/O */
+     *                  returns the result of that I/O
+     */
     enum AsyncPhase { AsyncNone, AsyncStart, AsyncComplete };
     AsyncPhase asyncPhase = AsyncNone;
 

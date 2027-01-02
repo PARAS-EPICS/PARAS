@@ -1,9 +1,10 @@
 /* SPDX-License-Identifier: LicenseRef-PARAS */
-/*
- * TEST ONLY: a host (Linux, pthreads) stand-in for the part of Zephyr's
- * kernel API that OSAL/Zephyr uses, so the Zephyr OSAL backend's logic
- * (task join and reaping, events, timer phase, socket shutdown emulation)
- * can be tested on the CI host without a Zephyr toolchain:
+/**
+ * @file kernel.h
+ * @brief TEST ONLY: a host (Linux, pthreads) stand-in for the part of Zephyr's
+ *        kernel API that OSAL/Zephyr uses, so the Zephyr OSAL backend's logic
+ *        (task join and reaping, events, timer phase, socket shutdown
+ *        emulation) can be tested on the CI host without a Zephyr toolchain:
  *
  *   make OS=LINUX test-zephyr-osal
  *
@@ -28,7 +29,7 @@
 extern "C" {
 #endif
 
-/* ---- Time (1 tick = 1 ms) ---- */
+/** @brief ---- Time (1 tick = 1 ms) ---- */
 typedef struct { int64_t ticks; } k_timeout_t;      /* -1: forever */
 #define K_FOREVER  ((k_timeout_t){ -1 })
 #define K_NO_WAIT  ((k_timeout_t){ 0 })
@@ -57,7 +58,7 @@ typedef struct { int unused; } k_spinlock_key_t;
 k_spinlock_key_t k_spin_lock(struct k_spinlock* l);
 void k_spin_unlock(struct k_spinlock* l, k_spinlock_key_t key);
 
-/* ---- Mutex (recursive, as k_mutex) ---- */
+/** @brief ---- Mutex (recursive, as k_mutex) ---- */
 struct k_mutex { pthread_mutex_t m; };
 int k_mutex_init(struct k_mutex* m);
 int k_mutex_lock(struct k_mutex* m, k_timeout_t timeout);
@@ -70,7 +71,7 @@ void k_sem_give(struct k_sem* s);
 int k_sem_take(struct k_sem* s, k_timeout_t timeout);   /* 0, -EBUSY, -EAGAIN */
 void k_sem_reset(struct k_sem* s);
 
-/* ---- FIFO (first word of each item reserved, as in Zephyr) ---- */
+/** @brief ---- FIFO (first word of each item reserved, as in Zephyr) ---- */
 struct k_fifo { pthread_mutex_t m; pthread_cond_t c; void* head; void* tail; };
 void k_fifo_init(struct k_fifo* f);
 void k_fifo_put(struct k_fifo* f, void* data);
@@ -102,8 +103,10 @@ k_tid_t k_current_get(void);
 k_thread_stack_t* k_thread_stack_alloc(size_t size, int flags);
 int k_thread_stack_free(k_thread_stack_t* stack);
 
-/* Test hooks: stacks allocated and not yet freed; threads ended but not
- * joined. */
+/**
+ * @brief Test hooks: stacks allocated and not yet freed; threads ended but not
+ *        joined.
+ */
 long zshim_live_stacks(void);
 
 #ifdef __cplusplus

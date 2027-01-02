@@ -1,8 +1,7 @@
 // SPDX-License-Identifier: LicenseRef-PARAS
-/*
- * OSALTaskFreeRTOS.cpp
- *
- * FreeRTOS implementation of the PVA OSAL task interface.
+/**
+ * @file OSALTaskFreeRTOS.cpp
+ * @brief FreeRTOS implementation of the PVA OSAL task interface.
  */
 
 #include "OSALTask.h"
@@ -54,8 +53,12 @@ UBaseType_t freertosPriority(int priority)
 
 } // namespace
 
-// Heap-owned because a detached FreeRTOS task may outlive the ITask wrapper.
-// The optional semaphore is used only by joinable tasks.
+/**
+ * @brief Heap-owned because a detached FreeRTOS task may outlive the ITask
+ *        wrapper.
+ *
+ * The optional semaphore is used only by joinable tasks.
+ */
 struct FreeRTOSTaskContext
 {
     std::function<void()> function;
@@ -169,8 +172,12 @@ public:
     }
 
 private:
-    // FreeRTOS entry point. Copy everything needed from the context before
-    // releasing it; a detached worker must never dereference its wrapper.
+    /**
+     * @brief FreeRTOS entry point.
+     *
+     * Copy everything needed from the context before releasing it; a detached
+     * worker must never dereference its wrapper.
+     */
     static void taskEntry(void* parameter)
     {
         FreeRTOSTaskContext* context =
@@ -205,8 +212,10 @@ ITask* createTask(
                             PVA_OSAL_FREERTOS_TASK_PRIORITY);
 }
 
-// A task with a name, stack size in bytes (rounded up to stack words; 0 for
-// the default, never below the minimum) and a PARAS priority.
+/**
+ * @brief A task with a name, stack size in bytes (rounded up to stack words; 0
+ *        for the default, never below the minimum) and a PARAS priority.
+ */
 ITask* createTask(
     const std::function<void()>& function,
     const char* name,

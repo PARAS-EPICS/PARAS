@@ -1,12 +1,17 @@
 /* SPDX-License-Identifier: LicenseRef-PARAS */
+/**
+ * @file ConstantLink.h
+ * @brief A constant link: an INP or DOL holding a number ("3.5") instead of a
+ *        record name.
+ */
 #ifndef PARAS_CONSTANT_LINK_H
 #define PARAS_CONSTANT_LINK_H
 
 #include <stdint.h>
 #include <string>
 
-/*
- * Parsing of CONSTANT input links (a numeric INP field).
+/**
+ * @brief Parsing of CONSTANT input links (a numeric INP field).
  *
  * Accepted: optional surrounding spaces/tabs, an optional sign, and a decimal
  * number (with optional fraction and exponent for doubles). Parsing always

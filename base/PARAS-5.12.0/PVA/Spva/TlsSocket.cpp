@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: LicenseRef-PARAS
-/*
- * TlsSocket.cpp
- *
- * TLS 1.3 session over an OSAL TCP socket with memory BIOs (see TlsSocket.h).
+/**
+ * @file TlsSocket.cpp
+ * @brief TLS 1.3 session over an OSAL TCP socket with memory BIOs (see
+ *        TlsSocket.h).
  */
 #include "TlsSocket.h"
 #include "X509Info.h"
@@ -23,15 +23,19 @@ namespace spva {
 
 namespace {
 
-/* Bytes moved between the network and OpenSSL per step: one TLS record. */
+/**
+ * @brief Bytes moved between the network and OpenSSL per step: one TLS record.
+ */
 constexpr std::size_t kChunk = 16384;
 
-/* Largest plaintext given to SSL_write at once, so a big monitor update
- * (NTNDArray) is encrypted and sent piece by piece instead of being held
- * twice in memory. */
+/**
+ * @brief Largest plaintext given to SSL_write at once, so a big monitor update
+ *        (NTNDArray) is encrypted and sent piece by piece instead of being held
+ *        twice in memory.
+ */
 constexpr std::size_t kWriteChunk = 65536;
 
-/* The reason for the last OpenSSL failure, as text. */
+/** @brief The reason for the last OpenSSL failure, as text. */
 std::string openSslError()
 {
     const unsigned long code = ERR_peek_last_error();
@@ -42,9 +46,13 @@ std::string openSslError()
     return text;
 }
 
-/* Why a client certificate was not accepted. OpenSSL's own text for the
- * extended key usage case differs between versions ("unsupported ..." in
- * 1.1.1, "unsuitable ..." in 3.x), so that case has a fixed reason. */
+/**
+ * @brief Why a client certificate was not accepted.
+ *
+ * OpenSSL's own text for the extended key usage case differs between versions
+ * ("unsupported ..." in 1.1.1, "unsuitable ..." in 3.x), so that case has a
+ * fixed reason.
+ */
 std::string verifyFailure(long verify, bool client)
 {
     if(verify == X509_V_ERR_INVALID_PURPOSE)
@@ -55,9 +63,13 @@ std::string verifyFailure(long verify, bool client)
 
 } // namespace
 
-// A TLS session over a TCP socket. OpenSSL works on two memory BIOs (bytes
-// in, bytes out); this class moves them to and from the socket itself, so
-// the same socket timeouts apply as without TLS.
+/**
+ * @brief A TLS session over a TCP socket.
+ *
+ * OpenSSL works on two memory BIOs (bytes in, bytes out); this class moves them
+ * to and from the socket itself, so the same socket timeouts apply as without
+ * TLS.
+ */
 TlsSocket::TlsSocket(pva::osal::ITcpSocket* inner, SSL* ssl, Role role)
     : inner_(inner),
       ssl_(ssl),
@@ -98,7 +110,7 @@ void TlsSocket::markBroken()
     broken_ = true;
 }
 
-// Send everything OpenSSL has queued in the outgoing BIO.
+/** @brief Send everything OpenSSL has queued in the outgoing BIO. */
 bool TlsSocket::flushLocked()
 {
     uint8_t buffer[kChunk];
@@ -125,7 +137,7 @@ void TlsSocket::feed(const uint8_t* raw, int count)
     BIO_write(in_, raw, count);
 }
 
-// Decrypt what is buffered: data, "need more bytes", or closed.
+/** @brief Decrypt what is buffered: data, "need more bytes", or closed. */
 TlsSocket::ReadResult TlsSocket::readLocked(uint8_t* data, std::size_t size, int& count)
 {
     ERR_clear_error();
@@ -166,9 +178,12 @@ bool TlsSocket::connectHandshake(int timeoutMs, std::string& error)
     return handshake(timeoutMs, error);
 }
 
-// The handshake (client or server) within timeoutMs. A failed verification
-// ends with a TLS alert; a plain PVA peer (first byte 0xCA, not a TLS
-// record 0x16) is reported as such rather than as a TLS error.
+/**
+ * @brief The handshake (client or server) within timeoutMs.
+ *
+ * A failed verification ends with a TLS alert; a plain PVA peer (first byte
+ * 0xCA, not a TLS record 0x16) is reported as such rather than as a TLS error.
+ */
 bool TlsSocket::handshake(int timeoutMs, std::string& error)
 {
     const bool client = role_ == Role::Client;
@@ -267,8 +282,10 @@ X509* TlsSocket::peerIssuer() const
     return chain != nullptr && sk_X509_num(chain) > 1 ? sk_X509_value(chain, 1) : nullptr;
 }
 
-// After the handshake: the peer's certificate and its issuing chain become
-// the connection's credentials for the access rules.
+/**
+ * @brief After the handshake: the peer's certificate and its issuing chain
+ *        become the connection's credentials for the access rules.
+ */
 void TlsSocket::readCertificate()
 {
     credentials_.isTLS = true;
@@ -302,7 +319,7 @@ void TlsSocket::readCertificate()
         credentials_.authority.push_back(commonName(sk_X509_value(chain, i)));
 }
 
-// Encrypt and send all of it, or fail.
+/** @brief Encrypt and send all of it, or fail. */
 int TlsSocket::send(const uint8_t* data, std::size_t size)
 {
     if(size == 0)
@@ -330,8 +347,11 @@ int TlsSocket::send(const uint8_t* data, std::size_t size)
     return static_cast<int>(done);
 }
 
-// Return decrypted bytes, waiting for the network outside the lock with the
-// wrapped socket's receive timeout (its errno, EAGAIN on timeout, is kept).
+/**
+ * @brief Return decrypted bytes, waiting for the network outside the lock with
+ *        the wrapped socket's receive timeout (its errno, EAGAIN on timeout, is
+ *        kept).
+ */
 int TlsSocket::receive(uint8_t* data, std::size_t size)
 {
     uint8_t raw[kChunk];
@@ -369,7 +389,9 @@ int TlsSocket::receive(uint8_t* data, std::size_t size)
     }
 }
 
-// The same with its own timeout: 0 if nothing arrived, -1 if closed.
+/**
+ * @brief The same with its own timeout: 0 if nothing arrived, -1 if closed.
+ */
 int TlsSocket::receiveFor(uint8_t* data, std::size_t size, int timeoutMs)
 {
     if(data == nullptr || size == 0)

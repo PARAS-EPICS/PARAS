@@ -1,6 +1,10 @@
 // SPDX-License-Identifier: LicenseRef-PARAS
-// The waveform record: the device reads an array of FTVL (DOUBLE, LONG,
-// STRING ...), at most NELM elements; NORD is the number it actually holds.
+/**
+ * @file WaveformRecordSupport.cpp
+ * @brief The waveform record: the device reads an array of FTVL (DOUBLE, LONG,
+ *        STRING ...), at most NELM elements; NORD is the number it actually
+ *        holds.
+ */
 #include "WaveformRecordSupport.h"
 #include "DeviceSupport.h"
 #include "PVRecord.h"
@@ -19,7 +23,10 @@ long WaveformRecordSupport::initRecord(PVRecord& record, int pass)
 }
 namespace {
 
-/* An input waveform: its device support reads (INP), as an EPICS waveform. */
+/**
+ * @brief An input waveform: its device support reads (INP), as an EPICS
+ *        waveform.
+ */
 bool isInput(const DeviceSupport* device)
 {
     return device != 0 && device->acceptsInputLink() && !device->acceptsOutputLink();
@@ -27,11 +34,13 @@ bool isInput(const DeviceSupport* device)
 
 } // namespace
 
-/*
- * Input waveform (device support with an INP link, e.g. DTYP "LLRF"): the
- * device fills VAL, at most NELM elements (more are cut off, as EPICS
- * waveform record support does with NORD <= NELM). It may complete
- * asynchronously (kDevicePending). Output waveforms do their I/O in write().
+/**
+ * @brief Input waveform (device support with an INP link, e.g. DTYP "LLRF"):
+ *        the device fills VAL, at most NELM elements (more are cut off, as
+ *        EPICS waveform record support does with NORD <= NELM).
+ *
+ * It may complete asynchronously (kDevicePending). Output waveforms do their
+ * I/O in write().
  */
 long WaveformRecordSupport::process(PVRecord& record, DeviceSupport* device, void* data)
 {

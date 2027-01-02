@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: LicenseRef-PARAS
-/*
- * DBD-driven device support and CONSTANT input links.
+/**
+ * @file DeviceSupportDBDTest.cpp
+ * @brief DBD-driven device support and CONSTANT input links.
  *
  *  - DBD loading: multiple DTYPs per record type, duplicate and unknown
  *    declarations rejected, all-or-nothing validation.

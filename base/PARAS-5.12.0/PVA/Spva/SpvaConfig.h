@@ -1,9 +1,8 @@
 /* SPDX-License-Identifier: LicenseRef-PARAS */
-/*
- * SpvaConfig.h
- *
- * Server-side Secure PVA settings, read from the same environment variables
- * as PVXS so one site configuration serves both:
+/**
+ * @file SpvaConfig.h
+ * @brief Server-side Secure PVA settings, read from the same environment
+ *        variables as PVXS so one site configuration serves both:
  *
  *   EPICS_PVAS_TLS_KEYCHAIN       PKCS#12 file: this server's key, its
  *                                 certificate and the trust anchor(s).
@@ -50,31 +49,39 @@ constexpr uint16_t kDefaultTlsPort = 5076;
 
 struct TlsServerConfig
 {
-    std::string keychain;          // empty: TLS off
+    std::string keychain;          ///< empty: TLS off
     std::string passwordFile;
     uint16_t port = kDefaultTlsPort;
     bool requireClientCert = true;
     bool noRevocationCheck = false;
     bool stopIfNoCert = false;
 
-    /* Problems found while reading (unknown option, bad port, ...). The
-     * settings above then hold their defaults for the bad entries. */
+    /**
+     * @brief Problems found while reading (unknown option, bad port, ...).
+     *
+     * The settings above then hold their defaults for the bad entries.
+     */
     std::vector<std::string> warnings;
 
     bool enabled() const { return !keychain.empty(); }
 };
 
-/* Environment lookup: the value, or nullptr when the variable is unset. */
+/**
+ * @brief Environment lookup: the value, or nullptr when the variable is unset.
+ */
 typedef std::function<const char*(const char*)> EnvLookup;
 
-/* Read the settings through `env` (tests pass their own table). */
+/** @brief Read the settings through `env` (tests pass their own table). */
 TlsServerConfig readTlsServerConfig(const EnvLookup& env);
 
-/* The same from the process environment. */
+/** @brief The same from the process environment. */
 TlsServerConfig readTlsServerConfig();
 
-/* First line of a password file, without the line end. False when the file
- * cannot be read. */
+/**
+ * @brief First line of a password file, without the line end.
+ *
+ * False when the file cannot be read.
+ */
 bool readPasswordFile(const std::string& path, std::string& password);
 
 } // namespace spva

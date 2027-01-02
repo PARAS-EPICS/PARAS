@@ -1,8 +1,9 @@
 /* SPDX-License-Identifier: LicenseRef-PARAS */
 #ifndef PARAS_CLK104_H
 #define PARAS_CLK104_H
-/*
- * CLK104 clock card (ZCU216/ZCU208): chip drivers and the board layer.
+/**
+ * @file Clk104.h
+ * @brief CLK104 clock card (ZCU216/ZCU208): chip drivers and the board layer.
  *
  * Path from the A53, as in the working bench program:
  *   PS I2C1 -> bus switch (0x74, channel bit 5) -> SC18IS602 I2C-to-SPI
@@ -23,12 +24,15 @@
 namespace paras {
 namespace clk104 {
 
-/* Bus switch (TCA9548-type): one control byte, a bit per downstream channel. */
+/**
+ * @brief Bus switch (TCA9548-type): one control byte, a bit per downstream
+ *        channel.
+ */
 class BusSwitch
 {
 public:
     BusSwitch(hal::I2cBus* bus, uint8_t address) : bus_(bus), address_(address) {}
-    /* Read-modify-write: set the channel's bit, keep the others. */
+    /** @brief Read-modify-write: set the channel's bit, keep the others. */
     bool enableChannel(unsigned channel, std::string& error);
 
 private:
@@ -36,16 +40,19 @@ private:
     uint8_t address_;
 };
 
-/* NXP SC18IS602 I2C-to-SPI bridge. */
+/** @brief NXP SC18IS602 I2C-to-SPI bridge. */
 class Sc18is602
 {
 public:
     Sc18is602(hal::I2cBus* bus, uint8_t address, uint32_t settleUs)
         : bus_(bus), address_(address), settleUs_(settleUs) {}
-    /* Function 0xF0: SPI mode/order/clock byte (bench: 0x03). */
+    /** @brief Function 0xF0: SPI mode/order/clock byte (bench: 0x03). */
     bool configure(uint8_t config, std::string& error);
-    /* One SPI transfer on slave-select line ss (0..3): the bytes out, and
-     * what came back on SDO in miso (same length) when miso is not null. */
+    /**
+     * @brief One SPI transfer on slave-select line ss (0..3): the bytes out,
+     *        and what came back on SDO in miso (same length) when miso is not
+     *        null.
+     */
     bool transfer(unsigned ss, const uint8_t* mosi, uint8_t* miso, std::size_t length, std::string& error);
 
 private:
@@ -54,8 +61,11 @@ private:
     uint32_t settleUs_;
 };
 
-/* Which chip's SDO reaches the bridge: the AXI GPIO mux (data register at
- * 0x0, tri-state at 0x4; bench: tri-state 0xFFFFFFFC = bits 0..1 outputs). */
+/**
+ * @brief Which chip's SDO reaches the bridge: the AXI GPIO mux (data register
+ *        at 0x0, tri-state at 0x4; bench: tri-state 0xFFFFFFFC = bits 0..1
+ *        outputs).
+ */
 class SdoMux
 {
 public:
@@ -68,13 +78,13 @@ private:
     unsigned shift_;
 };
 
-/* One SPI chip behind the bridge. */
+/** @brief One SPI chip behind the bridge. */
 class SpiChip
 {
 public:
     SpiChip(Sc18is602* bridge, SdoMux* mux, unsigned ss, unsigned muxInput)
         : bridge_(bridge), mux_(mux), ss_(ss), muxInput_(muxInput) {}
-    /* A 24-bit word as in the register tables (MSB first). */
+    /** @brief A 24-bit word as in the register tables (MSB first). */
     bool writeWord(uint32_t word, std::string& error);
     bool writeTable(const uint32_t* words, std::size_t count, std::string& error);
 
@@ -87,29 +97,38 @@ private:
     unsigned ss_, muxInput_;
 };
 
-/* TI LMK04828 jitter cleaner: 24-bit words R/W(1) W1:W0(2) A12..A0(13) D7..D0(8). */
+/**
+ * @brief TI LMK04828 jitter cleaner: 24-bit words R/W(1) W1:W0(2) A12..A0(13)
+ *        D7..D0(8).
+ */
 class Lmk04828 : public SpiChip
 {
 public:
     using SpiChip::SpiChip;
-    bool reset(std::string& error);                     // 0x000 = 0x80 then 0
+    bool reset(std::string& error);                     ///< 0x000 = 0x80 then 0
     bool readRegister(uint16_t address, uint8_t& value, std::string& error);
-    /* Read-back 0x182 / 0x183: PLL1 and PLL2 lock detect. */
+    /** @brief Read-back 0x182 / 0x183: PLL1 and PLL2 lock detect. */
     bool lockStatus(bool& pll1, bool& pll2, std::string& error);
 };
 
-/* TI LMX2594 synthesizer: 24-bit words R/W(1) A6..A0(7) D15..D0(16). */
+/**
+ * @brief TI LMX2594 synthesizer: 24-bit words R/W(1) A6..A0(7) D15..D0(16).
+ */
 class Lmx2594 : public SpiChip
 {
 public:
     using SpiChip::SpiChip;
-    bool reset(std::string& error);                     // R0 = 2 then 0
+    bool reset(std::string& error);                     ///< R0 = 2 then 0
     bool readRegister(uint8_t address, uint16_t& value, std::string& error);
-    /* R110 rb_LD_VCO == 2: locked (needs MUXOUT_LD_SEL = read-back, R0 bit 2). */
+    /**
+     * @brief R110 rb_LD_VCO == 2: locked (needs MUXOUT_LD_SEL = read-back, R0
+     *        bit 2).
+     */
     bool locked(bool& locked, std::string& error);
 };
 
-/* The whole card, built from the board file:
+/**
+ * @brief The whole card, built from the board file:
  *   [clk104]
  *   i2c        = 1                     PS I2C1
  *   gpio       = 0x80080000 0x10000    AXI GPIO of the SDO mux
@@ -127,17 +146,19 @@ public:
     Board();
     ~Board();
     bool open(const std::string& device, std::string& error);
-    /* Switch, GPIO mux, bridge set-up (bench CLK104_Init). */
+    /** @brief Switch, GPIO mux, bridge set-up (bench CLK104_Init). */
     bool init(std::string& error);
-    /* Reset all three chips, then load the LMK table and both LMX tables
-     * (bench order). */
+    /**
+     * @brief Reset all three chips, then load the LMK table and both LMX tables
+     *        (bench order).
+     */
     bool program(const uint32_t* lmk, std::size_t lmkCount, const uint32_t* lmxAdc, const uint32_t* lmxDac,
                  std::size_t lmxCount, std::string& error);
 
     struct Lock
     {
         bool lmkPll1, lmkPll2, lmxAdc, lmxDac;
-        bool lmkInferred;            // lmk.readback = no: PLL2 taken from the LMX locks
+        bool lmkInferred;            ///< lmk.readback = no: PLL2 taken from the LMX locks
         bool all() const { return lmkPll1 && lmkPll2 && lmxAdc && lmxDac; }
     };
     bool lockStatus(Lock& lock, std::string& error);

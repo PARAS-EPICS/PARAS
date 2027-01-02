@@ -1,4 +1,9 @@
 // SPDX-License-Identifier: LicenseRef-PARAS
+/**
+ * @file OSALTimeUcos.cpp
+ * @brief OSAL time on uC/OS-III: monotonic ticks, sleeps and the wall clock.
+ *        Implements OSALTime.h.
+ */
 #include "OSALTime.h"
 #include "OSALConfig.h"
 
@@ -48,7 +53,7 @@ bool validTime(const TimeStamp& t)
            t.nanoseconds >= 0 && t.nanoseconds <= 999999999;
 }
 
-/* Call with the scheduler locked. */
+/** @brief Call with the scheduler locked. */
 uint64_t ticks64Locked()
 {
     OS_ERR err;
@@ -63,9 +68,11 @@ uint64_t ticks64Locked()
 
 } // namespace
 
-// The time from the registered provider, else the calibrated clock (the
-// time set last plus the ticks since); on the POSIX simulator the host
-// clock.
+/**
+ * @brief The time from the registered provider, else the calibrated clock (the
+ *        time set last plus the ticks since); on the POSIX simulator the host
+ *        clock.
+ */
 bool getCurrentTime(TimeStamp& now)
 {
     TimeProvider provider;

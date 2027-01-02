@@ -1,8 +1,11 @@
 /* SPDX-License-Identifier: LicenseRef-PARAS */
 #ifndef PARAS_AXI_DMA_H
 #define PARAS_AXI_DMA_H
-/*
- * Xilinx AXI DMA 7.1 (PG021), simple (direct register) mode, on the PARAS HAL.
+/**
+ * @file AxiDma.h
+ * @brief Xilinx AXI DMA 7.1 (PG021), simple (direct register) mode, on the
+ *        PARAS HAL.
+ *
  * Portable: the same code runs on the ZynqMP (zynqmp backend) and on a PC
  * against the AXI DMA model (sim backend, AxiDmaSim.cpp).
  *
@@ -29,7 +32,7 @@
 namespace paras {
 namespace axidma {
 
-/* Register offsets: MM2S at 0x00, S2MM at 0x30. */
+/** @brief Register offsets: MM2S at 0x00, S2MM at 0x30. */
 enum Reg
 {
     DMACR = 0x00, DMASR = 0x04, ADDR = 0x18, ADDR_MSB = 0x1C, LENGTH = 0x28,
@@ -37,13 +40,13 @@ enum Reg
     /* For the model: SA/DA sit at 0x18/0x48, LENGTH at 0x28/0x58. */
 };
 
-/* DMACR */
+/** @brief DMACR */
 const uint32_t CR_RS = 1u << 0;
 const uint32_t CR_RESET = 1u << 2;
 const uint32_t CR_IOC_IRQ_EN = 1u << 12;
 const uint32_t CR_DLY_IRQ_EN = 1u << 13;
 const uint32_t CR_ERR_IRQ_EN = 1u << 14;
-/* DMASR */
+/** @brief DMASR */
 const uint32_t SR_HALTED = 1u << 0;
 const uint32_t SR_IDLE = 1u << 1;
 const uint32_t SR_INT_ERR = 1u << 4;
@@ -57,7 +60,7 @@ const uint32_t SR_IRQS = SR_IOC_IRQ | SR_DLY_IRQ | SR_ERR_IRQ;
 
 enum Direction { MM2S = 0, S2MM = 1 };
 
-/* Text for a DMASR value: "idle", "halted", "DMADecErr" ... */
+/** @brief Text for a DMASR value: "idle", "halted", "DMADecErr" ... */
 const char* statusText(uint32_t sr);
 
 class Engine
@@ -65,20 +68,32 @@ class Engine
 public:
     Engine(hal::Region* regs, uint32_t lengthWidth, uint32_t dataWidthBits);
 
-    /* Soft reset (both channels), then run with the given interrupts. */
+    /**
+     * @brief Soft reset (both channels), then run with the given interrupts.
+     */
     bool reset(bool interrupts, uint32_t timeoutUs = 10000);
-    /* Largest transfer in bytes (2^lengthWidth - 1, rounded down to the stream width). */
+    /**
+     * @brief Largest transfer in bytes (2^lengthWidth - 1, rounded down to the
+     *        stream width).
+     */
     uint32_t maxBytes() const { return maxBytes_; }
     uint32_t alignBytes() const { return align_; }
 
-    /* Program one transfer: address then LENGTH (the write that starts it). */
+    /**
+     * @brief Program one transfer: address then LENGTH (the write that starts
+     *        it).
+     */
     bool submit(Direction d, uint64_t busAddress, uint32_t bytes);
     uint32_t status(Direction d) { return regs_->read32(base(d) + DMASR); }
-    /* Read DMASR and acknowledge (write 1 to clear) its interrupt bits;
-     * returns what was read. Interrupt-handler safe. */
+    /**
+     * @brief Read DMASR and acknowledge (write 1 to clear) its interrupt bits;
+     *        returns what was read.
+     *
+     * Interrupt-handler safe.
+     */
     uint32_t ackInterrupts(Direction d);
     bool idle(Direction d) { return (status(d) & (SR_IDLE | SR_HALTED)) != 0; }
-    /* S2MM: bytes actually received (LENGTH after completion). */
+    /** @brief S2MM: bytes actually received (LENGTH after completion). */
     uint32_t received() { return regs_->read32(base(S2MM) + LENGTH); }
     hal::Region* regs() const { return regs_; }
 
@@ -90,7 +105,10 @@ private:
 
 } // namespace axidma
 
-/* Register the "axidma-loopback" driver type (DriverBuiltins.cpp calls it). */
+/**
+ * @brief Register the "axidma-loopback" driver type (DriverBuiltins.cpp calls
+ *        it).
+ */
 void registerAxiDmaLoopback();
 
 } // namespace paras

@@ -1,6 +1,9 @@
 // SPDX-License-Identifier: LicenseRef-PARAS
-// AnalogControlPanel implementation: parses the CSV (comma separated,
-// comment lines skipped) and builds the windows.
+/**
+ * @file analogcontrolpanel.cpp
+ * @brief AnalogControlPanel implementation: parses the CSV (comma separated,
+ *        comment lines skipped) and builds the windows.
+ */
 #include "analogcontrolpanel.h"
 #include<ConfigFileProcessing/configfileprocessing.h>
 #include<QDebug>

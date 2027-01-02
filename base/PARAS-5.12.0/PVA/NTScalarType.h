@@ -1,9 +1,10 @@
 /* SPDX-License-Identifier: LicenseRef-PARAS */
-/*
- * NTScalarType.h
- *
- *  Created on: Sep 2, 2026
- *      Author: radhika
+/**
+ * @file NTScalarType.h
+ * @brief NTScalarType: builds the pvAccess type description (introspection) of
+ *        an NTScalar for a given scalar value type.
+ * @date Sep 2, 2026
+ * @author radhika
  */
 
 #ifndef NTSCALARTYPE_H_

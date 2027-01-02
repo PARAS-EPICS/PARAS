@@ -1,5 +1,8 @@
 // SPDX-License-Identifier: LicenseRef-PARAS
-// The value tree (PVValue.h): nodes found or created by dotted path.
+/**
+ * @file PVValue.cpp
+ * @brief The value tree (PVValue.h): nodes found or created by dotted path.
+ */
 #include "PVValue.h"
 
 #include <sstream>
@@ -12,8 +15,12 @@ PVValue::PVValue()
 
 namespace
 {
-// Structures merge member by member; arrays and scalar leaves replace the
-// target's value whole. An empty source node changes nothing.
+/**
+ * @brief Structures merge member by member; arrays and scalar leaves replace
+ *        the target's value whole.
+ *
+ * An empty source node changes nothing.
+ */
 void mergeNode(PVValue::Node& target, const PVValue::Node& source)
 {
     if(source.kind == PVValue::Kind::None)
@@ -51,7 +58,7 @@ PVValue::Node* PVValue::ensureNode(const std::string& path)
 
 
 
-// Split one path part "name[index]" into the name and the index.
+/** @brief Split one path part "name[index]" into the name and the index. */
 bool PVValue::parseArrayIndex(
     const std::string& part,
     std::string& name,
@@ -101,9 +108,13 @@ bool PVValue::parseArrayIndex(
 }
 
 
-// The node at a dotted path ("alarm.severity", "arr[2].x"), creating the
-// missing nodes on the way. An index "[i]" is only for structure arrays
-// (the element structures are created up to i); null on a kind clash.
+/**
+ * @brief The node at a dotted path ("alarm.severity", "arr[2].x"), creating the
+ *        missing nodes on the way.
+ *
+ * An index "[i]" is only for structure arrays (the element structures are
+ * created up to i); null on a kind clash.
+ */
 PVValue::Node* PVValue::findOrCreate(
     const std::string& path)
 {
@@ -215,7 +226,7 @@ PVValue::Node* PVValue::findOrCreate(
 }
 
 
-// The node at a dotted path, or null if any part is missing.
+/** @brief The node at a dotted path, or null if any part is missing. */
 PVValue::Node* PVValue::find(
     const std::string& path)
 {
@@ -281,7 +292,7 @@ PVValue::Node* PVValue::find(
 }
 
 
-// The same, read-only.
+/** @brief The same, read-only. */
 const PVValue::Node* PVValue::find(
     const std::string& path) const
 {
@@ -347,8 +358,10 @@ const PVValue::Node* PVValue::find(
 }
 
 
-// The setters below all work the same way: find or create the node at
-// path and give it this kind and value.
+/**
+ * @brief The setters below all work the same way: find or create the node at
+ *        path and give it this kind and value.
+ */
 bool PVValue::setBool(
     const std::string& path,
     bool value)

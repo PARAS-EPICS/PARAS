@@ -1,11 +1,12 @@
 /* SPDX-License-Identifier: LicenseRef-PARAS */
 #ifndef PARAS_DEV_DRIVER_H
 #define PARAS_DEV_DRIVER_H
-/*
- * Device support DTYP "Driver": records for the parameters of any
- * paras::Driver (Driver.h, docs/HAL.md).
+/**
+ * @file DevDriver.h
+ * @brief Device support DTYP "Driver": records for the parameters of any
+ *        paras::Driver (Driver.h, docs/HAL.md).
  *
- * Link (INP or OUT):  "@<driver> <PARAM>"
+ * Link (INP or OUT):  "@\<driver> \<PARAM>"
  *
  *   record     parameter        reads / writes
  *   ai         int32            RVAL, converted by the record (LINR, ESLO...)

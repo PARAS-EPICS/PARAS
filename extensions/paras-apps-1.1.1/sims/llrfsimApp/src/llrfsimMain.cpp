@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: LicenseRef-PARAS
-/*
- * llrfsim: soft IOC with simulated LLRF cavities for the LlrfControl GUI.
+/**
+ * @file llrfsimMain.cpp
+ * @brief llrfsim: soft IOC with simulated LLRF cavities for the LlrfControl GUI.
  *   cd iocBoot/iocllrfsim && ../../bin/LINUX/llrfsim st.cmd
  */
 #include "ParasIoc.h"

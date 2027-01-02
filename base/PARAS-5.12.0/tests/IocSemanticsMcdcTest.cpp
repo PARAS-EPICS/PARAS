@@ -1,8 +1,10 @@
 // SPDX-License-Identifier: LicenseRef-PARAS
-/*
- * IocSemanticsMcdcTest: IOC database semantics on databases built in code,
- * written so that each condition of the decisions in IOC/PARASIOC.cpp and
- * IOC/PARASIOCLinks.cpp gets an independence pair (MC/DC):
+/**
+ * @file IocSemanticsMcdcTest.cpp
+ * @brief IocSemanticsMcdcTest: IOC database semantics on databases built in
+ *        code, written so that each condition of the decisions in
+ *        IOC/PARASIOC.cpp and IOC/PARASIOCLinks.cpp gets an independence pair
+ *        (MC/DC):
  *
  *   load      SCAN specifications (every unit spelling, every rejected
  *             form), FLNK modifiers, PINI, MDEL/ADEL, duplicates, records
@@ -95,7 +97,7 @@ static DBRecordDef rec(const std::string& type, const std::string& name, const F
     return d;
 }
 
-/* A fresh IOC with `defs`; returns whether it loaded. */
+/** @brief A fresh IOC with `defs`; returns whether it loaded. */
 struct Ioc
 {
     PVDatabase database;
@@ -274,10 +276,12 @@ static void linkReads()
     CHECK(putNumber(ioc, "L:SRC", 3) && ioc.processRecord("L:SEVTXT") && text(ioc, "L:SEVTXT") == "NO_ALARM");
 }
 
-/* More link reads and writes: unset numeric fields (A, DOn, OVAL), fields
- * that do not exist, text into numeric targets, out-of-range mbb indexes,
- * OMSL closed_loop and supervisory, output links writing state names into
- * mbbo, fanout to non-passive and looping targets. */
+/**
+ * @brief More link reads and writes: unset numeric fields (A, DOn, OVAL),
+ *        fields that do not exist, text into numeric targets, out-of-range mbb
+ *        indexes, OMSL closed_loop and supervisory, output links writing state
+ *        names into mbbo, fanout to non-passive and looping targets.
+ */
 static void linkMore()
 {
     std::vector<DBRecordDef> defs = {
@@ -342,9 +346,11 @@ static void linkMore()
     CHECK(ioc.processRecord("K:FANSPEC"));
 }
 
-/* mbb records: raw values with and without state values, SHFT, numeric
- * severities, out-of-range indexes on puts, mbbo RVAL with and without
- * state values, mbbo/mbbiDirect. */
+/**
+ * @brief mbb records: raw values with and without state values, SHFT, numeric
+ *        severities, out-of-range indexes on puts, mbbo RVAL with and without
+ *        state values, mbbo/mbbiDirect.
+ */
 static void mbbStates()
 {
     std::vector<DBRecordDef> defs = {
@@ -391,8 +397,10 @@ static void mbbStates()
     CHECK(putNumber(ioc, "B:RAW", 0xFF) && ioc.processRecord("B:ID") && num(ioc, "B:ID") == 7);
 }
 
-/* IOC core: scan periods, FLNK to itself, a record type without support,
- * enum puts with bad indexes and changed choices, an unknown group. */
+/**
+ * @brief IOC core: scan periods, FLNK to itself, a record type without support,
+ *        enum puts with bad indexes and changed choices, an unknown group.
+ */
 static void iocCore()
 {
     for(const char* bad : { "0 second", "-1 second", "x second", "1 fortnight", ".5x" })
@@ -427,9 +435,11 @@ static void iocCore()
     CHECK(!ioc.processRecord("NO:SUCH"));
 }
 
-/* The mbb record supports called directly, for their own guards (the IOC
- * refuses these inputs before they reach the record support): a record
- * without value at init, no device, indexes outside 0..15. */
+/**
+ * @brief The mbb record supports called directly, for their own guards (the IOC
+ *        refuses these inputs before they reach the record support): a record
+ *        without value at init, no device, indexes outside 0..15.
+ */
 static void mbbUnits()
 {
     PVRecord blank;
@@ -467,10 +477,12 @@ static void mbbUnits()
     CHECK(mbboD.write(noValue, nullptr, nullptr) != 0);     // a record without value: 0 written, no device
 }
 
-/* Units called directly: the periodic scanner (registration rules, start
- * twice, unregister while running), the waveform record support (types,
- * NELM), the Linux sockets (local port of a closed socket, names that do not
- * resolve, a refused connection, timeouts, UDP source address). */
+/**
+ * @brief Units called directly: the periodic scanner (registration rules, start
+ *        twice, unregister while running), the waveform record support (types,
+ *        NELM), the Linux sockets (local port of a closed socket, names that do
+ *        not resolve, a refused connection, timeouts, UDP source address).
+ */
 static void unitsDirect()
 {
     {
@@ -547,9 +559,11 @@ static void unitsDirect()
     }
 }
 
-/* Serialization::buildDiffBitSet: which fields two values differ in, for
- * every kind of leaf (a changed field of each kind, the same values, a
- * field missing on one side). */
+/**
+ * @brief Serialization::buildDiffBitSet: which fields two values differ in, for
+ *        every kind of leaf (a changed field of each kind, the same values, a
+ *        field missing on one side).
+ */
 static void diffBits()
 {
     DBRecordDef d = rec("structure", "U:DIFF", { { "DTYP", "Soft Channel" } });
@@ -596,8 +610,11 @@ static void diffBits()
     CHECK(!Serialization::buildDiffBitSet(noType, r.value, r.value, b3));
 }
 
-/* Links into fields other than VAL with text, numeric output links into an
- * enum, PP output links to a scanned record and back to the record itself. */
+/**
+ * @brief Links into fields other than VAL with text, numeric output links into
+ *        an enum, PP output links to a scanned record and back to the record
+ *        itself.
+ */
 static void linkTargets()
 {
     CHECK(!loadsOne("ai", { { "SCAN", "1.2.3 second" } }));
@@ -626,9 +643,11 @@ static void linkTargets()
     CHECK(ioc.processRecord("T:SELFLOOP") && num(ioc, "T:SELFLOOP") == 5);
 }
 
-/* Small units called directly for their own guards: the I/O Intr scan
- * service, BitSet trimming, the device support registry, TypeDef parents,
- * NTNDArray helpers. */
+/**
+ * @brief Small units called directly for their own guards: the I/O Intr scan
+ *        service, BitSet trimming, the device support registry, TypeDef
+ *        parents, NTNDArray helpers.
+ */
 static void smallUnits()
 {
     {
@@ -712,7 +731,7 @@ static void smallUnits()
 #endif
 }
 
-/* Record helpers on records with missing or wrongly typed fields. */
+/** @brief Record helpers on records with missing or wrongly typed fields. */
 static void recordHelpers()
 {
     PVRecord blank;
@@ -938,7 +957,7 @@ static void selections()
 #endif
 }
 
-/* bi / bo state alarms (ZSV, OSV, COSV), as EPICS. */
+/** @brief bi / bo state alarms (ZSV, OSV, COSV), as EPICS. */
 static void binaryStateAlarms()
 {
     std::vector<DBRecordDef> defs = {
@@ -969,9 +988,11 @@ static void binaryStateAlarms()
     CHECK(putIndex(ioc, "B:OUT", 1) && num(ioc, "B:OUT", "alarm.severity") == 0);
 }
 
-/* calcout OOPT (all six, by name and number) and DOPT/OCAL; mbbi/mbbo state
- * alarms by name and number, UNSV, COSV, NOBT, raw values without state
- * values; mbbiDirect/mbboDirect. */
+/**
+ * @brief calcout OOPT (all six, by name and number) and DOPT/OCAL; mbbi/mbbo
+ *        state alarms by name and number, UNSV, COSV, NOBT, raw values without
+ *        state values; mbbiDirect/mbboDirect.
+ */
 static void calcoutAndMbb()
 {
     std::vector<DBRecordDef> defs = {
@@ -1081,8 +1102,10 @@ static DBRecordDef withGroup(DBRecordDef d, const std::string& json)
     return d;
 }
 
-/* info(Q:group) group PVs: definition rules and errors, member kinds,
- * triggers, put order, puts that change some leaves only, NaN equality. */
+/**
+ * @brief info(Q:group) group PVs: definition rules and errors, member kinds,
+ *        triggers, put order, puts that change some leaves only, NaN equality.
+ */
 static void groups()
 {
     /* Definition errors (each refuses the load). */
@@ -1165,8 +1188,11 @@ static void groups()
                             "{\"W\": {\"w\": {\"+type\": \"meta\"}, \"v\": {\"+type\": \"plain\"}}}") }));
 }
 
-/* Record fields as the record factory reads them: hex and decimal numbers,
- * out-of-range values, severities by name and number, array sizes. */
+/**
+ * @brief Record fields as the record factory reads them: hex and decimal
+ *        numbers, out-of-range values, severities by name and number, array
+ *        sizes.
+ */
 static void factoryFields()
 {
     CHECK(loadsOne("longin", { { "VAL", "0x7FFFFFFF" } }));
@@ -1246,8 +1272,10 @@ static void factoryFields()
     CHECK(typed("int64", "-5") && !typed("int64", "5x") && typed("double[]", "1,2") && !typed("nosuchtype", "1"));
 }
 
-/* Device support DBD: every malformed form of device(...), then the
- * default DBD again for the tests that follow. */
+/**
+ * @brief Device support DBD: every malformed form of device(...), then the
+ *        default DBD again for the tests that follow.
+ */
 static void dbdFiles()
 {
     const char* path = "/tmp/paras_iocsem_mcdc.dbd";
@@ -1358,7 +1386,10 @@ static void shellCommands()
 /* ---- 5.11.0: EPICS behaviours fixed from the to-do list ---------------------------- */
 
 namespace {
-/* A device that raises COMM with a plain message while g_t511Fail is set. */
+/**
+ * @brief A device that raises COMM with a plain message while g_t511Fail is
+ *        set.
+ */
 bool g_t511Fail = false;
 const char* g_t511Status = "COMM";
 int g_t511Severity = 3;
@@ -1472,9 +1503,7 @@ static void release511()
     }
 }
 
-/*
- * 5.11.0 to-do fixes: MSI/MSS link alarms, alias(), ai SMOO.
- */
+/** @brief 5.11.0 to-do fixes: MSI/MSS link alarms, alias(), ai SMOO. */
 static void todoFixes511()
 {
     /* MSI passes the alarm only when the source is INVALID; MSS also copies

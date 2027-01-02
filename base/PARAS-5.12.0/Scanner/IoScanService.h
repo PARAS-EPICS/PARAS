@@ -1,4 +1,9 @@
 /* SPDX-License-Identifier: LicenseRef-PARAS */
+/**
+ * @file IoScanService.h
+ * @brief Processes records on SCAN "I/O Intr" and SCAN "Event" when their
+ *        IoScanList is requested.
+ */
 #ifndef PARAS_IO_SCAN_SERVICE_H
 #define PARAS_IO_SCAN_SERVICE_H
 
@@ -14,9 +19,11 @@
 
 namespace paras {
 
-/*
- * Processes records on SCAN "I/O Intr" and SCAN "Event" when their
- * IoScanList is requested. One task serves every list.
+/**
+ * @brief Processes records on SCAN "I/O Intr" and SCAN "Event" when their
+ *        IoScanList is requested.
+ *
+ * One task serves every list.
  *
  * Records are added and removed only while the service is stopped (IOC
  * initialization), so the task reads the entry table without a lock.
@@ -26,15 +33,21 @@ namespace paras {
 class IoScanService
 {
 public:
-    /* `priority`: the PRIO this service serves (0 LOW, 1 MEDIUM, 2 HIGH);
-     * its task runs at the matching kPriorityIoScan* (OSALTask.h). */
+    /**
+     * @brief `priority`: the PRIO this service serves (0 LOW, 1 MEDIUM, 2
+     *        HIGH); its task runs at the matching kPriorityIoScan*
+     *        (OSALTask.h).
+     */
     explicit IoScanService(int priority = 0);
     ~IoScanService();
     int priority() const { return priority_; }
 
-    /* Register `callback` (process one record) on `list`. Only while
-     * stopped. Returns false if running, on a null list, or a duplicate
-     * record name. */
+    /**
+     * @brief Register `callback` (process one record) on `list`.
+     *
+     * Only while stopped. Returns false if running, on a null list, or a
+     * duplicate record name.
+     */
     bool add(IoScanList* list,
              const std::string& recordName,
              const std::function<void()>& callback);

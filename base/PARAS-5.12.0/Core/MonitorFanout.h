@@ -2,8 +2,9 @@
 #ifndef PARAS_MONITOR_FANOUT_H
 #define PARAS_MONITOR_FANOUT_H
 
-/*
- * Protocol-neutral monitor fan-out.
+/**
+ * @file MonitorFanout.h
+ * @brief Protocol-neutral monitor fan-out.
  *
  * PARASIOC raises monitor events with EPICS semantics (MDEL/ADEL deadbands,
  * alarm changes; see IOC/MonitorDeadband.h) through a single event-publisher
@@ -38,15 +39,21 @@ class MonitorFanout
 public:
     typedef PARASIOC::MonitorEventPublisher Listener;
 
-    /* Startup only, before scanning starts. Returns false for an empty
-     * listener. */
+    /**
+     * @brief Startup only, before scanning starts.
+     *
+     * Returns false for an empty listener.
+     */
     bool addListener(const Listener& listener);
 
-    /* Take PARASIOC's event-publisher slot. Call once, after adding
-     * listeners. */
+    /**
+     * @brief Take PARASIOC's event-publisher slot.
+     *
+     * Call once, after adding listeners.
+     */
     void attach(PARASIOC& ioc);
 
-    /* Forward one update to every listener (what PARASIOC calls). */
+    /** @brief Forward one update to every listener (what PARASIOC calls). */
     void publish(const std::string& name, const TypeDef& type,
                  const PVValue& value, uint64_t sequence, uint16_t eventMask) const;
 

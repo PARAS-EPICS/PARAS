@@ -1,9 +1,11 @@
 // SPDX-License-Identifier: LicenseRef-PARAS
-/*
- * linac-ioc: an example application on the installed PARAS-FRAMEWORK, built
- * outside the PARAS tree. It uses the paras::Ioc API, the external support
- * module "sinegen", a database template loaded twice with macros, and adds
- * its own shell command.
+/**
+ * @file main.cpp
+ * @brief linac-ioc: an example application on the installed PARAS-FRAMEWORK,
+ *        built outside the PARAS tree.
+ *
+ * It uses the paras::Ioc API, the external support module "sinegen", a database
+ * template loaded twice with macros, and adds its own shell command.
  *
  *   ./linac-ioc [--no-shell]
  */

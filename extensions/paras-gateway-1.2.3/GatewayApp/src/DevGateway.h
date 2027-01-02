@@ -2,21 +2,24 @@
 #ifndef PARAS_DEV_GATEWAY_H
 #define PARAS_DEV_GATEWAY_H
 
-/*
- * "Gateway" device support: a record that mirrors one PV of another IOC
- * through the PARAS client (Client/ParasClient.h). The PARAS gateway is a
- * paras-ioc whose database holds one such record per alias: clients see the
- * alias (served over PVA, SPVA and CA like any record), the board PV behind
- * it is reached only by the gateway. Guide: docs/GATEWAY.md.
+/**
+ * @file DevGateway.h
+ * @brief "Gateway" device support: a record that mirrors one PV of another IOC
+ *        through the PARAS client (Client/ParasClient.h).
+ *
+ * The PARAS gateway is a paras-ioc whose database holds one such record per
+ * alias: clients see the alias (served over PVA, SPVA and CA like any record),
+ * the board PV behind it is reached only by the gateway. Guide:
+ * docs/GATEWAY.md.
  *
  *   record(ai, "M1R1:LLRF:AMPER") {
  *       field(DTYP, "Gateway")
- *       field(INP,  "@pva://BZ10-01:CAV1:AMPER")
+ *       field(INP,  "\@pva://BZ10-01:CAV1:AMPER")
  *       field(SCAN, "I/O Intr")
  *   }
  *   record(ao, "M1R1:LLRF:LPHS_SET") {
  *       field(DTYP, "Gateway")
- *       field(OUT,  "@pva://BZ10-01:CAV1:LPHS_SET timeout=5")
+ *       field(OUT,  "\@pva://BZ10-01:CAV1:LPHS_SET timeout=5")
  *       field(SCAN, "I/O Intr")
  *   }
  *
@@ -45,10 +48,13 @@
 
 #include "DeviceSupport.h"
 
-// Why a gateway: clients (GUIs, archiver) connect to the alias records on
-// the gateway host instead of to the boards. A board then serves one
-// connection per PV, however many clients watch it, and the PV names
-// clients use stay the same when a board is replaced or renamed.
+/**
+ * @brief Why a gateway: clients (GUIs, archiver) connect to the alias records
+ *        on the gateway host instead of to the boards.
+ *
+ * A board then serves one connection per PV, however many clients watch it, and
+ * the PV names clients use stay the same when a board is replaced or renamed.
+ */
 class DevGateway : public DeviceSupport
 {
 public:
@@ -67,9 +73,13 @@ public:
     bool acceptsInputLink() const override { return !isOutput(); }
     bool acceptsOutputLink() const override { return isOutput(); }
     bool providesTimeStamp() const override { return true; }
-    /* Asynchronous only so that an output record can tell a put (written
-     * upstream) from an I/O Intr processing (an upstream update to copy):
-     * the IOC marks the latter AsyncStart. Nothing is ever deferred. */
+    /**
+     * @brief Asynchronous only so that an output record can tell a put (written
+     *        upstream) from an I/O Intr processing (an upstream update to
+     *        copy): the IOC marks the latter AsyncStart.
+     *
+     * Nothing is ever deferred.
+     */
     bool asynchronous(void* privateData) const override;
     void setCompletion(void* privateData, const std::function<void()>& done) override;
 
@@ -79,7 +89,9 @@ private:
     Kind kind_;
 };
 
-/* For tests and the shell: "pva://NAME timeout=5" -> name and timeout. */
+/**
+ * @brief For tests and the shell: "pva://NAME timeout=5" -> name and timeout.
+ */
 bool parseGatewayLink(const std::string& text, std::string& name, double& timeoutSeconds,
                       std::string& error);
 

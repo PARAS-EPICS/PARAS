@@ -1442,6 +1442,24 @@ endif
 
 
 # ============================================================================
+# API DOCUMENTATION (Doxygen) AND THE COMMENTING RULES
+# ============================================================================
+# make docs-api         HTML pages of every file, class and function, from the
+#                       /** @brief ... */ comments: build/docs/api/html/index.html
+#                       (needs doxygen; graphviz adds the class diagrams).
+# make check-comments   the rules of docs/COMMENTING.md: a count of what is
+#                       missing; CHECK_COMMENTS_STRICT=YES fails on any.
+
+.PHONY: docs-api check-comments
+
+docs-api:
+	python3 tools/api_docs.py .
+
+check-comments:
+	python3 tools/check_comments.py $(if $(filter YES,$(CHECK_COMMENTS_STRICT)),--strict) .
+
+
+# ============================================================================
 # CLEAN
 # ============================================================================
 

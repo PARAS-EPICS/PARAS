@@ -1,9 +1,12 @@
 // SPDX-License-Identifier: LicenseRef-PARAS
-// FreeRTOS events (OSALEvent.h): a binary semaphore. signal() gives it,
-// wait() takes it, so several signals before a wait count as one.
-// signalFromIsr() uses the FromISR call and yields at interrupt exit, so a
-// higher-priority waiter runs at once (how I/O Intr records react to an
-// interrupt).
+/**
+ * @file OSALEventFreeRTOS.cpp
+ * @brief FreeRTOS events (OSALEvent.h): a binary semaphore. signal() gives it,
+ *        wait() takes it, so several signals before a wait count as one.
+ *        signalFromIsr() uses the FromISR call and yields at interrupt exit, so
+ *        a higher-priority waiter runs at once (how I/O Intr records react to
+ *        an interrupt).
+ */
 #include "OSALEvent.h"
 #include "OSALConfig.h"
 
@@ -17,8 +20,11 @@ extern "C" {
 namespace pva {
 namespace osal {
 
-/* A FreeRTOS binary semaphore has exactly the auto-reset, coalescing
- * semantics IEvent documents: giving an already-given semaphore is a no-op. */
+/**
+ * @brief A FreeRTOS binary semaphore has exactly the auto-reset, coalescing
+ *        semantics IEvent documents: giving an already-given semaphore is a
+ *        no-op.
+ */
 class FreeRTOSEvent final : public IEvent
 {
 public:

@@ -2,9 +2,10 @@
 #ifndef PVA_WIRE_H
 #define PVA_WIRE_H
 
-/*
- * PVA wire codec for introspection data (FieldDesc) and complete values
- * ("PVField with type"), as used by GET_FIELD and RPC.
+/**
+ * @file PVAWire.h
+ * @brief PVA wire codec for introspection data (FieldDesc) and complete values
+ *        ("PVField with type"), as used by GET_FIELD and RPC.
  *
  * PARAS announces little-endian byte order in its handshake, so everything
  * here is little-endian. Sizes follow the pvData rules: one byte for 0-253,
@@ -40,57 +41,76 @@ bool writeString(BufferWriter& out, const std::string& text);
 bool readLE16(BufferReader& in, uint16_t& value);
 bool readLE32(BufferReader& in, uint32_t& value);
 bool readLE64(BufferReader& in, uint64_t& value);
-/* size < 0 means null. */
+/** @brief size < 0 means null. */
 bool readSize(BufferReader& in, int64_t& size);
 bool readString(BufferReader& in, std::string& text);
 
 // ---- Status -------------------------------------------------------------------
 enum StatusType { STATUS_OK = 0, STATUS_WARNING = 1, STATUS_ERROR = 2, STATUS_FATAL = 3 };
-/* OK is the single byte 0xFF; others are type, message and (empty) call tree. */
+/**
+ * @brief OK is the single byte 0xFF; others are type, message and (empty) call
+ *        tree.
+ */
 bool writeStatus(BufferWriter& out, StatusType type, const std::string& message = std::string());
 
 // ---- Introspection --------------------------------------------------------------
 struct WireField
 {
-    uint8_t code;              // pvData type code (0x80 structure, 0x43 double, ...)
-    std::string id;            // structure / union type ID
+    uint8_t code;              ///< pvData type code (0x80 structure, 0x43 double, ...)
+    std::string id;            ///< structure / union type ID
     std::vector<std::pair<std::string, std::shared_ptr<WireField> > > fields;
-    std::shared_ptr<WireField> element;  // structure array element
-    uint32_t boundedSize;      // fixed or bounded arrays and strings
+    std::shared_ptr<WireField> element;  ///< structure array element
+    uint32_t boundedSize;      ///< fixed or bounded arrays and strings
     WireField() : code(0xFF), boundedSize(0) {}
 };
 
-/* Per-connection cache for the 0xFD (define) / 0xFE (reference) encodings. */
+/**
+ * @brief Per-connection cache for the 0xFD (define) / 0xFE (reference)
+ *        encodings.
+ */
 typedef std::map<uint16_t, std::shared_ptr<WireField> > IntrospectionCache;
 
-/* Reads a FieldDesc. `field` is null for the null type (0xFF). */
+/**
+ * @brief Reads a FieldDesc.
+ *
+ * `field` is null for the null type (0xFF).
+ */
 bool readFieldDesc(BufferReader& in, IntrospectionCache& cache, std::shared_ptr<WireField>& field);
 
-/* Reads the data of a field described by `field` into `node`. */
+/** @brief Reads the data of a field described by `field` into `node`. */
 bool readValue(BufferReader& in, const WireField& field, IntrospectionCache& cache, PVValue::Node& node);
 
-/* Reads a "PVField with type" (FieldDesc followed by complete data). An empty
- * value is returned for the null type. */
+/**
+ * @brief Reads a "PVField with type" (FieldDesc followed by complete data).
+ *
+ * An empty value is returned for the null type.
+ */
 bool readFieldWithType(BufferReader& in, IntrospectionCache& cache, PVValue& value);
 
-/* Writes a TypeDef field's FieldDesc. */
+/** @brief Writes a TypeDef field's FieldDesc. */
 bool writeFieldDesc(BufferWriter& out, const TypeDef::Field& field);
 
-/* Writes the complete data of `field` taken from `node` (missing members are
- * written as zero/empty). */
+/**
+ * @brief Writes the complete data of `field` taken from `node` (missing members
+ *        are written as zero/empty).
+ */
 bool writeValue(BufferWriter& out, const TypeDef::Field& field, const PVValue::Node* node);
 
-/* Writes FieldDesc and complete data of a whole value. */
+/** @brief Writes FieldDesc and complete data of a whole value. */
 bool writeFieldWithType(BufferWriter& out, const TypeDef& type, const PVValue& value);
 
-/* FieldDesc of a TypeDef field as a WireField (for decoding). */
+/** @brief FieldDesc of a TypeDef field as a WireField (for decoding). */
 std::shared_ptr<WireField> toWireField(const TypeDef::Field& field);
 
-/* Decodes data of a TypeDef field (unions, variants, typed arrays) into
- * `node`, in the reader's byte order. */
+/**
+ * @brief Decodes data of a TypeDef field (unions, variants, typed arrays) into
+ *        `node`, in the reader's byte order.
+ */
 bool readTypedValue(BufferReader& in, const TypeDef::Field& field, PVValue::Node& node);
 
-/* Text form of a scalar node (string, number or bool); empty for others. */
+/**
+ * @brief Text form of a scalar node (string, number or bool); empty for others.
+ */
 std::string nodeText(const PVValue::Node& node);
 
 } // namespace pvawire

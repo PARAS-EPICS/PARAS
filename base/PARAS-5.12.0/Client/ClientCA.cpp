@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: LicenseRef-PARAS
-/*
- * PARAS client core: the Channel Access provider (CA 4.13, as libca).
+/**
+ * @file ClientCA.cpp
+ * @brief PARAS client core: the Channel Access provider (CA 4.13, as libca).
  *
  *   search      UDP datagrams (VERSION + SEARCH ... DONT_REPLY) to every address
  *               of the address list; per channel an immediate first search,
@@ -8,12 +9,12 @@
  *   circuits    one TCP circuit per server (address:port), shared by its
  *               channels: VERSION, HOST_NAME, CLIENT_NAME, then CREATE_CHAN.
  *   connect     CREATE_CHAN reply (sid, native type, count) and
- *               ACCESS_RIGHTS, then a READ_NOTIFY of DBR_CTRL_<native> for the
+ *               ACCESS_RIGHTS, then a READ_NOTIFY of DBR_CTRL_\<native> for the
  *               metadata; the channel is connected when that arrives, and
  *               its monitors are (re)established.
- *   requests    get = READ_NOTIFY DBR_TIME_<native> (count 0: the server's
+ *   requests    get = READ_NOTIFY DBR_TIME_\<native> (count 0: the server's
  *               current size); put = WRITE_NOTIFY (callback) or WRITE;
- *               monitor = EVENT_ADD DBR_TIME_<native>.
+ *               monitor = EVENT_ADD DBR_TIME_\<native>.
  *   liveness    ECHO after 15 s without traffic; a circuit silent for
  *               connectionTimeout is dropped. A dropped circuit puts its
  *               channels back to searching; they reconnect by themselves.
@@ -42,7 +43,10 @@
 #include <sstream>
 
 namespace {
-// Length of a string in a fixed field (strnlen is POSIX, not in strict C++11 newlib).
+/**
+ * @brief Length of a string in a fixed field (strnlen is POSIX, not in strict
+ *        C++11 newlib).
+ */
 std::size_t boundedLength(const char* s, std::size_t max)
 {
     std::size_t n = 0;
@@ -128,11 +132,11 @@ struct Context::Impl : std::enable_shared_from_this<Context::Impl>
     osal::ITask* searchTask;
     std::atomic<bool> running;
     uint32_t nextCid, nextIoid, nextSubid;
-    std::map<uint32_t, std::shared_ptr<CAChannel> > channels;     // by cid
-    std::map<std::string, std::shared_ptr<Circuit> > circuits;     // "address:port"
-    std::vector<std::shared_ptr<Circuit> > deadCircuits;          // to join
-    std::map<uint32_t, Pending> pending;                          // by ioid
-    std::map<uint32_t, uint32_t> subscriptionChannel;             // subid -> cid
+    std::map<uint32_t, std::shared_ptr<CAChannel> > channels;     ///< by cid
+    std::map<std::string, std::shared_ptr<Circuit> > circuits;     ///< "address:port"
+    std::vector<std::shared_ptr<Circuit> > deadCircuits;          ///< to join
+    std::map<uint32_t, Pending> pending;                          ///< by ioid
+    std::map<uint32_t, uint32_t> subscriptionChannel;             ///< subid -> cid
     std::vector<std::pair<std::string, uint16_t> > searchTargets;
 
     explicit Impl(const Config& c);
@@ -149,7 +153,7 @@ struct Context::Impl : std::enable_shared_from_this<Context::Impl>
     void circuitDown(Circuit* circuit);
     void onMessage(Circuit* circuit, const Header& h, const uint8_t* payload);
 
-    /* Under `mutex`. */
+    /** @brief Under `mutex`. */
     void sendCreate(CAChannel& ch);
     void subscribeAll(CAChannel& ch);
     void backToSearching(CAChannel& ch, std::vector<std::function<void()> >& calls);
@@ -168,7 +172,7 @@ struct Circuit : std::enable_shared_from_this<Circuit>
     osal::IMutex* sendMutex;
     osal::ITask* task;
     std::atomic<bool> stopping;
-    std::atomic<bool> ready;      // handshake sent; channels may be created
+    std::atomic<bool> ready;      ///< handshake sent; channels may be created
     double lastReceive;
     bool echoSent;
 
@@ -244,13 +248,13 @@ struct CAChannel : Channel, std::enable_shared_from_this<CAChannel>
     {
         unsigned mask;
         MonitorCallback callback;
-        bool active;    // EVENT_ADD sent on the current circuit
+        bool active;    ///< EVENT_ADD sent on the current circuit
     };
 
     std::weak_ptr<Context::Impl> ctx;
     std::string name_;
     uint32_t cid;
-    /* Guarded by the context mutex. */
+    /** @brief Guarded by the context mutex. */
     State state;
     uint32_t sid;
     uint16_t native;
@@ -281,7 +285,7 @@ struct CAChannel : Channel, std::enable_shared_from_this<CAChannel>
     std::shared_ptr<Subscription> monitor(unsigned mask, const MonitorCallback& callback) override;
     void close() override;
 
-    /* Under the context mutex, with a connected circuit. */
+    /** @brief Under the context mutex, with a connected circuit. */
     void sendEventAdd(uint32_t subid, Sub& s)
     {
         uint8_t body[16];
@@ -402,8 +406,10 @@ void CAChannel::onConnection(const ConnectionCallback& callback)
         callback(true);
 }
 
-// READ_NOTIFY as DBR_TIME_<native type> (value, alarm, time stamp); on a
-// channel that is not connected the callback gets an error at once.
+/**
+ * @brief READ_NOTIFY as DBR_TIME_\<native type> (value, alarm, time stamp); on
+ *        a channel that is not connected the callback gets an error at once.
+ */
 void CAChannel::get(const GetCallback& callback)
 {
     std::shared_ptr<Context::Impl> c = ctx.lock();
@@ -428,10 +434,14 @@ void CAChannel::get(const GetCallback& callback)
         callback(Status::error(ECA_DISCONN, "channel not connected"), Data());
 }
 
-// A put. Text goes as DBR_STRING, an enum as DBR_ENUM, numbers as
-// DBR_DOUBLE; the server converts. Without a callback a plain WRITE, with
-// one a WRITE_NOTIFY (completion after the record has processed). More
-// elements than the channel holds: refused, nothing sent (ECA_BADCOUNT).
+/**
+ * @brief A put.
+ *
+ * Text goes as DBR_STRING, an enum as DBR_ENUM, numbers as DBR_DOUBLE; the
+ * server converts. Without a callback a plain WRITE, with one a WRITE_NOTIFY
+ * (completion after the record has processed). More elements than the channel
+ * holds: refused, nothing sent (ECA_BADCOUNT).
+ */
 bool CAChannel::put(const Value& value, const PutCallback& callback)
 {
     std::shared_ptr<Context::Impl> c = ctx.lock();
@@ -478,8 +488,12 @@ bool CAChannel::put(const Value& value, const PutCallback& callback)
     return false;
 }
 
-// EVENT_ADD with the DBE mask (default value and alarm). It lives as long
-// as the returned Subscription and is added again after a reconnect.
+/**
+ * @brief EVENT_ADD with the DBE mask (default value and alarm).
+ *
+ * It lives as long as the returned Subscription and is added again after a
+ * reconnect.
+ */
 std::shared_ptr<Subscription> CAChannel::monitor(unsigned mask, const MonitorCallback& callback)
 {
     std::shared_ptr<Context::Impl> c = ctx.lock();
@@ -497,7 +511,7 @@ std::shared_ptr<Subscription> CAChannel::monitor(unsigned mask, const MonitorCal
     return std::shared_ptr<Subscription>(new CASubscription(c, shared_from_this(), subid));
 }
 
-// CLEAR_CHANNEL if connected, then drop the channel's requests.
+/** @brief CLEAR_CHANNEL if connected, then drop the channel's requests. */
 void CAChannel::close()
 {
     std::shared_ptr<Context::Impl> c = ctx.lock();
@@ -559,7 +573,7 @@ Context::Impl::~Impl()
     delete mutex;
 }
 
-// Bind the UDP search socket and start the search task.
+/** @brief Bind the UDP search socket and start the search task. */
 void Context::Impl::start()
 {
     if(udp == 0 || !udp->bind(0))
@@ -576,7 +590,7 @@ void Context::Impl::start()
         running.store(false);
 }
 
-// Stop the search task and every circuit's task.
+/** @brief Stop the search task and every circuit's task. */
 void Context::Impl::stop()
 {
     if(!running.exchange(false))
@@ -605,9 +619,12 @@ void Context::Impl::stop()
     }
 }
 
-// The search task: receive replies, and send the searches that are due.
-// Each unanswered search doubles the channel's interval, up to
-// EPICS_CA_MAX_SEARCH_PERIOD, as EPICS does.
+/**
+ * @brief The search task: receive replies, and send the searches that are due.
+ *
+ * Each unanswered search doubles the channel's interval, up to
+ * EPICS_CA_MAX_SEARCH_PERIOD, as EPICS does.
+ */
 void Context::Impl::searchLoop()
 {
     uint8_t buf[2048];
@@ -644,9 +661,11 @@ void Context::Impl::searchLoop()
     }
 }
 
-// Datagrams of up to about 1 kB: a VERSION, then one SEARCH per name, to
-// every address of EPICS_CA_ADDR_LIST (and the broadcast address with
-// EPICS_CA_AUTO_ADDR_LIST).
+/**
+ * @brief Datagrams of up to about 1 kB: a VERSION, then one SEARCH per name, to
+ *        every address of EPICS_CA_ADDR_LIST (and the broadcast address with
+ *        EPICS_CA_AUTO_ADDR_LIST).
+ */
 void Context::Impl::sendSearches(const std::vector<std::shared_ptr<CAChannel> >& due)
 {
     /* Datagrams of up to ~1 kB: VERSION, then SEARCH requests. */
@@ -673,8 +692,10 @@ void Context::Impl::sendSearches(const std::vector<std::shared_ptr<CAChannel> >&
     }
 }
 
-// Search replies: a channel still searching gets the server's address and
-// a circuit (one TCP connection per server, shared by its channels).
+/**
+ * @brief Search replies: a channel still searching gets the server's address
+ *        and a circuit (one TCP connection per server, shared by its channels).
+ */
 void Context::Impl::onDatagram(const uint8_t* data, int len, const char* from)
 {
     std::size_t at = 0;
@@ -705,7 +726,7 @@ void Context::Impl::onDatagram(const uint8_t* data, int len, const char* from)
     }
 }
 
-/* Under `mutex`. */
+/** @brief Under `mutex`. */
 std::shared_ptr<Circuit> Context::Impl::circuitFor(const std::string& address, uint16_t port)
 {
     char key[96];
@@ -726,7 +747,7 @@ std::shared_ptr<Circuit> Context::Impl::circuitFor(const std::string& address, u
     return c;
 }
 
-/* Under `mutex`. */
+/** @brief Under `mutex`. */
 void Context::Impl::sendCreate(CAChannel& ch)
 {
     uint32_t size = 0;
@@ -735,14 +756,14 @@ void Context::Impl::sendCreate(CAChannel& ch)
                      reinterpret_cast<const uint8_t*>(name.data()), size);
 }
 
-/* Under `mutex`. */
+/** @brief Under `mutex`. */
 void Context::Impl::subscribeAll(CAChannel& ch)
 {
     for(std::map<uint32_t, CAChannel::Sub>::iterator it = ch.subs.begin(); it != ch.subs.end(); ++it)
         ch.sendEventAdd(it->first, it->second);
 }
 
-/* Under `mutex`: the channel lost its server; it searches again. */
+/** @brief Under `mutex`: the channel lost its server; it searches again. */
 void Context::Impl::backToSearching(CAChannel& ch, std::vector<std::function<void()> >& calls)
 {
     const bool wasConnected = ch.state == CAChannel::CONNECTED;
@@ -786,7 +807,9 @@ void Context::Impl::circuitReady(Circuit* circuit)
             sendCreate(*it->second);
 }
 
-// A circuit closed: its channels report the disconnect and search again.
+/**
+ * @brief A circuit closed: its channels report the disconnect and search again.
+ */
 void Context::Impl::circuitDown(Circuit* circuit)
 {
     std::vector<std::function<void()> > calls;
@@ -809,9 +832,12 @@ void Context::Impl::circuitDown(Circuit* circuit)
         calls[i]();
 }
 
-// A circuit's task: connect, send VERSION, HOST_NAME and CLIENT_NAME (the
-// identity the server's access security sees), then read messages. A
-// silent server gets an ECHO; no answer means it is dead.
+/**
+ * @brief A circuit's task: connect, send VERSION, HOST_NAME and CLIENT_NAME
+ *        (the identity the server's access security sees), then read messages.
+ *
+ * A silent server gets an ECHO; no answer means it is dead.
+ */
 void Circuit::run()
 {
     std::shared_ptr<Context::Impl> c = ctx.lock();
@@ -882,9 +908,13 @@ void Circuit::run()
     c->circuitDown(this);
 }
 
-// One message from a server, by command: channel created (with its native
-// type and count), access rights, read/write replies, monitor events,
-// errors, echo. Callbacks are collected and run after the lock.
+/**
+ * @brief One message from a server, by command: channel created (with its
+ *        native type and count), access rights, read/write replies, monitor
+ *        events, errors, echo.
+ *
+ * Callbacks are collected and run after the lock.
+ */
 void Context::Impl::onMessage(Circuit* circuit, const Header& h, const uint8_t* payload)
 {
     std::vector<std::function<void()> > calls;
@@ -1084,8 +1114,12 @@ std::string Context::tlsDescription() const
     return detail::pvaTlsDescription(pva);
 }
 
-// A channel by name. "ca://" or "pva://" in front chooses the protocol;
-// otherwise the default provider (PARAS_CLIENT_PROVIDER).
+/**
+ * @brief A channel by name.
+ *
+ * "ca://" or "pva://" in front chooses the protocol; otherwise the default
+ * provider (PARAS_CLIENT_PROVIDER).
+ */
 std::shared_ptr<Channel> Context::channel(const std::string& requested)
 {
     std::string name = requested;

@@ -1,9 +1,10 @@
 /* SPDX-License-Identifier: LicenseRef-PARAS */
-/*
- * BitSet.h
- *
- *  Created on: Sep 2, 2026
- *      Author: radhika
+/**
+ * @file BitSet.h
+ * @brief pvAccess BitSet: one bit per field offset, sent with every GET/MONITOR
+ *        reply to say which fields follow.
+ * @date Sep 2, 2026
+ * @author radhika
  */
 
 #ifndef BITSET_H_
@@ -34,8 +35,8 @@ public:
 
     size_t byteSize() const;
 
-    /*
-     * Return byte corresponding to BitSet byte index.
+    /**
+     * @brief Return byte corresponding to BitSet byte index.
      *
      * Byte 0 contains bits 0..7
      * Byte 1 contains bits 8..15
@@ -43,7 +44,7 @@ public:
      */
     uint8_t byte(size_t index) const;
 
-    /* Set every bit that is set in `other` (bitwise OR). */
+    /** @brief Set every bit that is set in `other` (bitwise OR). */
     void merge(const BitSet& other);
 
 private:

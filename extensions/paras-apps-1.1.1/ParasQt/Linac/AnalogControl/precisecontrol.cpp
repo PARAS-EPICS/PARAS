@@ -1,5 +1,8 @@
 // SPDX-License-Identifier: LicenseRef-PARAS
-// PreciseControl implementation.
+/**
+ * @file precisecontrol.cpp
+ * @brief PreciseControl implementation.
+ */
 #include "precisecontrol.h"
 #include<QHBoxLayout>
 #include<QEvent>

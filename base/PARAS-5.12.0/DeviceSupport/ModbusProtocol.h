@@ -2,9 +2,11 @@
 #ifndef PARAS_MODBUS_PROTOCOL_H
 #define PARAS_MODBUS_PROTOCOL_H
 
-/*
- * Modbus TCP application protocol (Modbus Application Protocol V1.1b3 and
- * Modbus Messaging on TCP/IP V1.0b): frames, data types and the record link.
+/**
+ * @file ModbusProtocol.h
+ * @brief Modbus TCP application protocol (Modbus Application Protocol V1.1b3
+ *        and Modbus Messaging on TCP/IP V1.0b): frames, data types and the
+ *        record link.
  *
  * Pure functions, no sockets and no threads: used by the IOC device support
  * (ModbusClient.cpp, DevModbus.cpp) and by the server program
@@ -58,7 +60,7 @@ enum Table { Coils, DiscreteInputs, HoldingRegisters, InputRegisters };
 const char* tableName(Table table);
 bool isBitTable(Table table);
 
-/* Maximum quantities per request (specification limits). */
+/** @brief Maximum quantities per request (specification limits). */
 const int kMaxReadBits = 2000;
 const int kMaxReadRegisters = 125;
 const int kMaxWriteBits = 1968;
@@ -70,18 +72,18 @@ const std::size_t kMaxAduSize = 260;
 
 enum DataType
 {
-    TypeBit,        // coil / discrete input, or one bit of a register (bit=n)
+    TypeBit,        ///< coil / discrete input, or one bit of a register (bit=n)
     TypeUInt16,
     TypeInt16,
     TypeUInt32,
     TypeInt32,
     TypeFloat32,
     TypeFloat64,
-    TypeBcd16       // 4 BCD digits in one register (meters, older PLCs)
+    TypeBcd16       ///< 4 BCD digits in one register (meters, older PLCs)
 };
 
-/*
- * Word and byte order of multi-register values, named by the order in
+/**
+ * @brief Word and byte order of multi-register values, named by the order in
  * which the bytes A (most significant) .. D appear on the wire:
  *   ABCD  big-endian, high word first (Modbus convention, the default)
  *   CDAB  low word first ("word swap"; many PLCs and meters)
@@ -92,15 +94,17 @@ enum DataType
  */
 enum WordOrder { OrderABCD, OrderCDAB, OrderBADC, OrderDCBA };
 
-int registersFor(DataType type);          // 0 for TypeBit
+int registersFor(DataType type);          ///< 0 for TypeBit
 const char* typeName(DataType type);
 bool isFloatType(DataType type);
 
-/* Registers (as on the wire, one uint16 per register) <-> value. */
+/** @brief Registers (as on the wire, one uint16 per register) <-> value. */
 double decodeNumber(const uint16_t* regs, DataType type, WordOrder order);
 int64_t decodeInteger(const uint16_t* regs, DataType type, WordOrder order);
-/* Fills registersFor(type) registers; false when `value` does not fit the
- * type (out of range, BCD digit overflow, not finite for integers). */
+/**
+ * @brief Fills registersFor(type) registers; false when `value` does not fit
+ *        the type (out of range, BCD digit overflow, not finite for integers).
+ */
 bool encodeNumber(double value, DataType type, WordOrder order, uint16_t* regs);
 
 /* ---- Frames -------------------------------------------------------------------- */
@@ -117,37 +121,46 @@ Frame writeMultipleRegistersRequest(uint16_t transaction, uint8_t unit, uint16_t
 Frame writeMultipleCoilsRequest(uint16_t transaction, uint8_t unit, uint16_t address,
                                 const std::vector<bool>& values);
 
-/* MBAP header: the number of bytes that follow it (PDU length = length - 1).
- * False when the protocol id is not 0 or the length is out of range. */
+/**
+ * @brief MBAP header: the number of bytes that follow it (PDU length = length -
+ *        1).
+ *
+ * False when the protocol id is not 0 or the length is out of range.
+ */
 struct Mbap
 {
     uint16_t transaction;
     uint16_t protocol;
-    uint16_t length;      // unit id + PDU
+    uint16_t length;      ///< unit id + PDU
     uint8_t unit;
 };
 bool parseMbap(const uint8_t* data, Mbap& header);
 
-/*
- * Response to a request built above. `adu` is the complete frame.
- * ok == false: `exception` holds the Modbus exception code (> 0), or 0 when
- * the frame is malformed (wrong function, size, transaction or unit), with
- * `error` describing it.
+/**
+ * @brief Response to a request built above.
+ *
+ * `adu` is the complete frame. ok == false: `exception` holds the Modbus
+ * exception code (> 0), or 0 when the frame is malformed (wrong function, size,
+ * transaction or unit), with `error` describing it.
  */
 struct Response
 {
     bool ok;
     int exception;
     std::string error;
-    std::vector<uint16_t> registers;   // read registers
-    std::vector<bool> bits;            // read coils / discrete inputs
+    std::vector<uint16_t> registers;   ///< read registers
+    std::vector<bool> bits;            ///< read coils / discrete inputs
 };
 Response parseResponse(const Frame& adu, uint16_t transaction, uint8_t unit,
                        Function function, uint16_t count);
 
 /* ---- Server side (tools/modbus/paras_modbus_server.cpp) ------------------------- */
 
-/* The data model a server answers from. Each table is a plain array. */
+/**
+ * @brief The data model a server answers from.
+ *
+ * Each table is a plain array.
+ */
 struct DataModel
 {
     std::vector<bool> coils, discreteInputs;
@@ -156,21 +169,22 @@ struct DataModel
         : coils(size), discreteInputs(size), holdingRegisters(size), inputRegisters(size) {}
 };
 
-/*
- * Build the response ADU to one request ADU (MBAP + PDU) against `model`:
- * function codes 1-6, 15, 16; exceptions 1 (unknown function), 2 (address
- * outside the model), 3 (bad quantity or value). Returns an empty frame when
- * the request is malformed beyond answering (the server closes the
- * connection, as the specification allows).
+/**
+ * @brief Build the response ADU to one request ADU (MBAP + PDU) against
+ *        `model`: function codes 1-6, 15, 16; exceptions 1 (unknown function),
+ *        2 (address outside the model), 3 (bad quantity or value).
+ *
+ * Returns an empty frame when the request is malformed beyond answering (the
+ * server closes the connection, as the specification allows).
  */
 Frame serve(const Frame& request, DataModel& model);
 
 /* ---- Record link ------------------------------------------------------------- */
 
-/*
- * INP / OUT link of the Modbus TCP device support:
+/**
+ * @brief INP / OUT link of the Modbus TCP device support:
  *
- *   @host[:port] [unit=N] table=HR|IR|COIL|DI addr=N [type=T] [order=ABCD]
+ *   \@host[:port] [unit=N] table=HR|IR|COIL|DI addr=N [type=T] [order=ABCD]
  *                [bit=N] [poll=ms] [timeout=ms]
  *
  *   host     IPv4 address or host name; port defaults to 502
@@ -199,15 +213,18 @@ struct Link
     uint16_t address;
     DataType type;
     WordOrder order;
-    int bit;          // -1: whole value
+    int bit;          ///< -1: whole value
     int pollMs;
     int timeoutMs;
     Link() : port(502), unit(1), table(HoldingRegisters), address(0), type(TypeUInt16),
              order(OrderABCD), bit(-1), pollMs(100), timeoutMs(1000) {}
 };
 
-/* Parse a link; false with `error` set when it is invalid. `output` checks
- * that the table is writable (HR or COIL). */
+/**
+ * @brief Parse a link; false with `error` set when it is invalid.
+ *
+ * `output` checks that the table is writable (HR or COIL).
+ */
 bool parseLink(const std::string& text, bool output, Link& link, std::string& error);
 std::string describeLink(const Link& link);
 

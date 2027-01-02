@@ -1,6 +1,9 @@
 // SPDX-License-Identifier: LicenseRef-PARAS
-// OSAL work queue: bounded queue, the worker wakes for new jobs, and on
-// shutdown all accepted jobs run before the worker is joined.
+/**
+ * @file OSALWorkQueueTest.cpp
+ * @brief OSAL work queue: bounded queue, the worker wakes for new jobs, and on
+ *        shutdown all accepted jobs run before the worker is joined.
+ */
 #include "../OSAL/OSALWorkQueue.h"
 #include "../OSAL/OSALEvent.h"
 #include "../OSAL/OSALTask.h"

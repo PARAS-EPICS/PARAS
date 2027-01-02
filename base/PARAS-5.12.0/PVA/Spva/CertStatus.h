@@ -1,10 +1,10 @@
 /* SPDX-License-Identifier: LicenseRef-PARAS */
-/*
- * CertStatus.h
- *
- * Certificate status for Secure PVA (SPVA spec sections 7 and 8): reading
- * one update of a cert-status PV (CERT:STATUS:<issuer>:<serial>, published by
- * PVACMS) into a status class.
+/**
+ * @file CertStatus.h
+ * @brief Certificate status for Secure PVA (SPVA spec sections 7 and 8):
+ *        reading one update of a cert-status PV
+ *        (CERT:STATUS:\<issuer>:\<serial>, published by PVACMS) into a status
+ *        class.
  *
  *   GOOD     VALID, confirmed by a signed OCSP response
  *   BAD      REVOKED or EXPIRED: the connection is closed
@@ -40,56 +40,68 @@ enum class StatusClass { Unknown, Good, Bad };
 
 const char* className(StatusClass c);
 
-/* What the OCSP response of one update says, after checking it. */
+/** @brief What the OCSP response of one update says, after checking it. */
 struct OcspResult
 {
-    bool present = false;       // ocsp_response not empty
-    bool verified = false;      // signature, signer and certificate ID checked
+    bool present = false;       ///< ocsp_response not empty
+    bool verified = false;      ///< signature, signer and certificate ID checked
     enum Status { Good, Revoked, Unknown } status = Unknown;
-    int64_t thisUpdate = 0;     // POSIX seconds; 0 if absent
-    int64_t nextUpdate = 0;     // POSIX seconds; 0 if absent
-    std::string error;          // why not verified
+    int64_t thisUpdate = 0;     ///< POSIX seconds; 0 if absent
+    int64_t nextUpdate = 0;     ///< POSIX seconds; 0 if absent
+    std::string error;          ///< why not verified
 };
 
-/* Check `der` (an OCSP response) for `cert`, issued by `issuer`, against the
- * trust anchors in `trust`. */
+/**
+ * @brief Check `der` (an OCSP response) for `cert`, issued by `issuer`, against
+ *        the trust anchors in `trust`.
+ */
 OcspResult checkOcsp(const std::vector<uint8_t>& der, X509* cert, X509* issuer, X509_STORE* trust);
 
-/* The status of a certificate as the connection logic uses it. */
+/** @brief The status of a certificate as the connection logic uses it. */
 struct StatusReport
 {
-    bool received = false;       // at least one update arrived
+    bool received = false;       ///< at least one update arrived
     StatusClass cls = StatusClass::Unknown;
-    /* Counts for the give-up rule (spec 7.3.1): a status the endpoint may
-     * act on. False only for a VALID not (yet) confirmed by a signed OCSP
-     * response: that is waited on, not given up on. */
+    /**
+     * @brief Counts for the give-up rule (spec 7.3.1): a status the endpoint
+     *        may act on.
+     *
+     * False only for a VALID not (yet) confirmed by a signed OCSP response:
+     * that is waited on, not given up on.
+     */
     bool authoritative = false;
-    std::string state;           // the PV's state text (VALID, REVOKED, ...)
-    int64_t validUntil = 0;      // GOOD until then (POSIX seconds); 0: no limit known
-    std::string detail;          // for logs
+    std::string state;           ///< the PV's state text (VALID, REVOKED, ...)
+    int64_t validUntil = 0;      ///< GOOD until then (POSIX seconds); 0: no limit known
+    std::string detail;          ///< for logs
 
     std::string describe() const;
 };
 
-/* Seconds a GOOD status stays current when the OCSP response gives no
- * nextUpdate (PVACMS default: EPICS_PVACMS_CERT_STATUS_VALIDITY_MINS = 30). */
+/**
+ * @brief Seconds a GOOD status stays current when the OCSP response gives no
+ *        nextUpdate (PVACMS default: EPICS_PVACMS_CERT_STATUS_VALIDITY_MINS =
+ *        30).
+ */
 constexpr int64_t kDefaultStatusValiditySeconds = 30 * 60;
 
-/* Allowed clock difference to the status service. */
+/** @brief Allowed clock difference to the status service. */
 constexpr int64_t kClockSkewSeconds = 300;
 
-/*
- * One update: the PV's state text and its OCSP response, at `now`.
- * `notAfter` is the certificate's own end of validity (EXPIRED after it,
- * spec 8.1 lets every holder derive that locally); 0 if unknown.
+/**
+ * @brief One update: the PV's state text and its OCSP response, at `now`.
+ *
+ * `notAfter` is the certificate's own end of validity (EXPIRED after it, spec
+ * 8.1 lets every holder derive that locally); 0 if unknown.
  */
 StatusReport classify(const std::string& state, const OcspResult& ocsp, int64_t now, int64_t notAfter);
 
-/* A report re-examined later with no new update: a GOOD past validUntil
- * becomes UNKNOWN (spec 4.7.2), anything past notAfter BAD. */
+/**
+ * @brief A report re-examined later with no new update: a GOOD past validUntil
+ *        becomes UNKNOWN (spec 4.7.2), anything past notAfter BAD.
+ */
 StatusReport age(const StatusReport& report, int64_t now, int64_t notAfter);
 
-/* End of a certificate's validity (POSIX seconds), 0 if unreadable. */
+/** @brief End of a certificate's validity (POSIX seconds), 0 if unreadable. */
 int64_t certificateNotAfter(X509* cert);
 
 } // namespace spva

@@ -1,6 +1,7 @@
 /* SPDX-License-Identifier: LicenseRef-PARAS */
-/*
- * PARAS - fault report for the FreeRTOS ZynqMP image
+/**
+ * @file paras_fault.c
+ * @brief PARAS - fault report for the FreeRTOS ZynqMP image
  *
  * Without this, a data abort, an undefined instruction or an SError ends in
  * the standalone BSP's default handler: an endless loop with interrupts
@@ -10,7 +11,7 @@
  *
  *   *** PARAS FAULT: synchronous exception (data abort, same EL) in task 'AxiDma'
  *       ESR_EL3 0x96000045  ELR_EL3 0x0000000000123abc  FAR_EL3 0x0000000080010000
- *       find the code: aarch64-none-elf-addr2line -f -C -e <elf> 0x0000000000123abc
+ *       find the code: aarch64-none-elf-addr2line -f -C -e \<elf> 0x0000000000123abc
  *
  * ELR = the instruction that faulted, FAR = the address it touched.
  * Printing uses the UART directly (polled), so it works with interrupts off
@@ -24,8 +25,9 @@
 #include "xil_exception.h"
 #include "xil_printf.h"
 
-/*
- * Print a number in hex without printf (a fault may have broken the heap).
+/**
+ * @brief Print a number in hex without printf (a fault may have broken the
+ *        heap).
  */
 static void prvHex( unsigned long long ullValue, int iDigits )
 {
@@ -43,9 +45,9 @@ static void prvHex( unsigned long long ullValue, int iDigits )
     xil_printf( "%s", cOut );
 }
 
-/*
- * The exception class of ESR_EL1 in words (data abort, undefined
- * instruction ...).
+/**
+ * @brief The exception class of ESR_EL1 in words (data abort, undefined
+ *        instruction ...).
  */
 static const char * prvClass( unsigned long long ullEsr )
 {
@@ -69,10 +71,14 @@ static const char * prvClass( unsigned long long ullEsr )
     }
 }
 
-/* Least stack each task has ever had free. Task stacks come from the heap
- * (heap_3), so a task that ran out of stack overwrites the heap next to it,
- * and the crash then shows up later in malloc/free in some other task. A
- * task at or near 0 here is the one to look at. */
+/**
+ * @brief Least stack each task has ever had free.
+ *
+ * Task stacks come from the heap (heap_3), so a task that ran out of stack
+ * overwrites the heap next to it, and the crash then shows up later in
+ * malloc/free in some other task. A task at or near 0 here is the one to look
+ * at.
+ */
 static void prvStackReport( void )
 {
     #if ( configUSE_TRACE_FACILITY == 1 )
@@ -96,10 +102,11 @@ static void prvStackReport( void )
     #endif
 }
 
-/*
- * On a CPU exception: print ESR, ELR (the faulting instruction), FAR (the
- * faulting address), SPSR and the running task, then stop. This replaces a
- * silent halt.
+/**
+ * @brief On a CPU exception: print ESR, ELR (the faulting instruction), FAR
+ *        (the faulting address), SPSR and the running task, then stop.
+ *
+ * This replaces a silent halt.
  */
 static void prvReport( const char * pcWhat )
 {

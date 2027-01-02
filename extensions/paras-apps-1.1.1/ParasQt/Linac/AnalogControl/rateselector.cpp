@@ -1,9 +1,12 @@
 // SPDX-License-Identifier: LicenseRef-PARAS
-// RateSelector implementation.
+/**
+ * @file rateselector.cpp
+ * @brief RateSelector implementation.
+ */
 #include "rateselector.h"
 #include<QGroupBox>
 #include<QDebug>
-//#include<lookfeelsettings.h>
+/** @brief #include\<lookfeelsettings.h> */
 RateSelector::RateSelector(QWidget *parent) :
    QWidget(parent)
 {

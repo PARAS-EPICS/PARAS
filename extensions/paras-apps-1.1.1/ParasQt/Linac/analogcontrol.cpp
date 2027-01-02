@@ -1,5 +1,8 @@
 // SPDX-License-Identifier: LicenseRef-PARAS
-// AnalogControl (analogcontrol.h).
+/**
+ * @file analogcontrol.cpp
+ * @brief AnalogControl (analogcontrol.h).
+ */
 #include "analogcontrol.h"
 #include <QPaintEvent>   // came in through the QE headers before the port
 #include<QHBoxLayout>

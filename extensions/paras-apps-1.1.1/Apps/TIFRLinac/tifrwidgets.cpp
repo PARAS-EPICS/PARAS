@@ -1,6 +1,9 @@
 // SPDX-License-Identifier: LicenseRef-PARAS
-// Implementation of tifrwidgets.h: the header describes what it shows,
-// which PVs it uses and how it is configured.
+/**
+ * @file tifrwidgets.cpp
+ * @brief Implementation of tifrwidgets.h: the header describes what it shows,
+ *        which PVs it uses and how it is configured.
+ */
 #include "tifrwidgets.h"
 
 #include "ParasAnalogSlider.h"
@@ -31,8 +34,10 @@ const QColor kYellow(255, 255, 51);
 const QColor kTeal(16, 120, 128);
 const char *kPink = "#ffb6b6";
 
-/* "<->" fine-step button: left button steps down, right button steps up;
- * holding either repeats (as the RFControl <=> button). */
+/**
+ * @brief "<->" fine-step button: left button steps down, right button steps up;
+ *        holding either repeats (as the RFControl <=> button).
+ */
 class FineStepButton : public QPushButton
 {
 public:
@@ -87,8 +92,12 @@ QSize ResonatorButton::sizeHint() const
 void ResonatorButton::enterEvent(QEvent *) { m_hover = true; update(); }
 void ResonatorButton::leaveEvent(QEvent *) { m_hover = false; update(); }
 
-// Plain text button on the yellow strip. The selected resonator is drawn as a
-// filled blue box with yellow text; hover shows a thin blue outline.
+/**
+ * @brief Plain text button on the yellow strip.
+ *
+ * The selected resonator is drawn as a filled blue box with yellow text; hover
+ * shows a thin blue outline.
+ */
 void ResonatorButton::paintEvent(QPaintEvent *)
 {
     QPainter p(this);

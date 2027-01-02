@@ -1,6 +1,9 @@
 // SPDX-License-Identifier: LicenseRef-PARAS
-/*
- * DBLayer internal: URIs and buffered OSAL TCP connections. See DBNet.h.
+/**
+ * @file DBNet.cpp
+ * @brief DBLayer internal: URIs and buffered OSAL TCP connections.
+ *
+ * See DBNet.h.
  */
 #include "DBNet.h"
 #include "OSALSocket.h"
@@ -37,8 +40,12 @@ std::string percentDecode(const std::string& s)
 
 } // namespace
 
-// "postgresql://user:password@host:5432/db" -> its parts. Percent-encoded
-// characters (%40 for @) are decoded, so a password may contain anything.
+/**
+ * @brief "postgresql://user:password@host:5432/db" -> its parts.
+ *
+ * Percent-encoded characters (%40 for @) are decoded, so a password may contain
+ * anything.
+ */
 bool parseUri(const std::string& text, Uri& uri, std::string& error)
 {
     uri = Uri();
@@ -105,7 +112,7 @@ bool parseUri(const std::string& text, Uri& uri, std::string& error)
     return true;
 }
 
-// The URI with its password replaced, for log messages.
+/** @brief The URI with its password replaced, for log messages. */
 std::string redactUri(const std::string& text)
 {
     const std::size_t colon = text.find("://");
@@ -121,9 +128,11 @@ std::string redactUri(const std::string& text)
     return text.substr(0, pc + 1) + "***" + text.substr(at);
 }
 
-// A TCP connection with a receive buffer, built on the OSAL socket API, so
-// the database clients (PostgreSQL, Redis) need no client library and
-// build wherever PARAS has an OSAL.
+/**
+ * @brief A TCP connection with a receive buffer, built on the OSAL socket API,
+ *        so the database clients (PostgreSQL, Redis) need no client library and
+ *        build wherever PARAS has an OSAL.
+ */
 NetConnection::NetConnection() : socket_(0), buffer_(), position_(0), timeoutMs_(10000) {}
 
 NetConnection::~NetConnection()
@@ -188,9 +197,13 @@ bool NetConnection::sendAll(const std::string& data, std::string& error)
     return true;
 }
 
-// Read whatever arrived (up to 64 KiB) into the buffer, waiting at most the
-// timeout. Consumed bytes are dropped from the front now and then, so the
-// buffer does not grow forever.
+/**
+ * @brief Read whatever arrived (up to 64 KiB) into the buffer, waiting at most
+ *        the timeout.
+ *
+ * Consumed bytes are dropped from the front now and then, so the buffer does
+ * not grow forever.
+ */
 bool NetConnection::fill(std::string& error)
 {
     if(socket_ == 0)
@@ -226,8 +239,10 @@ bool NetConnection::fill(std::string& error)
     return true;
 }
 
-// Database protocols send messages of known length: read exactly n bytes,
-// filling the buffer as often as needed.
+/**
+ * @brief Database protocols send messages of known length: read exactly n
+ *        bytes, filling the buffer as often as needed.
+ */
 bool NetConnection::readExact(std::size_t n, std::string& out, std::string& error)
 {
     while(buffer_.size() - position_ < n)

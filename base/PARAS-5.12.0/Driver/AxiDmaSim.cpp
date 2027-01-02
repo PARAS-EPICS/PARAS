@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: LicenseRef-PARAS
-/*
- * Sim model "axi-dma-loopback": see AxiDmaSim.h.
+/**
+ * @file AxiDmaSim.cpp
+ * @brief Sim model "axi-dma-loopback": see AxiDmaSim.h.
  */
 #include "AxiDmaSim.h"
 
@@ -133,9 +134,9 @@ private:
         uint32_t cr = 0, sr = SR_HALTED, length = 0;
         uint64_t addr = 0;
         bool active = false;
-        uint8_t* mem = 0;            // device memory of the transfer
-        uint32_t done = 0;           // bytes moved
-        uint32_t total = 0;          // bytes programmed
+        uint8_t* mem = 0;            ///< device memory of the transfer
+        uint32_t done = 0;           ///< bytes moved
+        uint32_t total = 0;          ///< bytes programmed
         bool noIrq = false;
         bool stall = false;
     };
@@ -231,8 +232,10 @@ private:
         sim::runAfter(this, us, [this]() { step(); });
     }
 
-    /* Move data like the hardware: MM2S into the FIFO while it has room,
-     * S2MM out of it while its buffer has room, a time slice at a time. */
+    /**
+     * @brief Move data like the hardware: MM2S into the FIFO while it has room,
+     *        S2MM out of it while its buffer has room, a time slice at a time.
+     */
     void step()
     {
         stepPending_ = false;

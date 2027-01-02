@@ -1,22 +1,24 @@
 /* SPDX-License-Identifier: LicenseRef-PARAS */
-// MagnetKeyPad.h
-// Two-key steering for an X/Y steerer pair, as the old Linux software did:
-//   z = Down X, x = Up X, . = Down Y, / = Up Y   (any two keys together)
-//
-// The held keys become ONE PVA put to a PARAS group PV, e.g.
-//   MAG01:XY  { double x; double y; }   (info(Q:group) on MAG01:X:SetI_con and
-//                                        MAG01:Y:SetI_con, Demo/KeypadSteering)
-// PARAS writes the members in +putorder, so X and Y go to the two supplies
-// back to back from a single client request.
-//
-// Install as an event filter on the main window, so the keys work whatever
-// QE widget has focus, but NOT while the operator is typing in a text field:
-//
-//   auto* pad = new MagnetKeyPad(MagnetKeyPad::Config{}, mainWindow);
-//   mainWindow->installEventFilter(pad);       // keys
-//   statusBar()->addWidget(pad->statusLabel()); // optional readback display
-//
-// Requires: Qt 5.15 / Qt 6 Widgets, PVXS client library.
+/**
+ * @file MagnetKeyPad.h
+ * @brief Two-key steering for an X/Y steerer pair, as the old Linux software did:
+ *   z = Down X, x = Up X, . = Down Y, / = Up Y   (any two keys together)
+ *
+ * The held keys become ONE PVA put to a PARAS group PV, e.g.
+ *   MAG01:XY  { double x; double y; }   (info(Q:group) on MAG01:X:SetI_con and
+ *                                        MAG01:Y:SetI_con, Demo/KeypadSteering)
+ * PARAS writes the members in +putorder, so X and Y go to the two supplies
+ * back to back from a single client request.
+ *
+ * Install as an event filter on the main window, so the keys work whatever
+ * QE widget has focus, but NOT while the operator is typing in a text field:
+ *
+ *   auto* pad = new MagnetKeyPad(MagnetKeyPad::Config{}, mainWindow);
+ *   mainWindow->installEventFilter(pad);       // keys
+ *   statusBar()->addWidget(pad->statusLabel()); // optional readback display
+ *
+ * Requires: Qt 5.15 / Qt 6 Widgets, PVXS client library.
+ */
 
 #pragma once
 
@@ -155,8 +157,10 @@ private:
                k == cfg_.keyUpY || k == cfg_.keyDownY;
     }
 
-    // 'x', 'z', '.', '/' are ordinary characters: never steer while the
-    // operator is typing into a QELineEdit, spin box, etc.
+    /**
+     * @brief 'x', 'z', '.', '/' are ordinary characters: never steer while the
+     *        operator is typing into a QELineEdit, spin box, etc.
+     */
     static bool typingInTextField() {
         QWidget* w = QApplication::focusWidget();
         if (!w) return false;
@@ -174,9 +178,13 @@ private:
         coalesce_.stop();
     }
 
-    // Compute the new absolute target and send it. If a put is still in
-    // flight (the RS-232 adapters are slow), do NOT queue another one:
-    // remember the target and send only the latest when the put completes.
+    /**
+     * @brief Compute the new absolute target and send it.
+     *
+     * If a put is still in flight (the RS-232 adapters are slow), do NOT queue
+     * another one: remember the target and send only the latest when the put
+     * completes.
+     */
     void step(int dx, int dy)
     {
         {

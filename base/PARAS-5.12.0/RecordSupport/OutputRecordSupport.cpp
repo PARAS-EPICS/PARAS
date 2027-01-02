@@ -1,7 +1,10 @@
 // SPDX-License-Identifier: LicenseRef-PARAS
-// ao, longout and stringout. write() clamps ao/longout to DRVL..DRVH (as
-// EPICS) and hands the value to the device; process() then applies the
-// limit alarms to it.
+/**
+ * @file OutputRecordSupport.cpp
+ * @brief ao, longout and stringout. write() clamps ao/longout to DRVL..DRVH (as
+ *        EPICS) and hands the value to the device; process() then applies the
+ *        limit alarms to it.
+ */
 #include "OutputRecordSupport.h"
 #include "DeviceSupport.h"
 #include "PVRecord.h"
@@ -22,9 +25,13 @@ long OutputRecordSupport::process(PVRecord& record, DeviceSupport* device, void*
     paras::evaluateValueAlarm(record);
     return 0;
 }
-// Write through the device support. As in EPICS, with DRVH > DRVL the
-// value of an ao or longout is clamped to the drive range; for ao the
-// raw value (RVAL) is set too, for supports that write it.
+/**
+ * @brief Write through the device support.
+ *
+ * As in EPICS, with DRVH > DRVL the value of an ao or longout is clamped to the
+ * drive range; for ao the raw value (RVAL) is set too, for supports that write
+ * it.
+ */
 long OutputRecordSupport::write(PVRecord& record, DeviceSupport* device, void* data)
 {
     if(recordType_ == "ao" || recordType_ == "longout")

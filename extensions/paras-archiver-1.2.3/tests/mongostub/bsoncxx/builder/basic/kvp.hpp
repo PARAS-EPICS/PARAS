@@ -1,4 +1,9 @@
 // SPDX-License-Identifier: LicenseRef-PARAS
+/**
+ * @file kvp.hpp
+ * @brief Test stub of bsoncxx/builder/basic/kvp.hpp (kvp) so the archiver tests
+ *        build without the MongoDB C++ driver.
+ */
 #pragma once
 #include <string>
 #include <utility>

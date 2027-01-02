@@ -1,5 +1,8 @@
 // SPDX-License-Identifier: LicenseRef-PARAS
-// DoutButtonDetails implementation.
+/**
+ * @file doutbuttondetails.cpp
+ * @brief DoutButtonDetails implementation.
+ */
 #include "doutbuttondetails.h"
 #include<ConfigFileProcessing/configfileprocessing.h>
 #include<QDebug>

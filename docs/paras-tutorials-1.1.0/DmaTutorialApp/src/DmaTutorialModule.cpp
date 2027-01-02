@@ -1,8 +1,9 @@
 // SPDX-License-Identifier: LicenseRef-PARAS
-/*
- * DmaTutorial support module: device support "Kernel DMA" (DevDmaKernel)
- * for ndarray records, fed by the parasdma DMA ring or its in-process
- * simulation (INP "@sim").
+/**
+ * @file DmaTutorialModule.cpp
+ * @brief DmaTutorial support module: device support "Kernel DMA" (DevDmaKernel)
+ *        for ndarray records, fed by the parasdma DMA ring or its in-process
+ *        simulation (INP "\@sim").
  *
  * An IOC uses it with:
  *   PARAS_USE_MODULE(DmaTutorial);

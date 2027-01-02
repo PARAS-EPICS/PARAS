@@ -1,17 +1,24 @@
 /* SPDX-License-Identifier: LicenseRef-PARAS */
+/**
+ * @file DevDmaKernel.h
+ * @brief Device support "Kernel DMA" for ndarray (CAM) records (tutorial, part
+ *        2).
+ */
 #ifndef PARAS_DEV_DMA_KERNEL_H
 #define PARAS_DEV_DMA_KERNEL_H
 
 #include "DeviceSupport.h"
 
-/*
- * Device support "Kernel DMA" for ndarray (CAM) records (tutorial, part 2).
- * FTVL must match the ring: "USHORT" for 16-bit frames (default), "UCHAR"
- * for 8-bit frames (module option bpp=1, or INP "@sim:<ms>:8").
+/**
+ * @brief Device support "Kernel DMA" for ndarray (CAM) records (tutorial, part
+ *        2).
+ *
+ * FTVL must match the ring: "USHORT" for 16-bit frames (default), "UCHAR" for
+ * 8-bit frames (module option bpp=1, or INP "\@sim:\<ms>:8").
  *
  *   record(ndarray, "TUT:DMA:IMAGE") {
  *       field(DTYP, "Kernel DMA")
- *       field(INP,  "@/dev/parasdma")    # or "@sim" without the module
+ *       field(INP,  "@/dev/parasdma")    # or "\@sim" without the module
  *       field(SCAN, "I/O Intr")
  *       field(FTVL, "USHORT")
  *       field(DIMS, "640 480")           # must match the module's geometry

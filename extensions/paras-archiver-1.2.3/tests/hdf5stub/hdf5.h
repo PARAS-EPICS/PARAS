@@ -1,10 +1,12 @@
 /* SPDX-License-Identifier: LicenseRef-PARAS */
-/*
- * Stand-in for <hdf5.h>: only the declarations Archiver/HDF5Storage.cpp uses,
- * matching the HDF5 1.10+ C API (hid_t is 64-bit). It lets
- * `make check-archiver-hdf5` compile the hybrid store on machines without the
- * HDF5 development package, and links against a runtime libhdf5 when one is
- * present (HDF5_STUB_LIB). Real builds use the installed <hdf5.h>.
+/**
+ * @file hdf5.h
+ * @brief Stand-in for \<hdf5.h>: only the declarations Archiver/HDF5Storage.cpp
+ *        uses, matching the HDF5 1.10+ C API (hid_t is 64-bit).
+ *
+ * It lets `make check-archiver-hdf5` compile the hybrid store on machines
+ * without the HDF5 development package, and links against a runtime libhdf5
+ * when one is present (HDF5_STUB_LIB). Real builds use the installed \<hdf5.h>.
  */
 #ifndef PARAS_HDF5_STUB_H
 #define PARAS_HDF5_STUB_H

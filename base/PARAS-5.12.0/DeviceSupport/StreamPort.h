@@ -1,9 +1,10 @@
 /* SPDX-License-Identifier: LicenseRef-PARAS */
 #ifndef PARAS_STREAM_PORT_H
 #define PARAS_STREAM_PORT_H
-/*
- * StreamDevice ports: the TCP connection to one device, shared by every
- * record that names it (the role of an asyn IP port in EPICS).
+/**
+ * @file StreamPort.h
+ * @brief StreamDevice ports: the TCP connection to one device, shared by every
+ *        record that names it (the role of an asyn IP port in EPICS).
  *
  * A record's link names the port, or gives the address itself:
  *
@@ -42,7 +43,7 @@
 namespace paras {
 namespace stream {
 
-/* What "dbior stream" shows for one port. */
+/** @brief What "dbior stream" shows for one port. */
 struct PortStats
 {
     std::string name, address;
@@ -54,12 +55,15 @@ struct PortStats
 class Port
 {
 public:
-    /* The port for a link's port field (a name or an address). Ports are
-     * created once and live as long as the IOC. Null, with `error`, when a
-     * name is not defined or the address is malformed. */
+    /**
+     * @brief The port for a link's port field (a name or an address).
+     *
+     * Ports are created once and live as long as the IOC. Null, with `error`,
+     * when a name is not defined or the address is malformed.
+     */
     static Port* get(const std::string& spec, std::string& error);
 
-    /* Split "host:port" or "tcp://host:port". */
+    /** @brief Split "host:port" or "tcp://host:port". */
     static bool parseAddress(const std::string& spec, std::string& host, int& port, std::string& error);
 
     static std::vector<PortStats> allStats();
@@ -67,30 +71,39 @@ public:
     const std::string& name() const { return name_; }
     const std::string& address() const { return address_; }
 
-    /* Port ownership. take() waits up to timeoutMs; false if another record
-     * still has the port then. */
+    /**
+     * @brief Port ownership. take() waits up to timeoutMs; false if another
+     *        record still has the port then.
+     */
     bool take(int timeoutMs);
     void release();
 
     /* --- Only while owning the port: ------------------------------------ */
 
-    /* Connect if needed (respecting the back-off). False with `error`. */
+    /**
+     * @brief Connect if needed (respecting the back-off).
+     *
+     * False with `error`.
+     */
     bool ensureConnected(int timeoutMs, std::string& error);
     void disconnect();
-    /* Drop input that arrived before this protocol's first "out". */
+    /** @brief Drop input that arrived before this protocol's first "out". */
     void flushInput();
     bool write(const std::string& bytes, int timeoutMs, std::string& error);
 
     enum ReadResult
     {
-        Message,    // a complete message (terminator removed)
-        NoReply,    // nothing arrived within firstMs
-        Timeout,    // part of a message, then silence for nextMs
-        Closed      // the connection was lost
+        Message,    ///< a complete message (terminator removed)
+        NoReply,    ///< nothing arrived within firstMs
+        Timeout,    ///< part of a message, then silence for nextMs
+        Closed      ///< the connection was lost
     };
-    /* Read one message: up to `terminator`, or `maxInput` bytes, or (with no
-     * terminator) until the input pauses for nextMs. firstMs is the wait for
-     * the first byte (ReplyTimeout), nextMs between bytes (ReadTimeout). */
+    /**
+     * @brief Read one message: up to `terminator`, or `maxInput` bytes, or
+     *        (with no terminator) until the input pauses for nextMs. firstMs is
+     *        the wait for the first byte (ReplyTimeout), nextMs between bytes
+     *        (ReadTimeout).
+     */
     ReadResult read(const std::string& terminator, int firstMs, int nextMs, int maxInput,
                     std::string& message, std::string& error);
 
@@ -100,14 +113,20 @@ public:
     void countMismatch();
     void noteError(const std::string& error);
 
-    /* Run `job` on the port's worker task (created on first use). False if
-     * the worker cannot be started or kQueueCapacity jobs are waiting. */
+    /**
+     * @brief Run `job` on the port's worker task (created on first use).
+     *
+     * False if the worker cannot be started or kQueueCapacity jobs are waiting.
+     */
     bool submit(const std::function<void()>& job);
     static const std::size_t kQueueCapacity = 64;
 
-    /* I/O Intr: `onMessage` receives each message that arrives while no
-     * protocol owns the port (unsolicited input). The first subscriber starts
-     * the port's listener task. */
+    /**
+     * @brief I/O Intr: `onMessage` receives each message that arrives while no
+     *        protocol owns the port (unsolicited input).
+     *
+     * The first subscriber starts the port's listener task.
+     */
     typedef std::function<void(const std::string&)> Listener;
     void subscribe(const Listener& onMessage, const std::string& terminator, int pollMs);
 
@@ -120,29 +139,35 @@ private:
     const std::string name_, address_, host_;
     const int tcpPort_;
 
-    /* Held by whoever owns the port (a record's protocol, or the listener).
-     * An OSAL mutex, so an RTOS applies priority inheritance to the owner. */
+    /**
+     * @brief Held by whoever owns the port (a record's protocol, or the
+     *        listener).
+     *
+     * An OSAL mutex, so an RTOS applies priority inheritance to the owner.
+     */
     pva::osal::IMutex* owner_;
 
-    /* mutex_ guards everything below except socket_ and pending_, which only
-     * the port's owner touches. */
+    /**
+     * @brief mutex_ guards everything below except socket_ and pending_, which
+     *        only the port's owner touches.
+     */
     pva::osal::IMutex* mutex_;
-    int waiting_ = 0;              // records waiting in take(): the listener yields to them
+    int waiting_ = 0;              ///< records waiting in take(): the listener yields to them
     bool connected_ = false;
-    uint64_t retryAtMs_ = 0;       // no reconnect before this (back-off)
+    uint64_t retryAtMs_ = 0;       ///< no reconnect before this (back-off)
     int backoffMs_ = 1000;
     PortStats stats_;
     std::vector<Listener> listeners_;
     std::string listenTerminator_;
     int listenPollMs_ = 100;
     bool listening_ = false;
-    pva::osal::IWorkQueue* queue_ = 0;   // the port's worker (submit)
+    pva::osal::IWorkQueue* queue_ = 0;   ///< the port's worker (submit)
 
     pva::osal::ITcpSocket* socket_ = 0;
-    std::string pending_;          // bytes read past the last message, kept for the next read
+    std::string pending_;          ///< bytes read past the last message, kept for the next read
 };
 
-/* Owns the port for one scope (one protocol run). */
+/** @brief Owns the port for one scope (one protocol run). */
 class PortOwner
 {
 public:

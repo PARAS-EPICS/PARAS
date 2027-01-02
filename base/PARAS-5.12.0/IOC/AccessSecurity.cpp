@@ -1,13 +1,18 @@
 // SPDX-License-Identifier: LicenseRef-PARAS
-// The .acf parser and the access check (AccessSecurity.h). The grammar is
-// asLib's (EPICS Application Developer's Guide, "Access Security"):
-//
-//   file   := { UAG(name) { names } | HAG(name) { names } | ASG(name) { asg } }
-//   asg    := { INPx(pv) | RULE(level, access[, TRAPWRITE|NOTRAPWRITE]) [ { rule } ] }
-//   rule   := { UAG(names) | HAG(names) | CALC("expr") | METHOD(...) | ... }
-//
-// Names may be quoted ("a b") or bare; '#' starts a comment; a comma
-// separates list items.
+/**
+ * @file AccessSecurity.cpp
+ * @brief The .acf parser and the access check (AccessSecurity.h).
+ *
+ * The grammar is asLib's (EPICS Application Developer's Guide, "Access
+ * Security"):
+ *
+ *   file   := { UAG(name) { names } | HAG(name) { names } | ASG(name) { asg } }
+ *   asg    := { INPx(pv) | RULE(level, access[, TRAPWRITE|NOTRAPWRITE]) [ { rule } ] }
+ *   rule   := { UAG(names) | HAG(names) | CALC("expr") | METHOD(...) | ... }
+ *
+ * Names may be quoted ("a b") or bare; '#' starts a comment; a comma
+ * separates list items.
+ */
 #include "AccessSecurity.h"
 #include "OSAL/OSALMutex.h"
 
@@ -45,8 +50,12 @@ std::string lower(const std::string& s)
     return out;
 }
 
-// Tokens: punctuation ( ) { } , as single characters, quoted strings (the
-// quotes removed), and bare words. Line numbers for the error messages.
+/**
+ * @brief Tokens: punctuation ( ) { } , as single characters, quoted strings
+ *        (the quotes removed), and bare words.
+ *
+ * Line numbers for the error messages.
+ */
 class Lexer
 {
 public:
@@ -99,7 +108,7 @@ public:
         return true;
     }
 
-    // Look at the next token without taking it.
+    /** @brief Look at the next token without taking it. */
     bool peek(std::string& token)
     {
         const std::size_t p = p_;
@@ -184,14 +193,16 @@ public:
         return true;
     }
 
-    // "( name )"
+    /** @brief "( name )" */
     bool oneName(std::string& name)
     {
         return expect("(") && word(name, "a name") && expect(")");
     }
 
-    // "( a, b, ... )" or "{ a, b, ... }": one or more names, comma separated
-    // (an empty {} list is allowed for UAG/HAG definitions).
+    /**
+     * @brief "( a, b, ... )" or "{ a, b, ... }": one or more names, comma
+     *        separated (an empty {} list is allowed for UAG/HAG definitions).
+     */
     bool nameList(const char* open, const char* close, std::vector<std::string>& out, bool allowEmpty)
     {
         if(!expect(open))
@@ -296,7 +307,7 @@ private:
         }
     }
 
-    // "(level, access[, TRAPWRITE|NOTRAPWRITE])"
+    /** @brief "(level, access[, TRAPWRITE|NOTRAPWRITE])" */
     bool ruleHead(Config::Rule& rule)
     {
         std::string level, access, t;

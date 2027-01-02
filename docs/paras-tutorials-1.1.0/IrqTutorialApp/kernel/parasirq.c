@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-2.0
-/*
- * parasirq - interrupt source for the PARAS get-started tutorial.
+/**
+ * @file parasirq.c
+ * @brief parasirq - interrupt source for the PARAS get-started tutorial.
  *
  * Creates /dev/parasirq. On every interrupt the handler captures one sample
  * (sequence number, value, timestamp) and wakes any reader blocked in read()
@@ -10,11 +11,11 @@
  * Interrupt source, chosen at load time:
  *   insmod parasirq.ko                    hrtimer, every period_ms (default 100)
  *   insmod parasirq.ko period_ms=20       hrtimer, 50 Hz
- *   insmod parasirq.ko irq=<n>            real interrupt line <n>
+ *   insmod parasirq.ko irq=\<n>            real interrupt line \<n>
  *
  * The hrtimer stands in for a hardware interrupt so the tutorial runs on any
  * Linux PC; its callback runs in interrupt context exactly like an ISR. With
- * irq=<n> the same capture code runs from a real interrupt handler. A real
+ * irq=\<n> the same capture code runs from a real interrupt handler. A real
  * driver would read the device's data register there instead of generating a
  * value; the generated value is a 0..1000 triangle wave with a 20 s period
  * at the default rate.
@@ -43,10 +44,12 @@ static int irq = -1;
 module_param(irq, int, 0444);
 MODULE_PARM_DESC(irq, "use this interrupt line instead of the hrtimer (default -1: hrtimer)");
 
-/*
- * The whole device state: one latest sample, shared by the interrupt and by
- * any number of readers. Each reader remembers the sequence number it saw
- * last (parasirq_reader), so every reader gets every new interrupt once.
+/**
+ * @brief The whole device state: one latest sample, shared by the interrupt and
+ *        by any number of readers.
+ *
+ * Each reader remembers the sequence number it saw last (parasirq_reader), so
+ * every reader gets every new interrupt once.
  */
 static struct {
 	spinlock_t lock;                /* protects latest                     */
@@ -57,15 +60,20 @@ static struct {
 	bool irq_requested;
 } pdev;
 
-/* Per open file: sequence number of the last sample this reader received. */
+/**
+ * @brief Per open file: sequence number of the last sample this reader
+ *        received.
+ */
 struct parasirq_reader {
 	u64 last_seq;
 };
 
-/*
- * Interrupt work: capture one sample and wake readers. Runs in hard
- * interrupt context (from the real handler or the hrtimer callback), so it
- * must not sleep: a spinlock with interrupts disabled and wake_up only.
+/**
+ * @brief Interrupt work: capture one sample and wake readers.
+ *
+ * Runs in hard interrupt context (from the real handler or the hrtimer
+ * callback), so it must not sleep: a spinlock with interrupts disabled and
+ * wake_up only.
  */
 static void parasirq_capture(void)
 {
@@ -84,10 +92,10 @@ static void parasirq_capture(void)
 	wake_up_interruptible(&pdev.readers);
 }
 
-/*
- * Two interrupt sources, the same work: a real interrupt line (irq=N), or
- * a high-resolution timer standing in for one (period_ms=N, the default),
- * so the tutorial runs on any Linux PC.
+/**
+ * @brief Two interrupt sources, the same work: a real interrupt line (irq=N),
+ *        or a high-resolution timer standing in for one (period_ms=N, the
+ *        default), so the tutorial runs on any Linux PC.
  */
 static irqreturn_t parasirq_isr(int line, void *dev_id)
 {
@@ -102,7 +110,9 @@ static enum hrtimer_restart parasirq_timer(struct hrtimer *timer)
 	return HRTIMER_RESTART;
 }
 
-/* True if an interrupt happened since this reader last read; copies it. */
+/**
+ * @brief True if an interrupt happened since this reader last read; copies it.
+ */
 static bool parasirq_take(struct parasirq_reader *reader, struct parasirq_sample *out)
 {
 	unsigned long flags;
@@ -137,10 +147,12 @@ static int parasirq_release(struct inode *inode, struct file *file)
 	return 0;
 }
 
-/*
- * read() blocks until there is a sample this reader has not had yet, then
- * copies it to user space. This is how the IOC's device support waits for
- * the interrupt: a blocking read() in its own thread.
+/**
+ * @brief read() blocks until there is a sample this reader has not had yet,
+ *        then copies it to user space.
+ *
+ * This is how the IOC's device support waits for the interrupt: a blocking
+ * read() in its own thread.
  */
 static ssize_t parasirq_read(struct file *file, char __user *buf, size_t count, loff_t *ppos)
 {
@@ -165,9 +177,9 @@ static ssize_t parasirq_read(struct file *file, char __user *buf, size_t count, 
 	return sizeof(sample);
 }
 
-/*
- * poll()/select() support: lets a reader wait with a timeout (the device
- * support polls with 200 ms so it can notice shutdown).
+/**
+ * @brief poll()/select() support: lets a reader wait with a timeout (the device
+ *        support polls with 200 ms so it can notice shutdown).
  */
 static __poll_t parasirq_poll(struct file *file, poll_table *wait)
 {
@@ -177,9 +189,7 @@ static __poll_t parasirq_poll(struct file *file, poll_table *wait)
 	return parasirq_take(reader, NULL) ? (EPOLLIN | EPOLLRDNORM) : 0;
 }
 
-/*
- * What the kernel calls for each system call on /dev/parasirq.
- */
+/** @brief What the kernel calls for each system call on /dev/parasirq. */
 static const struct file_operations parasirq_fops = {
 	.owner   = THIS_MODULE,
 	.open    = parasirq_open,
@@ -189,9 +199,9 @@ static const struct file_operations parasirq_fops = {
 	.llseek  = noop_llseek,
 };
 
-/*
- * A "misc" device: the simplest way to get a /dev node, no major number
- * to manage.
+/**
+ * @brief A "misc" device: the simplest way to get a /dev node, no major number
+ *        to manage.
  */
 static struct miscdevice parasirq_misc = {
 	.minor = MISC_DYNAMIC_MINOR,
@@ -200,9 +210,7 @@ static struct miscdevice parasirq_misc = {
 	.mode  = 0444,                  /* readable by the IOC without root */
 };
 
-/*
- * insmod: create /dev/parasirq, then start the interrupt source.
- */
+/** @brief insmod: create /dev/parasirq, then start the interrupt source. */
 static int __init parasirq_init(void)
 {
 	int ret;
@@ -240,9 +248,9 @@ static int __init parasirq_init(void)
 	return 0;
 }
 
-/*
- * rmmod: stop the source first, so no interrupt arrives for a device that
- * is going away, then remove /dev/parasirq.
+/**
+ * @brief rmmod: stop the source first, so no interrupt arrives for a device
+ *        that is going away, then remove /dev/parasirq.
  */
 static void __exit parasirq_exit(void)
 {

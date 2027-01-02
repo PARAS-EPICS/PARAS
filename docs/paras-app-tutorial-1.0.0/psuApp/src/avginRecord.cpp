@@ -1,4 +1,11 @@
 // SPDX-License-Identifier: LicenseRef-PARAS
+/**
+ * @file avginRecord.cpp
+ * @brief Record type "avgin": an analog input that averages its last NAVG
+ *        readings.
+ *
+ * Implements avginRecord.h.
+ */
 #include "avginRecord.h"
 
 #include "DeviceSupport.h"
@@ -13,7 +20,10 @@
 
 namespace {
 
-/* The avg structure, added to the ai layout before its offsets are fixed. */
+/**
+ * @brief The avg structure, added to the ai layout before its offsets are
+ *        fixed.
+ */
 void addAvgFields(TypeDef& type, TypeDef::Field* root)
 {
     TypeDef::Field* avg = type.addStruct(root, "avg", "");
@@ -27,8 +37,12 @@ void addAvgFields(TypeDef& type, TypeDef::Field* root)
 
 } // namespace
 
-// Runs while dbLoadRecords reads the .db. The ai layout plus our "avg"
-// structure; NAVG comes from the record's fields in the .db.
+/**
+ * @brief Runs while dbLoadRecords reads the .db.
+ *
+ * The ai layout plus our "avg" structure; NAVG comes from the record's fields
+ * in the .db.
+ */
 bool AvginRecordSupport::createRecord(const DBRecordDef& def, PVRecord& record)
 {
     if(!PVRecordFactory::createAnalogScalar(def, record, &addAvgFields))
@@ -55,8 +69,12 @@ long AvginRecordSupport::initRecord(PVRecord& record, int pass)
     return 0;
 }
 
-// One processing = one new reading. The window is a moving average: the
-// newest reading is added, the oldest dropped once there are NAVG.
+/**
+ * @brief One processing = one new reading.
+ *
+ * The window is a moving average: the newest reading is added, the oldest
+ * dropped once there are NAVG.
+ */
 long AvginRecordSupport::process(PVRecord& record, DeviceSupport* device, void* devicePrivate)
 {
     if(device == nullptr)

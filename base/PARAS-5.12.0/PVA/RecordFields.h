@@ -2,11 +2,13 @@
 #ifndef PARAS_RECORD_FIELDS_H
 #define PARAS_RECORD_FIELDS_H
 
-/*
- * Typed access to PVRecord::fields: the EPICS fields of a record that are not
- * in its pvData structure (ESLO, ZRVL, RVAL, ...). Values are kept as text,
- * as in a database file; numbers are parsed on read and written with full
- * precision. Call under the record lock.
+/**
+ * @file RecordFields.h
+ * @brief Typed access to PVRecord::fields: the EPICS fields of a record that
+ *        are not in its pvData structure (ESLO, ZRVL, RVAL, ...).
+ *
+ * Values are kept as text, as in a database file; numbers are parsed on read
+ * and written with full precision. Call under the record lock.
  */
 
 #include "PVRecord.h"
@@ -20,10 +22,12 @@
 
 namespace paras {
 
-// Typical use in record or device support (with the record locked):
-//     const double kx = paras::fieldNumber(record, "KX", 10.0);  // default 10
-//     paras::setFieldNumber(record, "SUM", sum);
-//     if(paras::fieldText(record, "LINR") == "SLOPE") ...
+/**
+ * @brief Typical use in record or device support (with the record locked):
+ *     const double kx = paras::fieldNumber(record, "KX", 10.0);  // default 10
+ *     paras::setFieldNumber(record, "SUM", sum);
+ *     if(paras::fieldText(record, "LINR") == "SLOPE") ...
+ */
 inline std::string trimField(const std::string& text)
 {
     const std::string::size_type b = text.find_first_not_of(" \t\r\n");
@@ -49,8 +53,11 @@ inline std::string fieldText(const PVRecord& record, const std::string& name,
     return t.empty() ? fallback : t;
 }
 
-/* Parse a whole field as a number (decimal, or 0x hexadecimal for integer
- * fields such as MASK); `fallback` when absent, empty or not a number. */
+/**
+ * @brief Parse a whole field as a number (decimal, or 0x hexadecimal for
+ *        integer fields such as MASK); `fallback` when absent, empty or not a
+ *        number.
+ */
 inline double fieldNumber(const PVRecord& record, const std::string& name, double fallback = 0.0)
 {
     const std::string t = fieldText(record, name);
@@ -68,11 +75,15 @@ inline double fieldNumber(const PVRecord& record, const std::string& name, doubl
     return v;
 }
 
-/* The 32 bits of an integer held in a double, as EPICS keeps RVAL and the
- * value of mbbiDirect/mbboDirect: -2147483648 (bit 31 of a signed value) and
- * 2147483648 both give 0x80000000. A direct double -> uint32_t cast of a
- * negative number is undefined: x86 wraps it, AArch64 gives 0, which lost
- * bit 31 on the boards. NaN and out-of-range give 0. */
+/**
+ * @brief The 32 bits of an integer held in a double, as EPICS keeps RVAL and
+ *        the value of mbbiDirect/mbboDirect: -2147483648 (bit 31 of a signed
+ *        value) and 2147483648 both give 0x80000000. A direct double ->
+ *        uint32_t cast of a negative number is undefined: x86 wraps it, AArch64
+ *        gives 0, which lost bit 31 on the boards.
+ *
+ * NaN and out-of-range give 0.
+ */
 inline uint32_t bitsOf(double v)
 {
     if(!(v > -9.2e18 && v < 9.2e18))

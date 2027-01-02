@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: LicenseRef-PARAS
-/*
- * MasarViewer: the MASAR Viewer on the PARAS archive service (ParasQt).
+/**
+ * @file main.cpp
+ * @brief MasarViewer: the MASAR Viewer on the PARAS archive service (ParasQt).
  *
  *   MasarViewer [--service PARAS:ARCHIVE] [--timeout 10]
  *

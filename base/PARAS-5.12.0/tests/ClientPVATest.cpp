@@ -1,9 +1,10 @@
 // SPDX-License-Identifier: LicenseRef-PARAS
-/*
- * PARAS client core, pvAccess provider, against a running PARAS CA+PVA
- * server with tests/db/ca_e2e.db and tests/db/group_llrf.db (started by
- * tests/client_pva_test.py, which also restarts the server once: the test
- * prints "RESTART" and waits for a line on stdin).
+/**
+ * @file ClientPVATest.cpp
+ * @brief PARAS client core, pvAccess provider, against a running PARAS CA+PVA
+ *        server with tests/db/ca_e2e.db and tests/db/group_llrf.db (started by
+ *        tests/client_pva_test.py, which also restarts the server once: the
+ *        test prints "RESTART" and waits for a line on stdin).
  */
 #include "ParasClient.h"
 
@@ -83,7 +84,7 @@ static bool rpcNow(const std::shared_ptr<Channel>& ch, const Structure& args, St
     return ok && st.ok;
 }
 
-/* Collects monitor updates. */
+/** @brief Collects monitor updates. */
 struct Collector
 {
     std::mutex m;

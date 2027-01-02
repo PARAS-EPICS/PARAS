@@ -1,8 +1,10 @@
 /* SPDX-License-Identifier: LicenseRef-PARAS */
 #ifndef TIFRWIDGETS_H
 #define TIFRWIDGETS_H
-/*
- * Widgets of the TIFRLinac screen (look of the LINAC Master Control Station):
+/**
+ * @file tifrwidgets.h
+ * @brief Widgets of the TIFRLinac screen (look of the LINAC Master Control
+ *        Station):
  *
  *   ResonatorButton  yellow selection bar item: name, pointer icon
  *   CavityButton     teal column header: cavity picture, name over it

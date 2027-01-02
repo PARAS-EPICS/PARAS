@@ -1,12 +1,15 @@
 /* SPDX-License-Identifier: LicenseRef-PARAS */
-// DoutButtonFactory: one DigitalOutButton per PV for the program (a
-// singleton), so tables that show the same output share one button.
-//
-// Part of the linac console widgets (ParasQt/Linac), ported from a
-// QEFramework GUI to the PARAS native client. PVs are reached through
-// PvMonitor (pvmonitor.h) and ParasPVManager::shared(); the console
-// configuration comes from Settings.ini and the channel CSV files in
-// INI_FILE_PATH (set by the application's main()).
+/**
+ * @file doutbuttonfactory.h
+ * @brief DoutButtonFactory: one DigitalOutButton per PV for the program (a
+ *        singleton), so tables that show the same output share one button.
+ *
+ * Part of the linac console widgets (ParasQt/Linac), ported from a
+ * QEFramework GUI to the PARAS native client. PVs are reached through
+ * PvMonitor (pvmonitor.h) and ParasPVManager::shared(); the console
+ * configuration comes from Settings.ini and the channel CSV files in
+ * INI_FILE_PATH (set by the application's main()).
+ */
 #ifndef DOUTBUTTONFACTORY_H
 #define DOUTBUTTONFACTORY_H
 

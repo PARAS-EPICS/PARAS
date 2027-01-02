@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: LicenseRef-PARAS
-/*
- * Record timestamps (IOC/RecordTimeStamp.h, OSAL/OSALTime.h).
+/**
+ * @file TimeStampTest.cpp
+ * @brief Record timestamps (IOC/RecordTimeStamp.h, OSAL/OSALTime.h).
  *
  * - OSAL Linux clock tracks the system clock; setCurrentTime() is refused;
  *   a registered time provider overrides the default and can be removed.

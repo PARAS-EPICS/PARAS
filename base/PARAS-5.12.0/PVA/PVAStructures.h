@@ -1,9 +1,10 @@
 /* SPDX-License-Identifier: LicenseRef-PARAS */
-/*
- * PVAStructures.h
- *
- *  Created on: Aug 7, 2026
- *      Author: radhika
+/**
+ * @file PVAStructures.h
+ * @brief Small pvAccess wire structures shared by the PVA code: the message
+ *        header and the byte-order enum.
+ * @date Aug 7, 2026
+ * @author radhika
  */
 
 #ifndef PVASTRUCTURES_H_

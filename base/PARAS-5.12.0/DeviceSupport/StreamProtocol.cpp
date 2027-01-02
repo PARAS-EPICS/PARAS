@@ -1,7 +1,10 @@
 // SPDX-License-Identifier: LicenseRef-PARAS
-/*
- * StreamDevice parser, part 2: protocol files, settings, variables,
- * arguments and commands. Strings and formats are in StreamParse.cpp.
+/**
+ * @file StreamProtocol.cpp
+ * @brief StreamDevice parser, part 2: protocol files, settings, variables,
+ *        arguments and commands.
+ *
+ * Strings and formats are in StreamParse.cpp.
  *
  * A file is read once (ProtocolFile::parse). Each protocol is kept as text
  * with the global settings that precede it; build() substitutes the
@@ -44,7 +47,7 @@ bool isSettingName(const std::string& name)
     return false;
 }
 
-/* The bytes of a terminator-like value: CR LF, "\r\n", 0x0D ... */
+/** @brief The bytes of a terminator-like value: CR LF, "\\r\\n", 0x0D ... */
 bool parseBytes(const std::string& value, std::string& out, std::string& error)
 {
     std::vector<Item> items;
@@ -62,7 +65,11 @@ bool parseMilliseconds(const std::string& name, const std::string& value, int& o
     return false;
 }
 
-/* "Name = value" into `s`. The caller has checked isSettingName(). */
+/**
+ * @brief "Name = value" into `s`.
+ *
+ * The caller has checked isSettingName().
+ */
 bool applySetting(const std::string& name, const std::string& value, Settings& s, std::string& error)
 {
     if(name == "Terminator")
@@ -105,8 +112,10 @@ bool applySetting(const std::string& name, const std::string& value, Settings& s
     return parseMilliseconds(name, value, *ms, error);
 }
 
-/* "Name = value;" statements only: the global settings collected before a
- * protocol. */
+/**
+ * @brief "Name = value;" statements only: the global settings collected before
+ *        a protocol.
+ */
 bool parseSettings(const std::string& text, Settings& settings, std::string& error)
 {
     Lexer lx(text);
@@ -129,7 +138,7 @@ bool parseSettings(const std::string& text, Settings& settings, std::string& err
 
 bool parseBody(const std::string& text, Protocol& p, std::vector<Command>& into, bool topLevel, std::string& error);
 
-/* @init { ... } and the other handlers; `name` includes the '@'. */
+/** @brief \@init { ... } and the other handlers; `name` includes the '@'. */
 bool parseHandler(Lexer& lx, const std::string& name, Protocol& p, std::string& error)
 {
     std::vector<Command>* handler = name == "@init"         ? &p.onInit
@@ -159,7 +168,7 @@ bool parseHandler(Lexer& lx, const std::string& name, Protocol& p, std::string& 
     return true;
 }
 
-/* A command `word` whose argument text (up to ';') is `rest`. */
+/** @brief A command `word` whose argument text (up to ';') is `rest`. */
 bool parseCommand(const std::string& word, const std::string& rest, Command& c, std::string& error)
 {
     if(word == "out" || word == "in")
@@ -207,9 +216,10 @@ bool parseCommand(const std::string& word, const std::string& rest, Command& c, 
     return false;
 }
 
-/*
- * The statements of a protocol (or of a handler, topLevel false): commands
- * into `into`, local settings into p.settings, handlers into p's lists.
+/**
+ * @brief The statements of a protocol (or of a handler, topLevel false):
+ *        commands into `into`, local settings into p.settings, handlers into
+ *        p's lists.
  */
 bool parseBody(const std::string& text, Protocol& p, std::vector<Command>& into, bool topLevel, std::string& error)
 {
@@ -287,13 +297,15 @@ bool parseBody(const std::string& text, Protocol& p, std::vector<Command>& into,
 
 /* ---- Arguments and variables ----------------------------------------- */
 
-/*
- * Replace $1..$9 (the record's arguments) and $name / ${name} (variables of
- * the file) anywhere in the text, inside strings too, as StreamDevice does.
- * Inside quotes StreamDevice writes the arguments \$1..\$9 (its manual:
- * "$1 ... $9 outside quotes or \$1 ... \$9 within quotes"), so "\$" plus a
- * digit 1-9 is an argument as well, e.g. out "AD \$1". Any other "\$" stays
- * as it is (the string parser turns it into a '$').
+/**
+ * @brief Replace $1..$9 (the record's arguments) and $name / ${name} (variables
+ *        of the file) anywhere in the text, inside strings too, as StreamDevice
+ *        does.
+ *
+ * Inside quotes StreamDevice writes the arguments \$1..\$9 (its manual: "$1 ...
+ * $9 outside quotes or \$1 ... \$9 within quotes"), so "\$" plus a digit 1-9 is
+ * an argument as well, e.g. out "AD \$1". Any other "\$" stays as it is (the
+ * string parser turns it into a '$').
  */
 bool substitute(const std::string& text, const std::vector<std::string>& args,
                 const std::map<std::string, std::string>& variables, std::string& out, std::string& error)
@@ -374,7 +386,7 @@ bool substitute(const std::string& text, const std::vector<std::string>& args,
     return true;
 }
 
-/* A variable's value without surrounding quotes: MAXI = "100"; */
+/** @brief A variable's value without surrounding quotes: MAXI = "100"; */
 std::string unquote(const std::string& value)
 {
     std::string v = trim(value);
@@ -387,10 +399,11 @@ std::string unquote(const std::string& value)
 
 /* ---- ProtocolFile ----------------------------------------------------- */
 
-/*
- * Top level of a file: "Name = value;" (a setting if Name is one, else a
- * variable) and "name { ... }" (a protocol). A protocol remembers the
- * global settings that came before it.
+/**
+ * @brief Top level of a file: "Name = value;" (a setting if Name is one, else a
+ *        variable) and "name { ... }" (a protocol).
+ *
+ * A protocol remembers the global settings that came before it.
  */
 bool ProtocolFile::parse(const std::string& text, std::string& error)
 {
@@ -449,7 +462,7 @@ bool ProtocolFile::parse(const std::string& text, std::string& error)
     return parseSettings(settings, check, error);
 }
 
-// Read and parse a StreamDevice protocol file.
+/** @brief Read and parse a StreamDevice protocol file. */
 bool ProtocolFile::load(const std::string& path, std::string& error)
 {
     std::ifstream in(path.c_str(), std::ios::binary);
@@ -468,8 +481,10 @@ bool ProtocolFile::load(const std::string& path, std::string& error)
     return true;
 }
 
-/* Settings first (global, then the protocol's own), then the commands with
- * $1..$9 and variables substituted. */
+/**
+ * @brief Settings first (global, then the protocol's own), then the commands
+ *        with $1..$9 and variables substituted.
+ */
 bool ProtocolFile::build(const std::string& name, const std::vector<std::string>& args, Protocol& out,
                          std::string& error) const
 {
@@ -523,9 +538,13 @@ bool fileExists(const std::string& path)
 
 } // namespace
 
-/* The name as given if it exists (or is absolute), else the first
- * directory of STREAM_PROTOCOL_PATH (':' separated, default ".") that has
- * it. Empty if not found. */
+/**
+ * @brief The name as given if it exists (or is absolute), else the first
+ *        directory of STREAM_PROTOCOL_PATH (':' separated, default ".") that
+ *        has it.
+ *
+ * Empty if not found.
+ */
 std::string findProtocolFile(const std::string& name)
 {
     if(name.empty())

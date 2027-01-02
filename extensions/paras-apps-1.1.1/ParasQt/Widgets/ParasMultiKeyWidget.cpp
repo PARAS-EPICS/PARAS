@@ -1,10 +1,15 @@
 // SPDX-License-Identifier: LicenseRef-PARAS
-// ParasMultiKeyWidget implementation: keys held on the event target move
-// the X and Y setpoints by a step (both axes at once if both are held); a
-// held key repeats every repeatMs, writes are coalesced (coalesceMs), and
-// a write not confirmed within writeTimeoutMs stops the motion with an
-// error. The moving axis is clamped to [min, max]; a setpoint already
-// outside that window is never pulled into it: nothing is sent.
+/**
+ * @file ParasMultiKeyWidget.cpp
+ * @brief ParasMultiKeyWidget implementation: keys held on the event target move
+ *        the X and Y setpoints by a step (both axes at once if both are held);
+ *        a held key repeats every repeatMs, writes are coalesced (coalesceMs),
+ *        and a write not confirmed within writeTimeoutMs stops the motion with
+ *        an error.
+ *
+ * The moving axis is clamped to [min, max]; a setpoint already outside that
+ * window is never pulled into it: nothing is sent.
+ */
 #include "ParasMultiKeyWidget.h"
 #include "../Core/ParasPVManager.h"
 
@@ -128,7 +133,7 @@ void ParasMultiKeyWidget::evaluateReady()
     }
 }
 
-// No key held, nothing pending, no put in flight.
+/** @brief No key held, nothing pending, no put in flight. */
 bool ParasMultiKeyWidget::isIdle() const
 {
     return m_heldKeys.isEmpty() && !m_havePending && m_inFlightPVs.isEmpty();

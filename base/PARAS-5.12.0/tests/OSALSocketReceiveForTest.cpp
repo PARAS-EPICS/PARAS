@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: LicenseRef-PARAS
-/*
- * OSAL ITcpSocket::receiveFor() and monotonicMilliseconds(), which
+/**
+ * @file OSALSocketReceiveForTest.cpp
+ * @brief OSAL ITcpSocket::receiveFor() and monotonicMilliseconds(), which
  * StreamDevice ports rely on:
  *   receiveFor  > 0 bytes, 0 when nothing arrives in time (connection still
  *               up), -1 once the peer has closed

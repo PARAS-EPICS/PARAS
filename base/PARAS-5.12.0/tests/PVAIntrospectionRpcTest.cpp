@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: LicenseRef-PARAS
-/*
- * GET_FIELD (pvinfo) and RPC (pvcall, pvlist <server>) at message level.
+/**
+ * @file PVAIntrospectionRpcTest.cpp
+ * @brief GET_FIELD (pvinfo) and RPC (pvcall, pvlist \<server>) at message
+ *        level.
  *
  *  1. CREATE_CHANNEL accepts records, the "server" channel and registered
  *     RPC services; unknown names get no channel.
@@ -41,7 +43,9 @@ public:
     void shutdown() override {}
     void close() override {}
 
-    /* Payload of the last frame with this command; clears the capture. */
+    /**
+     * @brief Payload of the last frame with this command; clears the capture.
+     */
     std::vector<uint8_t> takeLast(uint8_t command)
     {
         std::lock_guard<std::mutex> lock(mutex_);
@@ -71,7 +75,7 @@ public:
     bool put(const std::string&, const PVValue&) override { return false; }
 };
 
-/* pvcall-style service: returns a + b. */
+/** @brief pvcall-style service: returns a + b. */
 class AddService : public IRpcService
 {
 public:
@@ -88,7 +92,7 @@ public:
     }
 };
 
-/* Returns 300 strings, the last one 300 characters long. */
+/** @brief Returns 300 strings, the last one 300 characters long. */
 class BigService : public IRpcService
 {
 public:
@@ -128,7 +132,7 @@ static std::vector<uint8_t> getField(PVAConnection& c, CaptureSocket& s, uint32_
     return s.takeLast(0x11);
 }
 
-/* NTURI as sent by pvcall: { scheme, path, query { args... } }. */
+/** @brief NTURI as sent by pvcall: { scheme, path, query { args... } }. */
 static void nturi(const std::vector<std::pair<std::string, std::string> >& query, TypeDef& type, PVValue& value)
 {
     type = TypeDef(Struct, "epics:nt/NTURI:1.0");
@@ -165,7 +169,10 @@ static std::vector<uint8_t> encodeArgs(const std::vector<std::pair<std::string, 
     return buf;
 }
 
-/* Reads ioid, (subcommand), status; returns true for OK and leaves `in` at the body. */
+/**
+ * @brief Reads ioid, (subcommand), status; returns true for OK and leaves `in`
+ *        at the body.
+ */
 static bool status(BufferReader& in, bool hasSubcommand, std::string* message = 0)
 {
     uint32_t ioid; uint8_t sub, type;

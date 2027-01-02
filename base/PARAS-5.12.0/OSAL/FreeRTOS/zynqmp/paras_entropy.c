@@ -1,6 +1,7 @@
 /* SPDX-License-Identifier: LicenseRef-PARAS */
-/*
- * PARAS - entropy for TLS (Secure PVA) on the FreeRTOS ZynqMP image
+/**
+ * @file paras_entropy.c
+ * @brief PARAS - entropy for TLS (Secure PVA) on the FreeRTOS ZynqMP image
  *
  * Mbed TLS asks for entropy through paras_spva_entropy() (PARAS
  * PVA/Spva/Tls/MbedPlatform.h). PARAS has only a weak default, which fails:
@@ -79,8 +80,10 @@ static inline uint64_t paras_counter_hz( void )
 
 #if defined( PARAS_ENTROPY_SOURCE_JITTER )
 
-/* One sample: the time a small, data-dependent amount of memory work takes;
- * its low bits carry the jitter. */
+/**
+ * @brief One sample: the time a small, data-dependent amount of memory work
+ *        takes; its low bits carry the jitter.
+ */
 static uint32_t paras_jitter_word( void )
 {
     static volatile uint8_t pool[ 4096 ];
@@ -125,7 +128,10 @@ static inline volatile uint32_t * paras_trng_reg( uint32_t offset )
 
 static uint64_t paras_trng_gap_ticks = 0;
 
-/* Writes the enable register once and waits 1 ms for the ring oscillators. */
+/**
+ * @brief Writes the enable register once and waits 1 ms for the ring
+ *        oscillators.
+ */
 static void paras_trng_start( void )
 {
     static int started = 0;
@@ -147,8 +153,10 @@ static void paras_trng_start( void )
     paras_trng_gap_ticks = ( paras_counter_hz() / 1000000u ) * ( uint64_t ) ( PARAS_TRNG_GAP_US );
 }
 
-/* One data word, at least gapTicks after the previous read (and after the
- * ready bit, when the core has one). */
+/**
+ * @brief One data word, at least gapTicks after the previous read (and after
+ *        the ready bit, when the core has one).
+ */
 static uint32_t paras_trng_read( uint64_t gapTicks )
 {
     static uint64_t last = 0;
@@ -184,9 +192,12 @@ static uint32_t paras_trng_word( void )
     return paras_trng_read( paras_trng_gap_ticks );
 }
 
-/* Diagnostics for the trngReg and trngSample shell commands
- * (Framework/ParasEntropyShow.cpp). Offsets are limited to the core's first
- * 256 bytes and must be 4-aligned. */
+/**
+ * @brief Diagnostics for the trngReg and trngSample shell commands
+ *        (Framework/ParasEntropyShow.cpp).
+ *
+ * Offsets are limited to the core's first 256 bytes and must be 4-aligned.
+ */
 int paras_trng_reg_access( uint32_t offset, int write, uint32_t * value )
 {
     if( offset > 0xFCu || ( offset & 3u ) != 0u || value == 0 )
@@ -204,9 +215,10 @@ int paras_trng_reg_access( uint32_t offset, int write, uint32_t * value )
     return 0;
 }
 
-/*
- * Read count words from the entropy source, gap_us apart, with the time of
- * each (the shell's entropy test uses this to show the source's quality).
+/**
+ * @brief Read count words from the entropy source, gap_us apart, with the time
+ *        of each (the shell's entropy test uses this to show the source's
+ *        quality).
  */
 int paras_trng_sample( uint32_t * words, uint64_t * times_us, size_t count, uint32_t gap_us )
 {
@@ -249,7 +261,9 @@ const char * paras_entropy_source( void )
 
 #else /* PARAS_ENTROPY_SOURCE_ADC */
 
-/* Board code: 32 least-significant bits from an idle RF-ADC channel. */
+/**
+ * @brief Board code: 32 least-significant bits from an idle RF-ADC channel.
+ */
 extern uint32_t paras_adc_noise_word( void );
 #define PARAS_RAW_WORD() paras_adc_noise_word()
 
@@ -260,14 +274,15 @@ const char * paras_entropy_source( void )
 
 #endif
 
-/* Crude health check (stuck output): too many equal words in a row. */
+/** @brief Crude health check (stuck output): too many equal words in a row. */
 static int paras_entropy_failed = 0;
 
-/*
- * The entropy callback of mbedTLS: fills buffer from the board's entropy
- * source, folding each raw word into a byte, and fails when the source is
- * stuck (too many equal words in a row). The jitter source prints a
- * warning once: it is for QEMU and bring-up only.
+/**
+ * @brief The entropy callback of mbedTLS: fills buffer from the board's entropy
+ *        source, folding each raw word into a byte, and fails when the source
+ *        is stuck (too many equal words in a row).
+ *
+ * The jitter source prints a warning once: it is for QEMU and bring-up only.
  */
 int paras_spva_entropy( unsigned char * buffer, size_t size )
 {
@@ -315,9 +330,13 @@ int paras_spva_entropy( unsigned char * buffer, size_t size )
     return ( int ) size;
 }
 
-/* Raw words for entropyShow (Framework/ParasEntropyShow.cpp): the same reads
- * TLS uses, before folding. Works after a stuck source too, for diagnosis;
- * TLS stays stopped until the board restarts. */
+/**
+ * @brief Raw words for entropyShow (Framework/ParasEntropyShow.cpp): the same
+ *        reads TLS uses, before folding.
+ *
+ * Works after a stuck source too, for diagnosis; TLS stays stopped until the
+ * board restarts.
+ */
 int paras_entropy_failed_check( void )
 {
     return paras_entropy_failed;

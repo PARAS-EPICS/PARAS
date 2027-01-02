@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: LicenseRef-PARAS
-/*
- * DevRun.cpp: "pseqRun" device support, the run control records
- * (seqRunSetup; README "Runs"). Link: "@FIELD":
+/**
+ * @file DevRun.cpp
+ * @brief DevRun.cpp: "pseqRun" device support, the run control records
+ * (seqRunSetup; README "Runs"). Link: "\@FIELD":
  *   stringin   STATE ID SEQ MSG STEP GUARD
  *   stringout  CTRL (a control word), ADD ("sequence macros"), REMOVE (a run ID)
  *   waveform   CMDS BREAK TREE:PATH TREE:RESULT TREE:DUR TREE:MSG LOG
@@ -20,11 +21,15 @@ using pseq::Runner;
 
 namespace {
 
-// The run control's fields: the name used in the link ("@STATE"), the
-// record type it needs, and the Runner scan list that signals a change
-// (-1 for the stringout records, which clients write). The TREE:* waveforms
-// are parallel arrays, one element per step of the sequence, as are the
-// QUEUE:* ones, one element per queued run: a GUI shows them as a table.
+/**
+ * @brief The run control's fields: the name used in the link ("\@STATE"), the
+ *        record type it needs, and the Runner scan list that signals a change
+ *        (-1 for the stringout records, which clients write).
+ *
+ * The TREE:* waveforms are parallel arrays, one element per step of the
+ * sequence, as are the QUEUE:* ones, one element per queued run: a GUI shows
+ * them as a table.
+ */
 struct RunField { const char* name; DevRun::Kind kind; int list; };
 
 const RunField kRunFields[] = {
@@ -55,8 +60,11 @@ std::string trimmed(const std::string& s)
     return a == std::string::npos ? std::string() : s.substr(a, b - a + 1);
 }
 
-// A waveform holds at most NELM elements (maxArrayElements). For logs and
-// lists the newest entries matter, so the oldest are dropped.
+/**
+ * @brief A waveform holds at most NELM elements (maxArrayElements).
+ *
+ * For logs and lists the newest entries matter, so the oldest are dropped.
+ */
 void setStrings(PVRecord& record, std::vector<std::string> v)
 {
     if(record.maxArrayElements != 0 && v.size() > record.maxArrayElements)
@@ -77,9 +85,12 @@ void DevRun::destroyPrivateData(void* data)
     delete static_cast<RunRecord*>(data);
 }
 
-// Checked at iocInit: the field name, that it suits this record type, that
-// seqRunSetup ran, and that a waveform has the right FTVL. Then input
-// records read once, so they have a value before the first change.
+/**
+ * @brief Checked at iocInit: the field name, that it suits this record type,
+ *        that seqRunSetup ran, and that a waveform has the right FTVL.
+ *
+ * Then input records read once, so they have a value before the first change.
+ */
 long DevRun::initRecord(PVRecord& record, void* privateData)
 {
     RunRecord& r = *static_cast<RunRecord*>(privateData);
@@ -123,8 +134,12 @@ long DevRun::getIoIntInfo(int, PVRecord&, void* privateData, paras::IoScanList*&
     return 0;
 }
 
-// One snapshot of the runner (taken under its lock), then the field this
-// record shows. Runs on the IOC's I/O scan task after a Runner change.
+/**
+ * @brief One snapshot of the runner (taken under its lock), then the field this
+ *        record shows.
+ *
+ * Runs on the IOC's I/O scan task after a Runner change.
+ */
 long DevRun::read(PVRecord& record, void* privateData)
 {
     RunRecord& r = *static_cast<RunRecord*>(privateData);
@@ -157,8 +172,12 @@ long DevRun::read(PVRecord& record, void* privateData)
     return 0;
 }
 
-// A client put to CTRL, ADD or REMOVE. The runner checks it at once; a
-// refusal fails the put and writeError() hands the reason to the client.
+/**
+ * @brief A client put to CTRL, ADD or REMOVE.
+ *
+ * The runner checks it at once; a refusal fails the put and writeError() hands
+ * the reason to the client.
+ */
 long DevRun::write(PVRecord& record, void* privateData)
 {
     RunRecord& r = *static_cast<RunRecord*>(privateData);

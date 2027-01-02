@@ -1,6 +1,9 @@
 // SPDX-License-Identifier: LicenseRef-PARAS
-/*
- * AXI DMA 7.1 engine and the "axidma-loopback" driver. See AxiDma.h.
+/**
+ * @file AxiDma.cpp
+ * @brief AXI DMA 7.1 engine and the "axidma-loopback" driver.
+ *
+ * See AxiDma.h.
  */
 #include "AxiDma.h"
 
@@ -38,9 +41,11 @@ Engine::Engine(hal::Region* regs, uint32_t lengthWidth, uint32_t dataWidthBits)
     maxBytes_ = ((1u << lengthWidth) - 1) & ~(align_ - 1);
 }
 
-// Reset the AXI DMA core (either channel's reset bit resets both) and wait
-// for it, sleeping rather than spinning; then start both channels with
-// their interrupts enabled or not and stale interrupt bits cleared.
+/**
+ * @brief Reset the AXI DMA core (either channel's reset bit resets both) and
+ *        wait for it, sleeping rather than spinning; then start both channels
+ *        with their interrupts enabled or not and stale interrupt bits cleared.
+ */
 bool Engine::reset(bool interrupts, uint32_t timeoutUs)
 {
     /* The reset bit of either channel resets the whole core. */
@@ -82,9 +87,11 @@ uint32_t Engine::ackInterrupts(Direction d)
 
 } // namespace axidma
 
-/* ============================================================================
- * Driver "axidma-loopback"
- * ========================================================================== */
+/**
+ * @brief ============================================================================
+ *        Driver "axidma-loopback"
+ *        ==========================================================================
+ */
 namespace {
 
 using pva::osal::LockGuard;
@@ -92,9 +99,12 @@ using namespace axidma;
 
 enum Pattern { PATTERN_RAMP = 0, PATTERN_SEQUENCE = 1, PATTERN_PRBS = 2 };
 
-/* Polling mode: busy-wait at most this long before sleeping between polls. */
+/**
+ * @brief Polling mode: busy-wait at most this long before sleeping between
+ *        polls.
+ */
 const uint64_t kPollSpinUs = 200;
-/* Continuous mode: transfers per wake-up (BURST) at most. */
+/** @brief Continuous mode: transfers per wake-up (BURST) at most. */
 const int32_t kMaxBurst = 64;
 
 class AxiDmaLoopback : public Driver
@@ -141,7 +151,10 @@ public:
 
     const char* typeName() const override { return "axidma-loopback"; }
 
-    /* Resources and defaults; failures leave the driver in alarm, not absent. */
+    /**
+     * @brief Resources and defaults; failures leave the driver in alarm, not
+     *        absent.
+     */
     bool init(std::string& error)
     {
         hal::Board& b = hal::board();
@@ -280,7 +293,10 @@ public:
     }
 
 private:
-    /* ---- interrupt handlers (ISR context: registers, atomics, events only) */
+    /**
+     * @brief ---- interrupt handlers (ISR context: registers, atomics, events
+     *        only)
+     */
     static void onMm2s(void* self)
     {
         AxiDmaLoopback* d = static_cast<AxiDmaLoopback*>(self);
@@ -304,8 +320,11 @@ private:
         setFloat64(P_MBPS, 0.0);
     }
 
-    /* Reset the core and drain what a failed transfer left in the stream
-     * FIFO (the DMA reset does not reset the FIFO): one throw-away receive. */
+    /**
+     * @brief Reset the core and drain what a failed transfer left in the stream
+     *        FIFO (the DMA reset does not reset the FIFO): one throw-away
+     *        receive.
+     */
     bool recover(const char* why)
     {
         (void)why;
@@ -323,7 +342,7 @@ private:
         return true;
     }
 
-    /* Wait for one channel: interrupt event, or status polling. */
+    /** @brief Wait for one channel: interrupt event, or status polling. */
     bool waitDone(Direction d, uint32_t timeoutMs)
     {
         if(irqMm2s_ != 0)
@@ -369,7 +388,7 @@ private:
         }
     }
 
-    /* One loopback transfer. */
+    /** @brief One loopback transfer. */
     void transfer()
     {
         const uint32_t words = static_cast<uint32_t>(getInt32(P_LENGTH));
@@ -478,12 +497,16 @@ private:
         }
     }
 
-    /* The driver task runs at acquisition priority (FreeRTOS 25 on the
-     * ZynqMP), above the scan, I/O Intr and network tasks. It must block
-     * regularly: in continuous mode it sleeps at least one tick (1 ms) per
-     * period even with PERIOD_MS = 0, so it uses at most BURST transfers'
-     * worth of CPU per millisecond and the records and clients keep running.
-     * During a transfer it blocks on the interrupt (or polls once per ms). */
+    /**
+     * @brief The driver task runs at acquisition priority (FreeRTOS 25 on the
+     *        ZynqMP), above the scan, I/O Intr and network tasks.
+     *
+     * It must block regularly: in continuous mode it sleeps at least one tick
+     * (1 ms) per period even with PERIOD_MS = 0, so it uses at most BURST
+     * transfers' worth of CPU per millisecond and the records and clients keep
+     * running. During a transfer it blocks on the interrupt (or polls once per
+     * ms).
+     */
     void loop()
     {
         uint64_t next = 0;

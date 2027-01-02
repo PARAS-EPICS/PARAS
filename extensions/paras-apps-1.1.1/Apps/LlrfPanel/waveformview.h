@@ -1,7 +1,10 @@
 // SPDX-License-Identifier: LicenseRef-PARAS
 #ifndef WAVEFORMVIEW_H
 #define WAVEFORMVIEW_H
-/* A minimal waveform plot: one array PV, drawn as a line, autoscaled. */
+/**
+ * @file waveformview.h
+ * @brief A minimal waveform plot: one array PV, drawn as a line, autoscaled.
+ */
 #include <QVariantList>
 #include <QVector>
 #include <QWidget>
@@ -11,7 +14,7 @@ class WaveformView : public QWidget
     Q_OBJECT
 public:
     explicit WaveformView(const QString &title, const QString &units, QWidget *parent = nullptr);
-    void setData(const QVariantList &values);      // from ParasPVManager::pvValueChanged
+    void setData(const QVariantList &values);      ///< from ParasPVManager::pvValueChanged
 
 protected:
     void paintEvent(QPaintEvent *event) override;

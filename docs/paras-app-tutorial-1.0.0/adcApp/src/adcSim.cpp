@@ -1,8 +1,11 @@
 // SPDX-License-Identifier: LicenseRef-PARAS
-/*
- * Sim model "adc-sim": the template device in software, for the HAL sim
- * backend (PC builds), so the driver, its records and its tests run without
- * hardware. Board file (nohw.hal):
+/**
+ * @file adcSim.cpp
+ * @brief Sim model "adc-sim": the template device in software, for the HAL sim
+ *        backend (PC builds), so the driver, its records and its tests run
+ *        without hardware.
+ *
+ * Board file (nohw.hal):
  *
  *   sim.model     = adc-sim
  *   sim.period-ms = 100        one block every period while RUN is set
@@ -32,10 +35,14 @@ namespace {
 
 namespace sim = paras::hal::sim;
 
-// A sim::Model is a device in software. The HAL sim backend calls
-// read32()/write32() whenever the driver accesses the device's registers,
-// so the driver code cannot tell it from hardware. The model's own
-// "clock" (runAfter) and interrupt line (setLevel) complete the picture.
+/**
+ * @brief A sim::Model is a device in software.
+ *
+ * The HAL sim backend calls read32()/write32() whenever the driver accesses the
+ * device's registers, so the driver code cannot tell it from hardware. The
+ * model's own "clock" (runAfter) and interrupt line (setLevel) complete the
+ * picture.
+ */
 class Model : public sim::Model
 {
 public:
@@ -53,8 +60,10 @@ public:
         data_.assign(samples_, 0);
     }
 
-    // What the driver reads at each register offset, like the address decoder
-    // of the FPGA IP.
+    /**
+     * @brief What the driver reads at each register offset, like the address
+     *        decoder of the FPGA IP.
+     */
     uint32_t read32(uint32_t offset) override
     {
         switch(offset)
@@ -99,8 +108,11 @@ public:
     }
 
 private:
-    // Ask the sim scheduler to call block() after one period, once at a time
-    // (pending_), and only while RUN is set: like the hardware's sample clock.
+    /**
+     * @brief Ask the sim scheduler to call block() after one period, once at a
+     *        time (pending_), and only while RUN is set: like the hardware's
+     *        sample clock.
+     */
     void schedule()
     {
         if(pending_ || (control_ & reg::CONTROL_RUN) == 0)
@@ -110,9 +122,11 @@ private:
     }
 
     /* One block (model lock held). */
-    // Make one block: a sine whose amplitude follows GAIN, plus noise from a
-    // small pseudo-random generator; then set DATA_READY, which raises the
-    // interrupt line if IRQ_EN is set.
+    /**
+     * @brief Make one block: a sine whose amplitude follows GAIN, plus noise
+     *        from a small pseudo-random generator; then set DATA_READY, which
+     *        raises the interrupt line if IRQ_EN is set.
+     */
     void block()
     {
         pending_ = false;
@@ -136,8 +150,12 @@ private:
         schedule();
     }
 
-    // A level-triggered interrupt line: high while DATA_READY and IRQ_EN are
-    // both set. The driver's handler clears DATA_READY, which lowers it.
+    /**
+     * @brief A level-triggered interrupt line: high while DATA_READY and IRQ_EN
+     *        are both set.
+     *
+     * The driver's handler clears DATA_READY, which lowers it.
+     */
     void updateLine()
     {
         if(irq_ >= 0)
@@ -164,7 +182,7 @@ sim::Model* makeModel(const paras::hal::DeviceDesc& device, std::string& error)
 
 } // namespace
 
-// The board file selects a model by name: "sim.model = adc-sim".
+/** @brief The board file selects a model by name: "sim.model = adc-sim". */
 void registerSimModel()
 {
     sim::registerModel("adc-sim", &makeModel);

@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: LicenseRef-PARAS
-/*
- * Registration of the compiled-in record and device support.
+/**
+ * @file PARASRegisterRecordDeviceDriver.cpp
+ * @brief Registration of the compiled-in record and device support.
  *
  * Which components exist is decided at build time (config/paras.config ->
  * generated paras_config.h). Each block below is compiled only when its
@@ -112,7 +113,10 @@ bool report(bool ok, const char* kind, const char* name)
     return ok;
 }
 
-/* Instances have static lifetime: the registries hold non-owning pointers. */
+/**
+ * @brief Instances have static lifetime: the registries hold non-owning
+ *        pointers.
+ */
 bool registerRecord(const char* recordType, RecordSupport* support)
 {
     return report(RecordSupportRegistry::registerSupport(recordType, support),
@@ -126,10 +130,12 @@ bool registerDevice(const char* implementationName, DeviceSupport* support)
                   "device implementation", implementationName);
 }
 
-// What st.cmd's "<name>_registerRecordDeviceDriver(pdbbase)" does in PARAS:
-// register the core's record supports and device support implementations
-// (the EPICS version registers what the .dbd named; here the core's list is
-// fixed and modules add their own).
+/**
+ * @brief What st.cmd's "\<name>_registerRecordDeviceDriver(pdbbase)" does in
+ *        PARAS: register the core's record supports and device support
+ *        implementations (the EPICS version registers what the .dbd named; here
+ *        the core's list is fixed and modules add their own).
+ */
 bool registerAll()
 {
     bool ok = true;

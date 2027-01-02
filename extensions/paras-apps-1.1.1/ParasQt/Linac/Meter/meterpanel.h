@@ -1,8 +1,9 @@
 /* SPDX-License-Identifier: LicenseRef-PARAS */
 #ifndef METERPANEL_H
 #define METERPANEL_H
-/*
- * MeterPanel: a column of MeterWindows beside the table (the LEHIPA console
+/**
+ * @file meterpanel.h
+ * @brief MeterPanel: a column of MeterWindows beside the table (the LEHIPA console
  * shows two panels of four). The channel list is "Ai Channel Settings.csv":
  *   Process Parameter Name, Process PV, Signal PV, meter type (0 circular,
  *   1 linear), major interval, minor interval      (-1 = automatic)
@@ -10,7 +11,7 @@
  *   METER_WINDOWS_PER_PANEL=4
  *   METER_PANEL_WIDTH, METER_WINDOW_HEIGHT
  *   METER_SELECTIONBAR_ALLOWED_CHARACTER_FOR_NAME
- *   METER_PANEL_<p>_WINDOW_<w>=<name>     what each meter shows at start
+ *   METER_PANEL_\<p>_WINDOW_\<w>=\<name>     what each meter shows at start
  * The operator's later choices are remembered per user (QSettings
  * "LEHIPA"/"LEHIPA_GUI") and take precedence over the defaults.
  */

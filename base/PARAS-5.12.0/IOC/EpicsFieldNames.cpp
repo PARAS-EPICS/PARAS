@@ -1,8 +1,13 @@
 // SPDX-License-Identifier: LicenseRef-PARAS
-// The field names EPICS 7 gives each record type (dbCommon plus the type's
-// own fields, from the base .dbd files). dbLoadRecords checks every field a
-// .db sets against this table, as EPICS does, and stops at an unknown one.
-// App record types add their names with declareRecordFields().
+/**
+ * @file EpicsFieldNames.cpp
+ * @brief The field names EPICS 7 gives each record type (dbCommon plus the
+ *        type's own fields, from the base .dbd files). dbLoadRecords checks
+ *        every field a .db sets against this table, as EPICS does, and stops at
+ *        an unknown one.
+ *
+ * App record types add their names with declareRecordFields().
+ */
 #include "EpicsFieldNames.h"
 
 #include "OSALMutex.h"
@@ -26,7 +31,10 @@ void words(Names& n, const char* text)
         n.insert(w);
 }
 
-/* prefix + each of `chars` + suffix: "INP" "ABCDEFGHIJKL" "" -> INPA..INPL */
+/**
+ * @brief prefix + each of `chars` + suffix: "INP" "ABCDEFGHIJKL" "" ->
+ *        INPA..INPL
+ */
 void each(Names& n, const char* prefix, const char* chars, const char* suffix = "")
 {
     for(const char* c = chars; *c; ++c)
@@ -42,8 +50,10 @@ const char* const kSimOut = "SIOL SIML SIMM SIMS OLDSIMM SSCN SDLY SIMPVT";
 const char* const kLimits = "HIHI LOLO HIGH LOW HHSV LLSV HSV LSV HYST LALM ALST MLST ADEL MDEL";
 const char* const kStates = "ZR ON TW TH FR FV SX SV EI NI TE EL TV TT FT FF";
 
-// The 16 state fields of mbbi/mbbo: ZRVL..FFVL (values), ZRST..FFST (names),
-// ZRSV..FFSV (severities).
+/**
+ * @brief The 16 state fields of mbbi/mbbo: ZRVL..FFVL (values), ZRST..FFST
+ *        (names), ZRSV..FFSV (severities).
+ */
 void states(Names& n)
 {
     std::istringstream in(kStates);
@@ -56,7 +66,7 @@ void states(Names& n)
     }
 }
 
-// The 32 bit fields of mbbiDirect/mbboDirect: B0..B9, BA..BV.
+/** @brief The 32 bit fields of mbbiDirect/mbboDirect: B0..B9, BA..BV. */
 void bits(Names& n)
 {
     each(n, "B", "0123456789ABCDEF");
@@ -65,8 +75,10 @@ void bits(Names& n)
 
 typedef std::map<std::string, Names> Table;
 
-// The EPICS field names of each record type (VAL INP EGU HOPR ...), as
-// dbpr, dbgf and CA use them.
+/**
+ * @brief The EPICS field names of each record type (VAL INP EGU HOPR ...), as
+ *        dbpr, dbgf and CA use them.
+ */
 Table makeTable()
 {
     Table t;

@@ -1,4 +1,9 @@
 // SPDX-License-Identifier: LicenseRef-PARAS
+/**
+ * @file OSALSocketZephyr.cpp
+ * @brief OSAL sockets on Zephyr, through its BSD sockets under the POSIX names.
+ *        Implements OSALSocket.h.
+ */
 #include "OSALSocket.h"
 #include "OSALConfig.h"
 
@@ -66,8 +71,10 @@ namespace osal {
 
 namespace {
 
-/* poll() one descriptor for input, retrying on EINTR. >0 ready, 0 timeout,
- * <0 error. */
+/**
+ * @brief poll() one descriptor for input, retrying on EINTR. >0 ready, 0
+ *        timeout, <0 error.
+ */
 int pollIn(int fd, int timeoutMs, short& revents)
 {
     pollfd p{};
@@ -81,7 +88,9 @@ int pollIn(int fd, int timeoutMs, short& revents)
     return ready;
 }
 
-/* Socket option that a stack may not support: report it once, go on. */
+/**
+ * @brief Socket option that a stack may not support: report it once, go on.
+ */
 void optionalOption(int fd, int level, int name, const char* what)
 {
     int yes = 1;
@@ -179,8 +188,10 @@ public:
         return true;
     }
 
-    /* Waits at most 200 ms, so the server loop can stop cleanly; nullptr on
-     * timeout (normal) or error. */
+    /**
+     * @brief Waits at most 200 ms, so the server loop can stop cleanly; nullptr
+     *        on timeout (normal) or error.
+     */
     ITcpSocket* accept() override
     {
         if(fd_ < 0)
@@ -221,8 +232,10 @@ public:
         return static_cast<int>(::send(fd_, data, size, 0));
     }
 
-    /* Blocking receive with the timeout of setReceiveTimeoutSeconds() (none
-     * by default); returns early with -1 after shutdown(). */
+    /**
+     * @brief Blocking receive with the timeout of setReceiveTimeoutSeconds()
+     *        (none by default); returns early with -1 after shutdown().
+     */
     int receive(uint8_t* data, std::size_t size) override
     {
         const int timeoutMs = receiveTimeoutMs_;
@@ -249,7 +262,9 @@ public:
         }
     }
 
-    /* > 0 bytes, 0 nothing within timeoutMs, -1 closed / failed / shut. */
+    /**
+     * @brief > 0 bytes, 0 nothing within timeoutMs, -1 closed / failed / shut.
+     */
     int receiveFor(uint8_t* data, std::size_t size, int timeoutMs) override
     {
         if(data == nullptr || size == 0)
@@ -296,7 +311,11 @@ public:
         }
     }
 
-    /* Any task may call this. The owner's receive returns within one slice. */
+    /**
+     * @brief Any task may call this.
+     *
+     * The owner's receive returns within one slice.
+     */
     void shutdown() override
     {
         shut_.store(true);
@@ -316,9 +335,12 @@ public:
 private:
     static const int kNothingYet = -2;
 
-    /* One wait of at most sliceMs (0: just look). Returns bytes received,
-     * 0 if the peer closed, -1 on error or after shutdown(), kNothingYet
-     * if nothing arrived. */
+    /**
+     * @brief One wait of at most sliceMs (0: just look).
+     *
+     * Returns bytes received, 0 if the peer closed, -1 on error or after
+     * shutdown(), kNothingYet if nothing arrived.
+     */
     int receiveSlice(uint8_t* data, std::size_t size, int sliceMs)
     {
         if(fd_ < 0 || shut_.load())
@@ -410,7 +432,10 @@ public:
                                          sizeof(destination)));
     }
 
-    /* Waits at most 200 ms (see 3. above): -1 with errno EAGAIN on timeout. */
+    /**
+     * @brief Waits at most 200 ms (see 3. above): -1 with errno EAGAIN on
+     *        timeout.
+     */
     int receiveFrom(uint8_t* data, std::size_t size,
                     char* address, std::size_t addressSize,
                     uint16_t& port) override
@@ -464,8 +489,10 @@ IUdpSocket* createUdpSocket()
     return new ZephyrUdpSocket();
 }
 
-// No host name in the network stack: $EPICS_HOSTNAME (e.g. from /paras/env),
-// else "paras-zephyr".
+/**
+ * @brief No host name in the network stack: $EPICS_HOSTNAME (e.g. from
+ *        /paras/env), else "paras-zephyr".
+ */
 bool hostName(char* buf, std::size_t size)
 {
     if(buf == 0 || size == 0)

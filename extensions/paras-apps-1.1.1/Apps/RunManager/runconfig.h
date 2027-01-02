@@ -2,8 +2,9 @@
 #ifndef RUNCONFIG_H
 #define RUNCONFIG_H
 
-/*
- * runmanager.ini: what the console shows (README.md, "Settings").
+/**
+ * @file runconfig.h
+ * @brief runmanager.ini: what the console shows (README.md, "Settings").
  *
  *   [RunManager]
  *   title=LINAC
@@ -21,7 +22,7 @@
  *   Vacuum=RM:VAC:
  *
  * Every machine is named by its status prefix (seqApp: the machine's
- * "status"); its PVs are <prefix>STATE, CMD, CMDS, MSG, SINCE, TYPE, ENABLE.
+ * "status"); its PVs are \<prefix>STATE, CMD, CMDS, MSG, SINCE, TYPE, ENABLE.
  */
 
 #include <QList>
@@ -31,7 +32,7 @@
 struct RunGroup
 {
     QString name;
-    QStringList machines;            // status prefixes
+    QStringList machines;            ///< status prefixes
 };
 
 struct RunConfig
@@ -45,15 +46,23 @@ struct RunConfig
     QStringList sequences;
     QList<RunGroup> groups;
 
-    /* Reads `path`; on a problem `error` says what (and the result is unusable). */
+    /**
+     * @brief Reads `path`; on a problem `error` says what (and the result is
+     *        unusable).
+     */
     static RunConfig load(const QString &path, QString *error);
 
-    /* "RM:CAV:M1R1:" -> "CAV:M1R1": the prefix without $(SEQ) and the last ':'. */
+    /**
+     * @brief "RM:CAV:M1R1:" -> "CAV:M1R1": the prefix without $(SEQ) and the
+     *        last ':'.
+     */
     QString label(const QString &machine) const;
 };
 
-/* A PV value as a list of strings: a QStringList, one QString (a one-element
- * array arrives as a scalar), a QVariantList, or nothing. */
+/**
+ * @brief A PV value as a list of strings: a QStringList, one QString (a
+ *        one-element array arrives as a scalar), a QVariantList, or nothing.
+ */
 class QVariant;
 QStringList toStringList(const QVariant &value);
 

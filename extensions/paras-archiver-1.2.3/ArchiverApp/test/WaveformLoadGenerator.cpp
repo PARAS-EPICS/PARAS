@@ -1,7 +1,9 @@
 // SPDX-License-Identifier: LicenseRef-PARAS
-/*
- * WaveformLoadGenerator: writes waveforms to PVs at a fixed rate with the
- * PARAS client, for the archiver load test (tests/archiver_load_test.py).
+/**
+ * @file WaveformLoadGenerator.cpp
+ * @brief WaveformLoadGenerator: writes waveforms to PVs at a fixed rate with
+ *        the PARAS client, for the archiver load test
+ *        (tests/archiver_load_test.py).
  *
  *   WaveformLoadGenerator --pvs A,B,C,D --points 4096 --rate 50 --seconds 600 [--protocol pva]
  *

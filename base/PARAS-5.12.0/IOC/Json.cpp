@@ -1,7 +1,12 @@
 // SPDX-License-Identifier: LicenseRef-PARAS
-// A small JSON parser (no library, works on every RTOS): recursive descent
-// over the text, building a JsonValue tree. Used for info(Q:group, ...),
-// the sequencer's files and the archiver's configuration.
+/**
+ * @file Json.cpp
+ * @brief A small JSON parser (no library, works on every RTOS): recursive
+ *        descent over the text, building a JsonValue tree.
+ *
+ * Used for info(Q:group, ...), the sequencer's files and the archiver's
+ * configuration.
+ */
 #include "Json.h"
 
 #include <cctype>
@@ -56,8 +61,10 @@ private:
         }
     }
 
-    /* In a key, ':' ends the word (it separates key and value); a key
-     * containing ':' must be quoted, as in QSRV ("LLRF:CAV1"). */
+    /**
+     * @brief In a key, ':' ends the word (it separates key and value); a key
+     *        containing ':' must be quoted, as in QSRV ("LLRF:CAV1").
+     */
     static bool wordChar(char c, bool inKey)
     {
         return std::isalnum(static_cast<unsigned char>(c)) || c == '_' || c == '+' || c == '-' ||

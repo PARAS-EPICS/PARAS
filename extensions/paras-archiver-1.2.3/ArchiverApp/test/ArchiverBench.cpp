@@ -1,10 +1,11 @@
 // SPDX-License-Identifier: LicenseRef-PARAS
-/*
- * Archiver throughput benchmark.
+/**
+ * @file ArchiverBench.cpp
+ * @brief Archiver throughput benchmark.
  *
- *     ArchiverBench <ca|pva> <records> <seconds> <memory|files|mongodb> [uri]
+ *     ArchiverBench \<ca|pva> \<records> \<seconds> \<memory|files|mongodb> [uri]
  *
- * Archives BENCH:C0 .. BENCH:C<records-1> (calc records counting up on a
+ * Archives BENCH:C0 .. BENCH:C\<records-1> (calc records counting up on a
  * PARAS IOC, see tests/archiver_bench.py) by monitor and reports the
  * updates the IOC made, the updates received, the documents stored, the
  * documents per second, and the archiver's CPU time. "memory" counts

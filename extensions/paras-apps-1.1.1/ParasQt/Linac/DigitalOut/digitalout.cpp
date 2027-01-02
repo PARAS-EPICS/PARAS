@@ -1,7 +1,12 @@
 // SPDX-License-Identifier: LicenseRef-PARAS
-// DigitalOut implementation. Nothing is written until the PV is connected
-// and has delivered a value (canWrite), so a fresh panel never switches a
-// device; a disconnect cancels a press-release cycle.
+/**
+ * @file digitalout.cpp
+ * @brief DigitalOut implementation.
+ *
+ * Nothing is written until the PV is connected and has delivered a value
+ * (canWrite), so a fresh panel never switches a device; a disconnect cancels a
+ * press-release cycle.
+ */
 #include "digitalout.h"
 #include<QDebug>
 #include<QHBoxLayout>

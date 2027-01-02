@@ -1,4 +1,9 @@
 // SPDX-License-Identifier: LicenseRef-PARAS
+/**
+ * @file OSALMutexZephyr.cpp
+ * @brief OSAL mutex on Zephyr (k_mutex, which has priority inheritance).
+ *        Implements OSALMutex.h.
+ */
 #include "OSALMutex.h"
 #include "OSALConfig.h"
 
@@ -9,13 +14,14 @@
 namespace pva {
 namespace osal {
 
-/*
- * k_mutex: priority inheritance, and the owner may lock it again (it counts
- * nested locks), so the same class serves createMutex() and
- * createRecursiveMutex(), as on RTEMS and uC/OS-III. k_mutex_init() needs
- * no kernel object allocation and is valid as soon as global constructors
- * run, so g_logMutex works from the first log line. Task context only (a
- * k_mutex is never taken in an ISR; see OSALEvent.h).
+/**
+ * @brief k_mutex: priority inheritance, and the owner may lock it again (it
+ *        counts nested locks), so the same class serves createMutex() and
+ *        createRecursiveMutex(), as on RTEMS and uC/OS-III. k_mutex_init()
+ *        needs no kernel object allocation and is valid as soon as global
+ *        constructors run, so g_logMutex works from the first log line.
+ *
+ * Task context only (a k_mutex is never taken in an ISR; see OSALEvent.h).
  */
 class ZephyrMutex final : public IMutex
 {

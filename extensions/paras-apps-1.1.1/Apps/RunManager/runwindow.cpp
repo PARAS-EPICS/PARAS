@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: LicenseRef-PARAS
-/*
- * runwindow.cpp: the RunManager console (runwindow.h, README.md).
+/**
+ * @file runwindow.cpp
+ * @brief runwindow.cpp: the RunManager console (runwindow.h, README.md).
  */
 #include "runwindow.h"
 

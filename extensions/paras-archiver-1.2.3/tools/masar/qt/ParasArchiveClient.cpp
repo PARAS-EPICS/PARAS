@@ -1,6 +1,9 @@
 // SPDX-License-Identifier: LicenseRef-PARAS
-/*
- * ParasArchiveClient (Qt). See ParasArchiveClient.h.
+/**
+ * @file ParasArchiveClient.cpp
+ * @brief ParasArchiveClient (Qt).
+ *
+ * See ParasArchiveClient.h.
  */
 #include "ParasArchiveClient.h"
 

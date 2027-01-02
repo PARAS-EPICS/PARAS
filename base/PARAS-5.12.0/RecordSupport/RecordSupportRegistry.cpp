@@ -1,5 +1,9 @@
 // SPDX-License-Identifier: LicenseRef-PARAS
-// The table of record supports by record type name (RecordSupportRegistry.h).
+/**
+ * @file RecordSupportRegistry.cpp
+ * @brief The table of record supports by record type name
+ *        (RecordSupportRegistry.h).
+ */
 #include "RecordSupportRegistry.h"
 
 #include "RecordSupport.h"
@@ -25,7 +29,7 @@ RecordSupport* RecordSupportRegistry::find(
             recordType));
 }
 
-// Every registered record support (their init runs at iocInit).
+/** @brief Every registered record support (their init runs at iocInit). */
 std::vector<RecordSupport*> RecordSupportRegistry::all()
 {
     std::vector<RecordSupport*> result;

@@ -1,8 +1,11 @@
 // SPDX-License-Identifier: _LICENSE_
-/*
- * _APPNAME_Driver: see _APPNAME_Driver.h for the register map, board keys and
- * parameters. Only the HAL and the OSAL are used, so the same code runs on
- * the board (zynqmp backend) and on a PC (sim backend, _APPNAME_Sim.cpp).
+/**
+ * @file _APPNAME_Driver.cpp
+ * @brief _APPNAME_Driver: see _APPNAME_Driver.h for the register map, board
+ *        keys and parameters.
+ *
+ * Only the HAL and the OSAL are used, so the same code runs on the board
+ * (zynqmp backend) and on a PC (sim backend, _APPNAME_Sim.cpp).
  *
  * Where to change what:
  *   registers, bits          _APPNAME_Driver.h, namespace reg
@@ -26,7 +29,7 @@ namespace _APPNAME_ {
 
 namespace hal = paras::hal;
 
-// The driver instance for one device of the board file.
+/** @brief The driver instance for one device of the board file. */
 Driver::Driver(const std::string& name, const hal::DeviceDesc& device)
     : paras::Driver(name), device_(device.name), regs_(0), irq_(0), dataReady_(0), task_(0),
       stop_(false), irqs_(0), samples_(256), pollMs_(10), timeoutMs_(1000)
@@ -58,9 +61,12 @@ Driver::~Driver()
     delete dataReady_;
 }
 
-// Map the device's register region ("regs = <base> <size>", large enough
-// for the data block) and its interrupt ("irq = <n>"), then put the
-// hardware in a known state: stopped, interrupt off, nothing pending.
+/**
+ * @brief Map the device's register region ("regs = \<base> \<size>", large
+ *        enough for the data block) and its interrupt ("irq = \<n>"), then put
+ *        the hardware in a known state: stopped, interrupt off, nothing
+ *        pending.
+ */
 bool Driver::init(std::string& error)
 {
     hal::Board& b = hal::board();
@@ -105,9 +111,11 @@ bool Driver::init(std::string& error)
     return true;
 }
 
-// Attach and enable the interrupt (and the device's interrupt enable
-// bit), publish the idle status, then start the acquisition task: the
-// bottom half of the interrupt, above the scan tasks.
+/**
+ * @brief Attach and enable the interrupt (and the device's interrupt enable
+ *        bit), publish the idle status, then start the acquisition task: the
+ *        bottom half of the interrupt, above the scan tasks.
+ */
 bool Driver::start(std::string& error)
 {
     if(regs_ == 0)
@@ -140,7 +148,10 @@ bool Driver::start(std::string& error)
     return true;
 }
 
-// Stop and join the task, then stop the device and disable its interrupt.
+/**
+ * @brief Stop and join the task, then stop the device and disable its
+ *        interrupt.
+ */
 void Driver::stop()
 {
     if(task_ == 0)
@@ -157,8 +168,11 @@ void Driver::stop()
         irq_->disable();
 }
 
-/* ISR context: registers, atomics and Event::signalFromIsr() only. The line
- * is level-triggered: acknowledge the device before returning. */
+/**
+ * @brief ISR context: registers, atomics and Event::signalFromIsr() only.
+ *
+ * The line is level-triggered: acknowledge the device before returning.
+ */
 void Driver::onInterrupt(void* self)
 {
     Driver* d = static_cast<Driver*>(self);
@@ -167,8 +181,10 @@ void Driver::onInterrupt(void* self)
     d->dataReady_->signalFromIsr();
 }
 
-// A parameter write from a record: to the register it maps to; a refused
-// write gives the record a WRITE alarm.
+/**
+ * @brief A parameter write from a record: to the register it maps to; a refused
+ *        write gives the record a WRITE alarm.
+ */
 bool Driver::writeInt32(int index, int32_t value, std::string& error)
 {
     if(regs_ == 0)
@@ -204,9 +220,11 @@ void Driver::readBlock()
     setInt32(P_COUNT, static_cast<int32_t>(regs_->read32(reg::COUNT)));
 }
 
-// Wait for the interrupt (the handler only acknowledges STATUS and signals
-// this task), read the data block, and publish it: I/O Intr records
-// process once per block.
+/**
+ * @brief Wait for the interrupt (the handler only acknowledges STATUS and
+ *        signals this task), read the data block, and publish it: I/O Intr
+ *        records process once per block.
+ */
 void Driver::acquisitionTask()
 {
     uint64_t lastData = pva::osal::monotonicMilliseconds();
@@ -254,7 +272,7 @@ void Driver::acquisitionTask()
     }
 }
 
-// What the shell's driver report prints for this instance.
+/** @brief What the shell's driver report prints for this instance. */
 std::string Driver::report() const
 {
     std::ostringstream o;
@@ -277,7 +295,7 @@ std::string Driver::report() const
 
 namespace {
 
-// The factory registered for the board file's driver name.
+/** @brief The factory registered for the board file's driver name. */
 paras::Driver* makeDriver(const std::string& instance, const hal::DeviceDesc& device, std::string& error)
 {
     Driver* d = new Driver(instance, device);

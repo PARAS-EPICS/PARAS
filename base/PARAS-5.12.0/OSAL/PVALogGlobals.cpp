@@ -1,4 +1,9 @@
 // SPDX-License-Identifier: LicenseRef-PARAS
+/**
+ * @file PVALogGlobals.cpp
+ * @brief The global log level (g_logLevel, chosen with -DPARAS_LOG_LEVEL) and
+ *        the recursive mutex that keeps log lines whole.
+ */
 #include "OSALMutex.h"
 #include "PVA/PVALog.h"
 #include "PVA/PVALogC.h"
@@ -23,7 +28,7 @@ pva::osal::LogMutex g_logMutex;
 namespace pva {
 namespace osal {
 
-/* Recursive, so a log line written while logging cannot deadlock. */
+/** @brief Recursive, so a log line written while logging cannot deadlock. */
 LogMutex::LogMutex() : mutex_(createRecursiveMutex()) {}
 LogMutex::~LogMutex() { delete mutex_; mutex_ = 0; }
 void LogMutex::lock() { if(mutex_ != 0) mutex_->lock(); }

@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: LicenseRef-PARAS
-/*
- * Shell/Console/ConsoleLineEditor.h: character-to-line assembly used by the
- * FreeRTOS console (UART / POSIX simulator stdin).
+/**
+ * @file ConsoleLineEditorTest.cpp
+ * @brief Shell/Console/ConsoleLineEditor.h: character-to-line assembly used by
+ *        the FreeRTOS console (UART / POSIX simulator stdin).
  */
 #include "Shell/Console/ConsoleLineEditor.h"
 
@@ -18,7 +19,7 @@ using paras::shell::ConsoleLineEditor;
 
 namespace {
 
-/* Feed a string; collect completed lines and all echo output. */
+/** @brief Feed a string; collect completed lines and all echo output. */
 std::vector<std::string> feedAll(ConsoleLineEditor& ed, const std::string& in, std::string* echoOut = 0)
 {
     std::vector<std::string> lines;

@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: LicenseRef-PARAS
-/*
- * StreamDevice ports over the OSAL: see StreamPort.h.
+/**
+ * @file StreamPort.cpp
+ * @brief StreamDevice ports over the OSAL: see StreamPort.h.
  *
  * Threads that use a port:
  *  - record processing (scan tasks, puts): take the port, run one protocol
@@ -29,7 +30,9 @@ using pva::osal::LockGuard;
 
 namespace {
 
-/* All ports, by address: two records naming the same device share it. */
+/**
+ * @brief All ports, by address: two records naming the same device share it.
+ */
 struct Registry
 {
     pva::osal::IMutex* mutex = pva::osal::createMutex();
@@ -42,7 +45,10 @@ Registry& registry()
     return r;
 }
 
-/* PARAS_STREAM_PORT_<NAME>, the name upper-cased, other characters as '_'. */
+/**
+ * @brief PARAS_STREAM_PORT_\<NAME>, the name upper-cased, other characters as
+ *        '_'.
+ */
 std::string envName(const std::string& name)
 {
     std::string e = "PARAS_STREAM_PORT_";
@@ -87,8 +93,12 @@ bool Port::parseAddress(const std::string& spec, std::string& host, int& port, s
     return true;
 }
 
-// The port of a link: a name defined with streamPort (no ':'), or a
-// host:port address. One Port per name or address, shared by its records.
+/**
+ * @brief The port of a link: a name defined with streamPort (no ':'), or a
+ *        host:port address.
+ *
+ * One Port per name or address, shared by its records.
+ */
 Port* Port::get(const std::string& spec, std::string& error)
 {
     /* A name has no ':' (an address always has one). */
@@ -121,7 +131,7 @@ Port* Port::get(const std::string& spec, std::string& error)
     return p;
 }
 
-// Counters of every port, for the stream report.
+/** @brief Counters of every port, for the stream report. */
 std::vector<PortStats> Port::allStats()
 {
     std::vector<PortStats> out;
@@ -148,10 +158,10 @@ Port::Port(const std::string& name, const std::string& address, const std::strin
 
 /* ---- Ownership ---------------------------------------------------------- */
 
-/*
- * The OSAL mutex has no timed lock, so take() tries the owner mutex once
- * per millisecond (one tick on an RTOS) until timeoutMs. waiting_ tells
- * the listener that a record wants the port.
+/**
+ * @brief The OSAL mutex has no timed lock, so take() tries the owner mutex once
+ *        per millisecond (one tick on an RTOS) until timeoutMs. waiting_ tells
+ *        the listener that a record wants the port.
  */
 bool Port::take(int timeoutMs)
 {
@@ -273,7 +283,7 @@ void Port::flushInput()
         closeSocket();   // closed meanwhile: the write that follows reports it
 }
 
-// Send a whole message within timeoutMs.
+/** @brief Send a whole message within timeoutMs. */
 bool Port::write(const std::string& bytes, int timeoutMs, std::string& error)
 {
     if(socket_ == 0)
@@ -298,9 +308,13 @@ bool Port::write(const std::string& bytes, int timeoutMs, std::string& error)
     return true;
 }
 
-// Read one message: wait up to firstMs for its start, then up to nextMs
-// between bytes. It ends at the terminator or, without one, at a pause.
-// Bytes after it are kept for the next read.
+/**
+ * @brief Read one message: wait up to firstMs for its start, then up to nextMs
+ *        between bytes.
+ *
+ * It ends at the terminator or, without one, at a pause. Bytes after it are
+ * kept for the next read.
+ */
 Port::ReadResult Port::read(const std::string& terminator, int firstMs, int nextMs, int maxInput,
                             std::string& message, std::string& error)
 {
@@ -424,9 +438,10 @@ void Port::subscribe(const Listener& onMessage, const std::string& terminator, i
     }
 }
 
-/*
- * The listener task: whenever no record wants the port, own it for up to
- * one poll period and hand any message that arrives to the subscribers.
+/**
+ * @brief The listener task: whenever no record wants the port, own it for up to
+ *        one poll period and hand any message that arrives to the subscribers.
+ *
  * Silence here is normal, so it is not counted as a timeout.
  */
 void Port::listenLoop()

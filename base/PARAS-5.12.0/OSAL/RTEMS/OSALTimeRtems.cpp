@@ -1,4 +1,9 @@
 // SPDX-License-Identifier: LicenseRef-PARAS
+/**
+ * @file OSALTimeRtems.cpp
+ * @brief OSAL time on RTEMS: monotonic time, sleeps and the wall clock.
+ *        Implements OSALTime.h.
+ */
 #include "OSALTime.h"
 #include "OSALConfig.h"
 
@@ -35,8 +40,10 @@ bool validTime(const TimeStamp& t)
            t.nanoseconds >= 0 && t.nanoseconds <= 999999999;
 }
 
-/* The time of day stays set once it has been set, so remember it and avoid
- * the conversion in rtems_clock_get_tod() on every timestamp. */
+/**
+ * @brief The time of day stays set once it has been set, so remember it and
+ *        avoid the conversion in rtems_clock_get_tod() on every timestamp.
+ */
 bool todIsSet()
 {
     if(g_todSet)
@@ -52,8 +59,10 @@ bool todIsSet()
 
 } // namespace
 
-// The time from the registered provider, else the RTEMS real-time clock
-// (no valid time until the time of day has been set).
+/**
+ * @brief The time from the registered provider, else the RTEMS real-time clock
+ *        (no valid time until the time of day has been set).
+ */
 bool getCurrentTime(TimeStamp& now)
 {
     rtems_interrupt_lock_context lockContext;
@@ -90,7 +99,11 @@ void setTimeProvider(TimeProvider provider, void* context)
     rtems_interrupt_lock_release(&g_timeLock, &lockContext);
 }
 
-/* Sets the RTEMS time of day. RTEMS rejects dates before 1988-01-01. */
+/**
+ * @brief Sets the RTEMS time of day.
+ *
+ * RTEMS rejects dates before 1988-01-01.
+ */
 bool setCurrentTime(const TimeStamp& now)
 {
     if(!validTime(now))

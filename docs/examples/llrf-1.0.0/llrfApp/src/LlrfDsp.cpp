@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: LicenseRef-PARAS
-/*
- * Pulse processing for llrfApp: see LlrfDsp.h.
+/**
+ * @file LlrfDsp.cpp
+ * @brief Pulse processing for llrfApp: see LlrfDsp.h.
  */
 #include "LlrfDsp.h"
 
@@ -13,7 +14,7 @@ const double kPi = 3.14159265358979323846;
 const double kDeg = 180.0 / kPi;
 const double kFullScale = 32767.0;
 
-/* Difference a - b wrapped into (-180, 180]. */
+/** @brief Difference a - b wrapped into (-180, 180]. */
 double wrapDeg(double d)
 {
     while(d > 180.0) d -= 360.0;
@@ -22,9 +23,12 @@ double wrapDeg(double d)
 }
 } // namespace
 
-// I is the low 16 bits, Q the high 16 bits of each 32-bit word, both signed:
-// the casts to int16_t restore the sign. amplitude = sqrt(I^2 + Q^2),
-// phase = atan2(Q, I), which gives the right quadrant (-180..180 degrees).
+/**
+ * @brief I is the low 16 bits, Q the high 16 bits of each 32-bit word, both
+ *        signed: the casts to int16_t restore the sign. amplitude = sqrt(I^2 +
+ *        Q^2), phase = atan2(Q, I), which gives the right quadrant (-180..180
+ *        degrees).
+ */
 void iqToAmplitudePhase(const uint32_t* words, std::size_t samples, double ampCal,
                         std::vector<double>& amplitude, std::vector<double>& phaseDeg)
 {
@@ -40,10 +44,13 @@ void iqToAmplitudePhase(const uint32_t* words, std::size_t samples, double ampCa
     }
 }
 
-// Mean and RMS over the window. The phase needs care: the ordinary mean of
-// 179 and -179 degrees is 0, but the true mean is 180. The circular mean
-// averages the unit vectors (cos, sin) instead, and the RMS uses wrapped
-// differences from that mean.
+/**
+ * @brief Mean and RMS over the window.
+ *
+ * The phase needs care: the ordinary mean of 179 and -179 degrees is 0, but the
+ * true mean is 180. The circular mean averages the unit vectors (cos, sin)
+ * instead, and the RMS uses wrapped differences from that mean.
+ */
 FlatTop flatTop(const std::vector<double>& amplitude, const std::vector<double>& phaseDeg,
                 std::size_t start, std::size_t length)
 {

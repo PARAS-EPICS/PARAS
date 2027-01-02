@@ -1,9 +1,10 @@
 // SPDX-License-Identifier: LicenseRef-PARAS
-/*
- * ClientApiMcdcTest: the client library's plain API (Client/ParasClient.cpp)
- * with inputs chosen for MC/DC: Config::fromEnvironment for every variable
- * (set, unset, each accepted spelling, out-of-range values) and
- * Value::toString for each kind.
+/**
+ * @file ClientApiMcdcTest.cpp
+ * @brief ClientApiMcdcTest: the client library's plain API
+ *        (Client/ParasClient.cpp) with inputs chosen for MC/DC:
+ *        Config::fromEnvironment for every variable (set, unset, each accepted
+ *        spelling, out-of-range values) and Value::toString for each kind.
  */
 #include "ParasClient.h"
 

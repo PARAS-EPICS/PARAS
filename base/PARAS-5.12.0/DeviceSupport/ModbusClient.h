@@ -2,8 +2,9 @@
 #ifndef PARAS_MODBUS_CLIENT_H
 #define PARAS_MODBUS_CLIENT_H
 
-/*
- * Modbus TCP client connections for the IOC device support.
+/**
+ * @file ModbusClient.h
+ * @brief Modbus TCP client connections for the IOC device support.
  *
  * One Connection per host:port, shared by every record that names it, with
  * one task that owns the socket. Records never wait on the network:
@@ -41,7 +42,7 @@ namespace pva { namespace osal { class IMutex; class ITcpSocket; } }
 namespace paras {
 namespace modbus {
 
-/* State of a poll block or of a write, as the records see it. */
+/** @brief State of a poll block or of a write, as the records see it. */
 struct Status
 {
     enum Kind { Pending, Valid, NoConnection, Timeout, ModbusException, BadResponse };
@@ -56,15 +57,15 @@ struct PollBlock
     Table table;
     uint16_t address;
     uint16_t count;
-    int pollMs;              // -1: read once (and after each write)
+    int pollMs;              ///< -1: read once (and after each write)
     int timeoutMs;
     paras::IoScanList scanList;
 
-    /* Guarded by the connection mutex. */
+    /** @brief Guarded by the connection mutex. */
     std::vector<uint16_t> registers;
     std::vector<bool> bits;
     Status status;
-    uint64_t updates;        // successful reads with changed data
+    uint64_t updates;        ///< successful reads with changed data
     int64_t nextDueMs;
 
     PollBlock(const std::string& name)
@@ -72,7 +73,7 @@ struct PollBlock
           scanList(name), updates(0), nextDueMs(0) {}
 };
 
-/* Result of one write, shared between the record and the task. */
+/** @brief Result of one write, shared between the record and the task. */
 struct WriteResult
 {
     Status status;
@@ -92,35 +93,48 @@ struct ConnectionStats
 class Connection
 {
 public:
-    /* The connection for host:port, created (and its task started) on first use. */
+    /**
+     * @brief The connection for host:port, created (and its task started) on
+     *        first use.
+     */
     static Connection* get(const std::string& host, uint16_t port);
     static std::vector<ConnectionStats> allStats();
 
-    /* An input block; an identical existing block is shared. Never null. */
+    /**
+     * @brief An input block; an identical existing block is shared.
+     *
+     * Never null.
+     */
     PollBlock* addPoll(uint8_t unit, Table table, uint16_t address, uint16_t count, int pollMs,
                        int timeoutMs);
 
-    /* Copy a block's data and status (under the connection lock). */
+    /** @brief Copy a block's data and status (under the connection lock). */
     Status snapshot(const PollBlock* block, std::vector<uint16_t>& registers,
                     std::vector<bool>& bits) const;
 
-    /*
-     * Queue a write. Registers (FC 6 for one, FC 16 for several), coils
-     * (FC 5). With bitMask != 0 the task reads the register and writes it
-     * back with only the masked bits changed (FC 3 then FC 6). `result` is
-     * updated when the device answers. False (nothing queued, result set)
-     * when the device is not connected.
+    /**
+     * @brief Queue a write.
+     *
+     * Registers (FC 6 for one, FC 16 for several), coils (FC 5). With bitMask
+     * != 0 the task reads the register and writes it back with only the masked
+     * bits changed (FC 3 then FC 6). `result` is updated when the device
+     * answers. False (nothing queued, result set) when the device is not
+     * connected.
      */
     bool queueWrite(uint8_t unit, Table table, uint16_t address,
                     const std::vector<uint16_t>& registers, bool coil, uint16_t bitMask,
                     int timeoutMs, const std::shared_ptr<WriteResult>& result);
 
-    /* Wait (bounded) until a block has been read once or failed, for the
-     * initial readback of output records. */
+    /**
+     * @brief Wait (bounded) until a block has been read once or failed, for the
+     *        initial readback of output records.
+     */
     Status waitFirstRead(const PollBlock* block, int timeoutMs) const;
 
-    /* True when `result` has completed past `before`; `status` is its
-     * state (read under the connection lock). */
+    /**
+     * @brief True when `result` has completed past `before`; `status` is its
+     *        state (read under the connection lock).
+     */
     bool writeStatus(const WriteResult& result, uint64_t before, Status& status) const;
 
     bool connected() const;
@@ -133,7 +147,7 @@ private:
     void disconnect(const std::string& reason);
     void pollDue(int64_t now);
     void sendWrites();
-    /* One request/response; false when the connection was lost. */
+    /** @brief One request/response; false when the connection was lost. */
     bool transact(const Frame& request, uint8_t unit, Function function, uint16_t count,
                   int timeoutMs, Response& response);
     void setBlockStatus(PollBlock& block, Status::Kind kind, const std::string& detail);
@@ -153,7 +167,7 @@ private:
     std::string host_;
     uint16_t port_;
     pva::osal::IMutex* mutex_;
-    pva::osal::ITcpSocket* socket_;          // owned by the task
+    pva::osal::ITcpSocket* socket_;          ///< owned by the task
     std::vector<PollBlock*> blocks_;
     std::vector<PendingWrite> writes_;
     bool connected_;

@@ -1,7 +1,10 @@
 // SPDX-License-Identifier: LicenseRef-PARAS
-/*
- * adcDriverTest: the adc driver against its sim model (HAL sim
- * backend), without records or network. `make test` (TARGET=LINUX) runs it.
+/**
+ * @file adcDriverTest.cpp
+ * @brief adcDriverTest: the adc driver against its sim model (HAL sim backend),
+ *        without records or network.
+ *
+ * `make test` (TARGET=LINUX) runs it.
  *
  * Three devices: interrupt mode, polling mode, and one that never delivers
  * data (timeout alarm). Add a check here for every behaviour you add to
@@ -30,10 +33,13 @@ void check(bool ok, const std::string& what)
     }
 }
 
-// A board file in a string, as board.hal would hold it: one [section] per
-// device, with its registers, interrupt and driver instance, and the sim
-// model that stands in for the hardware. The addresses are only names for
-// the sim backend; nothing is mapped on a PC.
+/**
+ * @brief A board file in a string, as board.hal would hold it: one [section]
+ *        per device, with its registers, interrupt and driver instance, and the
+ *        sim model that stands in for the hardware.
+ *
+ * The addresses are only names for the sim backend; nothing is mapped on a PC.
+ */
 const char* const kBoard =
     "[irqdev]\n"
     "regs = 0xA0010000 0x10000\n"
@@ -71,16 +77,20 @@ paras::Driver::Snapshot snap(paras::Driver* d, const char* param)
     return s;
 }
 
-// Write a parameter as a record's put would: find it by name, then
-// writeInt32().
+/**
+ * @brief Write a parameter as a record's put would: find it by name, then
+ *        writeInt32().
+ */
 bool write(paras::Driver* d, const char* param, int32_t value, std::string& error)
 {
     return d->writeInt32(d->findParam(param), value, error);
 }
 
 /* Acquire for a while; check blocks arrive and look like the model's. */
-// The common checks for one device: start acquiring, wait for blocks, and
-// check the parameters a record would read.
+/**
+ * @brief The common checks for one device: start acquiring, wait for blocks,
+ *        and check the parameters a record would read.
+ */
 void acquire(adc::Driver* d, const char* name, std::size_t samples, bool interrupts)
 {
     const std::string n(name);

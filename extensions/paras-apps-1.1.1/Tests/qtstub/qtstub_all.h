@@ -1,10 +1,14 @@
 /* SPDX-License-Identifier: LicenseRef-PARAS */
-/*
- * Qt stand-in for compile checks only (Tests/check_runmanager.sh): declares
- * the subset of Qt 5.15 / Qt 6 that the RunManager console, LlrfPanel,
- * LlrfControl and the parts of ParasPVManager they rely on use, with Qt's signatures, so the compiler
- * checks that code on hosts without Qt. Nothing is implemented or linked;
- * build the application for real with qmake against Qt.
+/**
+ * @file qtstub_all.h
+ * @brief Qt stand-in for compile checks only (Tests/check_runmanager.sh):
+ *        declares the subset of Qt 5.15 / Qt 6 that the RunManager console,
+ *        LlrfPanel, LlrfControl and the parts of ParasPVManager they rely on
+ *        use, with Qt's signatures, so the compiler checks that code on hosts
+ *        without Qt.
+ *
+ * Nothing is implemented or linked; build the application for real with qmake
+ * against Qt.
  */
 #pragma once
 #include <cstdint>
@@ -447,7 +451,7 @@ public:
                                    StandardButton defaultButton = NoButton);
 };
 inline QMessageBox::StandardButtons operator|(QMessageBox::StandardButton a, QMessageBox::StandardButton) { return a; }
-/* Painting (LlrfPanel's WaveformView). */
+/** @brief Painting (LlrfPanel's WaveformView). */
 template<class T> class QVector {
 public:
     QVector(); void clear(); void reserve(int n); void append(const T& v); int size() const; void resize(int n); bool isEmpty() const;

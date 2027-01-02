@@ -1,7 +1,11 @@
 // SPDX-License-Identifier: LicenseRef-PARAS
-// "Soft Channel" for ai: the value comes from INP (a link to another
-// record, fetched by the IOC before processing) or from a constant. No
-// hardware is involved; useful for calculated and test values.
+/**
+ * @file DevAiSoft.cpp
+ * @brief "Soft Channel" for ai: the value comes from INP (a link to another
+ *        record, fetched by the IOC before processing) or from a constant.
+ *
+ * No hardware is involved; useful for calculated and test values.
+ */
 #include "DevAiSoft.h"
 #include "PVRecord.h"
 
@@ -28,8 +32,10 @@ DevAiSoft::DevAiSoft()
 }
 
 
-// ai Soft Channel: a CONSTANT INP (a number) is the initial source value;
-// without INP the record keeps its VAL.
+/**
+ * @brief ai Soft Channel: a CONSTANT INP (a number) is the initial source
+ *        value; without INP the record keeps its VAL.
+ */
 long DevAiSoft::initRecord(PVRecord& record,
                            void* data)
 {
@@ -98,7 +104,10 @@ long DevAiSoft::initRecord(PVRecord& record,
 }
 
 
-// Give the record the source value (the constant, or the last value put).
+/**
+ * @brief Give the record the source value (the constant, or the last value
+ *        put).
+ */
 long DevAiSoft::read(PVRecord& record,
                      void* data)
 {
@@ -135,7 +144,7 @@ long DevAiSoft::read(PVRecord& record,
     return 0;
 }
 
-// A value put to the record becomes the source value (a double).
+/** @brief A value put to the record becomes the source value (a double). */
 long DevAiSoft::write(PVRecord& record,
                       void* data)
 {

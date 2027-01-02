@@ -1,8 +1,11 @@
 // SPDX-License-Identifier: LicenseRef-PARAS
-/*
- * StreamProtocolTest: DeviceSupport/StreamProtocol (no I/O): protocol files
- * (settings, variables, arguments, handlers, errors), output formatting and
- * input scanning for each conversion and flag, messages with checksums.
+/**
+ * @file StreamProtocolTest.cpp
+ * @brief StreamProtocolTest: DeviceSupport/StreamProtocol (no I/O): protocol
+ *        files (settings, variables, arguments, handlers, errors), output
+ *        formatting and input scanning for each conversion and flag, messages
+ *        with checksums.
+ *
  * Expected values follow EPICS StreamDevice 2.8.
  */
 #include "StreamProtocol.h"

@@ -1,9 +1,10 @@
 /* SPDX-License-Identifier: LicenseRef-PARAS */
-/*
- * PVAParser.h
- *
- *  Created on: Aug 7, 2026
- *      Author: radhika
+/**
+ * @file PVAParser.h
+ * @brief PVAParser: reads the 8-byte pvAccess message header and splits a
+ *        received byte stream into whole messages.
+ * @date Aug 7, 2026
+ * @author radhika
  */
 
 #ifndef PVAPARSER_H_

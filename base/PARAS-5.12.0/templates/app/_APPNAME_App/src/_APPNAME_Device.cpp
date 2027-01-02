@@ -1,7 +1,9 @@
 // SPDX-License-Identifier: _LICENSE_
-/*
- * _APPNAME_Device: simulated device (see _APPNAME_Device.h). Replace with the
- * real I/O.
+/**
+ * @file _APPNAME_Device.cpp
+ * @brief _APPNAME_Device: simulated device (see _APPNAME_Device.h).
+ *
+ * Replace with the real I/O.
  */
 #include "_APPNAME_Device.h"
 

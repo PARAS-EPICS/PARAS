@@ -1,14 +1,17 @@
 // SPDX-License-Identifier: LicenseRef-PARAS
-// The ai (analog input) record. One processing:
-//   1. the device support reads: either VAL directly (returns 0) or a raw
-//      value into RVAL (returns kDeviceReadRaw), which is converted to VAL
-//      with LINR/ESLO/EOFF (RecordConvert.h)
-//   2. the limit alarms HIHI, HIGH, LOW, LOLO with HYST are applied
-// A non-zero read status (no new data) leaves VAL and the alarm as they
-// were. SMOO smooths a converted value, as EPICS does:
-//   VAL = new * (1 - SMOO) + previous VAL * SMOO       (0 <= SMOO < 1)
-// except on the first conversion (the record still UDF) or when either
-// value is not finite, where VAL is the new value.
+/**
+ * @file AiRecordSupport.cpp
+ * @brief The ai (analog input) record. One processing:
+ *   1. the device support reads: either VAL directly (returns 0) or a raw
+ *      value into RVAL (returns kDeviceReadRaw), which is converted to VAL
+ *      with LINR/ESLO/EOFF (RecordConvert.h)
+ *   2. the limit alarms HIHI, HIGH, LOW, LOLO with HYST are applied
+ * A non-zero read status (no new data) leaves VAL and the alarm as they
+ * were. SMOO smooths a converted value, as EPICS does:
+ *   VAL = new * (1 - SMOO) + previous VAL * SMOO       (0 <= SMOO < 1)
+ * except on the first conversion (the record still UDF) or when either
+ * value is not finite, where VAL is the new value.
+ */
 #include "AiRecordSupport.h"
 #include "DeviceSupport.h"
 #include "ValueAlarmSupport.h"
@@ -28,7 +31,9 @@ AiRecordSupport::AiRecordSupport()
 {
 }
 
-// Two-pass init as in EPICS; the checks are done by the common code.
+/**
+ * @brief Two-pass init as in EPICS; the checks are done by the common code.
+ */
 long AiRecordSupport::initRecord(
     PVRecord& record,
     int pass)
@@ -48,8 +53,10 @@ long AiRecordSupport::initRecord(
 
     return 0;
 }
-// Read through the device support; a raw reading left in RVAL is
-// converted (RecordConvert.h), then the value alarms are checked.
+/**
+ * @brief Read through the device support; a raw reading left in RVAL is
+ *        converted (RecordConvert.h), then the value alarms are checked.
+ */
 long AiRecordSupport::process(PVRecord& record,
                               DeviceSupport* deviceSupport,
                               void* devicePrivate)
@@ -100,7 +107,9 @@ paras::evaluateValueAlarm(record);
 return 0;
 }
 
-// A put to an ai: passed to the device support (Soft Channel stores it).
+/**
+ * @brief A put to an ai: passed to the device support (Soft Channel stores it).
+ */
 long AiRecordSupport::write(
     PVRecord& record,
     DeviceSupport* deviceSupport,

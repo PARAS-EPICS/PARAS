@@ -1,6 +1,9 @@
 // SPDX-License-Identifier: LicenseRef-PARAS
-// RPC services by channel name: a module registers a handler; a client's
-// pvcall on that name reaches it (the archiver's retrieval does this).
+/**
+ * @file PVARpc.cpp
+ * @brief RPC services by channel name: a module registers a handler; a client's
+ *        pvcall on that name reaches it (the archiver's retrieval does this).
+ */
 #include "PVARpc.h"
 #include "PVAWire.h"
 #include "Registry/PARASRegistry.h"

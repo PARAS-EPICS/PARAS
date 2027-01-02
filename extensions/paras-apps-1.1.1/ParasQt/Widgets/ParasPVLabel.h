@@ -1,5 +1,8 @@
 /* SPDX-License-Identifier: LicenseRef-PARAS */
-// ParasPVLabel: a QLabel that shows a PV's value (readback display).
+/**
+ * @file ParasPVLabel.h
+ * @brief ParasPVLabel: a QLabel that shows a PV's value (readback display).
+ */
 #ifndef PARASPVLABEL_H
 #define PARASPVLABEL_H
 #include "ParasQtGlobal.h"

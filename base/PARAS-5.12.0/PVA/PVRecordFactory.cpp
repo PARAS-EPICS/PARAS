@@ -1,9 +1,13 @@
 // SPDX-License-Identifier: LicenseRef-PARAS
-// Building a record's pvAccess structure from its .db definition: for each
-// record type the Normative Type clients expect (NTScalar for ai/ao/longin,
-// NTEnum for bi/bo/mbbi, NTScalarArray for waveforms, NTNDArray for
-// images), with alarm, timeStamp, display, control and valueAlarm filled
-// from the .db fields (EGU, PREC, HOPR/LOPR, HIHI ...).
+/**
+ * @file PVRecordFactory.cpp
+ * @brief Building a record's pvAccess structure from its .db definition: for
+ *        each record type the Normative Type clients expect (NTScalar for
+ *        ai/ao/longin, NTEnum for bi/bo/mbbi, NTScalarArray for waveforms,
+ *        NTNDArray for images), with alarm, timeStamp, display, control and
+ *        valueAlarm filled from the .db fields (EGU, PREC, HOPR/LOPR, HIHI
+ *        ...).
+ */
 #include "PVRecordFactory.h"
 
 #include <map>
@@ -43,11 +47,13 @@ std::string getField(
     return it->second;
 }
 
-/*
- * Checked conversions of database text. A value that is not a number (or
- * out of range, or not a recognised boolean) is a load error that names the
- * field and the text; it never escapes as an exception (create() turns
- * FieldError into a logged error and a failed record).
+/**
+ * @brief Checked conversions of database text.
+ *
+ * A value that is not a number (or out of range, or not a recognised boolean)
+ * is a load error that names the field and the text; it never escapes as an
+ * exception (create() turns FieldError into a logged error and a failed
+ * record).
  */
 struct FieldError : std::runtime_error
 {
@@ -100,7 +106,9 @@ int32_t parseInt32Text(const std::string& raw, const std::string& field)
     return static_cast<int32_t>(v);
 }
 
-/* Booleans: 1/0, true/false, yes/no, on/off (any case); nothing else. */
+/**
+ * @brief Booleans: 1/0, true/false, yes/no, on/off (any case); nothing else.
+ */
 bool parseBoolText(const std::string& raw, const std::string& field)
 {
     std::string t = trimmedText(raw);
@@ -114,13 +122,15 @@ bool parseBoolText(const std::string& raw, const std::string& field)
                      "' is not a boolean (1/0, true/false, yes/no, on/off)");
 }
 
-/*
- * Fields consumed by the IOC itself rather than stored in a generic record's
- * value: DTYP (device support), SCAN and EVNT (scanning), INP/OUT (device
- * links), FLNK (forward link), TSE (timestamp source) and PINI (process at init).
- * DTYP is never a value field. The others are treated as IOC fields only
- * when written without a type (field(SCAN, "1 second")); a typed field of
- * the same name (field(SCAN, int32, 3)) remains a user value field.
+/**
+ * @brief Fields consumed by the IOC itself rather than stored in a generic
+ *        record's value: DTYP (device support), SCAN and EVNT (scanning),
+ *        INP/OUT (device links), FLNK (forward link), TSE (timestamp source)
+ *        and PINI (process at init).
+ *
+ * DTYP is never a value field. The others are treated as IOC fields only when
+ * written without a type (field(SCAN, "1 second")); a typed field of the same
+ * name (field(SCAN, int32, 3)) remains a user value field.
  */
 bool isIocOwnedField(const DBRecordDef& def, const std::string& path)
 {
@@ -143,12 +153,13 @@ bool isIocOwnedField(const DBRecordDef& def, const std::string& path)
 //     status int32
 // ============================================================
 
-/*
- * Standard alarm (alarm_t) and timeStamp (time_t) at the top level of a
- * structure record, as every normative type carries them. Without them
- * clients see no alarm or time and the IOC has nowhere to stamp the time.
- * A field the database already defines under either name is left as is.
- * Call after the record's own fields are added, before assignOffsets().
+/**
+ * @brief Standard alarm (alarm_t) and timeStamp (time_t) at the top level of a
+ *        structure record, as every normative type carries them.
+ *
+ * Without them clients see no alarm or time and the IOC has nowhere to stamp
+ * the time. A field the database already defines under either name is left as
+ * is. Call after the record's own fields are added, before assignOffsets().
  */
 void addAlarmAndTimeStamp(TypeDef& type)
 {
@@ -171,8 +182,11 @@ void addAlarmAndTimeStamp(TypeDef& type)
     }
 }
 
-/* Initial values: undefined until first processed, no timestamp yet.
- * Only fields that exist with the standard types are touched. */
+/**
+ * @brief Initial values: undefined until first processed, no timestamp yet.
+ *
+ * Only fields that exist with the standard types are touched.
+ */
 void initAlarmAndTimeStamp(PVRecord& record)
 {
     const TypeDef::Field* sev = record.type.find("alarm.severity");
@@ -192,8 +206,12 @@ void initAlarmAndTimeStamp(PVRecord& record)
     }
 }
 
-// Record type structureArray: a fixed demo schema, positions[] of {x y z}
-// and a status. For your own schema use record type structure.
+/**
+ * @brief Record type structureArray: a fixed demo schema, positions[] of {x y
+ *        z} and a status.
+ *
+ * For your own schema use record type structure.
+ */
 bool createStructureArray(
     const DBRecordDef& def,
     PVRecord& record)
@@ -275,10 +293,11 @@ bool createStructureArray(
 
     return true;
 }
-// ============================================================
-// NTScalar<double>
-// Used by: ai, ao
-// ============================================================
+/**
+ * @brief ============================================================
+ *        NTScalar\<double> Used by: ai, ao
+ *        ============================================================
+ */
 double getDoubleField(
     const DBRecordDef& def,
     const std::string& name,
@@ -292,8 +311,8 @@ double getDoubleField(
     return parseDoubleText(value, name);
 }
 
-/*
- * Display and control limits, as EPICS record support reports them
+/**
+ * @brief Display and control limits, as EPICS record support reports them
  * (get_graphic_double / get_control_double for VAL):
  *   display  = LOPR..HOPR for ai, ao, longin, longout
  *   control  = DRVL..DRVH for the output records (ao, longout), which have
@@ -316,7 +335,9 @@ LimitFields getLimitFields(const DBRecordDef& def)
     return l;
 }
 
-/* An integer limit field of longin/longout, read like getDoubleField(). */
+/**
+ * @brief An integer limit field of longin/longout, read like getDoubleField().
+ */
 int32_t getInt32LimitField(const DBRecordDef& def, const std::string& name)
 {
     const double v = getDoubleField(def, name, 0.0);
@@ -326,7 +347,9 @@ int32_t getInt32LimitField(const DBRecordDef& def, const std::string& name)
     return static_cast<int32_t>(v < 0 ? v - 0.5 : v + 0.5);
 }
 
-// A menuAlarmSevr field (NO_ALARM/MINOR/MAJOR/INVALID or 0..3) as 0..3.
+/**
+ * @brief A menuAlarmSevr field (NO_ALARM/MINOR/MAJOR/INVALID or 0..3) as 0..3.
+ */
 int getSeverityField(
     const DBRecordDef& def,
     const std::string& name)
@@ -348,9 +371,11 @@ int getSeverityField(
     return 0;
 }
 
-// An NTScalar double (ai, ao, calc, calcout, dfanout): value, alarm,
-// timeStamp, and display, control and valueAlarm from EGU, PREC, HOPR/LOPR,
-// DRVH/DRVL, HIHI/HIGH/LOW/LOLO and their severities.
+/**
+ * @brief An NTScalar double (ai, ao, calc, calcout, dfanout): value, alarm,
+ *        timeStamp, and display, control and valueAlarm from EGU, PREC,
+ *        HOPR/LOPR, DRVH/DRVL, HIHI/HIGH/LOW/LOLO and their severities.
+ */
 bool createNTScalarDouble(
     const DBRecordDef& def,
     PVRecord& record,
@@ -1534,8 +1559,10 @@ bool leafTypeFromString(
     return false;
 }
 
-// "positions[0]" -> "positions", hadIndex = true
-// "status"       -> "status",    hadIndex = false
+/**
+ * @brief "positions[0]" -> "positions", hadIndex = true
+ * "status"       -> "status",    hadIndex = false
+ */
 std::string stripIndex(
     const std::string& segment,
     bool& hadIndex)
@@ -1547,8 +1574,8 @@ std::string stripIndex(
     return hadIndex ? segment.substr(0, bracket) : segment;
 }
 
-/*
- * Array literal of double[] and string[] fields: items separated by commas,
+/**
+ * @brief Array literal of double[] and string[] fields: items separated by commas,
  * blanks around an item ignored. An item may be written in double quotes,
  * then it may contain commas and \" (a quote); an empty text is an empty
  * array. Unbalanced quotes are an error.
@@ -1606,11 +1633,12 @@ std::vector<std::string> splitList(const std::string& text, const std::string& f
     return items;
 }
 
-/*
- * Walk (and create as needed) the schema nodes for one dotted /
- * bracketed field path, e.g. "positions[0].x". Array indices are
- * stripped before comparing against `built` so that every index
- * of the same array shares one element schema.
+/**
+ * @brief Walk (and create as needed) the schema nodes for one dotted /
+ *        bracketed field path, e.g. "positions[0].x".
+ *
+ * Array indices are stripped before comparing against `built` so that every
+ * index of the same array shares one element schema.
  */
 bool ensureSchemaPath(
     TypeDef& type,
@@ -1690,9 +1718,11 @@ bool ensureSchemaPath(
     return true;
 }
 
-/*
- * Schema validation of a generic structure record, before any TypeDef field
- * is created. Every typed field path must follow
+/**
+ * @brief Schema validation of a generic structure record, before any TypeDef
+ *        field is created.
+ *
+ * Every typed field path must follow
  *
  *     path    = segment { "." segment }
  *     segment = name [ "[" digits "]" ]      (no index on the last segment)
@@ -1728,8 +1758,10 @@ bool parsePathSegment(const std::string& seg, std::string& name, bool& indexed)
     return true;
 }
 
-// Check the typed paths of a structure record before building it: a path
-// cannot be a structure in one field() and a leaf or array in another.
+/**
+ * @brief Check the typed paths of a structure record before building it: a path
+ *        cannot be a structure in one field() and a leaf or array in another.
+ */
 bool validateStructureSchema(const DBRecordDef& def)
 {
     enum Kind { STRUCT, ARRAY, LEAF };
@@ -1798,9 +1830,13 @@ bool validateStructureSchema(const DBRecordDef& def)
     return true;
 }
 
-// Record type structure: the schema and values come from typed field()
-// entries (paths such as "a.b" and "p[0].x"). Every path is validated
-// first; then pass 1 builds the type, pass 2 sets the values.
+/**
+ * @brief Record type structure: the schema and values come from typed field()
+ *        entries (paths such as "a.b" and "p[0].x").
+ *
+ * Every path is validated first; then pass 1 builds the type, pass 2 sets the
+ * values.
+ */
 bool createGenericStructure(
     const DBRecordDef& def,
     PVRecord& record)
@@ -1948,8 +1984,10 @@ bool  createWaveformString(
     return createWaveformArray(def, record, true);
 }
 
-// A waveform as NTScalarArray: NELM elements of the FTVL type (numbers, or
-// strings when strings is true).
+/**
+ * @brief A waveform as NTScalarArray: NELM elements of the FTVL type (numbers,
+ *        or strings when strings is true).
+ */
 static bool createWaveformArray(
     const DBRecordDef& def,
     PVRecord& record,
@@ -2242,8 +2280,8 @@ static bool createWaveformArray(
 // ============================================================
 
 #if PARAS_RECORD_NDARRAY
-/*
- * ndarray record -> epics:nt/NTNDArray:1.0.
+/**
+ * @brief ndarray record -> epics:nt/NTNDArray:1.0.
  *   FTVL  element type: UCHAR (default), CHAR, SHORT, USHORT, LONG, ULONG,
  *         INT64, UINT64, FLOAT, DOUBLE
  *   DIMS  dimension sizes, fastest first, e.g. "640 480" (optional)
@@ -2323,7 +2361,9 @@ CustomTypes& customTypes()
     return types;
 }
 
-/* Types create() handles itself; a registration may not shadow them. */
+/**
+ * @brief Types create() handles itself; a registration may not shadow them.
+ */
 bool isBuiltInType(const std::string& type)
 {
     static const char* const builtIn[] = {
@@ -2363,9 +2403,12 @@ std::string PVRecordFactory::field(const DBRecordDef& def, const std::string& na
     return getField(def, name, fallback);
 }
 
-// Build a record's structure from its definition. This is the exception
-// boundary: a bad field value is reported with the record and field, and
-// the record does not load; nothing escapes into the IOC.
+/**
+ * @brief Build a record's structure from its definition.
+ *
+ * This is the exception boundary: a bad field value is reported with the record
+ * and field, and the record does not load; nothing escapes into the IOC.
+ */
 bool PVRecordFactory::create(const DBRecordDef& def, PVRecord& record)
 {
     /* The exception boundary of the factory: a bad field value is reported
@@ -2388,10 +2431,12 @@ bool PVRecordFactory::create(const DBRecordDef& def, PVRecord& record)
     return false;
 }
 
-// The structure per record type: ai/ao NTScalar double, longin/longout
-// NTScalar int, bi/bo/mbbi/mbbo NTEnum, calc/calcout/dfanout double,
-// fanout/seq an unused integer, mbbiDirect/mbboDirect an integer (bits),
-// waveforms NTScalarArray, and the structure types above.
+/**
+ * @brief The structure per record type: ai/ao NTScalar double, longin/longout
+ *        NTScalar int, bi/bo/mbbi/mbbo NTEnum, calc/calcout/dfanout double,
+ *        fanout/seq an unused integer, mbbiDirect/mbboDirect an integer (bits),
+ *        waveforms NTScalarArray, and the structure types above.
+ */
 bool PVRecordFactory::createUnchecked(
     const DBRecordDef& def,
     PVRecord& record)

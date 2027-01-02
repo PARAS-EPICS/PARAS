@@ -2,8 +2,9 @@
 #ifndef PARAS_CA_SHELL_H
 #define PARAS_CA_SHELL_H
 
-/*
- * IOC shell commands for the CA server (built with PARAS_SHELL=y):
+/**
+ * @file CAShell.h
+ * @brief IOC shell commands for the CA server (built with PARAS_SHELL=y):
  *
  *   casr [level]     CA server report: port, circuits, and per client
  *                    user@host, protocol version, channel and subscription

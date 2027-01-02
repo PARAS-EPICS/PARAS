@@ -2,8 +2,9 @@
 #ifndef PARAS_BRANDING_H
 #define PARAS_BRANDING_H
 
-/*
- * PARAS branding for every ParasQt application.
+/**
+ * @file ParasBranding.h
+ * @brief PARAS branding for every ParasQt application.
  *
  * Nothing to call: linking libParasQtCore is enough. When the QApplication is
  * created the library
@@ -33,14 +34,20 @@ class QWidget;
 
 namespace ParasBranding
 {
-/* The PARAS icon (16..256 px). */
+/** @brief The PARAS icon (16..256 px). */
 QIcon icon();
 
-/* The PARAS badge: tile + "PARAS". Object name "parasBadge". A click on it
- * opens showLicences(). */
+/**
+ * @brief The PARAS badge: tile + "PARAS".
+ *
+ * Object name "parasBadge". A click on it opens showLicences().
+ */
 QWidget *createBadge(QWidget *parent, int tileHeight = 24);
 
-/* Dialog with the PARAS licence, the third-party notices and Qt's licence. */
+/**
+ * @brief Dialog with the PARAS licence, the third-party notices and Qt's
+ *        licence.
+ */
 void showLicences(QWidget *parent);
 }
 

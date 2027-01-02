@@ -1,4 +1,9 @@
 // SPDX-License-Identifier: LicenseRef-PARAS
+/**
+ * @file OSALTimeZephyr.cpp
+ * @brief OSAL time on Zephyr: monotonic time, sleeps and the wall clock.
+ *        Implements OSALTime.h.
+ */
 #include "OSALTime.h"
 #include "OSALConfig.h"
 
@@ -40,7 +45,9 @@ bool validTime(const TimeStamp& t)
            t.nanoseconds >= 0 && t.nanoseconds <= 999999999;
 }
 
-/* Monotonic nanoseconds since boot, at the best resolution available. */
+/**
+ * @brief Monotonic nanoseconds since boot, at the best resolution available.
+ */
 uint64_t monotonicNanoseconds()
 {
 #ifdef CONFIG_TIMER_HAS_64BIT_CYCLE_COUNTER
@@ -52,8 +59,10 @@ uint64_t monotonicNanoseconds()
 
 } // namespace
 
-// The time from the registered provider, else the calibrated offset on the
-// uptime.
+/**
+ * @brief The time from the registered provider, else the calibrated offset on
+ *        the uptime.
+ */
 bool getCurrentTime(TimeStamp& now)
 {
     k_spinlock_key_t key = k_spin_lock(&g_timeLock);
@@ -93,7 +102,9 @@ void setTimeProvider(TimeProvider provider, void* context)
     k_spin_unlock(&g_timeLock, key);
 }
 
-/* Calibrates the PARAS clock: `now` is the wall time at this instant. */
+/**
+ * @brief Calibrates the PARAS clock: `now` is the wall time at this instant.
+ */
 bool setCurrentTime(const TimeStamp& now)
 {
     if(!validTime(now))

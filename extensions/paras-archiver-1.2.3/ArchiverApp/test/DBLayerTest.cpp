@@ -1,9 +1,10 @@
 // SPDX-License-Identifier: LicenseRef-PARAS
-/*
- * DBLayer test: codec, crypto, time parsing, and one conformance suite run
- * against every backend that is reachable.
+/**
+ * @file DBLayerTest.cpp
+ * @brief DBLayer test: codec, crypto, time parsing, and one conformance suite
+ *        run against every backend that is reachable.
  *
- *     DBLayerTest <scratch-dir>
+ *     DBLayerTest \<scratch-dir>
  *         PARAS_TEST_PG_URI=postgresql://paras:secret@127.0.0.1:55432/paras_test
  *         PARAS_TEST_PG_MD5_URI=...      (optional: an md5-password user)
  *         PARAS_TEST_REDIS_URI=redis://127.0.0.1:56379/3
@@ -32,7 +33,7 @@ static int checks = 0;
 #define CHECK_MSG(cond, msg) do { ++checks; if(!(cond)) { ++failures; \
     std::printf("FAIL %s:%d: %s (%s)\n", __FILE__, __LINE__, #cond, std::string(msg).c_str()); std::fflush(stdout); } } while(0)
 
-static const TimeNs T0 = 1765000000LL * 1000000000LL + 123456789;   // 2025-12-06T05:46:40.123456789Z
+static const TimeNs T0 = 1765000000LL * 1000000000LL + 123456789;   ///< 2025-12-06T05:46:40.123456789Z
 static const TimeNs SEC = 1000000000LL;
 
 static Sample scalar(const std::string& pv, TimeNs t, double v, int severity = 0)

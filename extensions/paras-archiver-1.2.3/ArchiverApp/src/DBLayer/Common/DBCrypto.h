@@ -1,7 +1,8 @@
 /* SPDX-License-Identifier: LicenseRef-PARAS */
-/*
- * DBLayer: the few hash functions database logins need, without a crypto
- * library (so the network backends build on any PARAS target).
+/**
+ * @file DBCrypto.h
+ * @brief DBLayer: the few hash functions database logins need, without a crypto
+ *        library (so the network backends build on any PARAS target).
  *
  *   md5Hex           PostgreSQL "md5" password authentication
  *   sha256, hmacSha256, pbkdf2Sha256
@@ -23,7 +24,7 @@ namespace db {
 namespace crypto {
 
 std::string md5Hex(const std::string& data);
-std::string sha256(const std::string& data);                       // 32 raw bytes
+std::string sha256(const std::string& data);                       ///< 32 raw bytes
 std::string hmacSha256(const std::string& key, const std::string& data);
 std::string pbkdf2Sha256(const std::string& password, const std::string& salt, unsigned iterations);
 std::string base64Encode(const std::string& data);

@@ -1,18 +1,19 @@
 /* SPDX-License-Identifier: LicenseRef-PARAS */
 #ifndef PARAS_DRIVER_H
 #define PARAS_DRIVER_H
-/*
- * PARAS driver support (docs/HAL.md): the layer between hardware drivers and
- * records, in the spirit of EPICS asynPortDriver.
+/**
+ * @file Driver.h
+ * @brief PARAS driver support (docs/HAL.md): the layer between hardware drivers
+ *        and records, in the spirit of EPICS asynPortDriver.
  *
  * A driver owns its hardware (through the HAL) and publishes named
  * parameters. Records reach them with the generic device support
- * DTYP "Driver" and the link "@<driver> <PARAM>", so a new driver needs no
+ * DTYP "Driver" and the link "@\<driver> \<PARAM>", so a new driver needs no
  * device support of its own:
  *
  *   record(longin, "DMA:TRANSFERS") {
  *       field(DTYP, "Driver")
- *       field(INP,  "@dma0 TRANSFERS")
+ *       field(INP,  "\@dma0 TRANSFERS")
  *       field(SCAN, "I/O Intr")
  *   }
  *
@@ -54,18 +55,22 @@ public:
     const std::string& name() const { return name_; }
     virtual const char* typeName() const = 0;
 
-    /* Called once, after every record is initialized (DTYP "Driver" init,
-     * or Driver::startAll()). Start tasks, attach interrupts. */
+    /**
+     * @brief Called once, after every record is initialized (DTYP "Driver"
+     *        init, or Driver::startAll()).
+     *
+     * Start tasks, attach interrupts.
+     */
     virtual bool start(std::string& error)
     {
         (void)error;
         return true;
     }
-    /* Text for dbior / the shell; the default lists the parameters. */
+    /** @brief Text for dbior / the shell; the default lists the parameters. */
     virtual std::string report() const;
 
     /* ---- parameters ---------------------------------------------------- */
-    /* Returns the index (>= 0), or -1 if the name is taken. */
+    /** @brief Returns the index (>= 0), or -1 if the name is taken. */
     int addParam(const std::string& name, Type type, bool writable = false);
     int findParam(const std::string& name) const;
     std::size_t paramCount() const;
@@ -73,81 +78,100 @@ public:
     Type paramType(int index) const;
     bool paramWritable(int index) const;
 
-    /* Store a value; it is posted at the next publish(). */
+    /** @brief Store a value; it is posted at the next publish(). */
     void setInt32(int index, int32_t value);
     void setFloat64(int index, double value);
     void setString(int index, const std::string& value);
     void setInt32Array(int index, const std::vector<int32_t>& value);
     void setFloat64Array(int index, const std::vector<double>& value);
-    /* Alarm on a parameter (severity 0 clears it): records show it. */
+    /** @brief Alarm on a parameter (severity 0 clears it): records show it. */
     void setAlarm(int index, int severity, const char* status, const std::string& message = std::string());
 
     int32_t getInt32(int index) const;
     double getFloat64(int index) const;
     std::string getString(int index) const;
 
-    /* Process the I/O Intr records of every parameter changed since the
-     * last publish(). */
+    /**
+     * @brief Process the I/O Intr records of every parameter changed since the
+     *        last publish().
+     */
     void publish();
 
-    /* ---- writes from records (override to act on them) ------------------ */
+    /**
+     * @brief ---- writes from records (override to act on them)
+     *        ------------------
+     */
     virtual bool writeInt32(int index, int32_t value, std::string& error);
     virtual bool writeFloat64(int index, double value, std::string& error);
     virtual bool writeString(int index, const std::string& value, std::string& error);
-    /* From an aao record (DTYP "Driver"); the default keeps the array. */
+    /**
+     * @brief From an aao record (DTYP "Driver"); the default keeps the array.
+     */
     virtual bool writeInt32Array(int index, const std::vector<int32_t>& value, std::string& error);
     virtual bool writeFloat64Array(int index, const std::vector<double>& value, std::string& error);
 
     /* ---- for the device support ----------------------------------------- */
-    // A consistent copy of one parameter (value, alarm, time), taken under the
-    // driver's lock: what the DTYP "Driver" device support copies into the
-    // record when the record processes.
+    /**
+     * @brief A consistent copy of one parameter (value, alarm, time), taken
+     *        under the driver's lock: what the DTYP "Driver" device support
+     *        copies into the record when the record processes.
+     */
     struct Snapshot
     {
         Type type;
         int32_t i;
         double d;
         std::string s;
-        std::vector<double> array;      // Int32Array and Float64Array
+        std::vector<double> array;      ///< Int32Array and Float64Array
         int severity;
         const char* status;
         std::string message;
-        int64_t seconds;                // time of the last set*
+        int64_t seconds;                ///< time of the last set*
         int32_t nanoseconds;
-        bool defined;                   // set at least once
+        bool defined;                   ///< set at least once
     };
     bool snapshot(int index, Snapshot& out) const;
     IoScanList* scanList(int index);
 
     /* ---- registry ------------------------------------------------------- */
-    // Driver types and instances: a type ("adc") is registered once with a
-    // factory function; each board-file line "driver = adc adc0" makes an
-    // instance named adc0 by calling that factory with the device's section of
-    // the board file. Records name the instance: INP "@adc0 VALUE".
+    /**
+     * @brief Driver types and instances: a type ("adc") is registered once with
+     *        a factory function; each board-file line "driver = adc adc0" makes
+     *        an instance named adc0 by calling that factory with the device's
+     *        section of the board file.
+     *
+     * Records name the instance: INP "\@adc0 VALUE".
+     */
     typedef Driver* (*Factory)(const std::string& instance, const hal::DeviceDesc& device, std::string& error);
     static bool registerType(const std::string& type, Factory factory);
     static std::vector<std::string> types();
-    /* A driver by instance name, or nullptr. */
+    /** @brief A driver by instance name, or nullptr. */
     static Driver* find(const std::string& name);
     static std::vector<Driver*> all();
-    /* Create one driver (device may be a placeholder with no keys). */
+    /** @brief Create one driver (device may be a placeholder with no keys). */
     static Driver* create(const std::string& type, const std::string& instance, const hal::DeviceDesc& device,
                           std::string& error);
-    /* Create the drivers named by the board's "driver = <type> <instance>"
-     * keys that do not exist yet. */
+    /**
+     * @brief Create the drivers named by the board's "driver = \<type>
+     *        \<instance>" keys that do not exist yet.
+     */
     static bool createFromBoard(std::string& error);
-    /* start() every driver not started yet. */
+    /** @brief start() every driver not started yet. */
     static bool startAll(std::string& error);
-    /* The same from a short-lived task, so start() runs only once tasks can
-     * run. Record initialization (DTYP "Driver" init) uses this: on an RTOS
-     * the database is loaded before the scheduler starts, where a driver's
-     * start() must not sleep, wait or take a lock. */
+    /**
+     * @brief The same from a short-lived task, so start() runs only once tasks
+     *        can run.
+     *
+     * Record initialization (DTYP "Driver" init) uses this: on an RTOS the
+     * database is loaded before the scheduler starts, where a driver's start()
+     * must not sleep, wait or take a lock.
+     */
     static bool startAllDeferred();
-    /* All drivers' reports. */
+    /** @brief All drivers' reports. */
     static std::string reportAll();
 
 protected:
-    /* Add a driver created in code (Driver::create adds its own). */
+    /** @brief Add a driver created in code (Driver::create adds its own). */
     static void add(Driver* driver);
 
 private:
@@ -162,18 +186,24 @@ private:
     bool started_;
 };
 
-/* Board-file setup in one call: load the board file (when no device is
- * known yet: $PARAS_BOARD, else /paras/board.hal on an RTOS image) and
- * create its drivers. Safe to call more than once. */
+/**
+ * @brief Board-file setup in one call: load the board file (when no device is
+ *        known yet: $PARAS_BOARD, else /paras/board.hal on an RTOS image) and
+ *        create its drivers.
+ *
+ * Safe to call more than once.
+ */
 bool loadDefaultBoard(std::string& error);
 
 } // namespace paras
 
-/* Register a driver type at static initialization:
+/**
+ * @brief Register a driver type at static initialization:
  *   static paras::Driver* makeMine(const std::string& n, const paras::hal::DeviceDesc& d, std::string& e);
  *   PARAS_DRIVER_TYPE(makeMine, "my-type")
  * (In a static library, reference the object from the application, or call
- * paras::Driver::registerType() from code instead.) */
+ * paras::Driver::registerType() from code instead.)
+ */
 #define PARAS_DRIVER_TYPE(factory, type) \
     static const bool paras_driver_type_##factory = ::paras::Driver::registerType(type, &factory);
 

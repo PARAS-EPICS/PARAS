@@ -1,13 +1,14 @@
 // SPDX-License-Identifier: LicenseRef-PARAS
-/*
- * Sim models for llrfApp on the PC (HAL sim backend, Linux builds only):
+/**
+ * @file LlrfSim.cpp
+ * @brief Sim models for llrfApp on the PC (HAL sim backend, Linux builds only):
  *
  *   "llrf-core"  the LLRF core of LlrfRegs.h: internal trigger, a cavity-like
  *                pulse (fill, flat top, decay) at the amplitude and phase
  *                setpoints with noise, packed I/Q into a one-pulse FIFO,
  *                ST_PULSE / ST_OVERFLOW and the "pulse" interrupt line.
  *   "llrf-dma"   the S2MM side of an AXI DMA 7.1 in simple mode, fed from
- *                that FIFO ("sim.source = <core device>").
+ *                that FIFO ("sim.source = \<core device>").
  *
  * The driver code is the same as on the board: only the board file differs
  * (sim.model keys). Interrupts have level semantics: the handler must clear
@@ -36,8 +37,10 @@ namespace sim = paras::hal::sim;
 using namespace paras::axidma;
 
 /* The AXI4-Stream FIFO between the core and the DMA: one pulse deep. */
-// The two models share the FIFO, as the core and the DMA share it in the
-// FPGA: the core puts a pulse in, the DMA model takes it out.
+/**
+ * @brief The two models share the FIFO, as the core and the DMA share it in the
+ *        FPGA: the core puts a pulse in, the DMA model takes it out.
+ */
 struct Fifo
 {
     std::mutex mutex;
@@ -56,7 +59,10 @@ Fifo& fifo(const std::string& core)
     return *f;
 }
 
-/* ---- "llrf-core" ----------------------------------------------------------- */
+/**
+ * @brief ---- "llrf-core"
+ *        -----------------------------------------------------------
+ */
 class CoreModel : public sim::Model
 {
 public:
@@ -146,9 +152,11 @@ private:
     }
 
     /* A cavity-like pulse: fill (tau = n/12), flat top, decay after 3/4. */
-    // Shape of a pulse in a resonant cavity: the field rises as 1 - exp(-t/tau)
-    // while the RF drive is on, stays at the setpoint, then decays as exp(-t/tau)
-    // when the drive stops.
+    /**
+     * @brief Shape of a pulse in a resonant cavity: the field rises as 1 -
+     *        exp(-t/tau) while the RF drive is on, stays at the setpoint, then
+     *        decays as exp(-t/tau) when the drive stops.
+     */
     void fill(std::vector<uint32_t>& out)
     {
         const uint32_t n = samples_;
@@ -174,7 +182,7 @@ private:
         return static_cast<int16_t>(v > 32767 ? 32767 : v < -32768 ? -32768 : std::lround(v));
     }
 
-    /* Deterministic noise (no rand(): runs repeat exactly). */
+    /** @brief Deterministic noise (no rand(): runs repeat exactly). */
     double gauss()
     {
         double s = 0;
@@ -204,11 +212,14 @@ private:
 };
 
 /* ---- "llrf-dma": S2MM of an AXI DMA, simple mode --------------------------- */
-// The DMA as the driver sees it: the S2MM registers of an AXI DMA in simple
-// mode (control, status, destination address, length). Writing the length
-// starts a transfer; the model copies the pulse into the destination
-// buffer at about the real speed, then sets the done bit and raises its
-// interrupt.
+/**
+ * @brief The DMA as the driver sees it: the S2MM registers of an AXI DMA in
+ *        simple mode (control, status, destination address, length).
+ *
+ * Writing the length starts a transfer; the model copies the pulse into the
+ * destination buffer at about the real speed, then sets the done bit and raises
+ * its interrupt.
+ */
 class DmaModel : public sim::Model
 {
 public:
@@ -297,7 +308,7 @@ private:
         sim::runAfter(this, 20, [this, gen]() { step(gen); });
     }
 
-    /* Wait for a packet in the FIFO, then move it at ~400 MB/s. */
+    /** @brief Wait for a packet in the FIFO, then move it at ~400 MB/s. */
     void step(unsigned gen)
     {
         if(gen != generation_ || !active_)

@@ -1,7 +1,10 @@
 // SPDX-License-Identifier: LicenseRef-PARAS
-// The IOC's shell commands (dbl, dbpr, dbgf, dbgrep, dbtr, dbior, pvlist, pvinfo,
-// timeShow, postEvent ...):
-// reports on records, fields and drivers, named as in EPICS iocsh.
+/**
+ * @file IOCCommands.cpp
+ * @brief The IOC's shell commands (dbl, dbpr, dbgf, dbgrep, dbtr, dbior,
+ *        pvlist, pvinfo, timeShow, postEvent ...): reports on records, fields
+ *        and drivers, named as in EPICS iocsh.
+ */
 #include "IOCCommands.h"
 #include "OSALTime.h"
 #include <cstdio>
@@ -23,8 +26,10 @@ namespace paras {
 namespace shell {
 namespace {
 
-/* "YYYY-MM-DD hh:mm:ss.nnnnnnnnn UTC" without libc time functions, which
- * are not reliably available on embedded targets (civil-from-days). */
+/**
+ * @brief "YYYY-MM-DD hh:mm:ss.nnnnnnnnn UTC" without libc time functions, which
+ *        are not reliably available on embedded targets (civil-from-days).
+ */
 std::string formatUtc(const pva::osal::TimeStamp& t)
 {
     const int64_t secs = t.secondsPastEpoch;
@@ -62,7 +67,7 @@ bool parseNonNegative(const std::string& text, int64_t& value)
     return true;
 }
 
-// A type code as the shell prints it (struct, int32, float64 ...).
+/** @brief A type code as the shell prints it (struct, int32, float64 ...). */
 const char* typeName(PVATypeCode type)
 {
     switch(type)
@@ -96,7 +101,9 @@ void appendSchema(std::ostringstream& out, const TypeDef::Field* field,
 
 
 
-// A value node as one line of text for dbpr/dbgf (arrays as their size).
+/**
+ * @brief A value node as one line of text for dbpr/dbgf (arrays as their size).
+ */
 std::string nodeText(const PVValue::Node& node)
 {
     std::ostringstream out;
@@ -139,8 +146,10 @@ void appendValues(std::ostringstream& out, const PVValue::Node& node, const std:
     else out << "  " << prefix << " = " << nodeText(node) << "\n";
 }
 
-/* SCAN period in the EPICS menu style: 100 ms -> ".1 second",
- * 2500 ms -> "2.5 second", 1000 ms -> "1 second". */
+/**
+ * @brief SCAN period in the EPICS menu style: 100 ms -> ".1 second", 2500 ms ->
+ *        "2.5 second", 1000 ms -> "1 second".
+ */
 std::string periodText(unsigned int ms)
 {
     std::string text = std::to_string(ms / 1000);
@@ -173,20 +182,27 @@ std::string padRight(const std::string& text, size_t width)
     return text.size() >= width ? text + " " : text + std::string(width - text.size(), ' ');
 }
 
-/* One row per record for "dbl -l". Fields come from the record instance,
- * which is read-only once the IOC is running. */
+/**
+ * @brief One row per record for "dbl -l".
+ *
+ * Fields come from the record instance, which is read-only once the IOC is
+ * running.
+ */
 struct DblRow
 {
     std::string name, rtyp, scan, evnt, dtyp, pini, flnk;
 };
 
-/* Scan configuration totals for "dbl -l" and "dbl -s". Keys keep first-seen
- * order so the output follows the database order. */
+/**
+ * @brief Scan configuration totals for "dbl -l" and "dbl -s".
+ *
+ * Keys keep first-seen order so the output follows the database order.
+ */
 struct DblSummary
 {
     size_t total, passive, ioIntr, unknown, pini;
-    std::vector<std::pair<std::string, size_t> > periodic; // period -> count
-    std::vector<std::pair<std::string, size_t> > event;    // EVNT -> count
+    std::vector<std::pair<std::string, size_t> > periodic; ///< period -> count
+    std::vector<std::pair<std::string, size_t> > event;    ///< EVNT -> count
     DblSummary() : total(0), passive(0), ioIntr(0), unknown(0), pini(0) {}
 
     static void bump(std::vector<std::pair<std::string, size_t> >& v, const std::string& key)
@@ -227,7 +243,7 @@ struct DblSummary
         }
     }
 
-    /* "Total: 19 record(s): 15 Passive, 4 periodic (4 x .1 second)" */
+    /** @brief "Total: 19 record(s): 15 Passive, 4 periodic (4 x .1 second)" */
     std::string line() const
     {
         std::string out = "Total: " + std::to_string(total) + " record(s): " +
@@ -241,7 +257,7 @@ struct DblSummary
         return out + "\n";
     }
 
-    /* Scan breakdown table for "dbl -s". */
+    /** @brief Scan breakdown table for "dbl -s". */
     std::string table() const
     {
         std::ostringstream out;
@@ -260,9 +276,13 @@ struct DblSummary
 
 } // anonymous namespace
 
-// The IOC's shell commands: pvlist, pvinfo, dbl, dbpr, dbgf, dbgrep,
-// timeShow, timeSet, dbtr, postEvent, listRPC, dbior. Each collects what it
-// needs under the record lock and prints only after the lock is released.
+/**
+ * @brief The IOC's shell commands: pvlist, pvinfo, dbl, dbpr, dbgf, dbgrep,
+ *        timeShow, timeSet, dbtr, postEvent, listRPC, dbior.
+ *
+ * Each collects what it needs under the record lock and prints only after the
+ * lock is released.
+ */
 void registerIOCCommands(CommandRegistry& registry, PARASIOC& ioc)
 {
     CommandInfo list;

@@ -1,8 +1,12 @@
 // SPDX-License-Identifier: LicenseRef-PARAS
-// Wall-clock time for timestamps and the monotonic clock for durations;
-// what each source is and their order is explained in OSALTime.h.
-// Linux: CLOCK_REALTIME (kept by the OS, e.g. NTP or PTP, so
-// setCurrentTime() refuses) and CLOCK_MONOTONIC.
+/**
+ * @file OSALTimeLinux.cpp
+ * @brief Wall-clock time for timestamps and the monotonic clock for durations;
+ *        what each source is and their order is explained in OSALTime.h.
+ *
+ * Linux: CLOCK_REALTIME (kept by the OS, e.g. NTP or PTP, so setCurrentTime()
+ * refuses) and CLOCK_MONOTONIC.
+ */
 #include "OSALTime.h"
 #include "OSALConfig.h"
 
@@ -26,7 +30,7 @@ bool validTime(const TimeStamp& t)
 }
 }
 
-// The time from the registered provider, else CLOCK_REALTIME.
+/** @brief The time from the registered provider, else CLOCK_REALTIME. */
 bool getCurrentTime(TimeStamp& now)
 {
     TimeProvider provider;

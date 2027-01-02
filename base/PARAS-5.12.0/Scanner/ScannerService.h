@@ -1,4 +1,10 @@
 /* SPDX-License-Identifier: LicenseRef-PARAS */
+/**
+ * @file ScannerService.h
+ * @brief Portable periodic scanner. The scanner owns scheduling only; callbacks
+ *        perform the actual record processing and are always called without the
+ *        scanner registry lock held.
+ */
 #ifndef PARAS_SCANNER_SERVICE_H
 #define PARAS_SCANNER_SERVICE_H
 
@@ -11,8 +17,8 @@
 
 namespace paras {
 
-/*
- * Portable periodic scanner.  The scanner owns scheduling only; callbacks
+/**
+ * @brief Portable periodic scanner.  The scanner owns scheduling only; callbacks
  * perform the actual record processing and are always called without the
  * scanner registry lock held.
  *
@@ -23,9 +29,12 @@ namespace paras {
 class ScannerService
 {
 public:
-    /* `priority`: the PRIO this scanner serves (0 LOW, 1 MEDIUM, 2 HIGH);
-     * its task runs at the matching kPriorityScan* (OSALTask.h). A MEDIUM
-     * or HIGH scanner with no records starts no task. */
+    /**
+     * @brief `priority`: the PRIO this scanner serves (0 LOW, 1 MEDIUM, 2
+     *        HIGH); its task runs at the matching kPriorityScan* (OSALTask.h).
+     *
+     * A MEDIUM or HIGH scanner with no records starts no task.
+     */
     explicit ScannerService(unsigned int tickMs = 10, int priority = 0);
     int priority() const { return priority_; }
     ~ScannerService();

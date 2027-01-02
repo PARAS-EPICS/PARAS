@@ -1,8 +1,12 @@
 // SPDX-License-Identifier: LicenseRef-PARAS
-// Linux events (OSALEvent.h): a flag with a condition variable. signal()
-// sets it and wakes the waiter; wait() blocks until it is set and clears
-// it, so several signals before a wait count as one. There are no
-// interrupts in a Linux process, so signalFromIsr() is signal().
+/**
+ * @file OSALEventLinux.cpp
+ * @brief Linux events (OSALEvent.h): a flag with a condition variable. signal()
+ *        sets it and wakes the waiter; wait() blocks until it is set and clears
+ *        it, so several signals before a wait count as one.
+ *
+ * There are no interrupts in a Linux process, so signalFromIsr() is signal().
+ */
 #include "OSALEvent.h"
 #include "OSALConfig.h"
 

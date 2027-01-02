@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: LicenseRef-PARAS
-/*
- * PARAS command-line client tools, built on the PARAS client library.
+/**
+ * @file paras_client_tools.cpp
+ * @brief PARAS command-line client tools, built on the PARAS client library.
  *
  * One program, called by the name of the tool (a hard link per name):
  *
@@ -8,7 +9,7 @@
  *   paras-pvget     paras-pvput     paras-pvmonitor     paras-pvinfo      pvAccess
  *   paras-pvcall                                                         pvAccess RPC
  *
- * or as `paras-client <tool> ...`. Names may carry "ca://" or "pva://" to
+ * or as `paras-client \<tool> ...`. Names may carry "ca://" or "pva://" to
  * choose the protocol explicitly. The IOCs are found as by the EPICS tools
  * (EPICS_CA_ADDR_LIST, EPICS_PVA_ADDR_LIST, ...).
  *
@@ -50,13 +51,13 @@ void onSignal(int)
 
 struct Options
 {
-    std::string tool;        // get, put, monitor, info, call
-    std::string protocol;    // ca or pva
-    double timeout = 2.0;    // seconds to connect and to complete an operation
-    bool terse = false;      // -t: the value only
-    bool all = false;        // -a: time stamp and alarm
-    bool json = false;       // -j: complete pvAccess value as JSON
-    long count = -1;         // -c: monitor updates before exiting
+    std::string tool;        ///< get, put, monitor, info, call
+    std::string protocol;    ///< ca or pva
+    double timeout = 2.0;    ///< seconds to connect and to complete an operation
+    bool terse = false;      ///< -t: the value only
+    bool all = false;        ///< -a: time stamp and alarm
+    bool json = false;       ///< -j: complete pvAccess value as JSON
+    long count = -1;         ///< -c: monitor updates before exiting
     std::vector<std::string> args;
 };
 
@@ -77,8 +78,10 @@ std::string number(double v, int precision)
     return buf;
 }
 
-/* `array`: the PV can hold several elements (waveform NELM > 1): printed with
- * its element count, as caget does, even when it holds one or none. */
+/**
+ * @brief `array`: the PV can hold several elements (waveform NELM > 1): printed
+ *        with its element count, as caget does, even when it holds one or none.
+ */
 std::string valueText(const Value& v, const Display& d, bool array = false)
 {
     switch(v.kind())
@@ -142,7 +145,7 @@ std::string alarmText(const Alarm& a)
     return std::string(" ") + (a.message.empty() ? "?" : a.message) + " " + severityText(a.severity);
 }
 
-/* One line for get and monitor. */
+/** @brief One line for get and monitor. */
 void printReading(const Options& o, const std::string& name, const Data& d, bool withTime, bool array = false)
 {
     if(o.json && !d.structure.empty())
@@ -178,7 +181,7 @@ std::string qualified(const Options& o, const std::string& name)
     return o.protocol + "://" + name;
 }
 
-/* The name as printed: without the protocol prefix. */
+/** @brief The name as printed: without the protocol prefix. */
 std::string bare(const std::string& name)
 {
     const std::size_t p = name.find("://");
@@ -202,8 +205,11 @@ bool connect(const std::shared_ptr<Channel>& ch, double timeout)
     return waitFor([&]() { return ch->connected(); }, timeout);
 }
 
-/* One reading through a monitor: the first update carries value, alarm and
- * time stamp (a CA get here returns value and metadata without the time). */
+/**
+ * @brief One reading through a monitor: the first update carries value, alarm
+ *        and time stamp (a CA get here returns value and metadata without the
+ *        time).
+ */
 bool readTimed(const std::shared_ptr<Channel>& ch, double timeout, Data& out)
 {
     /* The callback may still run after a timeout, from the client's
@@ -229,7 +235,7 @@ bool readTimed(const std::shared_ptr<Channel>& ch, double timeout, Data& out)
     return ok;
 }
 
-// A GET that waits for the reply, up to timeout seconds.
+/** @brief A GET that waits for the reply, up to timeout seconds. */
 bool getNow(const std::shared_ptr<Channel>& ch, double timeout, Data& out, Status& status)
 {
     struct Reply { std::mutex m; bool done = false; Status status; Data data; };
@@ -283,9 +289,13 @@ int toolGet(Context& ctx, const Options& o)
     return rc;
 }
 
-/* Array values may be written as separate words (1 2 3), comma separated
- * (1,2,3) or JSON-style ([1,2,3], [1, 2, 3]); this splits them into words.
- * Strings are kept as given. */
+/**
+ * @brief Array values may be written as separate words (1 2 3), comma separated
+ *        (1,2,3) or JSON-style ([1,2,3], [1, 2, 3]); this splits them into
+ *        words.
+ *
+ * Strings are kept as given.
+ */
 std::vector<std::string> splitArrayWords(const std::vector<std::string>& in)
 {
     std::vector<std::string> out;
@@ -306,9 +316,11 @@ std::vector<std::string> splitArrayWords(const std::vector<std::string>& in)
     return out;
 }
 
-/* Returns false (and the reason) when the words cannot be the channel's
- * type: nothing is written then, unlike EPICS caput which would send text
- * the server turns into 0. */
+/**
+ * @brief Returns false (and the reason) when the words cannot be the channel's
+ *        type: nothing is written then, unlike EPICS caput which would send
+ *        text the server turns into 0.
+ */
 bool parseValue(const std::shared_ptr<Channel>& ch, const std::vector<std::string>& given, Value& out,
                 std::string& error)
 {
@@ -373,8 +385,10 @@ bool parseValue(const std::shared_ptr<Channel>& ch, const std::vector<std::strin
     return true;
 }
 
-// caput/pvput: connect, write the value (or the named fields), and print
-// the value before and after, as the EPICS tools do.
+/**
+ * @brief caput/pvput: connect, write the value (or the named fields), and print
+ *        the value before and after, as the EPICS tools do.
+ */
 int toolPut(Context& ctx, const Options& o)
 {
     if(o.args.size() < 2)
@@ -443,8 +457,11 @@ int toolPut(Context& ctx, const Options& o)
     return 0;
 }
 
-// camonitor/pvmonitor: one line per update until Ctrl-C. Callbacks run on
-// the client's threads, so output is serialized here.
+/**
+ * @brief camonitor/pvmonitor: one line per update until Ctrl-C.
+ *
+ * Callbacks run on the client's threads, so output is serialized here.
+ */
 int toolMonitor(Context& ctx, const Options& o)
 {
     /* Callbacks run on the client's threads and can still arrive while the
@@ -501,7 +518,7 @@ int toolMonitor(Context& ctx, const Options& o)
     return 0;
 }
 
-// The type tree, as pvinfo prints it.
+/** @brief The type tree, as pvinfo prints it. */
 void printType(const Structure& s, const std::string& path, int indent)
 {
     for(const std::string& f : s.fieldNames(path))
@@ -519,8 +536,11 @@ void printType(const Structure& s, const std::string& path, int indent)
     }
 }
 
-// cainfo/pvinfo: connection state, protocol, security (TLS with the
-// server and certificate status, or plain with the method), and the type.
+/**
+ * @brief cainfo/pvinfo: connection state, protocol, security (TLS with the
+ *        server and certificate status, or plain with the method), and the
+ *        type.
+ */
 int toolInfo(Context& ctx, const Options& o)
 {
     int rc = 0;
@@ -574,8 +594,10 @@ int toolInfo(Context& ctx, const Options& o)
     return rc;
 }
 
-// pvcall SERVICE [name=value ...]: an RPC with the arguments as an
-// NTURI query, printing the result.
+/**
+ * @brief pvcall SERVICE [name=value ...]: an RPC with the arguments as an NTURI
+ *        query, printing the result.
+ */
 int toolCall(Context& ctx, const Options& o)
 {
     if(o.args.empty())
@@ -667,8 +689,10 @@ void usage(const Options& o, const char* prog)
                 "  names may carry ca:// or pva://. PARAS %s\n", PARAS_VERSION_STRING);
 }
 
-// Which tool and protocol from the name the program was called by
-// ("paras-caget" -> get over CA ...).
+/**
+ * @brief Which tool and protocol from the name the program was called by
+ *        ("paras-caget" -> get over CA ...).
+ */
 bool selectTool(const std::string& word, Options& o)
 {
     std::string w = word;

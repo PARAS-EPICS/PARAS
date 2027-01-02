@@ -1,4 +1,9 @@
 /* SPDX-License-Identifier: LicenseRef-PARAS */
+/**
+ * @file OSALWorkQueue.h
+ * @brief A pool of worker tasks taking jobs from a queue: submit() returns at
+ *        once and a worker runs the job later.
+ */
 #ifndef PARAS_OSAL_WORK_QUEUE_H
 #define PARAS_OSAL_WORK_QUEUE_H
 
@@ -15,10 +20,14 @@ namespace pva { namespace osal {
  * shutdown() stops accepting new work and drains already accepted jobs.
  * join() waits for all workers.  Destroy only after join() has returned.
  */
-// A pool of worker tasks taking jobs from a queue: submit() returns at
-// once and a worker runs the job later. Use it to move slow work (a file
-// write, a network request) off a task that must stay responsive. submit()
-// returns false when the queue is full (`capacity`), instead of blocking.
+/**
+ * @brief A pool of worker tasks taking jobs from a queue: submit() returns at
+ *        once and a worker runs the job later.
+ *
+ * Use it to move slow work (a file write, a network request) off a task that
+ * must stay responsive. submit() returns false when the queue is full
+ * (`capacity`), instead of blocking.
+ */
 class IWorkQueue
 {
 public:
@@ -30,12 +39,12 @@ public:
     virtual std::size_t queued() const = 0;
 };
 
-/* Returns null if any OSAL primitive cannot be allocated. */
+/** @brief Returns null if any OSAL primitive cannot be allocated. */
 IWorkQueue* createWorkQueue(unsigned int workers,
                             std::size_t capacity,
                             const char* taskName,
                             unsigned int stackBytes,
-                            int priority = -1);   // PARAS priority (OSALTask.h); -1: port default
+                            int priority = -1);   ///< PARAS priority (OSALTask.h); -1: port default
 
 } } // namespace pva::osal
 #endif

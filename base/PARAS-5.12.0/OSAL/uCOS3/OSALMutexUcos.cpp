@@ -1,4 +1,9 @@
 // SPDX-License-Identifier: LicenseRef-PARAS
+/**
+ * @file OSALMutexUcos.cpp
+ * @brief OSAL mutex on uC/OS-III (OS_MUTEX, which has priority inheritance).
+ *        Implements OSALMutex.h.
+ */
 #include "OSALMutex.h"
 #include "OSALConfig.h"
 
@@ -9,12 +14,13 @@
 namespace pva {
 namespace osal {
 
-/*
- * uC/OS-III mutex (OSMutex): priority inheritance, and an owner may lock it
- * again (OwnerNestingCtr), so the same class serves createMutex() and
- * createRecursiveMutex(). Created on first use while the kernel runs, so a
- * mutex may be constructed before OSStart(); before that, lock()/unlock()
- * do nothing (one thread only).
+/**
+ * @brief uC/OS-III mutex (OSMutex): priority inheritance, and an owner may lock
+ *        it again (OwnerNestingCtr), so the same class serves createMutex() and
+ *        createRecursiveMutex().
+ *
+ * Created on first use while the kernel runs, so a mutex may be constructed
+ * before OSStart(); before that, lock()/unlock() do nothing (one thread only).
  */
 class UcosMutex final : public IMutex
 {

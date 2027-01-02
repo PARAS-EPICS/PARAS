@@ -1,4 +1,8 @@
 // SPDX-License-Identifier: LicenseRef-PARAS
+/**
+ * @file OSALTimerEventUcos.cpp
+ * @brief OSAL periodic timer event on uC/OS-III. Implements OSALTimerEvent.h.
+ */
 #include "OSALTimerEvent.h"
 #include "OSALConfig.h"
 
@@ -9,10 +13,12 @@
 namespace pva {
 namespace osal {
 
-/*
- * Timer event for uC/OS-III without a separate timer task: wait() pends on a
- * semaphore with a timeout that ends at the next deadline. A timeout means
- * the period elapsed (returns true); a post means stop() (returns false).
+/**
+ * @brief Timer event for uC/OS-III without a separate timer task: wait() pends
+ *        on a semaphore with a timeout that ends at the next deadline.
+ *
+ * A timeout means the period elapsed (returns true); a post means stop()
+ * (returns false).
  *
  * Same behaviour as the FreeRTOS version:
  *  - deadlines keep their phase from start(): start + n * period;

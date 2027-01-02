@@ -1,8 +1,7 @@
 /* SPDX-License-Identifier: LicenseRef-PARAS */
-/*
- * OSALConfig.h
- *
- * Operating System Abstraction Layer configuration.
+/**
+ * @file OSALConfig.h
+ * @brief Operating System Abstraction Layer configuration.
  *
  * The operating system is selected at build time.
  */
@@ -10,9 +9,7 @@
 #ifndef OSAL_CONFIG_H_
 #define OSAL_CONFIG_H_
 
-/*
- * Supported operating systems
- */
+/** @brief Supported operating systems */
 #define OSAL_OS_LINUX       1
 #define OSAL_OS_FREERTOS    2
 #define OSAL_OS_VXWORKS     3

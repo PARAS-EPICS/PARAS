@@ -1,8 +1,11 @@
 // SPDX-License-Identifier: LicenseRef-PARAS
-// PVA TCP server over real sockets: the handshake (SET_BYTE_ORDER, then
-// CONNECTION_VALIDATION), two clients at once (one open session must not
-// block another's handshake), and a malformed frame ending each session
-// cleanly.
+/**
+ * @file PVATcpSocketIntegrationTest.cpp
+ * @brief PVA TCP server over real sockets: the handshake (SET_BYTE_ORDER, then
+ *        CONNECTION_VALIDATION), two clients at once (one open session must not
+ *        block another's handshake), and a malformed frame ending each session
+ *        cleanly.
+ */
 #include "PVA/PVAUDP.h"
 #include "IOC/IProcessVariable.h"
 

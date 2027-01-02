@@ -1,8 +1,11 @@
 // SPDX-License-Identifier: LicenseRef-PARAS
-/*
- * addaDriver: see addaDriver.h for the register map, board keys and
- * parameters. Only the HAL and the OSAL are used, so the same code runs on
- * the board (zynqmp backend) and on a PC (sim backend, addaSim.cpp).
+/**
+ * @file addaDriver.cpp
+ * @brief addaDriver: see addaDriver.h for the register map, board keys and
+ *        parameters.
+ *
+ * Only the HAL and the OSAL are used, so the same code runs on the board
+ * (zynqmp backend) and on a PC (sim backend, addaSim.cpp).
  *
  * Where to change what:
  *   registers, bits          addaDriver.h, namespace reg
@@ -26,15 +29,23 @@
 
 namespace adda {
 
-// The HAL (hardware abstraction layer) gives registers (Region), interrupts
-// and events with one API. Which device is where comes from the board file
-// (board.hal), so the code has no addresses in it. On a PC the "sim"
-// backend gives the same API over a simulated device (adcSim.cpp).
+/**
+ * @brief The HAL (hardware abstraction layer) gives registers (Region),
+ *        interrupts and events with one API.
+ *
+ * Which device is where comes from the board file (board.hal), so the code has
+ * no addresses in it. On a PC the "sim" backend gives the same API over a
+ * simulated device (adcSim.cpp).
+ */
 namespace hal = paras::hal;
 
-// The constructor only declares the parameters (name, type, writable) and
-// reads the optional board keys, each checked for range; a missing or bad
-// key keeps the default. No hardware is touched yet.
+/**
+ * @brief The constructor only declares the parameters (name, type, writable)
+ *        and reads the optional board keys, each checked for range; a missing
+ *        or bad key keeps the default.
+ *
+ * No hardware is touched yet.
+ */
 Driver::Driver(const std::string& name, const hal::DeviceDesc& device)
     : paras::Driver(name), device_(device.name), regs_(0), irq_(0), dataReady_(0), task_(0),
       stop_(false), irqs_(0), samples_(256), pollMs_(10), timeoutMs_(1000),
@@ -87,9 +98,13 @@ Driver::~Driver()
     delete ctlLock_;
 }
 
-// Map the registers and check the region is large enough for the block,
-// take the interrupt if the board file gives one, then put the device in a
-// known state. Everything here is quick: init() runs while the IOC starts.
+/**
+ * @brief Map the registers and check the region is large enough for the block,
+ *        take the interrupt if the board file gives one, then put the device in
+ *        a known state.
+ *
+ * Everything here is quick: init() runs while the IOC starts.
+ */
 bool Driver::init(std::string& error)
 {
     hal::Board& b = hal::board();
@@ -147,9 +162,12 @@ bool Driver::init(std::string& error)
     return true;
 }
 
-// Called once the records are initialised. Only now is the interrupt
-// enabled: an interrupt before the records exist would have nobody to
-// tell.
+/**
+ * @brief Called once the records are initialised.
+ *
+ * Only now is the interrupt enabled: an interrupt before the records exist
+ * would have nobody to tell.
+ */
 bool Driver::start(std::string& error)
 {
     if(regs_ == 0)
@@ -194,8 +212,10 @@ bool Driver::start(std::string& error)
     return true;
 }
 
-// Set stop_, wake the task (it may be waiting for data), wait for it to
-// end, then stop the device and its interrupt.
+/**
+ * @brief Set stop_, wake the task (it may be waiting for data), wait for it to
+ *        end, then stop the device and its interrupt.
+ */
 void Driver::stop()
 {
     if(task_ == 0)
@@ -220,10 +240,14 @@ void Driver::stop()
 
 /* ISR context: registers, atomics and Event::signalFromIsr() only. The line
  * is level-triggered: acknowledge the device before returning. */
-// Runs in interrupt context: no locks, no memory allocation, no logging,
-// nothing that can block. Acknowledge the device (or a level-triggered
-// line fires again at once), count, and wake the acquisition task, which
-// does the real work at task level ("top half / bottom half").
+/**
+ * @brief Runs in interrupt context: no locks, no memory allocation, no logging,
+ *        nothing that can block.
+ *
+ * Acknowledge the device (or a level-triggered line fires again at once),
+ * count, and wake the acquisition task, which does the real work at task level
+ * ("top half / bottom half").
+ */
 void Driver::onInterrupt(void* self)
 {
     Driver* d = static_cast<Driver*>(self);
@@ -232,9 +256,13 @@ void Driver::onInterrupt(void* self)
     d->dataReady_->signalFromIsr();
 }
 
-// A client put to a RUN or GAIN record arrives here, on the record's
-// processing thread. Range checks happen before touching the hardware;
-// returning false gives the record a WRITE alarm with `error` as text.
+/**
+ * @brief A client put to a RUN or GAIN record arrives here, on the record's
+ *        processing thread.
+ *
+ * Range checks happen before touching the hardware; returning false gives the
+ * record a WRITE alarm with `error` as text.
+ */
 bool Driver::writeInt32(int index, int32_t value, std::string& error)
 {
     if(regs_ == 0)
@@ -296,8 +324,10 @@ bool Driver::writeInt32(int index, int32_t value, std::string& error)
     return paras::Driver::writeInt32(index, value, error);    // keep the value
 }
 
-// The loop's settings: range-checked, then handed to the loop under its
-// lock (it picks them up at its next cycle).
+/**
+ * @brief The loop's settings: range-checked, then handed to the loop under its
+ *        lock (it picks them up at its next cycle).
+ */
 bool Driver::writeFloat64(int index, double value, std::string& error)
 {
     if((index == P_KP || index == P_KI) && (value < 0.0 || value > 1000.0))
@@ -323,16 +353,18 @@ bool Driver::writeFloat64(int index, double value, std::string& error)
  * lock), read the ADC, compute, write the DAC. Every 100 ms: set the
  * parameters and publish, so records see 10 Hz while the loop runs at
  * 1/loop-ms. No allocation, no I/O and no long lock inside the cycle. */
-// A PI (proportional-integral) controller:
-//     err = SP - PV                 how far the measurement is from the setpoint
-//     integral += KI * err * ts     the I part accumulates the error over time
-//     out = KP * err + integral     the P part reacts to the error now
-// "Bumpless": when the loop is switched on, the integral starts at the
-// DAC's present value, so the output does not jump.
-// "Anti-windup": while the output is at its limit the integral is held,
-// or it would grow without bound and overshoot when the error reverses.
-// The timing statistics (mean period, jitter, overruns) show whether the
-// task keeps its period: the point of running it at acquisition priority.
+/**
+ * @brief A PI (proportional-integral) controller:
+ *     err = SP - PV                 how far the measurement is from the setpoint
+ *     integral += KI * err * ts     the I part accumulates the error over time
+ *     out = KP * err + integral     the P part reacts to the error now
+ * "Bumpless": when the loop is switched on, the integral starts at the
+ * DAC's present value, so the output does not jump.
+ * "Anti-windup": while the output is at its limit the integral is held,
+ * or it would grow without bound and overshoot when the error reverses.
+ * The timing statistics (mean period, jitter, overruns) show whether the
+ * task keeps its period: the point of running it at acquisition priority.
+ */
 void Driver::controlTask()
 {
     pva::osal::ITimerEvent* timer = pva::osal::createTimerEvent();
@@ -417,8 +449,10 @@ void Driver::controlTask()
     delete timer;
 }
 
-// The registers hold 32-bit signed values: read as uint32_t, cast to
-// int32_t to keep the sign, then to double for the parameter.
+/**
+ * @brief The registers hold 32-bit signed values: read as uint32_t, cast to
+ *        int32_t to keep the sign, then to double for the parameter.
+ */
 void Driver::readBlock()
 {
     for(uint32_t k = 0; k < samples_; ++k)
@@ -428,7 +462,10 @@ void Driver::readBlock()
     setInt32(P_COUNT, static_cast<int32_t>(regs_->read32(reg::COUNT)));
 }
 
-/* The DAC readback and busy bit; true if either changed (the caller publishes). */
+/**
+ * @brief The DAC readback and busy bit; true if either changed (the caller
+ *        publishes).
+ */
 bool Driver::readDac()
 {
     const int32_t rb = static_cast<int32_t>(regs_->read32(reg::DAC_RB));
@@ -447,11 +484,14 @@ bool Driver::snapshotDefined(int index) const
     return snapshot(index, s) && s.defined;
 }
 
-// The acquisition loop. With an interrupt it waits for the handler's
-// signal (at most 100 ms, so stop_ is noticed); without one it polls
-// STATUS. A block is read only while RUN is set. If RUN is set and no
-// block comes for timeoutMs_, STATUS goes to TIMEOUT/MAJOR once, and back
-// to NO_ALARM with the next block.
+/**
+ * @brief The acquisition loop.
+ *
+ * With an interrupt it waits for the handler's signal (at most 100 ms, so stop_
+ * is noticed); without one it polls STATUS. A block is read only while RUN is
+ * set. If RUN is set and no block comes for timeoutMs_, STATUS goes to
+ * TIMEOUT/MAJOR once, and back to NO_ALARM with the next block.
+ */
 void Driver::acquisitionTask()
 {
     uint64_t lastData = pva::osal::monotonicMilliseconds();
@@ -502,7 +542,9 @@ void Driver::acquisitionTask()
     }
 }
 
-// What dbior (the IOC shell's driver report) prints for this driver.
+/**
+ * @brief What dbior (the IOC shell's driver report) prints for this driver.
+ */
 std::string Driver::report() const
 {
     std::ostringstream o;
@@ -525,10 +567,14 @@ std::string Driver::report() const
 
 namespace {
 
-// The factory: the IOC calls it for each "driver = adda <instance>" line of
-// the board file. On an init failure the driver is kept anyway, with the
-// reason in STATUS and a COMM/INVALID alarm: an operator then sees on the
-// screen why the device does not work, instead of an IOC that did not start.
+/**
+ * @brief The factory: the IOC calls it for each "driver = adda \<instance>"
+ *        line of the board file.
+ *
+ * On an init failure the driver is kept anyway, with the reason in STATUS and a
+ * COMM/INVALID alarm: an operator then sees on the screen why the device does
+ * not work, instead of an IOC that did not start.
+ */
 paras::Driver* makeDriver(const std::string& instance, const hal::DeviceDesc& device, std::string& error)
 {
     Driver* d = new Driver(instance, device);

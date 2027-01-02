@@ -1,7 +1,9 @@
 /* SPDX-License-Identifier: LicenseRef-PARAS */
-/*
- * Engine tests: one or more per behaviour rule (docs/DESIGN.md), with a fake
- * PV back end and a fake clock, so every case is exact and needs no network.
+/**
+ * @file SeqEngineTest.cpp
+ * @brief Engine tests: one or more per behaviour rule (docs/DESIGN.md), with a
+ *        fake PV back end and a fake clock, so every case is exact and needs no
+ *        network.
  */
 #include "SeqEngine.h"
 #include "SeqLoader.h"
@@ -16,10 +18,14 @@ using namespace pseq;
 
 namespace {
 
-// A minimal test framework: CHECK(cond, "format", ...) counts every check
-// and prints the failing condition, its line and a message; main() exits
-// non-zero when any failed. The do { } while(0) lets the macro be used
-// like one statement, also inside an if without braces.
+/**
+ * @brief A minimal test framework: CHECK(cond, "format", ...) counts every
+ *        check and prints the failing condition, its line and a message; main()
+ *        exits non-zero when any failed.
+ *
+ * The do { } while(0) lets the macro be used like one statement, also inside an
+ * if without braces.
+ */
 int g_checks = 0, g_failures = 0;
 std::string g_test;
 
@@ -36,9 +42,11 @@ std::string g_test;
         }                                                                                                           \
     } while(0)
 
-// Time under the test's control: a test sets clock.now forward ("2 s
-// later") and calls process(), so timer behaviour is checked exactly and
-// instantly, with no sleeping.
+/**
+ * @brief Time under the test's control: a test sets clock.now forward ("2 s
+ *        later") and calls process(), so timer behaviour is checked exactly and
+ *        instantly, with no sleeping.
+ */
 class FakeClock : public IClock
 {
 public:
@@ -57,9 +65,11 @@ struct PutRecord
     uint64_t token;
 };
 
-// Stands in for the network: records every put and get the machine starts
-// (so the test can check them) and keeps the sink, through which the test
-// plays the server: connections, values, put completions.
+/**
+ * @brief Stands in for the network: records every put and get the machine
+ *        starts (so the test can check them) and keeps the sink, through which
+ *        the test plays the server: connections, values, put completions.
+ */
 class FakeBackend : public IPvBackend
 {
 public:
@@ -104,7 +114,7 @@ public:
     void close() { closed = true; }
 };
 
-// Records everything the machine reports, in order.
+/** @brief Records everything the machine reports, in order. */
 class FakeStatus : public IStatusSink
 {
 public:
@@ -140,9 +150,11 @@ PvData num(double v, int severity = 0)
 }
 
 /* One machine with its fakes. */
-// One machine with its fakes, plus shortcuts: start(json) loads and starts
-// a definition, connect()/value() deliver PV events, run() lets the machine
-// process them, completeLastPut() answers the last put.
+/**
+ * @brief One machine with its fakes, plus shortcuts: start(json) loads and
+ *        starts a definition, connect()/value() deliver PV events, run() lets
+ *        the machine process them, completeLastPut() answers the last put.
+ */
 struct Rig
 {
     FakeClock clock;
@@ -194,7 +206,7 @@ struct Rig
     }
 };
 
-/* The turn-on machine of the design note, with a fault state. */
+/** @brief The turn-on machine of the design note, with a fault state. */
 const char* const kTurnOn = R"JSON({
   "machine": "$(NAME=cav1)-turn-on",
   "start": "idle",
@@ -219,7 +231,9 @@ const char* const kTurnOn = R"JSON({
   "on_put_failure": "fault"
 })JSON";
 
-// The complete example: start, turn-on sequence, fault and recovery.
+/**
+ * @brief The complete example: start, turn-on sequence, fault and recovery.
+ */
 void testTurnOn()
 {
     g_test = "turn-on example";
@@ -263,8 +277,10 @@ void testTurnOn()
     CHECK(r.def->status == "SEQ:cav1-turn-on:", "default status prefix: %s", r.def->status.c_str());
 }
 
-// A guard that is already true when a state is entered fires at once,
-// without waiting for the next change of its PVs.
+/**
+ * @brief A guard that is already true when a state is entered fires at once,
+ *        without waiting for the next change of its PVs.
+ */
 void testRule4ImmediateGuard()
 {
     g_test = "rule 4: guard already true on entry";
@@ -277,7 +293,10 @@ void testRule4ImmediateGuard()
     CHECK(r.state() == "b", "%s", r.state().c_str());
 }
 
-// Transitions are checked in file order; when two are true, the first wins.
+/**
+ * @brief Transitions are checked in file order; when two are true, the first
+ *        wins.
+ */
 void testRule6Order()
 {
     g_test = "rule 6: first true transition wins";
@@ -292,8 +311,10 @@ void testRule6Order()
     CHECK(r.state() == "first", "%s", r.state().c_str());
 }
 
-// With a monitor queue, a value that goes 0 -> 1 -> 0 between two checks
-// is still seen: each update is an event, handled in order.
+/**
+ * @brief With a monitor queue, a value that goes 0 -> 1 -> 0 between two checks
+ *        is still seen: each update is an event, handled in order.
+ */
 void testRule7Pulse()
 {
     g_test = "rule 7: a pulse between checks is not lost";
@@ -330,8 +351,10 @@ void testRule8Overflow()
     CHECK(said, "message about the full queue");
 }
 
-// A disconnected, never-received or INVALID input makes the guard false,
-// whatever the expression says.
+/**
+ * @brief A disconnected, never-received or INVALID input makes the guard false,
+ *        whatever the expression says.
+ */
 void testRule9BadData()
 {
     g_test = "rule 9: bad data never satisfies a guard";
@@ -357,8 +380,10 @@ void testRule9BadData()
     }
 }
 
-// Losing a PV the current state uses sends the machine to on_disconnect;
-// losing a PV only other states use does not.
+/**
+ * @brief Losing a PV the current state uses sends the machine to on_disconnect;
+ *        losing a PV only other states use does not.
+ */
 void testRule10Disconnect()
 {
     g_test = "rule 10: disconnect of a used PV";
@@ -379,8 +404,10 @@ void testRule10Disconnect()
     CHECK(r.state() == "lost" && r.m->fault(), "used PV: %s", r.state().c_str());
 }
 
-// "after" fires when the time in the state is up; "held" needs the guard
-// true for the whole time; both are cancelled when the state is left.
+/**
+ * @brief "after" fires when the time in the state is up; "held" needs the guard
+ *        true for the whole time; both are cancelled when the state is left.
+ */
 void testTimers()
 {
     g_test = "rules 11-13: after, held, timers cancelled";
@@ -449,8 +476,10 @@ void testPutFailure()
     }
 }
 
-// While entry actions run, value changes are queued; the transitions are
-// checked once the entry actions are done, with all values applied.
+/**
+ * @brief While entry actions run, value changes are queued; the transitions are
+ *        checked once the entry actions are done, with all values applied.
+ */
 void testRule2Deferred()
 {
     g_test = "rule 2: events during entry are queued, then checked";
@@ -765,7 +794,10 @@ void testNoTargetStays()
 }
 
 
-// A back end whose open() fails, as with no network: start() must report it.
+/**
+ * @brief A back end whose open() fails, as with no network: start() must report
+ *        it.
+ */
 class RefusingBackend : public FakeBackend
 {
 public:

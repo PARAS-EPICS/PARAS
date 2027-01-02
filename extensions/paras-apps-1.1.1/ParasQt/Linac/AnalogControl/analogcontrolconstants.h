@@ -1,13 +1,17 @@
 /* SPDX-License-Identifier: LicenseRef-PARAS */
-// AnalogControlConstants: shared enums and values of the analog controls:
-// continuous-change rates (slow, medium, fast timer periods 100, 50 and
-// 25 ms), the up/stop/down modes, and the default slider layout.
-//
-// Part of the linac console widgets (ParasQt/Linac), ported from a
-// QEFramework GUI to the PARAS native client. PVs are reached through
-// PvMonitor (pvmonitor.h) and ParasPVManager::shared(); the console
-// configuration comes from Settings.ini and the channel CSV files in
-// INI_FILE_PATH (set by the application's main()).
+/**
+ * @file analogcontrolconstants.h
+ * @brief AnalogControlConstants: shared enums and values of the analog
+ *        controls: continuous-change rates (slow, medium, fast timer periods
+ *        100, 50 and 25 ms), the up/stop/down modes, and the default slider
+ *        layout.
+ *
+ * Part of the linac console widgets (ParasQt/Linac), ported from a
+ * QEFramework GUI to the PARAS native client. PVs are reached through
+ * PvMonitor (pvmonitor.h) and ParasPVManager::shared(); the console
+ * configuration comes from Settings.ini and the channel CSV files in
+ * INI_FILE_PATH (set by the application's main()).
+ */
 #ifndef ANALOGCONTROLCONSTANTS_H
 #define ANALOGCONTROLCONSTANTS_H
 

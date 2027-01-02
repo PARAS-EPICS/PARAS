@@ -1,9 +1,10 @@
 /* SPDX-License-Identifier: LicenseRef-PARAS */
-/*
- * PVDataBase.h
+/**
+ * @file PVDatabase.h
+ * @brief PVDataBase.h
  *
- *  Created on: Aug 19, 2026
- *      Author: radhika
+ * @date Aug 19, 2026
+ * @author radhika
  */
 
 #ifndef PVDATABASE_H_
@@ -25,17 +26,21 @@ public:
 	~PVDatabase();
     bool add(PVRecord record);
 
-    /* A record name or an alias; see addAlias(). */
+    /** @brief A record name or an alias; see addAlias(). */
     bool exists(const std::string& name) const;
-    /* alias(NAME): a second name for a record, accepted by every lookup
-     * below. Fails if the target does not exist or the name is taken. */
+    /**
+     * @brief alias(NAME): a second name for a record, accepted by every lookup
+     *        below.
+     *
+     * Fails if the target does not exist or the name is taken.
+     */
     bool addAlias(const std::string& alias, const std::string& target);
-    /* The record's own name for a record name or an alias. */
+    /** @brief The record's own name for a record name or an alias. */
     std::string canonicalName(const std::string& name) const;
-    /* All aliases, sorted. */
+    /** @brief All aliases, sorted. */
     std::vector<std::string> aliasNames() const;
 
-    /* Names of all records, sorted. */
+    /** @brief Names of all records, sorted. */
     std::vector<std::string> names() const;
 
     PVRecord* find(const std::string& name);
@@ -44,9 +49,9 @@ public:
     bool get(const std::string& name,
                  PVRecord& record) const;
 
-    /*
-     * ------------------------------------------------------------
-     * Locking contract for PVRecord:
+    /**
+     * @brief ------------------------------------------------------------
+     *        Locking contract for PVRecord:
      *
      * `type`, `name`, and `dataType` are set once when a record is
      * added (PVAProject.cpp, at startup, before any client thread
@@ -70,8 +75,8 @@ public:
         const std::string& name,
         const std::function<void(const PVRecord&)>& fn) const;
 
-    /*
-     * Return a process-wide, strictly increasing update sequence number.
+    /**
+     * @brief Return a process-wide, strictly increasing update sequence number.
      *
      * Call it inside a withRecord() callback, at the moment a record value
      * is copied for publication. Copies of one record are serialized by that
@@ -82,13 +87,15 @@ public:
      */
     static uint64_t nextUpdateSequence();
 
-    /*
-     * Run `fn` with several records locked together, for a consistent
-     * snapshot (group PVs with +atomic). The locks are taken in sorted name
-     * order, the same order every time, so two such calls cannot deadlock;
-     * every other path locks one record at a time and never waits for a
-     * second, so it cannot deadlock against this either. `fn` gets the
-     * records in the order of `names` (0 for a name not in the database).
+    /**
+     * @brief Run `fn` with several records locked together, for a consistent
+     *        snapshot (group PVs with +atomic).
+     *
+     * The locks are taken in sorted name order, the same order every time, so
+     * two such calls cannot deadlock; every other path locks one record at a
+     * time and never waits for a second, so it cannot deadlock against this
+     * either. `fn` gets the records in the order of `names` (0 for a name not
+     * in the database).
      */
     bool withRecords(
         const std::vector<std::string>& names,
@@ -100,11 +107,11 @@ private:
     std::map<std::string, std::string> aliases;   /* alias -> record name */
     const std::string& resolveLocked(const std::string& name) const;
 
-    /*
-     * The database mutex protects the record map itself. Each
-     * PVRecord has its own mutex for mutable record state. This
-     * keeps one slow record/device operation from blocking access
-     * to every other PV.
+    /**
+     * @brief The database mutex protects the record map itself.
+     *
+     * Each PVRecord has its own mutex for mutable record state. This keeps one
+     * slow record/device operation from blocking access to every other PV.
      */
     mutable pva::osal::IMutex* mutex_;
 };

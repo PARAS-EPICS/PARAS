@@ -2,8 +2,10 @@
 #ifndef PARAS_CA_SERVER_H
 #define PARAS_CA_SERVER_H
 
-/*
- * Channel Access server (CA protocol 4.13, as served by EPICS Base RSRV).
+/**
+ * @file CAServer.h
+ * @brief Channel Access server (CA protocol 4.13, as served by EPICS Base
+ *        RSRV).
  *
  *   UDP task     answers name searches on the server port (5064) and sends
  *                beacons (CA_PROTO_RSRV_IS_UP) to the beacon port (5065):
@@ -61,15 +63,19 @@ class CACircuit;
 
 struct CAServerConfig
 {
-    /* UDP search port and TCP listen port (EPICS_CA_SERVER_PORT). */
+    /** @brief UDP search port and TCP listen port (EPICS_CA_SERVER_PORT). */
     uint16_t serverPort;
-    /* Beacon destination port (EPICS_CA_REPEATER_PORT). */
+    /** @brief Beacon destination port (EPICS_CA_REPEATER_PORT). */
     uint16_t beaconPort;
-    /* Beacon destinations (EPICS_CAS_BEACON_ADDR_LIST); empty = none. */
+    /**
+     * @brief Beacon destinations (EPICS_CAS_BEACON_ADDR_LIST); empty = none.
+     */
     std::vector<std::string> beaconAddresses;
-    /* Most concurrent client circuits; more connections are refused. */
+    /**
+     * @brief Most concurrent client circuits; more connections are refused.
+     */
     unsigned maxCircuits;
-    /* Largest payload accepted or sent (EPICS_CA_MAX_ARRAY_BYTES). */
+    /** @brief Largest payload accepted or sent (EPICS_CA_MAX_ARRAY_BYTES). */
     uint32_t maxArrayBytes;
 
     CAServerConfig()
@@ -87,29 +93,44 @@ public:
              const CAServerConfig& config = CAServerConfig());
     ~CAServer();
 
-    /* Open the sockets and start the tasks. False if a socket cannot be
-     * opened (port in use, ...); nothing is left running then. */
+    /**
+     * @brief Open the sockets and start the tasks.
+     *
+     * False if a socket cannot be opened (port in use, ...); nothing is left
+     * running then.
+     */
     bool start();
-    /* Close every circuit and stop all tasks. Safe to call twice.
-     * On FreeRTOS the OSAL's accept() and UDP receive block forever, so the
-     * server cannot be stopped: stop() only logs a warning, and the server
-     * runs for the IOC's lifetime (as the PVA server does there). */
+    /**
+     * @brief Close every circuit and stop all tasks.
+     *
+     * Safe to call twice. On FreeRTOS the OSAL's accept() and UDP receive block
+     * forever, so the server cannot be stopped: stop() only logs a warning, and
+     * the server runs for the IOC's lifetime (as the PVA server does there).
+     */
     void stop();
 
-    /* MonitorFanout listener: record `name` raised `eventMask` (DBE_*).
-     * Never blocks. */
+    /**
+     * @brief MonitorFanout listener: record `name` raised `eventMask` (DBE_*).
+     *
+     * Never blocks.
+     */
     void onRecordUpdate(const std::string& name, uint16_t eventMask);
 
 
 
     unsigned circuitCount() const;
 
-    /* Diagnostics (IOC shell: casr, catrace; see CA/CAShell.h).
-     * report(): server state and one line per client circuit; level >= 1
-     * adds each circuit's channels and subscriptions (EPICS casr). */
+    /**
+     * @brief Diagnostics (IOC shell: casr, catrace; see CA/CAShell.h).
+     *        report(): server state and one line per client circuit; level >= 1
+     *        adds each circuit's channels and subscriptions (EPICS casr).
+     */
     std::string report(int level) const;
-    /* Log searches, connections and channel creations with a time stamp
-     * (millisecond resolution), to see where a slow connect spends its time. */
+    /**
+     * @brief Log searches, connections and channel creations with a time stamp
+     *        (millisecond resolution), to see where a slow connect spends its
+     *        time.
+     */
     void setTrace(bool on) { trace_.store(on); }
     bool tracing() const { return trace_.load(); }
     void trace(const char* format, ...) const
@@ -119,8 +140,10 @@ public:
         ;
     const CARecordView& view() const { return view_; }
     const CAServerConfig& config() const { return config_; }
-    /* The TCP port served: config().serverPort, or the free port taken when
-     * that one is in use (announced in search replies and beacons). */
+    /**
+     * @brief The TCP port served: config().serverPort, or the free port taken
+     *        when that one is in use (announced in search replies and beacons).
+     */
     uint16_t tcpPort() const { return tcpPort_; }
 
 private:

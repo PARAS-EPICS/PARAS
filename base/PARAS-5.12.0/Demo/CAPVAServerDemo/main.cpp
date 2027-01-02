@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: LicenseRef-PARAS
-/*
- * CAPVAServerDemo: one PARAS IOC served over pvAccess and Channel Access.
+/**
+ * @file main.cpp
+ * @brief CAPVAServerDemo: one PARAS IOC served over pvAccess and Channel
+ *        Access.
  *
  *   CAPVAServerDemo [database.db] [support.dbd]
  *
@@ -72,7 +74,10 @@ paras::ca::CAServerConfig buildTimeConfig()
     return c;
 }
 
-/* The IOC: PVAServerDemo (database, IOC, fan-out, PVA) plus the CA server. */
+/**
+ * @brief The IOC: PVAServerDemo (database, IOC, fan-out, PVA) plus the CA
+ *        server.
+ */
 struct CaPvaIoc
 {
     PVAServerDemo pva;
@@ -86,7 +91,9 @@ struct CaPvaIoc
 
 CaPvaIoc* g_ioc = 0;
 
-/* Register supports, load the DBD and the database, connect CA monitors. */
+/**
+ * @brief Register supports, load the DBD and the database, connect CA monitors.
+ */
 bool loadIoc(CaPvaIoc& app, const char* dbFile, const char* dbdFile, const char* program)
 {
     if(!PARAS_registerRecordDeviceDriver())
@@ -113,7 +120,7 @@ bool loadIoc(CaPvaIoc& app, const char* dbFile, const char* dbdFile, const char*
     return true;
 }
 
-/* CA sockets, then PVA sockets and the scanner, then the PVA tasks. */
+/** @brief CA sockets, then PVA sockets and the scanner, then the PVA tasks. */
 bool startIoc(CaPvaIoc& app, uint16_t pvaTcp, uint16_t pvaUdp)
 {
     if(!app.ca.start())
@@ -166,9 +173,12 @@ unsigned envNumber(const char* name, unsigned fallback)
     return (end != v && *end == '\0' && n > 0) ? static_cast<unsigned>(n) : fallback;
 }
 
-// The CA server settings: the build's defaults, then EPICS_CA_SERVER_PORT,
-// EPICS_CA_REPEATER_PORT (beacons), EPICS_CA_MAX_ARRAY_BYTES and
-// EPICS_CAS_BEACON_ADDR_LIST from the environment.
+/**
+ * @brief The CA server settings: the build's defaults, then
+ *        EPICS_CA_SERVER_PORT, EPICS_CA_REPEATER_PORT (beacons),
+ *        EPICS_CA_MAX_ARRAY_BYTES and EPICS_CAS_BEACON_ADDR_LIST from the
+ *        environment.
+ */
 paras::ca::CAServerConfig configFromEnvironment()
 {
     paras::ca::CAServerConfig c = buildTimeConfig();
@@ -188,9 +198,11 @@ paras::ca::CAServerConfig configFromEnvironment()
 
 } // namespace
 
-// Linux: load the database and DBD (arguments, or the test database), start
-// the servers and the shell; SIGINT/SIGTERM (or the shell's exit) stop
-// the IOC.
+/**
+ * @brief Linux: load the database and DBD (arguments, or the test database),
+ *        start the servers and the shell; SIGINT/SIGTERM (or the shell's exit)
+ *        stop the IOC.
+ */
 int main(int argc, char** argv)
 {
     const char* dbFile  = (argc > 1) ? argv[1] : "Demo/db/paras_ioc_test.db";
@@ -269,7 +281,7 @@ extern "C" __attribute__((weak)) void paras_time_init(void)
 }
 
 #if PARAS_SHELL
-// The shell on its own task (FreeRTOS).
+/** @brief The shell on its own task (FreeRTOS). */
 static void IOCShellTask(void*)
 {
     static paras::shell::FreeRTOSConsole shellConsole;
@@ -284,8 +296,11 @@ static void IOCShellTask(void*)
 }
 #endif
 
-/* Created before the scheduler starts; runs once the scheduler does. The PVA
- * and CA servers' own tasks keep running after this task ends. */
+/**
+ * @brief Created before the scheduler starts; runs once the scheduler does.
+ *
+ * The PVA and CA servers' own tasks keep running after this task ends.
+ */
 static void CAPVAApplicationTask(void*)
 {
     PVA_LOG(LogLevel::INFO, "IOC task waiting for FreeRTOS network...");
@@ -313,8 +328,10 @@ static void CAPVAApplicationTask(void*)
     vTaskDelete(nullptr);
 }
 
-// FreeRTOS: load the database and DBD, bring up the network, create the
-// application task, start the scheduler.
+/**
+ * @brief FreeRTOS: load the database and DBD, bring up the network, create the
+ *        application task, start the scheduler.
+ */
 int main(int argc, char** argv)
 {
     const char* dbFile  = (argc > 1) ? argv[1] : "Demo/db/paras_ioc_test.db";
@@ -374,7 +391,7 @@ static OS_TCB  g_appTcb;
 static CPU_STK g_appStack[PARAS_UCOS_APP_STACK_WORDS];
 
 #if PARAS_SHELL
-// The shell on its own task (uC/OS-III).
+/** @brief The shell on its own task (uC/OS-III). */
 static void startIOCShell()
 {
     pva::osal::ITask* task = pva::osal::createTask(
@@ -397,8 +414,10 @@ static void startIOCShell()
 }
 #endif
 
-// The application task (uC/OS-III): start the tick, set the clock, start
-// the servers (the database was loaded in main) and the shell.
+/**
+ * @brief The application task (uC/OS-III): start the tick, set the clock, start
+ *        the servers (the database was loaded in main) and the shell.
+ */
 static void UcosApplicationTask(void*)
 {
     OS_ERR err;
@@ -421,8 +440,10 @@ static void UcosApplicationTask(void*)
         OSTimeDly(OS_CFG_TICK_RATE_HZ, OS_OPT_TIME_DLY, &err);
 }
 
-// uC/OS-III: load the database and DBD, OSInit, create the application
-// task, OSStart.
+/**
+ * @brief uC/OS-III: load the database and DBD, OSInit, create the application
+ *        task, OSStart.
+ */
 int main(int argc, char** argv)
 {
     const char* dbFile  = (argc > 1) ? argv[1] : "Demo/db/paras_ioc_test.db";
@@ -471,12 +492,16 @@ extern "C" __attribute__((weak)) void paras_time_init(void)
 {
 }
 
-/* Set by the shell's `exit`; main() then stops the IOC and returns, and
- * Init ends RTEMS (QEMU started with -no-reboot exits). */
+/**
+ * @brief Set by the shell's `exit`; main() then stops the IOC and returns, and
+ *        Init ends RTEMS (QEMU started with -no-reboot exits).
+ */
 static std::atomic<bool> g_rtemsShutdownRequested(false);
 
-// RTEMS, called from Init (rtems_init.c): load /paras/ioc.db and the DBD,
-// serve until stopped.
+/**
+ * @brief RTEMS, called from Init (rtems_init.c): load /paras/ioc.db and the
+ *        DBD, serve until stopped.
+ */
 int main(int argc, char** argv)
 {
     const char* dbFile  = (argc > 1) ? argv[1] : "/paras/ioc.db";

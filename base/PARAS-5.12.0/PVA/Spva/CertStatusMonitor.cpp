@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: LicenseRef-PARAS
-/*
- * CertStatusMonitor.cpp
- *
- * Cert-status PV monitors over the PARAS pvAccess client (see the header).
+/**
+ * @file CertStatusMonitor.cpp
+ * @brief Cert-status PV monitors over the PARAS pvAccess client (see the
+ *        header).
  */
 #include "CertStatusMonitor.h"
 
@@ -18,24 +18,26 @@ namespace paras {
 namespace spva {
 
 namespace {
-/* How long an unused status monitor is kept (cert-status cache, 7.4). */
+/**
+ * @brief How long an unused status monitor is kept (cert-status cache, 7.4).
+ */
 constexpr uint64_t kIdleKeepMs = 60000;
 }
 
-/* One certificate's status PV, shared by every watch of it. */
+/** @brief One certificate's status PV, shared by every watch of it. */
 struct CertStatusMonitor::Entry
 {
     std::string pv;
-    X509* cert = nullptr;            // referenced (X509_up_ref)
+    X509* cert = nullptr;            ///< referenced (X509_up_ref)
     X509* issuer = nullptr;
-    X509_STORE* trust = nullptr;     // owned by the monitor
+    X509_STORE* trust = nullptr;     ///< owned by the monitor
     int64_t notAfter = 0;
 
     pva::osal::IMutex* mutex = nullptr;
     StatusReport report;
     std::map<int, Listener> listeners;
     int nextId = 1;
-    uint64_t idleSinceMs = 0;        // when the last listener left (0: in use)
+    uint64_t idleSinceMs = 0;        ///< when the last listener left (0: in use)
 
     std::shared_ptr<client::Channel> channel;
     std::shared_ptr<client::Subscription> subscription;
@@ -51,8 +53,12 @@ struct CertStatusMonitor::Entry
         delete mutex;
     }
 
-    /* Install `next`; call the listeners when the class or state changed
-     * (or on the first report). Never called with `mutex` held. */
+    /**
+     * @brief Install `next`; call the listeners when the class or state changed
+     *        (or on the first report).
+     *
+     * Never called with `mutex` held.
+     */
     void publish(const StatusReport& next)
     {
         std::vector<Listener> toCall;
@@ -74,7 +80,7 @@ struct CertStatusMonitor::Entry
             toCall[i](next);
     }
 
-    /* One update of the status PV. */
+    /** @brief One update of the status PV. */
     void onUpdate(const client::Data& data)
     {
         const client::Structure& s = data.structure;
@@ -102,7 +108,7 @@ CertStatusMonitor::CertStatusMonitor(X509_STORE* trust)
         X509_STORE_up_ref(trust_);
 }
 
-// Stop and join the freshness task before the entries go.
+/** @brief Stop and join the freshness task before the entries go. */
 CertStatusMonitor::~CertStatusMonitor()
 {
     stopping_ = true;
@@ -138,11 +144,15 @@ std::size_t CertStatusMonitor::activeMonitors() const
 }
 
 std::shared_ptr<CertStatusMonitor::Watch>
-// Watch one certificate's status PV; connections with the same certificate
-// share one entry. The client context is created on first use from the
-// EPICS_PVA_* environment (EPICS_PVA_ADDR_LIST should name PVACMS where
-// broadcasts do not reach it), over plain pvAccess: the content is trusted
-// by its OCSP signature, not by the transport.
+/**
+ * @brief Watch one certificate's status PV; connections with the same
+ *        certificate share one entry.
+ *
+ * The client context is created on first use from the EPICS_PVA_* environment
+ * (EPICS_PVA_ADDR_LIST should name PVACMS where broadcasts do not reach it),
+ * over plain pvAccess: the content is trusted by its OCSP signature, not by the
+ * transport.
+ */
 CertStatusMonitor::watch(const std::string& pv, X509* cert, X509* issuer, const Listener& listener)
 {
     std::shared_ptr<Entry> entry;
@@ -222,9 +232,11 @@ CertStatusMonitor::watch(const std::string& pv, X509* cert, X509* issuer, const 
     return handle;
 }
 
-// Every 100 ms: age each entry's last report (a status can go stale
-// without any message), tell listeners when the class changes, and drop
-// entries unused for a minute, here rather than in a client callback.
+/**
+ * @brief Every 100 ms: age each entry's last report (a status can go stale
+ *        without any message), tell listeners when the class changes, and drop
+ *        entries unused for a minute, here rather than in a client callback.
+ */
 void CertStatusMonitor::freshnessLoop()
 {
     while(!stopping_)

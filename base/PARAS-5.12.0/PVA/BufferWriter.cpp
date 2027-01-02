@@ -1,9 +1,11 @@
 // SPDX-License-Identifier: LicenseRef-PARAS
-/*
- * BufferWriter.cpp
- *
- *  Created on: Aug 7, 2026
- *      Author: radhika
+/**
+ * @file BufferWriter.cpp
+ * @brief BufferWriter: appends pvAccess wire data (integers, sizes, strings) to
+ *        a byte vector in the connection's byte order. Implements
+ *        BufferWriter.h.
+ * @date Aug 7, 2026
+ * @author radhika
  */
 
 #include "BufferWriter.h"

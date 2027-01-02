@@ -1,4 +1,11 @@
 // SPDX-License-Identifier: LicenseRef-PARAS
+/**
+ * @file OSALWorkQueue.cpp
+ * @brief A pool of worker tasks taking jobs from a queue: submit() returns at
+ *        once and a worker runs the job later.
+ *
+ * Implements OSALWorkQueue.h.
+ */
 #include "OSALWorkQueue.h"
 #include "OSALTask.h"
 #include "OSALEvent.h"
@@ -12,8 +19,8 @@
 namespace pva { namespace osal {
 namespace {
 
-/*
- * Portable implementation composed only from OSAL primitives.  Each worker
+/**
+ * @brief Portable implementation composed only from OSAL primitives.  Each worker
  * owns a wake event so a burst of submissions cannot strand workers when
  * binary-event signals coalesce.  Jobs are removed under the queue mutex and
  * executed after releasing it; device I/O must never hold the queue lock.

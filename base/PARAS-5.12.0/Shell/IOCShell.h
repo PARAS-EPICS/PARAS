@@ -1,9 +1,13 @@
 /* SPDX-License-Identifier: LicenseRef-PARAS */
-// IOCShell: the prompt loop. run() reads a line from the console, splits it
-// (CommandParser.h), looks up the first word in the registry and calls the
-// handler, until exit. Built-in commands: help, version, exit (which also
-// runs the shutdown handler). executeLine() runs one line without the
-// loop (used by the tests).
+/**
+ * @file IOCShell.h
+ * @brief IOCShell: the prompt loop. run() reads a line from the console, splits
+ *        it (CommandParser.h), looks up the first word in the registry and
+ *        calls the handler, until exit.
+ *
+ * Built-in commands: help, version, exit (which also runs the shutdown
+ * handler). executeLine() runs one line without the loop (used by the tests).
+ */
 #ifndef PARAS_IOC_SHELL_H
 #define PARAS_IOC_SHELL_H
 
@@ -15,8 +19,12 @@
 namespace paras {
 namespace shell {
 
-/** Portable command loop. It owns neither the console nor the registry.
- * Run it in a dedicated task/thread if console input may block. */
+/**
+ * @brief Portable command loop.
+ *
+ * It owns neither the console nor the registry. Run it in a dedicated
+ * task/thread if console input may block.
+ */
 class IOCShell
 {
 public:

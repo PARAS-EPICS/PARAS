@@ -1,7 +1,10 @@
 // SPDX-License-Identifier: LicenseRef-PARAS
-// "Raw Soft Channel": INP fills RVAL instead of VAL, so the record's own
-// conversion (ai: ESLO/EOFF; bi/mbbi: MASK and state values) is applied, as
-// if a raw reading had come from hardware.
+/**
+ * @file DevRawSoft.cpp
+ * @brief "Raw Soft Channel": INP fills RVAL instead of VAL, so the record's own
+ *        conversion (ai: ESLO/EOFF; bi/mbbi: MASK and state values) is applied,
+ *        as if a raw reading had come from hardware.
+ */
 #include "DevRawSoft.h"
 
 #include "ConstantLink.h"
@@ -13,8 +16,10 @@
 #include <cstdlib>
 #include <string>
 
-// Raw Soft Channel: INP must be a CONSTANT (decimal or 0x hex, as EPICS
-// accepts for raw values), which becomes RVAL.
+/**
+ * @brief Raw Soft Channel: INP must be a CONSTANT (decimal or 0x hex, as EPICS
+ *        accepts for raw values), which becomes RVAL.
+ */
 long DevInputRawSoft::initRecord(PVRecord& record, void* privateData)
 {
     const long status = DevSoftScalar::initRecord(record, privateData);

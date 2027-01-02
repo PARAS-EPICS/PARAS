@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: LicenseRef-PARAS
-/*
- * Device support DTYP "LLRF": see DevLLRF.h.
+/**
+ * @file DevLLRF.cpp
+ * @brief Device support DTYP "LLRF": see DevLLRF.h.
  *
  *   Context     one per controller (device name), shared by its records:
  *               the driver, the acquisition task, the newest frame and
@@ -61,7 +62,7 @@ const unsigned kHistBins = 50;
 const unsigned kHistBinMicros = 100;
 const unsigned kStatusDivider = 10;
 
-/* Latency in us of one stage: the newest and the largest. */
+/** @brief Latency in us of one stage: the newest and the largest. */
 struct Latency
 {
     uint32_t last = 0;
@@ -81,9 +82,13 @@ struct Context
     std::string device;
     llrf::Driver* driver = 0;
 
-    /* Written by the interrupt handler, read by the acquisition task: 32-bit
-     * atomics, the widest that are lock-free on a 32-bit target (OSALAtomic.h).
-     * The time wraps every 71 minutes; differences stay right. */
+    /**
+     * @brief Written by the interrupt handler, read by the acquisition task:
+     *        32-bit atomics, the widest that are lock-free on a 32-bit target
+     *        (OSALAtomic.h).
+     *
+     * The time wraps every 71 minutes; differences stay right.
+     */
     pva::osal::Atomic<uint32_t> irqSequence;
     pva::osal::Atomic<uint32_t> irqMicros;
     pva::osal::IEvent* irqEvent = pva::osal::createEvent();
@@ -93,11 +98,13 @@ struct Context
     paras::IoScanList wave{"llrf wave"};
     paras::IoScanList status{"llrf status"};
 
-    /* mutex_ guards everything below (the acquisition task writes, the
-     * records read). */
+    /**
+     * @brief mutex_ guards everything below (the acquisition task writes, the
+     *        records read).
+     */
     pva::osal::IMutex* mutex = pva::osal::createMutex();
-    llrf::Frame* frame = new llrf::Frame();    // newest frame, as the records see it
-    llrf::Frame* scratch = new llrf::Frame();  // the task copies into this, then swaps
+    llrf::Frame* frame = new llrf::Frame();    ///< newest frame, as the records see it
+    llrf::Frame* scratch = new llrf::Frame();  ///< the task copies into this, then swaps
     bool haveFrame = false;
     int32_t regs[llrf::REG_COUNT] = {};
     pva::osal::TimeStamp frameTime = {0, 0};
@@ -121,9 +128,11 @@ pva::osal::IMutex* contextsMutex()
     return m;
 }
 
-/*
- * The frame interrupt (ISR context on an RTOS): two lock-free stores and an
- * ISR-safe signal. No copying, no allocation, no mutex, no record.
+/**
+ * @brief The frame interrupt (ISR context on an RTOS): two lock-free stores and
+ *        an ISR-safe signal.
+ *
+ * No copying, no allocation, no mutex, no record.
  */
 void onInterrupt(void* arg, uint64_t sequence, uint64_t irqMicros)
 {
@@ -138,11 +147,12 @@ uint32_t nowMicros32()
     return static_cast<uint32_t>(pva::osal::monotonicMicroseconds());
 }
 
-/*
- * The acquisition task: the interrupt's "bottom half". Copies the frame and
- * the readback registers once for all records, works out the frame's
- * wall-clock time, then requests the scan lists. It never processes a
- * record: the IOC's I/O-scan tasks do, at their own priority.
+/**
+ * @brief The acquisition task: the interrupt's "bottom half".
+ *
+ * Copies the frame and the readback registers once for all records, works out
+ * the frame's wall-clock time, then requests the scan lists. It never processes
+ * a record: the IOC's I/O-scan tasks do, at their own priority.
  */
 void acquisitionLoop(Context* c)
 {
@@ -200,7 +210,7 @@ void acquisitionLoop(Context* c)
     }
 }
 
-/* The controller's context, created (driver started) on first use. */
+/** @brief The controller's context, created (driver started) on first use. */
 Context* contextFor(const std::string& device, std::string& error)
 {
     LockGuard g(*contextsMutex());
@@ -227,7 +237,7 @@ Context* contextFor(const std::string& device, std::string& error)
     return c;
 }
 
-/* "dbior llrf". */
+/** @brief "dbior llrf". */
 std::string llrfReport()
 {
     std::ostringstream o;
@@ -264,8 +274,11 @@ struct LLRFRecord
     llrf::Channel channel = llrf::CH_PICKUP;
     Diag diag = DIAG_NONE;
     Group group = GROUP_NONE;
-    std::vector<int16_t> samples;      // ndarray/waveform: this record's copy
-    /* Alarm of the last processing, and the one on the record (to clear). */
+    std::vector<int16_t> samples;      ///< ndarray/waveform: this record's copy
+    /**
+     * @brief Alarm of the last processing, and the one on the record (to
+     *        clear).
+     */
     int severity = 3;
     const char* status = "UDF";
     std::string message = "UDF: no frame yet";
@@ -280,8 +293,11 @@ void setAlarm(LLRFRecord& m, int severity, const char* status, const std::string
     m.message = status == 0 ? std::string() : std::string(status) + (detail.empty() ? "" : ": " + detail);
 }
 
-// The link: "@<device> reg=<register>" (or wave=<channel>, diag=<name>) and
-// options such as group=; the device picks the driver (createDriver).
+/**
+ * @brief The link: "@\<device> reg=\<register>" (or wave=\<channel>,
+ *        diag=\<name>) and options such as group=; the device picks the driver
+ *        (createDriver).
+ */
 bool parseLink(const std::string& link, std::string& device, LLRFRecord& m, std::string& error)
 {
     std::istringstream in(link);
@@ -357,7 +373,7 @@ bool parseLink(const std::string& link, std::string& device, LLRFRecord& m, std:
     return true;
 }
 
-/* A diagnostic's value (under the context mutex). */
+/** @brief A diagnostic's value (under the context mutex). */
 uint64_t diagValue(const Context& c, Diag d)
 {
     switch(d)
@@ -375,8 +391,10 @@ uint64_t diagValue(const Context& c, Diag d)
     }
 }
 
-/* Measure "interrupt -> this record processed" for the frame being read
- * (under the context mutex). */
+/**
+ * @brief Measure "interrupt -> this record processed" for the frame being read
+ *        (under the context mutex).
+ */
 void measure(Context& c, const LLRFRecord& m)
 {
     const uint32_t lat = nowMicros32() - static_cast<uint32_t>(c.frame->irqMicros);
@@ -421,8 +439,12 @@ void DevLLRF::destroyPrivateData(void* data)
     delete static_cast<LLRFRecord*>(data);
 }
 
-// Connect the record to its target. Outputs start from the controller's
-// current value (bumpless) and are then defined: not UDF, stamped now.
+/**
+ * @brief Connect the record to its target.
+ *
+ * Outputs start from the controller's current value (bumpless) and are then
+ * defined: not UDF, stamped now.
+ */
 long DevLLRF::initRecord(PVRecord& record, void* privateData)
 {
     LLRFRecord& m = *static_cast<LLRFRecord*>(privateData);
@@ -496,9 +518,12 @@ long DevLLRF::getIoIntInfo(int cmd, PVRecord& record, void* privateData, paras::
     return 0;
 }
 
-// I/O Intr records read the register snapshot of the frame that triggered
-// them; a passive record reads the live value. Returns "raw read" so the
-// record applies LINR/ESLO/EOFF.
+/**
+ * @brief I/O Intr records read the register snapshot of the frame that
+ *        triggered them; a passive record reads the live value.
+ *
+ * Returns "raw read" so the record applies LINR/ESLO/EOFF.
+ */
 long DevLLRF::read(PVRecord& record, void* privateData)
 {
     LLRFRecord& m = *static_cast<LLRFRecord*>(privateData);
@@ -606,7 +631,7 @@ long DevLLRF::read(PVRecord& record, void* privateData)
     return rc;
 }
 
-// Write RVAL (VAL already converted by the record) to the register.
+/** @brief Write RVAL (VAL already converted by the record) to the register. */
 long DevLLRF::write(PVRecord& record, void* privateData)
 {
     LLRFRecord& m = *static_cast<LLRFRecord*>(privateData);
@@ -648,8 +673,11 @@ long DevLLRF::write(PVRecord& record, void* privateData)
     return 0;
 }
 
-/* The IOC keeps the alarm already on the record unless the new one is more
- * severe (maximize severity): remember which one is on it, to clear it. */
+/**
+ * @brief The IOC keeps the alarm already on the record unless the new one is
+ *        more severe (maximize severity): remember which one is on it, to clear
+ *        it.
+ */
 int DevLLRF::deviceAlarm(void* privateData, const char*& status, std::string& message) const
 {
     LLRFRecord& m = *static_cast<LLRFRecord*>(privateData);

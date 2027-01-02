@@ -1,9 +1,12 @@
 /* SPDX-License-Identifier: LicenseRef-PARAS */
-/*
- * DBLayer internal: a small Redis client (RESP2) on the OSAL socket API, so
- * the archiver needs no hiredis. Commands are sent as arrays of binary-safe
- * bulk strings and may be pipelined. No TLS (use a trusted network or a
- * tunnel), no Sentinel or Cluster redirection.
+/**
+ * @file RespClient.h
+ * @brief DBLayer internal: a small Redis client (RESP2) on the OSAL socket API,
+ *        so the archiver needs no hiredis.
+ *
+ * Commands are sent as arrays of binary-safe bulk strings and may be pipelined.
+ * No TLS (use a trusted network or a tunnel), no Sentinel or Cluster
+ * redirection.
  */
 #ifndef PARAS_RESPCLIENT_H
 #define PARAS_RESPCLIENT_H
@@ -20,9 +23,9 @@ struct RespReply
 {
     enum Type { NIL, STATUS, ERROR, INTEGER, BULK, ARRAY };
     Type type;
-    std::string text;              // STATUS, ERROR, BULK
-    long long integer;             // INTEGER
-    std::vector<RespReply> items;  // ARRAY
+    std::string text;              ///< STATUS, ERROR, BULK
+    long long integer;             ///< INTEGER
+    std::vector<RespReply> items;  ///< ARRAY
     RespReply() : type(NIL), text(), integer(0), items() {}
     bool isError() const { return type == ERROR; }
 };
@@ -36,10 +39,12 @@ public:
     void close() { net_.close(); }
     bool isOpen() const { return net_.isOpen(); }
 
-    /* One command; false on a connection failure (a Redis error reply is a
-     * successful call with reply.isError()). */
+    /**
+     * @brief One command; false on a connection failure (a Redis error reply is
+     *        a successful call with reply.isError()).
+     */
     bool call(const RespCommand& command, RespReply& reply, std::string& error);
-    /* Several commands in one round trip; one reply per command. */
+    /** @brief Several commands in one round trip; one reply per command. */
     bool pipeline(const std::vector<RespCommand>& commands, std::vector<RespReply>& replies, std::string& error);
 
 private:

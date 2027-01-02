@@ -1,7 +1,10 @@
 // SPDX-License-Identifier: LicenseRef-PARAS
-// GUI test of LlrfControl (site PV names, RFControl sliders) against the llrfsim
-// soft IOC (sims/iocBoot/iocllrfsim). Build: qmake ../paras-apps.pro CONFIG+=tests
-// Run:   bin/llrfcontrol_guitest [config folder] [screenshot folder]
+/**
+ * @file llrfcontrol_guitest.cpp
+ * @brief GUI test of LlrfControl (site PV names, RFControl sliders) against the llrfsim
+ * soft IOC (sims/iocBoot/iocllrfsim). Build: qmake ../paras-apps.pro CONFIG+=tests
+ * Run:   bin/llrfcontrol_guitest [config folder] [screenshot folder]
+ */
 #include "llrfconfig.h"
 #include "llrfwindow.h"
 #include "ParasAnalogSlider.h"

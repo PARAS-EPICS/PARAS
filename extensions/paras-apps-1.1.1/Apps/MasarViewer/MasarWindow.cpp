@@ -1,6 +1,9 @@
 // SPDX-License-Identifier: LicenseRef-PARAS
-/*
- * MasarWindow. See MasarWindow.h.
+/**
+ * @file MasarWindow.cpp
+ * @brief MasarWindow.
+ *
+ * See MasarWindow.h.
  */
 #include "MasarWindow.h"
 
@@ -49,11 +52,11 @@
 
 namespace {
 
-/* Columns of a snapshot tab. */
+/** @brief Columns of a snapshot tab. */
 enum SnapshotColumn { COL_PV, COL_VALUE, COL_LIVE, COL_DIFF, COL_SEVERITY, COL_STATUS, COL_TIME, COL_NOT_RESTORE,
                       COL_RESULT, COL_COUNT };
 
-const int RowRole = Qt::UserRole + 1;        // the archived row (QVariantMap) on the PV item
+const int RowRole = Qt::UserRole + 1;        ///< the archived row (QVariantMap) on the PV item
 
 QString valueText(const QVariant& v)
 {
@@ -77,7 +80,10 @@ QString valueText(const QVariant& v)
     return v.toString();
 }
 
-/* |a - b| (largest element difference for waveforms); NaN when not numeric. */
+/**
+ * @brief |a - b| (largest element difference for waveforms); NaN when not
+ *        numeric.
+ */
 double difference(const QVariant& a, const QVariant& b)
 {
     if(a.userType() == QMetaType::QVariantList && b.userType() == QMetaType::QVariantList)
@@ -99,7 +105,10 @@ double difference(const QVariant& a, const QVariant& b)
     return a.toString() == b.toString() ? 0 : NAN;
 }
 
-/* MASAR PV search: * any, ? one character, [m-n] range, [!set] not in set. */
+/**
+ * @brief MASAR PV search: * any, ? one character, [m-n] range, [!set] not in
+ *        set.
+ */
 QRegularExpression masarPattern(const QString& pattern)
 {
     QString re;

@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: LicenseRef-PARAS
-/*
- * PARAS-FRAMEWORK: EPICS-style start-up scripts (see ParasStartup.h).
+/**
+ * @file ParasStartup.cpp
+ * @brief PARAS-FRAMEWORK: EPICS-style start-up scripts (see ParasStartup.h).
  */
 #include "AccessSecurity.h"
 #include "ParasStartup.h"
@@ -43,8 +44,10 @@ extern char** environ;
 
 namespace paras {
 
-// Expand $(NAME) and ${NAME} (with an optional default: $(NAME=default))
-// from the environment; names not set are listed in missing.
+/**
+ * @brief Expand $(NAME) and ${NAME} (with an optional default: $(NAME=default))
+ *        from the environment; names not set are listed in missing.
+ */
 std::string expandEnvironment(const std::string& text, std::vector<std::string>* missing)
 {
     std::string out;
@@ -94,7 +97,7 @@ std::string trim(const std::string& s)
     return s.substr(b, e - b);
 }
 
-/* One argument of a call: trimmed, quotes removed, \" kept as ". */
+/** @brief One argument of a call: trimmed, quotes removed, \" kept as ". */
 std::string unquote(const std::string& raw)
 {
     const std::string s = trim(raw);
@@ -114,8 +117,10 @@ std::string unquote(const std::string& raw)
 
 } // namespace
 
-// One st.cmd line: environment variables expanded, comments dropped, then
-// split into the command and its arguments.
+/**
+ * @brief One st.cmd line: environment variables expanded, comments dropped,
+ *        then split into the command and its arguments.
+ */
 bool parseStartupLine(const std::string& line, std::vector<std::string>& args, std::string& error)
 {
     args.clear();

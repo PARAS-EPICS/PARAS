@@ -1,8 +1,11 @@
 // SPDX-License-Identifier: LicenseRef-PARAS
-// AnalogControlWidget implementation: each continuous-button timer tick
-// moves the slider by one step and writes it at once (writeNow); the
-// motion stops at the drive limits DRVH/DRVL (display limits HOPR/LOPR
-// when the record has no drive range), and a step never goes past them.
+/**
+ * @file analogcontrolwidget.cpp
+ * @brief AnalogControlWidget implementation: each continuous-button timer tick
+ *        moves the slider by one step and writes it at once (writeNow); the
+ *        motion stops at the drive limits DRVH/DRVL (display limits HOPR/LOPR
+ *        when the record has no drive range), and a step never goes past them.
+ */
 #include "analogcontrolwidget.h"
 #include <QKeyEvent>   // came in through the QE headers before the port
 #include <QHBoxLayout>   // came in through the QE headers before the port
@@ -110,9 +113,11 @@ void AnalogControlWidget::onRateChange(int mode) // Added this function to tweak
 
 
 
-// The range a continuous move may use: the record's drive limits
-// (DRVH/DRVL, control.limitHigh/Low), or its display limits (HOPR/LOPR)
-// when it has no drive range (DRVH == DRVL), as EPICS ao does.
+/**
+ * @brief The range a continuous move may use: the record's drive limits
+ *        (DRVH/DRVL, control.limitHigh/Low), or its display limits (HOPR/LOPR)
+ *        when it has no drive range (DRVH == DRVL), as EPICS ao does.
+ */
 void AnalogControlWidget::driveRange(double& lower, double& upper)
 {
     lower = pvm->getControlLimitLower();
@@ -124,8 +129,10 @@ void AnalogControlWidget::driveRange(double& lower, double& upper)
     }
 }
 
-// One step up (n steps); clamped to the drive range, where the continuous
-// move stops.
+/**
+ * @brief One step up (n steps); clamped to the drive range, where the
+ *        continuous move stops.
+ */
 void AnalogControlWidget::incrementSliderValue(int n)
 {
     double lower, upper;
@@ -141,8 +148,10 @@ void AnalogControlWidget::incrementSliderValue(int n)
         contControl->clickButton(ContinousButtonsGroupBox::BUTTON_CONT_STOP );
 }
 
-// One step down; clamped to the drive range, where the continuous move
-// stops.
+/**
+ * @brief One step down; clamped to the drive range, where the continuous move
+ *        stops.
+ */
 void AnalogControlWidget::decrementSliderValue()
 {
     double lower, upper;

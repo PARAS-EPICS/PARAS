@@ -1,9 +1,14 @@
 // SPDX-License-Identifier: LicenseRef-PARAS
-// Record support for mbbi, mbbo, mbbiDirect and mbboDirect (header for the
-// fields). mbbi/mbbo: the raw value is masked and shifted (MASK from NOBT
-// when not set, SHFT), then matched against ZRVL..FFVL to give the state;
-// each state has its severity (ZRSV..FFSV), an unknown state UNSV, and a
-// change of state COSV. The Direct records expose the bits B0..B1F.
+/**
+ * @file MbbRecordSupport.cpp
+ * @brief Record support for mbbi, mbbo, mbbiDirect and mbboDirect (header for
+ *        the fields). mbbi/mbbo: the raw value is masked and shifted (MASK from
+ *        NOBT when not set, SHFT), then matched against ZRVL..FFVL to give the
+ *        state; each state has its severity (ZRSV..FFSV), an unknown state
+ *        UNSV, and a change of state COSV.
+ *
+ * The Direct records expose the bits B0..B1F.
+ */
 #include "MbbRecordSupport.h"
 
 #include "DeviceSupport.h"
@@ -25,7 +30,7 @@ const char* const kSeverityFields[16] = {
     "EISV", "NISV", "TESV", "ELSV", "TVSV", "TTSV", "FTSV", "FFSV" };
 
 
-/* menuAlarmSevr text or number -> 0..3. */
+/** @brief menuAlarmSevr text or number -> 0..3. */
 int severityOf(const PVRecord& record, const char* field)
 {
     const std::string t = fieldText(record, field, "NO_ALARM");
@@ -47,8 +52,12 @@ int32_t intValueOf(const PVRecord& record)
     return (n != nullptr && n->kind == PVValue::Kind::Int32) ? n->int32Value : 0;
 }
 
-/* State alarm (state severity, or UNSV for an unknown state) and change of
- * state (COSV), as EPICS mbbi/mbbo checkAlarms(). `last` is LALM. */
+/**
+ * @brief State alarm (state severity, or UNSV for an unknown state) and change
+ *        of state (COSV), as EPICS mbbi/mbbo checkAlarms().
+ *
+ * `last` is LALM.
+ */
 void setStateAlarm(PVRecord& record, int index, bool known)
 {
     int severity = 0, status = 0;
@@ -112,8 +121,10 @@ int mbbStateSeverity(const PVRecord& record, int index)
     return severityOf(record, kSeverityFields[index]);
 }
 
-// Find the state whose value (ZRVL..FFVL) equals the masked raw reading;
-// -1 if none, which gives the UNSV alarm.
+/**
+ * @brief Find the state whose value (ZRVL..FFVL) equals the masked raw reading;
+ *        -1 if none, which gives the UNSV alarm.
+ */
 int mbbStateFromRaw(const PVRecord& record, uint32_t raw)
 {
     for(int k = 0; k < 16; ++k)
@@ -135,8 +146,10 @@ long MbbiRecordSupport::initRecord(PVRecord& record, int pass)
     return 0;
 }
 
-// Read RVAL, mask and shift it, find the matching state; an unknown value
-// keeps VAL and raises the UNSV alarm.
+/**
+ * @brief Read RVAL, mask and shift it, find the matching state; an unknown
+ *        value keeps VAL and raises the UNSV alarm.
+ */
 long MbbiRecordSupport::process(PVRecord& record, DeviceSupport* device, void* data)
 {
     if(device == nullptr)

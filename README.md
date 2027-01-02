@@ -39,13 +39,28 @@ cd paras
 cat BUILD-COMMANDS.txt
 ```
 
+## API documentation (Doxygen)
+
+Every file, class and function of the site is commented in Doxygen style
+(rules: `base/current/docs/COMMENTING.md`). With doxygen installed
+(`sudo apt install doxygen graphviz`):
+
+```bash
+tools/api-docs.sh                  # every package: build/api-docs/index.html
+make -C base/current docs-api      # PARAS base only: build/docs/api/html
+make -C support/bpm docs-api       # any TOP
+```
+
+CI builds the same pages on every push (artifact `paras-api-docs`).
+
 ## CI/CD
 
 Every push and pull request runs `.github/workflows/ci.yml` on Linux:
 `tools/ci.sh build` (setup.sh, every package built as its BUILD-COMMANDS.txt
-says, with its tests) and `tools/ci.sh core-tests` (PARAS base test suite).
-A tag `v<version>` also makes `paras-site-<version>.tar.gz` and a GitHub
-release with it. The same checks by hand: `tools/ci.sh build`.
+says, with its tests), `tools/ci.sh core-tests` (PARAS base test suite) and
+the API documentation with the commenting rules (`tools/api-docs.sh`).
+A tag `v<version>` also makes `paras-site-<version>.tar.gz` and
+`paras-api-docs-<version>.tar.gz` and a GitHub release with them. The same checks by hand: `tools/ci.sh build`.
 
 ## Rules of the site
 

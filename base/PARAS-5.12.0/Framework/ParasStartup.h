@@ -1,8 +1,9 @@
 /* SPDX-License-Identifier: LicenseRef-PARAS */
 #ifndef PARAS_FRAMEWORK_STARTUP_H
 #define PARAS_FRAMEWORK_STARTUP_H
-/*
- * PARAS-FRAMEWORK: EPICS-style start-up scripts (st.cmd).
+/**
+ * @file ParasStartup.h
+ * @brief PARAS-FRAMEWORK: EPICS-style start-up scripts (st.cmd).
  *
  *     #!../../bin/LINUX/gateway
  *     epicsEnvSet("TOP", "../..")
@@ -29,7 +30,7 @@
  *   dbLoadDatabase FILE           load a .dbd file (device() lines; the core's
  *                                 own definitions are built in)
  *   dbLoadRecords FILE [MACROS]   load a database ("P=LINAC:,R=CAV1")
- *   <name>_registerRecordDeviceDriver pdbbase
+ *   \<name>_registerRecordDeviceDriver pdbbase
  *                                 accepted for EPICS compatibility (nothing to do)
  *   iocInit                       start the IOC (records, scanners, servers)
  * and the application's start-up commands (Ioc::addStartupCommand, e.g. a
@@ -47,24 +48,37 @@ namespace paras {
 
 class Ioc;
 
-/* Expand $(NAME), ${NAME} and $(NAME=default) from the environment. An
- * unset variable without default becomes empty and is named in `missing`. */
+/**
+ * @brief Expand $(NAME), ${NAME} and $(NAME=default) from the environment.
+ *
+ * An unset variable without default becomes empty and is named in `missing`.
+ */
 std::string expandEnvironment(const std::string& text, std::vector<std::string>* missing = 0);
 
-/* Split one iocsh line into command and arguments. False with `error` on a
- * syntax error. A blank or comment line gives no arguments. */
+/**
+ * @brief Split one iocsh line into command and arguments.
+ *
+ * False with `error` on a syntax error. A blank or comment line gives no
+ * arguments.
+ */
 bool parseStartupLine(const std::string& line, std::vector<std::string>& arguments, std::string& error);
 
 struct StartupHooks
 {
-    /* Make the IOC (called once, at the first command that needs it). */
+    /**
+     * @brief Make the IOC (called once, at the first command that needs it).
+     */
     std::function<Ioc*()> makeIoc;
-    /* Run an IOC shell command after iocInit(); returns its status. */
+    /** @brief Run an IOC shell command after iocInit(); returns its status. */
     std::function<int(Ioc&, const std::vector<std::string>&)> shellCommand;
 };
 
-/* Run a start-up script. Returns true when the IOC was started (iocInit)
- * and every command succeeded; *ioc is the IOC (may be set even on failure). */
+/**
+ * @brief Run a start-up script.
+ *
+ * Returns true when the IOC was started (iocInit) and every command succeeded;
+ * *ioc is the IOC (may be set even on failure).
+ */
 bool runStartupScript(const std::string& path, const StartupHooks& hooks, Ioc*& ioc);
 
 } // namespace paras

@@ -1,8 +1,9 @@
 /* SPDX-License-Identifier: LicenseRef-PARAS */
 #ifndef TIFRWINDOW_H
 #define TIFRWINDOW_H
-/*
- * TIFRLinac main window, laid out like the LINAC MASTER CONTROL STATION:
+/**
+ * @file tifrwindow.h
+ * @brief TIFRLinac main window, laid out like the LINAC MASTER CONTROL STATION:
  *
  *   menu, toolbar (open / copy PVs / reload, LIN1 LIN2 pages, commands, McsConfig)
  *   yellow resonator bar (selects the resonator for sliders and pulse tuner)
@@ -70,8 +71,8 @@ private:
     QTableWidget *m_table = nullptr;
     int m_maxColumns = 0;
     QList<CavityButton *> m_headers;
-    QList<QList<PvTextCell *>> m_valueCells;     // [row][column]
-    QList<QList<PvOutputCell *>> m_outputCells;  // [row][column]
+    QList<QList<PvTextCell *>> m_valueCells;     ///< [row][column]
+    QList<QList<PvOutputCell *>> m_outputCells;  ///< [row][column]
 
     QList<AnalogPanel *> m_panels;
     PulseTunerPanel *m_pulse = nullptr;

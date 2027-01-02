@@ -1,10 +1,12 @@
 /* SPDX-License-Identifier: LicenseRef-PARAS */
 #ifndef PARAS_CLK104_SIM_H
 #define PARAS_CLK104_SIM_H
-/*
- * Sim model of the CLK104 card (sim.model = clk104): the AXI GPIO of the SDO
- * mux on the device's "gpio" region, and on its I2C bus the bus switch, the
- * SC18IS602 bridge and, behind it, the LMK04828 and both LMX2594.
+/**
+ * @file Clk104Sim.h
+ * @brief Sim model of the CLK104 card (sim.model = clk104): the AXI GPIO of the
+ *        SDO mux on the device's "gpio" region, and on its I2C bus the bus
+ *        switch, the SC18IS602 bridge and, behind it, the LMK04828 and both
+ *        LMX2594.
  *
  * Lock is worked out from the registers written, not assumed:
  *   LMK PLL2  locks when 160 MHz / R2 x P x N2 is inside the selected VCO band;
@@ -26,19 +28,25 @@ void registerClk104SimModel();
 
 namespace clk104 {
 
-/* For tests: hal::sim::modelOf("<device>") cast to this. */
+/** @brief For tests: hal::sim::modelOf("\<device>") cast to this. */
 class SimCard
 {
 public:
     virtual ~SimCard() {}
-    /* MHz on CLKin0/1/2; 0 = no signal. */
+    /** @brief MHz on CLKin0/1/2; 0 = no signal. */
     virtual void setReference(unsigned clkin, double mhz) = 0;
     virtual bool lmkPll1Locked() const = 0;
     virtual bool lmkPll2Locked() const = 0;
-    /* LMK output feeding both LMX (DCLKout0 divider), 0 when PLL2 is unlocked. */
+    /**
+     * @brief LMK output feeding both LMX (DCLKout0 divider), 0 when PLL2 is
+     *        unlocked.
+     */
     virtual double lmkOutputMhz() const = 0;
     virtual double sysrefMhz() const = 0;
-    /* LMX output in MS/s (VCO / channel divider) when locked, else 0. chip 0 = ADC, 1 = DAC. */
+    /**
+     * @brief LMX output in MS/s (VCO / channel divider) when locked, else 0.
+     *        chip 0 = ADC, 1 = DAC.
+     */
     virtual double lmxOutputMhz(unsigned chip) const = 0;
     virtual unsigned long spiWords() const = 0;
 };

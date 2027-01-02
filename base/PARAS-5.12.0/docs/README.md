@@ -10,6 +10,7 @@
 | [CLIENT.md](CLIENT.md) | The client library (CA and pvAccess), diagnostics |
 | [CA_SERVER.md](CA_SERVER.md) | The Channel Access server |
 | [ACCESS_SECURITY.md](ACCESS_SECURITY.md) | Access security: who may read and write which records (`.acf`) |
+| [COMMENTING.md](COMMENTING.md) | Commenting rules (Doxygen style) and the API documentation pages (`make docs-api`) |
 | [SPVA.md](SPVA.md) | Secure PVA (TLS 1.3, X.509): build, keychain, configuration, design |
 | [APPS.md](APPS.md) | Core libraries (lib/<OS>, shared/static), TOPs and xxxApps, st.cmd, makeApp, make dist |
 | [RELEASING.md](RELEASING.md) | Versions, release checks, archives |

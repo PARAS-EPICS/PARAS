@@ -1,6 +1,9 @@
 // SPDX-License-Identifier: LicenseRef-PARAS
-// All records by name, each with its own lock: withRecord(name, fn) runs fn
-// with that record locked, the one way code reaches a record's data.
+/**
+ * @file PVDatabase.cpp
+ * @brief All records by name, each with its own lock: withRecord(name, fn) runs
+ *        fn with that record locked, the one way code reaches a record's data.
+ */
 #include "PVDatabase.h"
 #include <utility>
 
@@ -16,7 +19,7 @@ PVDatabase::~PVDatabase()
 }
 
 
-// Add a record; a second record of the same name is refused.
+/** @brief Add a record; a second record of the same name is refused. */
 bool PVDatabase::add(PVRecord record)
 {
     pva::osal::LockGuard lock(*mutex_);
@@ -37,16 +40,24 @@ bool PVDatabase::add(PVRecord record)
 }
 
 
-// A record name or an alias (alias()) to the record's own name; the caller
-// holds mutex_. An unknown name comes back unchanged.
+/**
+ * @brief A record name or an alias (alias()) to the record's own name; the
+ *        caller holds mutex_.
+ *
+ * An unknown name comes back unchanged.
+ */
 const std::string& PVDatabase::resolveLocked(const std::string& name) const
 {
     std::map<std::string, std::string>::const_iterator a = aliases.find(name);
     return a == aliases.end() ? name : a->second;
 }
 
-// alias(): a second name for a record. The target must exist, and the name
-// may not be a record or another alias already (EPICS rejects the same).
+/**
+ * @brief alias(): a second name for a record.
+ *
+ * The target must exist, and the name may not be a record or another alias
+ * already (EPICS rejects the same).
+ */
 bool PVDatabase::addAlias(const std::string& alias, const std::string& target)
 {
     pva::osal::LockGuard lock(*mutex_);
@@ -110,9 +121,12 @@ const PVRecord* PVDatabase::find(const std::string& name) const
 }
 
 
-// Run fn with several records locked at once. Locks are taken in name
-// order (so two callers can never deadlock) and released in reverse, also
-// if fn throws.
+/**
+ * @brief Run fn with several records locked at once.
+ *
+ * Locks are taken in name order (so two callers can never deadlock) and
+ * released in reverse, also if fn throws.
+ */
 bool PVDatabase::withRecords(
     const std::vector<std::string>& names,
     const std::function<void(const std::vector<const PVRecord*>&)>& fn) const
@@ -154,9 +168,12 @@ bool PVDatabase::withRecords(
     return true;
 }
 
-// Run fn with one record locked. The database lock is released before the
-// record's own lock is taken; records are never removed, so the reference
-// stays valid.
+/**
+ * @brief Run fn with one record locked.
+ *
+ * The database lock is released before the record's own lock is taken; records
+ * are never removed, so the reference stays valid.
+ */
 bool PVDatabase::withRecord(
     const std::string& name,
     const std::function<void(PVRecord&)>& fn)
@@ -188,7 +205,7 @@ bool PVDatabase::withRecord(
 }
 
 
-// The same, read-only.
+/** @brief The same, read-only. */
 bool PVDatabase::withRecord(
     const std::string& name,
     const std::function<void(const PVRecord&)>& fn) const

@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: LicenseRef-PARAS
-/*
- * SeqService.cpp: the machines of seqApp and their engine task
- * (SeqService.h).
+/**
+ * @file SeqService.cpp
+ * @brief SeqService.cpp: the machines of seqApp and their engine task
+ *        (SeqService.h).
  */
 #include "SeqService.h"
 
@@ -23,8 +24,10 @@ using pva::osal::LockGuard;
 
 /* ---- status --------------------------------------------------------------- */
 
-// The SINCE record shows when the state last changed, in local time with
-// milliseconds, as an operator reads a clock.
+/**
+ * @brief The SINCE record shows when the state last changed, in local time with
+ *        milliseconds, as an operator reads a clock.
+ */
 static std::string localTimeNow()
 {
     pva::osal::TimeStamp t;
@@ -49,17 +52,22 @@ MachineStatus::~MachineStatus()
     delete mutex_;
 }
 
-// Returns a copy, taken under the lock: the caller then reads it at leisure
-// while the machine may already be changing the original.
+/**
+ * @brief Returns a copy, taken under the lock: the caller then reads it at
+ *        leisure while the machine may already be changing the original.
+ */
 MachineStatus::Snapshot MachineStatus::snapshot() const
 {
     LockGuard g(*mutex_);
     return snap_;
 }
 
-// A state is a "fault state" if the file sends the machine there when
-// something goes wrong (on_disconnect, on_put_failure, on_fault). STATE
-// shows a MAJOR alarm while the machine is in one.
+/**
+ * @brief A state is a "fault state" if the file sends the machine there when
+ *        something goes wrong (on_disconnect, on_put_failure, on_fault).
+ *
+ * STATE shows a MAJOR alarm while the machine is in one.
+ */
 void MachineStatus::setFaultStates(const Definition& def)
 {
     std::vector<int> targets;
@@ -112,11 +120,14 @@ void MachineStatus::refreshCommands()
         paras::scanIoRequest(&lists_[CMDS]);
 }
 
-// The pattern of every IStatusSink function below: change the snapshot
-// under the lock, release it, then scanIoRequest() the lists of the fields
-// that changed. The records process later on the I/O scan task and read
-// the new snapshot. Never call scanIoRequest() while holding the lock the
-// records' read() needs.
+/**
+ * @brief The pattern of every IStatusSink function below: change the snapshot
+ *        under the lock, release it, then scanIoRequest() the lists of the
+ *        fields that changed.
+ *
+ * The records process later on the I/O scan task and read the new snapshot.
+ * Never call scanIoRequest() while holding the lock the records' read() needs.
+ */
 void MachineStatus::stateChanged(const std::string& name, int index, bool fault)
 {
     (void)index;
@@ -169,10 +180,14 @@ void MachineStatus::enabledChanged(bool enabled)
 
 /* ---- records -------------------------------------------------------------- */
 
-// The status records, as .db text. seqLoad loads them with the macros
-// S (status prefix) and M (machine name), as if a .db file had been given
-// to dbLoadRecords. Every input record is SCAN "I/O Intr": it processes
-// only when the machine reports a change.
+/**
+ * @brief The status records, as .db text. seqLoad loads them with the macros S
+ *        (status prefix) and M (machine name), as if a .db file had been given
+ *        to dbLoadRecords.
+ *
+ * Every input record is SCAN "I/O Intr": it processes only when the machine
+ * reports a change.
+ */
 const char* machineRecords()
 {
     return
@@ -235,8 +250,11 @@ const char* machineRecords()
         "}\n";
 }
 
-// The run control records (seqRunSetup), with P the prefix. PINI "YES" on
-// a few: they show their value as soon as the IOC is up.
+/**
+ * @brief The run control records (seqRunSetup), with P the prefix.
+ *
+ * PINI "YES" on a few: they show their value as soon as the IOC is up.
+ */
 const char* runRecords()
 {
     return
@@ -267,8 +285,10 @@ const char* runRecords()
 
 /* ---- service --------------------------------------------------------------- */
 
-// Created on first use and never deleted: tasks and callbacks may still
-// use it while the program exits.
+/**
+ * @brief Created on first use and never deleted: tasks and callbacks may still
+ *        use it while the program exits.
+ */
 Service& Service::instance()
 {
     static Service* s = new Service();     // lives for the process (tasks may outlive main)
@@ -291,20 +311,24 @@ Service::Service()
     }
 }
 
-// The machine name and status prefix become macro values of the status
-// records ("S=...,M=..."); characters that mean something in a macro
-// string would break that.
+/**
+ * @brief The machine name and status prefix become macro values of the status
+ *        records ("S=...,M=..."); characters that mean something in a macro
+ *        string would break that.
+ */
 static bool safeMacroValue(const std::string& v)
 {
     return !v.empty() && v.find_first_of(",=\"\\$() \t\n") == std::string::npos;
 }
 
-// seqLoad: read and check the file, refuse a second machine with the same
-// name or status prefix, then build the parts of a machine:
-//   ClientBackend  its PVs (network)
-//   MachineStatus  what its records show
-//   Machine        the engine, joined to both
-// The records come back as text for the caller to load.
+/**
+ * @brief seqLoad: read and check the file, refuse a second machine with the same
+ * name or status prefix, then build the parts of a machine:
+ *   ClientBackend  its PVs (network)
+ *   MachineStatus  what its records show
+ *   Machine        the engine, joined to both
+ * The records come back as text for the caller to load.
+ */
 bool Service::load(const std::string& path, const std::string& macros, std::string& records,
                    std::string& recordMacros, std::string& error)
 {
@@ -356,11 +380,14 @@ bool Service::load(const std::string& path, const std::string& macros, std::stri
     return true;
 }
 
-// After iocInit (DevSeq::init(1)). All machines share one engine task: it
-// sleeps on one event (wake_), which any machine's inbox and a periodic tick
-// signal. A second task produces the tick, which drives "after" and "held"
-// timers. Then each machine is started: it opens its PVs and waits for the
-// start state's PVs to connect.
+/**
+ * @brief After iocInit (DevSeq::init(1)).
+ *
+ * All machines share one engine task: it sleeps on one event (wake_), which any
+ * machine's inbox and a periodic tick signal. A second task produces the tick,
+ * which drives "after" and "held" timers. Then each machine is started: it
+ * opens its PVs and waits for the start state's PVs to connect.
+ */
 bool Service::startAll(std::string& error)
 {
     {
@@ -442,8 +469,12 @@ void Service::engineLoop()
     }
 }
 
-// IMachines: what the run control may do with machines (exists, command,
-// state). A run step "command" goes through the same check as a CMD put.
+/**
+ * @brief IMachines: what the run control may do with machines (exists, command,
+ *        state).
+ *
+ * A run step "command" goes through the same check as a CMD put.
+ */
 bool Service::exists(const std::string& machine)
 {
     return find(machine) != 0;
@@ -512,7 +543,7 @@ std::vector<MachineEntry*> Service::machines()
     return out;
 }
 
-// Shell reports: seqShow with and without a machine name.
+/** @brief Shell reports: seqShow with and without a machine name. */
 std::string Service::list() const
 {
     std::ostringstream o;

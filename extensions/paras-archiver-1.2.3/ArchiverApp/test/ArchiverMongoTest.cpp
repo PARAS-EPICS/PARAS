@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: LicenseRef-PARAS
-/*
- * PARAS archiver against a real MongoDB (needs the C++ driver).
+/**
+ * @file ArchiverMongoTest.cpp
+ * @brief PARAS archiver against a real MongoDB (needs the C++ driver).
  *
  *     PARAS_TEST_MONGO_URI=mongodb://localhost:27017 ArchiverMongoTest
  *

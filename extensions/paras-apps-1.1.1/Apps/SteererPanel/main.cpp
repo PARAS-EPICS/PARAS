@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: LicenseRef-PARAS
-/*
- * SteererPanel: two Delta PSC232 steerer supplies with two-key keyboard
- * steering, on the PARAS native client (ParasQt).
+/**
+ * @file main.cpp
+ * @brief SteererPanel: two Delta PSC232 steerer supplies with two-key keyboard
+ *        steering, on the PARAS native client (ParasQt).
  *
  *   SteererPanel [--config steerer.ini]
  *

@@ -1,11 +1,12 @@
 // SPDX-License-Identifier: LicenseRef-PARAS
 #ifndef WAVEFORMPLOT_H
 #define WAVEFORMPLOT_H
-/*
- * One waveform graph: grid, time axis (us, from the time-per-sample PV, or
- * samples), y autoscaled (grows at once, shrinks only after the trace has
- * stayed smaller for a few updates), optional dashed reference line, peak
- * readout, and a cursor readout under the mouse.
+/**
+ * @file waveformplot.h
+ * @brief One waveform graph: grid, time axis (us, from the time-per-sample PV,
+ *        or samples), y autoscaled (grows at once, shrinks only after the trace
+ *        has stayed smaller for a few updates), optional dashed reference line,
+ *        peak readout, and a cursor readout under the mouse.
  */
 #include <QColor>
 #include <QString>
@@ -18,11 +19,11 @@ class WaveformPlot : public QWidget
     Q_OBJECT
 public:
     WaveformPlot(const QString &title, const QColor &trace, QWidget *parent = nullptr);
-    void setSubtitle(const QString &text);          // cavity name
+    void setSubtitle(const QString &text);          ///< cavity name
     void setUnits(const QString &units);
     void setData(const QVariantList &values);
-    void setTimeStep(double us);                    // <= 0: x axis in samples
-    void setReference(double value, bool valid);    // dashed line
+    void setTimeStep(double us);                    ///< <= 0: x axis in samples
+    void setReference(double value, bool valid);    ///< dashed line
     void setConnected(bool connected);
     void clear();
 
@@ -43,7 +44,9 @@ private:
     int cursorX = -1;
 };
 
-/* Round numbers for an axis: step for about `count` intervals over span. */
+/**
+ * @brief Round numbers for an axis: step for about `count` intervals over span.
+ */
 double niceStep(double span, int count);
 
 #endif

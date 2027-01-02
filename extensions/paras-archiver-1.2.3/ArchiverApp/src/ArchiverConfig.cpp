@@ -1,6 +1,9 @@
 // SPDX-License-Identifier: LicenseRef-PARAS
-/*
- * PARAS archiver configuration file (JSON): parseConfig() and loadConfig().
+/**
+ * @file ArchiverConfig.cpp
+ * @brief PARAS archiver configuration file (JSON): parseConfig() and
+ *        loadConfig().
+ *
  * Kept apart from the archiver itself so tools that only read the archive
  * (paras-archive, paras-archive-service) link without the client library.
  */
@@ -17,8 +20,10 @@ namespace archiver {
 
 namespace {
 
-// Helpers for optional keys: a key that is absent leaves `out` at its
-// default; a key with the wrong type is an error naming where it is.
+/**
+ * @brief Helpers for optional keys: a key that is absent leaves `out` at its
+ *        default; a key with the wrong type is an error naming where it is.
+ */
 bool readText(const JsonValue& o, const char* key, std::string& out, std::string& error, const std::string& where)
 {
     const JsonValue* v = o.get(key);
@@ -62,10 +67,12 @@ bool readFlag(const JsonValue& o, const char* key, bool& out, std::string& error
 }
 
 
-/* Optional "masar" section: the MASAR / retrieval service.
+/**
+ * @brief Optional "masar" section: the MASAR / retrieval service.
  *   "masar": {"service": "PARAS:ARCHIVE",
  *             "groups": {"RFQ": ["RFQ:LLRF:AMP", "RFQ:LLRF:PHASE"], ...}}
- * Without groups, the archived PVs form the group "all". */
+ * Without groups, the archived PVs form the group "all".
+ */
 bool readMasar(const JsonValue& root, Config& config, std::string& error)
 {
     const JsonValue* m = root.get("masar");
@@ -134,9 +141,13 @@ bool readMasar(const JsonValue& root, Config& config, std::string& error)
 } // namespace
 
 
-// Reads the JSON configuration into Config, section by section (top level,
-// "storage", "pvs", "masar"), checking every value's type and range. The
-// archiver refuses to start on the first problem, with a message.
+/**
+ * @brief Reads the JSON configuration into Config, section by section (top
+ *        level, "storage", "pvs", "masar"), checking every value's type and
+ *        range.
+ *
+ * The archiver refuses to start on the first problem, with a message.
+ */
 bool parseConfig(const std::string& text, Config& config, std::string& error)
 {
     JsonValue root;

@@ -1,7 +1,11 @@
 // SPDX-License-Identifier: LicenseRef-PARAS
-// pvAccess BitSet: one bit per field offset, sent with every GET/MONITOR
-// reply to say which fields follow. Setting a structure's bit means "all
-// of it".
+/**
+ * @file BitSet.cpp
+ * @brief pvAccess BitSet: one bit per field offset, sent with every GET/MONITOR
+ *        reply to say which fields follow.
+ *
+ * Setting a structure's bit means "all of it".
+ */
 #include "BitSet.h"
 
 BitSet::BitSet()
@@ -62,8 +66,10 @@ size_t BitSet::size() const
     return words.size() * 64;
 }
 
-// The bytes needed up to the highest set bit (0 for an empty set): what
-// goes on the wire.
+/**
+ * @brief The bytes needed up to the highest set bit (0 for an empty set): what
+ *        goes on the wire.
+ */
 size_t BitSet::byteSize() const
 {
     if(words.empty())

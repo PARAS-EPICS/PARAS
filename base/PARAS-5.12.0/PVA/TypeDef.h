@@ -1,9 +1,11 @@
 /* SPDX-License-Identifier: LicenseRef-PARAS */
-/*
- * TypeDef.h
- *
- *  Created on: Sep 2, 2026
- *      Author: radhika
+/**
+ * @file TypeDef.h
+ * @brief Building and walking structure layouts (TypeDef.h): fields are added
+ *        as a tree, then offsets are numbered depth-first, which is the
+ *        numbering the pvAccess changed-bits use.
+ * @date Sep 2, 2026
+ * @author radhika
  */
 
 #ifndef TYPEDEF_H_
@@ -26,9 +28,9 @@ enum  PVATypeCode
     StringArray,
 	DoubleArray,
 
-    /* Added for NTNDArray and other normative types. */
-    Union,          // regular union: children are the members, one selected
-    Variant,        // "any": holds a value of any type, or nothing
+    /** @brief Added for NTNDArray and other normative types. */
+    Union,          ///< regular union: children are the members, one selected
+    Variant,        ///< "any": holds a value of any type, or nothing
     BoolArray,
     Int8Array,
     UInt8Array,
@@ -41,18 +43,23 @@ enum  PVATypeCode
     Float32Array
 };
 
-/* pvData type code of an array type's element (0x22 for Int32Array, ...);
- * 0xFF if `type` is not one of the typed arrays above. */
+/**
+ * @brief pvData type code of an array type's element (0x22 for Int32Array,
+ *        ...); 0xFF if `type` is not one of the typed arrays above.
+ */
 uint8_t pvDataElementCode(PVATypeCode type);
 
-/* Byte width of a pvData scalar type code (1, 2, 4 or 8). */
+/** @brief Byte width of a pvData scalar type code (1, 2, 4 or 8). */
 unsigned pvDataElementWidth(uint8_t elementCode);
 
-// The layout of a pvAccess structure: a tree of named, typed fields (the
-// "introspection" a client receives once per channel). Values live
-// separately in a PVValue. Record types build their TypeDef when a record
-// is created (PVRecordFactory); offsets give each field its bit in the
-// change masks of monitors.
+/**
+ * @brief The layout of a pvAccess structure: a tree of named, typed fields (the
+ *        "introspection" a client receives once per channel).
+ *
+ * Values live separately in a PVValue. Record types build their TypeDef when a
+ * record is created (PVRecordFactory); offsets give each field its bit in the
+ * change masks of monitors.
+ */
 class TypeDef
 {
 public:

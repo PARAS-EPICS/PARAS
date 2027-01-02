@@ -1,8 +1,10 @@
 // SPDX-License-Identifier: LicenseRef-PARAS
-/*
- * Secure PVA server settings (PVA/Spva/SpvaConfig): every branch of the
- * environment reading, for MC/DC coverage. The TLS behaviour itself is
- * tested end to end by tests/spva_test.py.
+/**
+ * @file SpvaConfigTest.cpp
+ * @brief Secure PVA server settings (PVA/Spva/SpvaConfig): every branch of the
+ *        environment reading, for MC/DC coverage.
+ *
+ * The TLS behaviour itself is tested end to end by tests/spva_test.py.
  */
 #include "Spva/SpvaConfig.h"
 

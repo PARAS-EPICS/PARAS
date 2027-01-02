@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: LicenseRef-PARAS
-/*
- * PARAS HAL, zynqmp backend: FreeRTOS on the ZynqMP Cortex-A53 (EL3),
- * as built by paras-thirdparty zynqmp/ (FREERTOS_PORT=ZYNQMP).
+/**
+ * @file HalZynqMP.cpp
+ * @brief PARAS HAL, zynqmp backend: FreeRTOS on the ZynqMP Cortex-A53 (EL3), as
+ *        built by paras-thirdparty zynqmp/ (FREERTOS_PORT=ZYNQMP).
  *
  *   Region     volatile 32-bit MMIO (Xil_In32/Xil_Out32). The Xilinx A53
  *              translation table maps the PL windows (0x80000000.., the
@@ -35,7 +36,7 @@ extern "C" {
 #include "xil_io.h"
 #include "xscugic.h"
 #include "xil_printf.h"
-extern XScuGic xInterruptController;      // port/tick_generic_timer.c
+extern XScuGic xInterruptController;      ///< port/tick_generic_timer.c
 }
 
 namespace paras {
@@ -44,15 +45,19 @@ namespace {
 
 const std::size_t kLine = 64;
 const unsigned kDefaultPriority = 20;
-const unsigned kLowestPriority = 30;      // the tick uses the lowest usable one (31 - 1)
+const unsigned kLowestPriority = 30;      ///< the tick uses the lowest usable one (31 - 1)
 
 volatile unsigned g_irqDepth = 0;
 
-/* A level interrupt whose handler does not clear the source fires again at
- * once: the CPU never leaves interrupt context, so no task runs (no
- * console, no ping) and nothing is printed. A device line at priority 20
- * also keeps the tick (priority 30) from running, so "this many handler
- * runs within one tick" catches it: the line is disabled and reported. */
+/**
+ * @brief A level interrupt whose handler does not clear the source fires again
+ *        at once: the CPU never leaves interrupt context, so no task runs (no
+ *        console, no ping) and nothing is printed.
+ *
+ * A device line at priority 20 also keeps the tick (priority 30) from running,
+ * so "this many handler runs within one tick" catches it: the line is disabled
+ * and reported.
+ */
 const unsigned long kStormRunsPerTick = 20000;
 
 class ZynqRegion : public Region
@@ -199,9 +204,13 @@ private:
     uint8_t* raw_;
 };
 
-/* PS I2C controller (Cadence), master, polled. Transfers of up to 16 bytes
- * (one FIFO), which is all a register-programming bus needs (CLK104: 4-byte
- * bridge writes). One object per controller, shared by every device on it. */
+/**
+ * @brief PS I2C controller (Cadence), master, polled.
+ *
+ * Transfers of up to 16 bytes (one FIFO), which is all a register-programming
+ * bus needs (CLK104: 4-byte bridge writes). One object per controller, shared
+ * by every device on it.
+ */
 class ZynqI2c : public I2cBus
 {
 public:
@@ -285,7 +294,7 @@ private:
         return true;
     }
 
-    /* Wait for completion: 20 ms is ~200 bytes at 100 kHz. */
+    /** @brief Wait for completion: 20 ms is ~200 bytes at 100 kHz. */
     bool finish(uint8_t address, std::string& error)
     {
         const TickType_t start = xTaskGetTickCount();
@@ -342,9 +351,11 @@ Region* createRegion(const DeviceDesc& device, const std::string& key, uint64_t 
     return new (std::nothrow) ZynqRegion(device.name + "/" + key, base, size);
 }
 
-// A GIC interrupt line. irq.priority must allow FreeRTOS API calls from the
-// handler (up to 30; the tick uses 31 - 1); irq.trigger is "level"
-// (default) or "edge".
+/**
+ * @brief A GIC interrupt line. irq.priority must allow FreeRTOS API calls from
+ *        the handler (up to 30; the tick uses 31 - 1); irq.trigger is "level"
+ *        (default) or "edge".
+ */
 Interrupt* createInterrupt(const DeviceDesc& device, const std::string& line, unsigned number, std::string& error)
 {
     uint64_t priority = kDefaultPriority;
@@ -366,8 +377,10 @@ Interrupt* createInterrupt(const DeviceDesc& device, const std::string& line, un
                                             static_cast<unsigned>(priority), edge);
 }
 
-// A cache-line aligned buffer for DMA, flushed so no dirty cache lines are
-// left over it.
+/**
+ * @brief A cache-line aligned buffer for DMA, flushed so no dirty cache lines
+ *        are left over it.
+ */
 DmaBuffer* allocDmaBuffer(std::size_t size)
 {
     if(size == 0)
@@ -398,8 +411,10 @@ Event* createEvent()
 
 bool inInterrupt() { return g_irqDepth != 0; }
 
-// A PS I2C controller (I2C0 or I2C1), with its reference and bus clock
-// (<key>.ref_hz, <key>.hz; defaults as on the ZCU216 and BZ10V2).
+/**
+ * @brief A PS I2C controller (I2C0 or I2C1), with its reference and bus clock
+ *        (\<key>.ref_hz, \<key>.hz; defaults as on the ZCU216 and BZ10V2).
+ */
 I2cBus* createI2c(const DeviceDesc& device, const std::string& key, unsigned controller, std::string& error)
 {
     static ZynqI2c* controllers[2] = { 0, 0 };

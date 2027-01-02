@@ -1,7 +1,10 @@
 // SPDX-License-Identifier: LicenseRef-PARAS
-// IOC shell: registering a command, help and version output, running a
-// command, an unknown command's message, and quoting in the command
-// parser (an unclosed quote is an error).
+/**
+ * @file IOCShellTest.cpp
+ * @brief IOC shell: registering a command, help and version output, running a
+ *        command, an unknown command's message, and quoting in the command
+ *        parser (an unclosed quote is an error).
+ */
 #include "Shell/IOCShell.h"
 #include "Shell/CommandParser.h"
 #include <cassert>

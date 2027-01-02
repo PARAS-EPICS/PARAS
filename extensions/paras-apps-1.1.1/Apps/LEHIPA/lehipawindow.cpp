@@ -1,6 +1,9 @@
 // SPDX-License-Identifier: LicenseRef-PARAS
-// Implementation of lehipawindow.h: the header describes what it shows,
-// which PVs it uses and how it is configured.
+/**
+ * @file lehipawindow.cpp
+ * @brief Implementation of lehipawindow.h: the header describes what it shows,
+ *        which PVs it uses and how it is configured.
+ */
 #include "lehipawindow.h"
 #include "ParasBranding.h"
 #include <Table/tablewidget.h>
@@ -74,8 +77,10 @@ QString LehipaWindow::setting(const QString &key, const QString &fallback) const
     return v.toString();
 }
 
-// Wrap a panel so it scrolls instead of forcing the window taller/wider
-// than the screen when there is not enough room for it.
+/**
+ * @brief Wrap a panel so it scrolls instead of forcing the window taller/wider
+ *        than the screen when there is not enough room for it.
+ */
 static QScrollArea *scrollable(QWidget *w, bool horizontal)
 {
     QScrollArea *a = new QScrollArea;

@@ -1,7 +1,10 @@
 // SPDX-License-Identifier: LicenseRef-PARAS
-// Low-level pvAccess encoding: the message header, sizes (1 byte for
-// < 254, else 0xFE plus 4 bytes, 0xFF for null), strings (size then
-// UTF-8), and the byte order the connection agreed on.
+/**
+ * @file PVAWire.cpp
+ * @brief Low-level pvAccess encoding: the message header, sizes (1 byte for <
+ *        254, else 0xFE plus 4 bytes, 0xFF for null), strings (size then
+ *        UTF-8), and the byte order the connection agreed on.
+ */
 #include "PVAWire.h"
 
 #include <algorithm>
@@ -17,7 +20,7 @@ namespace {
 const uint8_t NULL_TYPE = 0xFF;
 const uint8_t ONLY_ID = 0xFE;
 const uint8_t FULL_WITH_ID = 0xFD;
-const int MAX_DEPTH = 32;   // nesting guard against hostile input
+const int MAX_DEPTH = 32;   ///< nesting guard against hostile input
 
 bool readByte(BufferReader& in, uint8_t& b) { return in.readU8(b); }
 
@@ -26,7 +29,7 @@ bool readFieldDescDepth(BufferReader& in, IntrospectionCache& cache,
 bool readValueDepth(BufferReader& in, const WireField& field, IntrospectionCache& cache,
                     PVValue::Node& node, int depth);
 
-/* Structure / union member list: id, count, (name, FieldDesc)*. */
+/** @brief Structure / union member list: id, count, (name, FieldDesc)*. */
 bool readMembers(BufferReader& in, IntrospectionCache& cache, WireField& f, int depth)
 {
     if(!readString(in, f.id))
@@ -45,10 +48,14 @@ bool readMembers(BufferReader& in, IntrospectionCache& cache, WireField& f, int 
     return true;
 }
 
-// Read a type description. 0xFD "full with id" stores it in the
-// connection's introspection cache under an id, 0xFE "only id" refers to
-// one stored before. Nesting is limited to 32 levels, so a hostile peer
-// cannot recurse without end.
+/**
+ * @brief Read a type description. 0xFD "full with id" stores it in the
+ *        connection's introspection cache under an id, 0xFE "only id" refers to
+ *        one stored before.
+ *
+ * Nesting is limited to 32 levels, so a hostile peer cannot recurse without
+ * end.
+ */
 bool readFieldDescDepth(BufferReader& in, IntrospectionCache& cache,
                         std::shared_ptr<WireField>& field, int depth)
 {
@@ -124,7 +131,7 @@ bool readFieldDescDepth(BufferReader& in, IntrospectionCache& cache,
     return true;
 }
 
-// One scalar of the given type code into a value node.
+/** @brief One scalar of the given type code into a value node. */
 bool readScalar(BufferReader& in, uint8_t code, PVValue::Node& node, double* asDouble, std::string* asString)
 {
     const uint8_t kind = code & 0xE0;
@@ -200,8 +207,10 @@ bool readScalar(BufferReader& in, uint8_t code, PVValue::Node& node, double* asD
     return true;
 }
 
-// A value of the given type, recursively (structures, unions, variants
-// with their own type description, arrays), with the same depth limit.
+/**
+ * @brief A value of the given type, recursively (structures, unions, variants
+ *        with their own type description, arrays), with the same depth limit.
+ */
 bool readValueDepth(BufferReader& in, const WireField& field, IntrospectionCache& cache,
                     PVValue::Node& node, int depth)
 {
@@ -332,7 +341,7 @@ bool readValueDepth(BufferReader& in, const WireField& field, IntrospectionCache
     return true;
 }
 
-// The wire type code of a PARAS type (Int32 -> 0x22 ...).
+/** @brief The wire type code of a PARAS type (Int32 -> 0x22 ...). */
 uint8_t typeCode(PVATypeCode type)
 {
     switch(type)
@@ -356,7 +365,7 @@ uint8_t typeCode(PVATypeCode type)
     }
 }
 
-/* FieldDesc of a value node, used for the content of a variant. */
+/** @brief FieldDesc of a value node, used for the content of a variant. */
 bool writeNodeDesc(BufferWriter& out, const PVValue::Node& node)
 {
     switch(node.kind)
@@ -437,8 +446,11 @@ bool writeString(BufferWriter& out, const std::string& text)
            (text.empty() || out.writeBytes(text.data(), text.size()));
 }
 
-/* The "LE" readers decode in the reader's byte order (little-endian unless
- * the handler marked the reader big-endian from the message header). */
+/**
+ * @brief The "LE" readers decode in the reader's byte order (little-endian
+ *        unless the handler marked the reader big-endian from the message
+ *        header).
+ */
 bool readLE16(BufferReader& in, uint16_t& v)
 {
     uint8_t a = 0, b = 0;
@@ -469,7 +481,7 @@ bool readLE64(BufferReader& in, uint64_t& v)
     }
     return true;
 }
-// A size: 1 byte below 254, 0xFE then 4 bytes, 0xFF for null (-1).
+/** @brief A size: 1 byte below 254, 0xFE then 4 bytes, 0xFF for null (-1). */
 bool readSize(BufferReader& in, int64_t& size)
 {
     uint8_t b = 0;
@@ -536,7 +548,9 @@ bool writeFieldDesc(BufferWriter& out, const TypeDef::Field& field)
     return true;
 }
 
-// Write a value in its field's type (a missing node as the default).
+/**
+ * @brief Write a value in its field's type (a missing node as the default).
+ */
 bool writeValue(BufferWriter& out, const TypeDef::Field& field, const PVValue::Node* node)
 {
     switch(field.type)
@@ -655,7 +669,7 @@ std::string nodeText(const PVValue::Node& node)
 
 namespace pvawire {
 
-/* Data of a variant's content, matching writeNodeDesc(). */
+/** @brief Data of a variant's content, matching writeNodeDesc(). */
 bool writeNodeValue(BufferWriter& out, const PVValue::Node& node)
 {
     switch(node.kind)
@@ -680,7 +694,7 @@ bool writeNodeValue(BufferWriter& out, const PVValue::Node& node)
     }
 }
 
-// A server type as the client-side type description.
+/** @brief A server type as the client-side type description. */
 std::shared_ptr<WireField> toWireField(const TypeDef::Field& field)
 {
     std::shared_ptr<WireField> w = std::make_shared<WireField>();

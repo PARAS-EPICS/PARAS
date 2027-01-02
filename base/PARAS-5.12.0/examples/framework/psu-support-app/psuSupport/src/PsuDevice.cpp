@@ -1,10 +1,14 @@
 // SPDX-License-Identifier: LicenseRef-PARAS
-// PsuDevice implementation (protocol in PsuDevice.h). Each port has one
-// poll task that owns the TCP connection: it reads the readbacks every
-// pollMs, reconnects after an error (and asks *IDN? again), and keeps the
-// latest readback under a lock. Records read that copy and never wait for
-// the network; commands (setpoint, output on/off) are sent on the same
-// connection under the port lock.
+/**
+ * @file PsuDevice.cpp
+ * @brief PsuDevice implementation (protocol in PsuDevice.h).
+ *
+ * Each port has one poll task that owns the TCP connection: it reads the
+ * readbacks every pollMs, reconnects after an error (and asks *IDN? again), and
+ * keeps the latest readback under a lock. Records read that copy and never wait
+ * for the network; commands (setpoint, output on/off) are sent on the same
+ * connection under the port lock.
+ */
 #include "PsuDevice.h"
 
 #include <IOC/IoScan.h>
@@ -83,7 +87,7 @@ void PsuPort::dropLocked()
     pending_.clear();
 }
 
-// Connect if not connected (under the port lock).
+/** @brief Connect if not connected (under the port lock). */
 bool PsuPort::ensureConnectedLocked(std::string& error)
 {
     if(socket_ != 0)
@@ -100,8 +104,12 @@ bool PsuPort::ensureConnectedLocked(std::string& error)
     return true;
 }
 
-// Send one command line and read its reply line. "ERR ..." is a device
-// error; a closed connection or no reply in time drops the connection.
+/**
+ * @brief Send one command line and read its reply line.
+ *
+ * "ERR ..." is a device error; a closed connection or no reply in time drops
+ * the connection.
+ */
 bool PsuPort::transactLocked(const std::string& cmd, std::string& reply, std::string& error)
 {
     if(!ensureConnectedLocked(error))
@@ -162,9 +170,11 @@ bool number(const std::string& text, double& out)
 }
 } // namespace
 
-// The poll task: *IDN? once per connection, then the readbacks (MEAS:CURR?,
-// MEAS:VOLT?, OUTP?, CURR?) every pollMs; each round triggers the I/O Intr
-// records.
+/**
+ * @brief The poll task: *IDN? once per connection, then the readbacks
+ *        (MEAS:CURR?, MEAS:VOLT?, OUTP?, CURR?) every pollMs; each round
+ *        triggers the I/O Intr records.
+ */
 void PsuPort::pollLoop()
 {
     bool identRead = false;
@@ -234,7 +244,9 @@ std::vector<PsuPort*> allPorts()
     return out;
 }
 
-// psuIoc --port NAME=host:port[,pollMs]: one port from the command line.
+/**
+ * @brief psuIoc --port NAME=host:port[,pollMs]: one port from the command line.
+ */
 bool configurePortSpec(const std::string& spec, std::string& error)
 {
     const std::size_t eq = spec.find('=');

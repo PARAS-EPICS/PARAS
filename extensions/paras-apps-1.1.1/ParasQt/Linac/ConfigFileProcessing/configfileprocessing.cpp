@@ -1,5 +1,8 @@
 // SPDX-License-Identifier: LicenseRef-PARAS
-// ConfigFileProcessing implementation.
+/**
+ * @file configfileprocessing.cpp
+ * @brief ConfigFileProcessing implementation.
+ */
 #include "configfileprocessing.h"
 #include<QDateTime>
 #include<QMessageBox>

@@ -1,29 +1,31 @@
 // SPDX-License-Identifier: LicenseRef-PARAS
-/*
- * DBLayer backend "chunks": binary chunk files per PV and time partition,
- * in storage stages, for full-rate waveforms (the EPICS Archiver Appliance's
- * short/medium/long-term stores, with PARAS's own simple file format).
+/**
+ * @file DBChunks.cpp
+ * @brief DBLayer backend "chunks": binary chunk files per PV and time
+ *        partition, in storage stages, for full-rate waveforms (the EPICS
+ *        Archiver Appliance's short/medium/long-term stores, with PARAS's own
+ *        simple file format).
  *
- *   <stage>/pv/<PV>/info.json                       pv, protocol, archiver, type
- *   <stage>/pv/<PV>/<part>.<etype>x<n>.dat           waveforms: N records of n elements, raw
- *                                                    little-endian <etype> (f32, f64, i16, ...)
- *   <stage>/pv/<PV>/<part>.<etype>x<n>.idx           one 16-byte record per waveform:
+ *   \<stage>/pv/\<PV>/info.json                       pv, protocol, archiver, type
+ *   \<stage>/pv/\<PV>/\<part>.\<etype>x\<n>.dat           waveforms: N records of n elements, raw
+ *                                                    little-endian \<etype> (f32, f64, i16, ...)
+ *   \<stage>/pv/\<PV>/\<part>.\<etype>x\<n>.idx           one 16-byte record per waveform:
  *                                                    int64 t_ns, uint32 count, int8 severity
  *                                                    (-1: none), uint8 status, uint8 flags, uint8 0
- *   <stage>/pv/<PV>/<part>.<etype>x<n>.msg.jsonl     alarm messages of alarmed rows {"t":ns,"m":".."}
- *   <stage>/pv/<PV>/<part>.jsonl                     every other event (scalars, strings, enums,
+ *   \<stage>/pv/\<PV>/\<part>.\<etype>x\<n>.msg.jsonl     alarm messages of alarmed rows {"t":ns,"m":".."}
+ *   \<stage>/pv/\<PV>/\<part>.jsonl                     every other event (scalars, strings, enums,
  *                                                    connection events, structures): archive documents
- *   <catalog>/snapshots/<id>.json                    MASAR snapshots
+ *   \<catalog>/snapshots/\<id>.json                    MASAR snapshots
  *
- * <part>: the partition of the sample's (EPICS) time, UTC: "2026-12-06T08"
- * (hour), "2026-12-06" (day), "2026-12" (month), "all" (none). <PV>: the
+ * \<part>: the partition of the sample's (EPICS) time, UTC: "2026-12-06T08"
+ * (hour), "2026-12-06" (day), "2026-12" (month), "all" (none). \<PV>: the
  * name with characters other than letters, digits and : . _ - as %XX.
  * flags: bit 0 scan acquisition, bit 1 IOC time stamp, bit 2 scalar.
  *
  * In NumPy (tools/masar/paras_runs.py does this):
- *   wf  = np.memmap("2026-12-06.f32x4096.dat", dtype="<f4").reshape(-1, 4096)
+ *   wf  = np.memmap("2026-12-06.f32x4096.dat", dtype="\<f4").reshape(-1, 4096)
  *   idx = np.fromfile("2026-12-06.f32x4096.idx",
- *                     dtype=[("t","<i8"),("n","<u4"),("sev","i1"),("stat","u1"),("flags","u1"),("pad","u1")])
+ *                     dtype=[("t","\<i8"),("n","\<u4"),("sev","i1"),("stat","u1"),("flags","u1"),("pad","u1")])
  *
  * Values are stored in the IOC's element type (Sample::elementType), so
  * nothing is lost and a float waveform takes 4 bytes per point; unknown
@@ -73,8 +75,10 @@ const uint8_t kFlagScan = 1, kFlagIocTime = 2, kFlagScalar = 4;
 
 // ---- names -------------------------------------------------------------------------
 
-// A PV name becomes a directory name: characters a file system may not
-// like are written as %XX, so any PV name is safe and reversible.
+/**
+ * @brief A PV name becomes a directory name: characters a file system may not
+ *        like are written as %XX, so any PV name is safe and reversible.
+ */
 std::string encodeName(const std::string& pv)
 {
     std::string out;
@@ -118,9 +122,12 @@ int64_t floorDiv(int64_t a, int64_t b)
 }
 
 /* Partition name of time `t` for granularity `kind`. */
-// The partition (file) a sample goes into, from its time in UTC: one file
-// per hour, day or month. Ended partitions can then be moved or deleted as
-// whole files.
+/**
+ * @brief The partition (file) a sample goes into, from its time in UTC: one
+ *        file per hour, day or month.
+ *
+ * Ended partitions can then be moved or deleted as whole files.
+ */
 std::string partitionOf(TimeNs t, const std::string& kind)
 {
     if(kind == "none")
@@ -139,8 +146,10 @@ std::string partitionOf(TimeNs t, const std::string& kind)
 }
 
 /* [start, end) of a partition name; false if it is not one. */
-// The reverse: the time span a partition name covers (for queries and
-// retention).
+/**
+ * @brief The reverse: the time span a partition name covers (for queries and
+ *        retention).
+ */
 bool partitionRange(const std::string& name, TimeNs& start, TimeNs& end)
 {
     if(name == "all")
@@ -219,8 +228,10 @@ off_t fileSize(const std::string& path)
     return ::stat(path.c_str(), &st) == 0 ? st.st_size : -1;
 }
 
-// write() may write fewer bytes than asked (signals, full pipes): loop
-// until all are written.
+/**
+ * @brief write() may write fewer bytes than asked (signals, full pipes): loop
+ *        until all are written.
+ */
 bool writeAll(int fd, const char* data, std::size_t n)
 {
     while(n > 0)
@@ -269,8 +280,10 @@ bool readFile(const std::string& path, std::string& out)
 
 // ---- element conversion -------------------------------------------------------------------
 
-// Little-endian encoding byte by byte, so the files are the same on every
-// CPU and NumPy reads them with dtype "<f4", "<i8" ...
+/**
+ * @brief Little-endian encoding byte by byte, so the files are the same on
+ *        every CPU and NumPy reads them with dtype "\<f4", "\<i8" ...
+ */
 template<class T> void putLE(char* p, T v)
 {
     uint64_t bits = 0;
@@ -289,8 +302,10 @@ template<class T> T getLE(const char* p)
     return v;
 }
 
-// Storing a value in a smaller integer type: clamp to its range (NaN -> 0)
-// instead of the undefined behaviour of an out-of-range conversion.
+/**
+ * @brief Storing a value in a smaller integer type: clamp to its range (NaN ->
+ *        0) instead of the undefined behaviour of an out-of-range conversion.
+ */
 template<class T> T clampInt(double v)
 {
     if(std::isnan(v))
@@ -340,7 +355,7 @@ void decodeElements(const std::string& t, const char* in, std::size_t n, std::ve
     }
 }
 
-/* "<part>.<etype>x<n>.dat" -> part, etype, n */
+/** @brief "\<part>.\<etype>x\<n>.dat" -> part, etype, n */
 bool parseShapeFile(const std::string& file, std::string& part, std::string& etype, std::size_t& n)
 {
     if(file.size() < 5 || file.compare(file.size() - 4, 4, ".dat") != 0)
@@ -368,26 +383,31 @@ std::string alarmMessage(int severity, int status)
 
 // ---- one partition of one PV in one stage, as read ---------------------------------------
 
-// A "shape" is one element type and length (f32 x 4096): one .dat/.idx
-// pair per shape and partition, so every record of a .dat file has the
-// same size and the n-th waveform is at offset n * size.
+/**
+ * @brief A "shape" is one element type and length (f32 x 4096): one .dat/.idx
+ *        pair per shape and partition, so every record of a .dat file has the
+ *        same size and the n-th waveform is at offset n * size.
+ */
 struct ShapeFiles
 {
-    std::string base;        // path without ".dat" / ".idx"
+    std::string base;        ///< path without ".dat" / ".idx"
     std::string etype;
     std::size_t n;
 };
 
 struct Partition
 {
-    std::string dir;         // <stage>/pv/<PV>
+    std::string dir;         ///< \<stage>/pv/\<PV>
     std::string name;
     TimeNs start, end;
     std::vector<ShapeFiles> shapes;
     bool jsonl;
 };
 
-/* Read the committed index records of a shape (count limited by both files). */
+/**
+ * @brief Read the committed index records of a shape (count limited by both
+ *        files).
+ */
 bool readIndex(const ShapeFiles& sh, std::string& idx, std::size_t& count)
 {
     if(!readFile(sh.base + ".idx", idx))
@@ -405,8 +425,8 @@ bool readIndex(const ShapeFiles& sh, std::string& idx, std::size_t& count)
 struct OpenShape
 {
     int dat, idx;
-    std::size_t record;      // bytes per data record
-    std::size_t count;       // records committed
+    std::size_t record;      ///< bytes per data record
+    std::size_t count;       ///< records committed
     double lastUse;
     OpenShape() : dat(-1), idx(-1), record(0), count(0), lastUse(0) {}
 };
@@ -419,9 +439,11 @@ double steadyNow()
 
 /* Open for appending with a shared lock, making sure the path still names
  * the file we locked (the mover may have just moved it away). */
-// Opens a file and takes an advisory lock (flock), so the archiver's
-// writer and the stage mover (another thread with its own store object)
-// never write the same file at once.
+/**
+ * @brief Opens a file and takes an advisory lock (flock), so the archiver's
+ *        writer and the stage mover (another thread with its own store object)
+ *        never write the same file at once.
+ */
 int openLocked(const std::string& path, std::string& error, int flags = O_RDWR)
 {
     for(int attempt = 0; attempt < 5; ++attempt)
@@ -472,10 +494,14 @@ public:
 
     // ---- writing ----
 
-    // Numeric waveforms go to the binary .dat/.idx files of their shape; every
-    // other event is appended as a JSON line. The data record is written
-    // before its index record: a reader only trusts rows the index lists, so a
-    // crash between the two loses at most the half-written row.
+    /**
+     * @brief Numeric waveforms go to the binary .dat/.idx files of their shape;
+     *        every other event is appended as a JSON line.
+     *
+     * The data record is written before its index record: a reader only trusts
+     * rows the index lists, so a crash between the two loses at most the
+     * half-written row.
+     */
     bool write(const std::vector<Sample>& batch, std::string& error) override
     {
         const StageConfig& stage = config_.stages[0];
@@ -659,9 +685,11 @@ public:
 
     // ---- stages ----
 
-    // The stage mover's work (run on its own thread): move partitions that
-    // ended more than move_grace_seconds ago to the next stage, and delete
-    // partitions older than a stage's retention.
+    /**
+     * @brief The stage mover's work (run on its own thread): move partitions
+     *        that ended more than move_grace_seconds ago to the next stage, and
+     *        delete partitions older than a stage's retention.
+     */
     bool maintain(TimeNs now, std::string& report, std::string& error) override
     {
         report.clear();
@@ -822,7 +850,10 @@ private:
         open_.erase(it);
     }
 
-    /* Files not written for 30 s are closed: the mover can only move closed files. */
+    /**
+     * @brief Files not written for 30 s are closed: the mover can only move
+     *        closed files.
+     */
     void closeIdle()
     {
         const double now = steadyNow();
@@ -849,7 +880,10 @@ private:
         open_.clear();
     }
 
-    /* Partitions of `pv` overlapping [start, end], every stage, oldest first. */
+    /**
+     * @brief Partitions of `pv` overlapping [start, end], every stage, oldest
+     *        first.
+     */
     std::vector<Partition> partitions(const std::string& pv, TimeNs start, TimeNs end) const
     {
         std::vector<Partition> out;
@@ -899,7 +933,7 @@ private:
         return out;
     }
 
-    /* Rows of one shape with time in [start, end]. */
+    /** @brief Rows of one shape with time in [start, end]. */
     bool readRows(const std::string& pv, const Info& info, const ShapeFiles& sh, TimeNs start, TimeNs end, TimeNs,
                   std::vector<Sample>& out, std::string& error)
     {
@@ -987,9 +1021,11 @@ private:
         }
     }
 
-    /* The newest value at or before `at`, reading the file backwards (lines
-     * are in arrival order, close to time order; a minute of disorder is
-     * allowed for). */
+    /**
+     * @brief The newest value at or before `at`, reading the file backwards
+     *        (lines are in arrival order, close to time order; a minute of
+     *        disorder is allowed for).
+     */
     static void latestJsonl(const std::string& path, TimeNs at, Sample& out, bool& found)
     {
         const int fd = ::open(path.c_str(), O_RDONLY | O_CLOEXEC);
@@ -1043,9 +1079,13 @@ private:
     }
 
     /* Journal: "<file> <size>" per target file, before appending to them. */
-    // Before appending to files in the next stage, the mover writes their
-    // sizes to a journal. After a crash mid-move, the files are cut back to
-    // those sizes, so the move can simply be done again.
+    /**
+     * @brief Before appending to files in the next stage, the mover writes
+     *        their sizes to a journal.
+     *
+     * After a crash mid-move, the files are cut back to those sizes, so the
+     * move can simply be done again.
+     */
     static void recoverJournals(const std::string& dir)
     {
         const std::vector<std::string> files = listDirAll(dir);
@@ -1077,7 +1117,9 @@ private:
         return out;
     }
 
-    /* Append one partition's files to the next stage, then delete them. */
+    /**
+     * @brief Append one partition's files to the next stage, then delete them.
+     */
     bool movePartition(const std::string& dir, const std::string& encodedPv, const std::string& part, TimeNs start,
                        const std::vector<std::string>& files, const StageConfig& next, uint64_t& bytes, std::string& error)
     {

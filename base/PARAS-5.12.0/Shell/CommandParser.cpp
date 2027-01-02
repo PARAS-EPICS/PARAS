@@ -1,16 +1,22 @@
 // SPDX-License-Identifier: LicenseRef-PARAS
-// Splits an interactive shell line into words: spaces separate, 'single'
-// or "double" quotes keep a word together, and a backslash takes the next
-// character literally.
+/**
+ * @file CommandParser.cpp
+ * @brief Splits an interactive shell line into words: spaces separate, 'single'
+ *        or "double" quotes keep a word together, and a backslash takes the
+ *        next character literally.
+ */
 #include "CommandParser.h"
 #include <cctype>
 
 namespace paras {
 namespace shell {
 
-// Split a shell line into words at whitespace; quotes group words and a
-// backslash escapes the next character. An unclosed quote or a trailing
-// backslash is an error.
+/**
+ * @brief Split a shell line into words at whitespace; quotes group words and a
+ *        backslash escapes the next character.
+ *
+ * An unclosed quote or a trailing backslash is an error.
+ */
 bool parseCommandLine(const std::string& line,
                       std::vector<std::string>& arguments,
                       std::string& error)

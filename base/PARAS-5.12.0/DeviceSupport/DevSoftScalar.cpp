@@ -1,11 +1,20 @@
 // SPDX-License-Identifier: LicenseRef-PARAS
+/**
+ * @file DevSoftScalar.cpp
+ * @brief "Soft Channel" for scalar records: no hardware.
+ *
+ * Implements DevSoftScalar.h.
+ */
 #include "DevSoftScalar.h"
 #include "PVRecord.h"
 
-/* Soft-channel scalar records store their value directly in PVRecord. Keeping
- * a second PVValue in device-private memory caused full-record copies on every
- * process and was particularly expensive for structured/array-valued records.
- * Real I/O device supports maintain their own private state as needed. */
+/**
+ * @brief Soft-channel scalar records store their value directly in PVRecord.
+ *
+ * Keeping a second PVValue in device-private memory caused full-record copies
+ * on every process and was particularly expensive for structured/array-valued
+ * records. Real I/O device supports maintain their own private state as needed.
+ */
 long DevSoftScalar::initRecord(PVRecord& record, void* data)
 {
     (void)data;

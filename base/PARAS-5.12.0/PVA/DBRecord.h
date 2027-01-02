@@ -1,4 +1,9 @@
 /* SPDX-License-Identifier: LicenseRef-PARAS */
+/**
+ * @file DBRecord.h
+ * @brief DBRecordDef: one record as read from a .db file (type, name, fields,
+ *        info items, aliases).
+ */
 #ifndef DBRECORD_H
 #define DBRECORD_H
 
@@ -13,9 +18,9 @@ struct DBRecordDef
 
     std::map<std::string, std::string> fields;
 
-    /*
-     * Optional per-field type, only populated for fields written
-     * using the three-argument form:
+    /**
+     * @brief Optional per-field type, only populated for fields written using
+     *        the three-argument form:
      *
      *     field(field_name, field_type, field_value)
      *
@@ -28,9 +33,11 @@ struct DBRecordDef
      */
     std::map<std::string, std::string> fieldTypes;
 
-    /*
-     * info(name, value) items of the record, by name. A value may be a
-     * string or a JSON object written inline, as EPICS 7 allows:
+    /**
+     * @brief info(name, value) items of the record, by name.
+     *
+     * A value may be a string or a JSON object written inline, as EPICS 7
+     * allows:
      *
      *     info(Q:group, { "GRP": { "a.b": { "+channel": "VAL" } } })
      *
@@ -38,10 +45,12 @@ struct DBRecordDef
      */
     std::map<std::string, std::string> info;
 
-    /*
-     * Other names of the record: alias("NAME") inside the record, or
-     * alias("RECORD", "NAME") after it, as in EPICS. Every lookup (PVA and
-     * CA channels, links) accepts them; the record keeps its own name.
+    /**
+     * @brief Other names of the record: alias("NAME") inside the record, or
+     *        alias("RECORD", "NAME") after it, as in EPICS.
+     *
+     * Every lookup (PVA and CA channels, links) accepts them; the record keeps
+     * its own name.
      */
     std::vector<std::string> aliases;
 };

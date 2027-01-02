@@ -1,6 +1,8 @@
 /* SPDX-License-Identifier: GPL-2.0 WITH Linux-syscall-note */
-/*
- * parasdma.h - interface between the parasdma kernel module and user space.
+/**
+ * @file parasdma.h
+ * @brief parasdma.h - interface between the parasdma kernel module and user
+ *        space.
  *
  * Shared by the module and the PARAS "Kernel DMA" device support
  * (DmaTutorialApp/src/DevDmaKernel.cpp).
@@ -47,14 +49,15 @@ struct parasdma_frame {
 #define PARASDMA_GET_INFO _IOR('p', 1, struct parasdma_info)
 #define PARASDMA_RELEASE  _IOW('p', 2, __u32)
 
-/*
- * Test image. Pixel (x, y) of frame f is ((x + y + f) & 0x0FFF) << 4: a
- * gradient of 4096 levels spread over the full 16-bit range (so viewers that
- * scale to 16 bits show it at full contrast), moving one level per frame;
- * pixels 0 and 1 then carry the low and high 16 bits of the frame number. A
- * reader can check that an image is complete and belongs to its descriptor:
- * pixels 0-1 must match the frame number and the last pixel must match the
- * pattern.
+/**
+ * @brief Test image.
+ *
+ * Pixel (x, y) of frame f is ((x + y + f) & 0x0FFF) << 4: a gradient of 4096
+ * levels spread over the full 16-bit range (so viewers that scale to 16 bits
+ * show it at full contrast), moving one level per frame; pixels 0 and 1 then
+ * carry the low and high 16 bits of the frame number. A reader can check that
+ * an image is complete and belongs to its descriptor: pixels 0-1 must match the
+ * frame number and the last pixel must match the pattern.
  *
  * 8-bit images (bytes_per_pixel 1) are made for viewing by eye: pixel (x, y)
  * of frame f is ((x + y) / 2 + 4 * f) & 0xFF, full-contrast diagonal bands

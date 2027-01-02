@@ -1,13 +1,14 @@
 // SPDX-License-Identifier: _LICENSE_
-/*
- * Device support DTYP "_APPNAME_" (the EPICS DSETs devAi_APPNAME_ ...):
+/**
+ * @file dev_APPNAME_.cpp
+ * @brief Device support DTYP "_APPNAME_" (the EPICS DSETs devAi_APPNAME_ ...):
  *
- *   record(ai, "$(P)CURR")    { field(DTYP, "_APPNAME_") field(INP, "@dev1 CURR_RB") field(SCAN, "1 second") }
- *   record(ao, "$(P)CURR:SP") { field(DTYP, "_APPNAME_") field(OUT, "@dev1 CURR") }
- *   record(bi, "$(P)ON")      { field(DTYP, "_APPNAME_") field(INP, "@dev1 ON_RB") ... }
- *   record(bo, "$(P)ON:SP")   { field(DTYP, "_APPNAME_") field(OUT, "@dev1 ON") ... }
+ *   record(ai, "$(P)CURR")    { field(DTYP, "_APPNAME_") field(INP, "\@dev1 CURR_RB") field(SCAN, "1 second") }
+ *   record(ao, "$(P)CURR:SP") { field(DTYP, "_APPNAME_") field(OUT, "\@dev1 CURR") }
+ *   record(bi, "$(P)ON")      { field(DTYP, "_APPNAME_") field(INP, "\@dev1 ON_RB") ... }
+ *   record(bo, "$(P)ON:SP")   { field(DTYP, "_APPNAME_") field(OUT, "\@dev1 ON") ... }
  *
- * Link: "@<device> <channel>". Registered in _APPNAME_Module.cpp; the DTYP
+ * Link: "@\<device> \<channel>". Registered in _APPNAME_Module.cpp; the DTYP
  * names are in _APPNAME_Support.dbd (dbLoadDatabase in st.cmd).
  */
 #include "_APPNAME_Device.h"
@@ -25,7 +26,7 @@ struct Link
 {
     _APPNAME_::Device* device = nullptr;
     std::string channel;
-    bool failed = false;           // last I/O failed: INVALID alarm
+    bool failed = false;           ///< last I/O failed: INVALID alarm
 };
 
 bool parse(const PVRecord& record, const std::string& text, Link& link)
@@ -42,7 +43,7 @@ bool parse(const PVRecord& record, const std::string& text, Link& link)
     return true;
 }
 
-/* What every _APPNAME_ device support shares. */
+/** @brief What every _APPNAME_ device support shares. */
 class Base : public DeviceSupport
 {
 public:
@@ -62,7 +63,7 @@ public:
     }
 
 protected:
-    bool binary_;                  // bi/bo: value.index, else value
+    bool binary_;                  ///< bi/bo: value.index, else value
 };
 
 class DevIn : public Base
@@ -114,7 +115,7 @@ public:
 
 } // namespace
 
-/* Used by _APPNAME_Module.cpp. */
+/** @brief Used by _APPNAME_Module.cpp. */
 DeviceSupport* _APPNAME__devAi() { static DevIn  d(false); return &d; }
 DeviceSupport* _APPNAME__devAo() { static DevOut d(false); return &d; }
 DeviceSupport* _APPNAME__devBi() { static DevIn  d(true);  return &d; }

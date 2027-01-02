@@ -1,5 +1,8 @@
 /* SPDX-License-Identifier: LicenseRef-PARAS */
-/* TEST ONLY (zephyr_host_shim): non-blocking read of the host's stdin. */
+/**
+ * @file uart.h
+ * @brief TEST ONLY (zephyr_host_shim): non-blocking read of the host's stdin.
+ */
 #ifndef PARAS_ZEPHYR_HOST_SHIM_UART_H
 #define PARAS_ZEPHYR_HOST_SHIM_UART_H
 #include "../device.h"

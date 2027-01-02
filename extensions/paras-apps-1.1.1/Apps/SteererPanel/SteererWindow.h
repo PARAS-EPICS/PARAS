@@ -1,9 +1,11 @@
 /* SPDX-License-Identifier: LicenseRef-PARAS */
 #pragma once
-/*
- * SteererWindow: two PSC232 steerer supplies (X, Y) and two-key keyboard
- * steering through ParasMultiKeyWidget. Settings come from an INI file
- * (steerer.ini); see README.md.
+/**
+ * @file SteererWindow.h
+ * @brief SteererWindow: two PSC232 steerer supplies (X, Y) and two-key keyboard
+ *        steering through ParasMultiKeyWidget.
+ *
+ * Settings come from an INI file (steerer.ini); see README.md.
  */
 #include <QMainWindow>
 #include <QString>
@@ -21,8 +23,8 @@ class ParasMultiKeyWidget;
 struct SteererConfig {
     AxisConfig x;
     AxisConfig y;
-    QVector<double> stepsA { 0.01, 0.1, 1.0 };   // jog step choices
-    int defaultStep = 1;                          // index into stepsA
+    QVector<double> stepsA { 0.01, 0.1, 1.0 };   ///< jog step choices
+    int defaultStep = 1;                          ///< index into stepsA
     int coalesceMs = 40;
     int repeatMs = 200;
     int writeTimeoutMs = 3000;

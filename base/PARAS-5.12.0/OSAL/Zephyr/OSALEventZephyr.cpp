@@ -1,4 +1,9 @@
 // SPDX-License-Identifier: LicenseRef-PARAS
+/**
+ * @file OSALEventZephyr.cpp
+ * @brief OSAL event (signal and wait with timeout) on Zephyr. Implements
+ *        OSALEvent.h.
+ */
 #include "OSALEvent.h"
 #include "OSALConfig.h"
 
@@ -11,12 +16,12 @@
 namespace pva {
 namespace osal {
 
-/*
- * Binary event on a k_sem with limit 1: giving an already-given semaphore
- * leaves its count at 1, so signals while nothing waits collapse into one
- * pending wake-up. k_sem_give() is ISR-safe (it never blocks), so
- * signalFromIsr() is the same call, and no signal is ever lost: the
- * semaphore exists from construction.
+/**
+ * @brief Binary event on a k_sem with limit 1: giving an already-given
+ *        semaphore leaves its count at 1, so signals while nothing waits
+ *        collapse into one pending wake-up. k_sem_give() is ISR-safe (it never
+ *        blocks), so signalFromIsr() is the same call, and no signal is ever
+ *        lost: the semaphore exists from construction.
  */
 class ZephyrEvent final : public IEvent
 {

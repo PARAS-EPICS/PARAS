@@ -1,10 +1,9 @@
 // SPDX-License-Identifier: LicenseRef-PARAS
-/*
- * MbedX509.cpp
- *
- * SPVA identity fields from a certificate with Mbed TLS (see MbedTypes.h);
- * the same text as X509Info.cpp gives with OpenSSL, so logs and peer
- * credentials read alike on Linux and on the boards.
+/**
+ * @file MbedX509.cpp
+ * @brief SPVA identity fields from a certificate with Mbed TLS (see
+ *        MbedTypes.h); the same text as X509Info.cpp gives with OpenSSL, so
+ *        logs and peer credentials read alike on Linux and on the boards.
  */
 #include "MbedTypes.h"
 
@@ -19,7 +18,7 @@ namespace spva {
 
 namespace {
 
-/* SPvaCertStatusURI, 1.3.6.1.4.1.37427.1, DER content bytes. */
+/** @brief SPvaCertStatusURI, 1.3.6.1.4.1.37427.1, DER content bytes. */
 const unsigned char kStatusUriOid[] = { 0x2B, 0x06, 0x01, 0x04, 0x01, 0x82, 0xA4, 0x33, 0x01 };
 
 bool oidIs(const mbedtls_asn1_buf& oid, const char* der, std::size_t size)
@@ -27,8 +26,10 @@ bool oidIs(const mbedtls_asn1_buf& oid, const char* der, std::size_t size)
     return oid.len == size && std::equal(oid.p, oid.p + size, reinterpret_cast<const unsigned char*>(der));
 }
 
-/* Every value of one attribute, in the order OpenSSL prints the subject
- * (last RDN first). */
+/**
+ * @brief Every value of one attribute, in the order OpenSSL prints the subject
+ *        (last RDN first).
+ */
 std::vector<std::string> nameValues(const mbedtls_x509_name* name, const char* oid, std::size_t oidSize)
 {
     std::vector<std::string> values;
@@ -65,9 +66,11 @@ std::string hex(const unsigned char* data, std::size_t size)
     return text;
 }
 
-/* The extension's IA5String, found by walking the raw v3 extensions:
+/**
+ * @brief The extension's IA5String, found by walking the raw v3 extensions:
  *   Extensions ::= SEQUENCE OF Extension
- *   Extension  ::= SEQUENCE { extnID OID, critical BOOLEAN DEFAULT FALSE, extnValue OCTET STRING } */
+ *   Extension  ::= SEQUENCE { extnID OID, critical BOOLEAN DEFAULT FALSE, extnValue OCTET STRING }
+ */
 std::string statusPvOf(const mbedtls_x509_crt* cert)
 {
     unsigned char* p = cert->v3_ext.p;
@@ -108,7 +111,9 @@ std::string statusPvOf(const mbedtls_x509_crt* cert)
     return std::string();
 }
 
-/* Serial in decimal, left-padded with zeroes to 20 digits (spec 7.1). */
+/**
+ * @brief Serial in decimal, left-padded with zeroes to 20 digits (spec 7.1).
+ */
 std::string serialText(const mbedtls_x509_crt* cert)
 {
     mbedtls_mpi n;
@@ -135,8 +140,10 @@ std::string mbedCommonName(const mbedtls_x509_name* name)
     return cn.empty() ? std::string() : cn.front();
 }
 
-// What the server needs from a certificate: subject, issuer and serial,
-// used for the peer's credentials and our own identity.
+/**
+ * @brief What the server needs from a certificate: subject, issuer and serial,
+ *        used for the peer's credentials and our own identity.
+ */
 MbedCertificateSummary summarizeMbedCertificate(const mbedtls_x509_crt* cert)
 {
     MbedCertificateSummary summary;

@@ -1,8 +1,11 @@
 // SPDX-License-Identifier: LicenseRef-PARAS
-/*
- * StreamDevice checksums (%<name>): the value over the message bytes before
- * the checksum, and its width in bytes. How a checksum is written into the
- * message (binary, or hex text with the '0' flag) is in StreamFormat.cpp.
+/**
+ * @file StreamChecksum.cpp
+ * @brief StreamDevice checksums (%\<name>): the value over the message bytes
+ *        before the checksum, and its width in bytes.
+ *
+ * How a checksum is written into the message (binary, or hex text with the '0'
+ * flag) is in StreamFormat.cpp.
  */
 #include "StreamProtocol.h"
 
@@ -31,7 +34,7 @@ uint32_t byteXor(Bytes d, std::size_t n)
     return s;
 }
 
-/* CRC-8, polynomial 0x07, initial 0. */
+/** @brief CRC-8, polynomial 0x07, initial 0. */
 uint32_t crc8(Bytes d, std::size_t n)
 {
     uint8_t c = 0;
@@ -44,7 +47,7 @@ uint32_t crc8(Bytes d, std::size_t n)
     return c;
 }
 
-/* CRC-16/CCITT-FALSE: polynomial 0x1021, initial 0xFFFF. */
+/** @brief CRC-16/CCITT-FALSE: polynomial 0x1021, initial 0xFFFF. */
 uint32_t ccitt16(Bytes d, std::size_t n)
 {
     uint16_t c = 0xFFFF;
@@ -57,7 +60,7 @@ uint32_t ccitt16(Bytes d, std::size_t n)
     return c;
 }
 
-/* CRC-16/IBM, reflected (polynomial 0xA001), from `initial`. */
+/** @brief CRC-16/IBM, reflected (polynomial 0xA001), from `initial`. */
 uint16_t crc16Reflected(Bytes d, std::size_t n, uint16_t initial)
 {
     uint16_t c = initial;
@@ -70,7 +73,9 @@ uint16_t crc16Reflected(Bytes d, std::size_t n, uint16_t initial)
     return c;
 }
 
-/* Modbus ASCII LRC over pairs of hex digits ("01A3" is bytes 0x01 0xA3). */
+/**
+ * @brief Modbus ASCII LRC over pairs of hex digits ("01A3" is bytes 0x01 0xA3).
+ */
 uint32_t hexPairSum(const std::string& data)
 {
     uint32_t s = 0;
@@ -79,7 +84,9 @@ uint32_t hexPairSum(const std::string& data)
     return s;
 }
 
-/* Two's complement of the low byte: what makes the byte sum come to 0. */
+/**
+ * @brief Two's complement of the low byte: what makes the byte sum come to 0.
+ */
 uint32_t negated(uint32_t s)
 {
     return (0x100 - (s & 0xFF)) & 0xFF;
@@ -87,9 +94,11 @@ uint32_t negated(uint32_t s)
 
 } // namespace
 
-// The checksums of StreamDevice's %<...>: sum/sum8/16/32, xor, nsum,
-// negsum/lrc, hexlrc, crc8, ccitt16, crc16, modbus (from 0xFFFF, sent low
-// byte first) ...; bytes is its size on the wire.
+/**
+ * @brief The checksums of StreamDevice's %<...>: sum/sum8/16/32, xor, nsum,
+ *        negsum/lrc, hexlrc, crc8, ccitt16, crc16, modbus (from 0xFFFF, sent
+ *        low byte first) ...; bytes is its size on the wire.
+ */
 bool checksum(const std::string& name, const std::string& data, uint32_t& sum, int& bytes)
 {
     Bytes d = reinterpret_cast<Bytes>(data.data());

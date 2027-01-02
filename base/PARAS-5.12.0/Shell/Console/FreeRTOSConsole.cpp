@@ -1,4 +1,11 @@
 // SPDX-License-Identifier: LicenseRef-PARAS
+/**
+ * @file FreeRTOSConsole.cpp
+ * @brief IOC shell console for an RTOS: FreeRTOS and uC/OS-III (RtosConsole is
+ *        the same class).
+ *
+ * Implements FreeRTOSConsole.h.
+ */
 #include "FreeRTOSConsole.h"
 
 #include "../../PVA/PVALog.h"
@@ -61,8 +68,10 @@ extern "C" __attribute__((weak)) void paras_console_write(const char* text, unsi
 #    if defined(XPAR_XUARTPS_NUM_INSTANCES) && defined(STDIN_BASEADDRESS)
 #      include "xuartps_hw.h"
 
-/* Xilinx standalone BSP, PS UART (Zynq-7000 / Zynq UltraScale+): poll the
- * STDIN UART's receive FIFO; write through the BSP's outbyte(). */
+/**
+ * @brief Xilinx standalone BSP, PS UART (Zynq-7000 / Zynq UltraScale+): poll
+ *        the STDIN UART's receive FIFO; write through the BSP's outbyte().
+ */
 #      define PARAS_CONSOLE_DEFAULT_BACKEND 1
 #      ifndef PARAS_CONSOLE_ECHO
 #        define PARAS_CONSOLE_ECHO 1      /* serial terminals do not echo */
@@ -106,9 +115,12 @@ FreeRTOSConsole::FreeRTOSConsole(unsigned pollMs)
 {
 }
 
-// A line from the console UART, echoed and edited by the line editor;
-// longer lines are cut at 256 characters. At the end of input a last unterminated line is
-// still returned.
+/**
+ * @brief A line from the console UART, echoed and edited by the line editor;
+ *        longer lines are cut at 256 characters.
+ *
+ * At the end of input a last unterminated line is still returned.
+ */
 bool FreeRTOSConsole::readLine(std::string& line)
 {
     std::string echo;
@@ -142,8 +154,10 @@ bool FreeRTOSConsole::readLine(std::string& line)
     }
 }
 
-// Output under the log lock (prompts and log lines never interleave), with
-// CR LF line ends for serial terminals.
+/**
+ * @brief Output under the log lock (prompts and log lines never interleave),
+ *        with CR LF line ends for serial terminals.
+ */
 void FreeRTOSConsole::write(const std::string& text)
 {
     /* Same lock as PVA_LOG, so prompts and log lines do not interleave. */

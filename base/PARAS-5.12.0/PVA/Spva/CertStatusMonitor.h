@@ -1,11 +1,10 @@
 /* SPDX-License-Identifier: LicenseRef-PARAS */
-/*
- * CertStatusMonitor.h
- *
- * Live certificate status for Secure PVA (SPVA spec 7.3, 7.4): a pvAccess
- * monitor on each certificate's status PV (PVACMS, CERT:STATUS:...), made
- * with the PARAS client library, shared by every connection that uses the
- * same certificate.
+/**
+ * @file CertStatusMonitor.h
+ * @brief Live certificate status for Secure PVA (SPVA spec 7.3, 7.4): a
+ *        pvAccess monitor on each certificate's status PV (PVACMS,
+ *        CERT:STATUS:...), made with the PARAS client library, shared by every
+ *        connection that uses the same certificate.
  *
  *   auto watch = monitor.watch(pv, cert, issuer, [](const StatusReport& r) {
  *       // first update, and every change of class or state
@@ -48,17 +47,23 @@ public:
     class Watch;
     struct Entry;
 
-    /* `trust`: the trust anchors OCSP responses must chain to (referenced,
-     * not copied; kept alive by the monitor). */
+    /**
+     * @brief `trust`: the trust anchors OCSP responses must chain to
+     *        (referenced, not copied; kept alive by the monitor).
+     */
     explicit CertStatusMonitor(X509_STORE* trust);
     ~CertStatusMonitor();
 
-    /* Start (or join) the monitor of `pv` for `cert`, issued by `issuer`.
-     * Null if the client context cannot be started. */
+    /**
+     * @brief Start (or join) the monitor of `pv` for `cert`, issued by
+     *        `issuer`.
+     *
+     * Null if the client context cannot be started.
+     */
     std::shared_ptr<Watch> watch(const std::string& pv, X509* cert, X509* issuer,
                                  const Listener& listener);
 
-    /* Number of PV monitors running (for tests and diagnostics). */
+    /** @brief Number of PV monitors running (for tests and diagnostics). */
     std::size_t activeMonitors() const;
 
     static int64_t now();

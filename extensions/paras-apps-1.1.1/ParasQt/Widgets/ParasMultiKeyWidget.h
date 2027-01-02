@@ -1,4 +1,12 @@
 /* SPDX-License-Identifier: LicenseRef-PARAS */
+/**
+ * @file ParasMultiKeyWidget.h
+ * @brief ParasMultiKeyWidget implementation: keys held on the event target move
+ *        the X and Y setpoints by a step (both axes at once if both are held);
+ *        a held key repeats every repeatMs, writes are coalesced (coalesceMs),
+ *        and a write not confirmed within writeTimeoutMs stops the motion with
+ *        an error.
+ */
 #pragma once
 
 #include <QWidget>
@@ -12,8 +20,8 @@
 
 class ParasPVManager;
 
-/*
- * Protocol-independent two-axis multi-key widget.
+/**
+ * @brief Protocol-independent two-axis multi-key widget.
  *
  * The widget uses the existing ParasPVManager API:
  *   registerPV(), writePV()
@@ -69,8 +77,11 @@ public:
 
     void stop();
 
-    // Change the jog step at run time (PV units). A jog in progress
-    // continues with the new step from its next repeat.
+    /**
+     * @brief Change the jog step at run time (PV units).
+     *
+     * A jog in progress continues with the new step from its next repeat.
+     */
     void setSteps(double stepX, double stepY);
 
     // A disabled widget (QWidget::setEnabled(false)) ignores the keys and

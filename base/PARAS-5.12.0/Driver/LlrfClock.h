@@ -1,9 +1,10 @@
 /* SPDX-License-Identifier: LicenseRef-PARAS */
 #ifndef PARAS_LLRF_CLOCK_H
 #define PARAS_LLRF_CLOCK_H
-/*
- * LLRF clock manager (design doc "Universal RFSoC LLRF - Clock Plan and
- * Driver Design (ZCU216)"), PARAS driver type "llrf-clock".
+/**
+ * @file LlrfClock.h
+ * @brief LLRF clock manager (design doc "Universal RFSoC LLRF - Clock Plan and
+ *        Driver Design (ZCU216)"), PARAS driver type "llrf-clock".
  *
  *   OFF -> PROGRAM -> LOCK -> TILES -> MTS -> NCO_SYNC -> READY, or FAULT
  *
@@ -31,23 +32,25 @@
 
 namespace paras {
 
-/* RF data converter control used by the clock manager. */
+/** @brief RF data converter control used by the clock manager. */
 class RfdcControl
 {
 public:
     virtual ~RfdcControl() {}
     virtual const char* name() const = 0;
-    /* Start all ADC and DAC tiles at these sample rates; per-tile state
-     * (RFdc TileState, 15 = running) in adc[]/dac[]. */
+    /**
+     * @brief Start all ADC and DAC tiles at these sample rates; per-tile state
+     *        (RFdc TileState, 15 = running) in adc[]/dac[].
+     */
     virtual bool startTiles(double adcMsps, double dacMsps, int adc[4], int dac[4], std::string& error) = 0;
-    /* Multi-tile sync with SYSREF; target < 0: measured latency. */
+    /** @brief Multi-tile sync with SYSREF; target < 0: measured latency. */
     virtual bool multiTileSync(int target, int& adcLatency, int& dacLatency, std::string& error) = 0;
-    /* Reset the NCO phases of all channels on one SYSREF event. */
+    /** @brief Reset the NCO phases of all channels on one SYSREF event. */
     virtual bool ncoSync(std::string& error) = 0;
     virtual void shutdown() = 0;
 };
 
-/* Register the "llrf-clock" driver type (DriverBuiltins.cpp). */
+/** @brief Register the "llrf-clock" driver type (DriverBuiltins.cpp). */
 void registerLlrfClock();
 
 } // namespace paras

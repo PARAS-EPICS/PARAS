@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: LicenseRef-PARAS
-/*
- * Unit tests for CA/CADbr: DBR layouts, encoding of every readable type,
- * conversions, saturation and put decoding.
+/**
+ * @file CADbrTest.cpp
+ * @brief Unit tests for CA/CADbr: DBR layouts, encoding of every readable type,
+ *        conversions, saturation and put decoding.
  *
  * The layout check re-declares the db_access.h structs below and compares
  * the encoder's offsets with the compiler's offsetof/sizeof, so the table in
@@ -23,7 +24,10 @@ static int failures = 0;
 #define CHECK(cond) do { if(!(cond)) { ++failures; \
     std::printf("FAIL %s:%d: %s\n", __FILE__, __LINE__, #cond); } } while(0)
 
-/* ---- db_access.h struct replicas -------------------------------------- */
+/**
+ * @brief ---- db_access.h struct replicas
+ *        --------------------------------------
+ */
 namespace dba {
 typedef int16_t  i16; typedef uint16_t u16; typedef int32_t i32;
 typedef uint8_t  u8;  typedef float f32;    typedef double f64;
@@ -391,7 +395,9 @@ static void testDecodePut()
     CHECK(decodePut(DBR_PUT_ACKT, 1, buf, 8, number, put) == ECA_NORMAL && put.numbers[0] == 1);
 }
 
-/* Client decoding: decodeDbr(encodeDbr(x)) == x for every readable type. */
+/**
+ * @brief Client decoding: decodeDbr(encodeDbr(x)) == x for every readable type.
+ */
 static void testDecodeRoundTrip()
 {
     int checked = 0;

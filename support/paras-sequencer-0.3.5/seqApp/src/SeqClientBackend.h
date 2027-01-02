@@ -2,10 +2,12 @@
 #ifndef PSEQ_CLIENT_BACKEND_H
 #define PSEQ_CLIENT_BACKEND_H
 
-/*
- * The engine's PV access through the PARAS client (Client/ParasClient.h):
- * pvAccess, Secure PVA and Channel Access, as the client is configured by the
- * EPICS_PVA_*, EPICS_PVA_TLS_* and EPICS_CA_* environment variables.
+/**
+ * @file SeqClientBackend.h
+ * @brief The engine's PV access through the PARAS client
+ *        (Client/ParasClient.h): pvAccess, Secure PVA and Channel Access, as
+ *        the client is configured by the EPICS_PVA_*, EPICS_PVA_TLS_* and
+ *        EPICS_CA_* environment variables.
  *
  * Protocol of a PV: its "pva://" or "ca://" prefix; without one, PSEQ_PROVIDER
  * ("pva" or "ca"; default "pva": the sequencer is a pvAccess application).
@@ -29,16 +31,19 @@ namespace paras { namespace client { class Context; class Channel; class Subscri
 
 namespace pseq {
 
-/* The client context of the application (created at first use). */
+/** @brief The client context of the application (created at first use). */
 paras::client::Context& clientContext();
-/* "pva" or "ca": PSEQ_PROVIDER, default "pva". */
+/** @brief "pva" or "ca": PSEQ_PROVIDER, default "pva". */
 std::string defaultProvider();
 
-// The engine (SeqEngine.h) only knows the IPvBackend interface. This class
-// implements it with the PARAS client library: open() connects a channel
-// per PV and subscribes to the monitored ones; put()/get() start operations
-// whose results come back later through the IPvSink, tagged with `token` so
-// the engine can tell which operation finished.
+/**
+ * @brief The engine (SeqEngine.h) only knows the IPvBackend interface.
+ *
+ * This class implements it with the PARAS client library: open() connects a
+ * channel per PV and subscribes to the monitored ones; put()/get() start
+ * operations whose results come back later through the IPvSink, tagged with
+ * `token` so the engine can tell which operation finished.
+ */
 class ClientBackend : public IPvBackend
 {
 public:
@@ -51,13 +56,17 @@ public:
     bool get(int pv, uint64_t token) override;
     void close() override;
 
-    /* For seqShow: "pva M1R1:LLRF:RUN" per PV, with its connection. */
+    /** @brief For seqShow: "pva M1R1:LLRF:RUN" per PV, with its connection. */
     std::vector<std::string> describe() const;
 
-    // The client calls back on its own tasks, possibly after close() (a reply
-    // already on the way). Shared holds the sink pointer under a lock; close()
-    // clears it, and callbacks that find it cleared are dropped.
-    struct Shared;     // the sink, guarded: late callbacks after close() are dropped
+    /**
+     * @brief The client calls back on its own tasks, possibly after close() (a
+     *        reply already on the way).
+     *
+     * Shared holds the sink pointer under a lock; close() clears it, and
+     * callbacks that find it cleared are dropped.
+     */
+    struct Shared;     ///< the sink, guarded: late callbacks after close() are dropped
 
 private:
     struct Pv
@@ -75,12 +84,16 @@ private:
     bool sendPut(int pv, bool isString, double number, const std::string& text, bool wait, uint64_t token);
 };
 
-/* A client reading as the engine sees it: the value (or the pvAccess field
- * `field`), its alarm severity, numbers and text. */
+/**
+ * @brief A client reading as the engine sees it: the value (or the pvAccess
+ *        field `field`), its alarm severity, numbers and text.
+ */
 PvData toPvData(const paras::client::Data& d, const std::string& field);
 
-/* "pva://X" / "ca://X" / "X" -> protocol and the name for the client; with
- * a Channel Access field, ".FIELD" is added to the name. */
+/**
+ * @brief "pva://X" / "ca://X" / "X" -> protocol and the name for the client;
+ *        with a Channel Access field, ".FIELD" is added to the name.
+ */
 void resolvePv(const PvSpec& spec, std::string& channelName, std::string& field, bool& pva);
 
 } // namespace pseq

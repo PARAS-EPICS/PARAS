@@ -1,7 +1,9 @@
 // SPDX-License-Identifier: LicenseRef-PARAS
-/*
- * paras-modbus-server: a Modbus TCP server (device simulator) for testing
- * PARAS Modbus device support and for bench work without the real device.
+/**
+ * @file paras_modbus_server.cpp
+ * @brief paras-modbus-server: a Modbus TCP server (device simulator) for
+ *        testing PARAS Modbus device support and for bench work without the
+ *        real device.
  *
  *   paras-modbus-server [--port N] [--bind ADDR] [--size N] [--unit N]
  *                       [--set TABLE:ADDR=VALUE[:TYPE[:ORDER]]] ...
@@ -53,7 +55,7 @@ using namespace paras::modbus;
 
 namespace {
 
-std::mutex g_lock;                  // model, clients, counters
+std::mutex g_lock;                  ///< model, clients, counters
 DataModel* g_model = 0;
 std::set<int> g_clients;
 std::atomic<bool> g_mute(false);
@@ -75,7 +77,7 @@ bool parseTable(const std::string& t, Table& table)
     return true;
 }
 
-/* Reuse the link parser for TYPE and ORDER. */
+/** @brief Reuse the link parser for TYPE and ORDER. */
 bool parseTypeOrder(const std::string& type, const std::string& order, DataType& t, WordOrder& o)
 {
     Link l;
@@ -90,7 +92,7 @@ bool parseTypeOrder(const std::string& type, const std::string& order, DataType&
     return true;
 }
 
-/* Caller holds g_lock. */
+/** @brief Caller holds g_lock. */
 bool setValue(Table table, unsigned address, double value, DataType type, WordOrder order,
               std::string& error)
 {
@@ -112,7 +114,7 @@ bool setValue(Table table, unsigned address, double value, DataType type, WordOr
     return true;
 }
 
-// A value of the server's data model, decoded as the given type.
+/** @brief A value of the server's data model, decoded as the given type. */
 bool getValue(Table table, unsigned address, DataType type, WordOrder order, double& value)
 {
     DataModel& m = *g_model;
@@ -143,8 +145,11 @@ bool readExactly(int fd, uint8_t* data, std::size_t size)
     return true;
 }
 
-// One client connection: answer each request from the data model. While
-// muted (mute on), requests are swallowed and the client times out.
+/**
+ * @brief One client connection: answer each request from the data model.
+ *
+ * While muted (mute on), requests are swallowed and the client times out.
+ */
 void serveClient(int fd, std::string peer)
 {
     for(;;)
@@ -194,8 +199,10 @@ void serveClient(int fd, std::string peer)
 
 struct Ramp { Table table; unsigned address; int periodMs; };
 
-// --ramp: add 1 to a register (or toggle a bit) every period, so inputs
-// change over time.
+/**
+ * @brief --ramp: add 1 to a register (or toggle a bit) every period, so inputs
+ *        change over time.
+ */
 void rampLoop(std::vector<Ramp> ramps)
 {
     std::vector<std::chrono::steady_clock::time_point> next(ramps.size(), std::chrono::steady_clock::now());
@@ -219,8 +226,10 @@ void rampLoop(std::vector<Ramp> ramps)
     }
 }
 
-// Commands on standard input, for scripted tests: set, get, mute on|off,
-// drop (close every client), stats, quit.
+/**
+ * @brief Commands on standard input, for scripted tests: set, get, mute on|off,
+ *        drop (close every client), stats, quit.
+ */
 void commandLoop()
 {
     std::string line;

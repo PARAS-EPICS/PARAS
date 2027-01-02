@@ -1,4 +1,11 @@
 // SPDX-License-Identifier: LicenseRef-PARAS
+/**
+ * @file IrqInRecordSupport.cpp
+ * @brief Record type "irqin" (tutorial): an analog input that is updated by an
+ *        interrupt and keeps interrupt statistics.
+ *
+ * Implements IrqInRecordSupport.h.
+ */
 #include "IrqInRecordSupport.h"
 
 #include "DeviceSupport.h"
@@ -19,7 +26,7 @@ int64_t int64Field(const PVRecord& record, const char* path)
     return node && node->kind == PVValue::Kind::Int64 ? node->int64Value : 0;
 }
 
-/* timeStamp as nanoseconds since the epoch. */
+/** @brief timeStamp as nanoseconds since the epoch. */
 int64_t timeStampNs(const PVRecord& record)
 {
     const PVValue::Node* nanos = record.value.find("timeStamp.nanoseconds");
@@ -29,7 +36,9 @@ int64_t timeStampNs(const PVRecord& record)
 
 const char* const MISSED_PREFIX = "missed ";
 
-/* The extra irq structure, added to the ai layout before it is fixed. */
+/**
+ * @brief The extra irq structure, added to the ai layout before it is fixed.
+ */
 void addIrqFields(TypeDef& type, TypeDef::Field* root)
 {
     TypeDef::Field* irq = type.addStruct(root, "irq", "");
@@ -66,11 +75,15 @@ long IrqInRecordSupport::initRecord(PVRecord& record, int pass)
     return 0;
 }
 
-// The record support's own work, beyond an ai: every interrupt carries a
-// sequence number (irq.count). If it jumps by more than one, interrupts
-// happened that this record never processed: they are counted as missed
-// and raise a MINOR alarm, unless a limit alarm is already more important.
-// The rate is computed from the time stamps of two successive interrupts.
+/**
+ * @brief The record support's own work, beyond an ai: every interrupt carries a
+ *        sequence number (irq.count).
+ *
+ * If it jumps by more than one, interrupts happened that this record never
+ * processed: they are counted as missed and raise a MINOR alarm, unless a limit
+ * alarm is already more important. The rate is computed from the time stamps of
+ * two successive interrupts.
+ */
 long IrqInRecordSupport::process(PVRecord& record, DeviceSupport* deviceSupport,
                                  void* devicePrivate)
 {

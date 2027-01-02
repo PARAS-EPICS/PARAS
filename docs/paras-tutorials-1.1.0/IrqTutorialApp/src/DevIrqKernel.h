@@ -1,11 +1,17 @@
 /* SPDX-License-Identifier: LicenseRef-PARAS */
+/**
+ * @file DevIrqKernel.h
+ * @brief Device support "Kernel IRQ" (tutorial): reads the parasirq kernel
+ *        module.
+ */
 #ifndef PARAS_DEV_IRQ_KERNEL_H
 #define PARAS_DEV_IRQ_KERNEL_H
 
 #include "DeviceSupport.h"
 
-/*
- * Device support "Kernel IRQ" (tutorial): reads the parasirq kernel module.
+/**
+ * @brief Device support "Kernel IRQ" (tutorial): reads the parasirq kernel
+ *        module.
  *
  *   record(irqin, "TUT:IRQ:VALUE") {
  *       field(DTYP, "Kernel IRQ")

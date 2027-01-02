@@ -1,10 +1,13 @@
 // SPDX-License-Identifier: LicenseRef-PARAS
-// linacpaths.h implementation.
+/**
+ * @file linacpaths.cpp
+ * @brief linacpaths.h implementation.
+ */
 #include "linacpaths.h"
 #include <QByteArray>
 #include <QtGlobal>
 
-/* Moved here from RFControl's main.cpp: the LINAC widgets use it. */
+/** @brief Moved here from RFControl's main.cpp: the LINAC widgets use it. */
 QString getIniFilePath()
 {
     QByteArray value = qgetenv("INI_FILE_PATH");

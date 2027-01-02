@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: LicenseRef-PARAS
-/*
- * Unit test of LlrfDsp on the PC: known I/Q in, known amplitude/phase out.
+/**
+ * @file LlrfDspTest.cpp
+ * @brief Unit test of LlrfDsp on the PC: known I/Q in, known amplitude/phase out.
  *   make test   (runs O.LINUX/LlrfDspTest)
  */
 #include "LlrfDsp.h"
@@ -18,8 +19,11 @@ static void check(bool ok, const char* what, double got, double want)
         ++failures;
 }
 
-// Builds a DMA word the way the FPGA does: Q in the high 16 bits, I in the
-// low 16, so the test feeds the DSP exactly what it gets on the board.
+/**
+ * @brief Builds a DMA word the way the FPGA does: Q in the high 16 bits, I in
+ *        the low 16, so the test feeds the DSP exactly what it gets on the
+ *        board.
+ */
 static uint32_t pack(double i, double q)
 {
     const int16_t ii = static_cast<int16_t>(std::lround(i));
@@ -27,9 +31,11 @@ static uint32_t pack(double i, double q)
     return (static_cast<uint32_t>(static_cast<uint16_t>(ii))) | (static_cast<uint32_t>(static_cast<uint16_t>(qq)) << 16);
 }
 
-// Known inputs with known answers: a fixed amplitude and phase, a phase
-// around +-180 degrees (where a plain mean would fail), a window entirely
-// outside the pulse (nothing to measure).
+/**
+ * @brief Known inputs with known answers: a fixed amplitude and phase, a phase
+ *        around +-180 degrees (where a plain mean would fail), a window
+ *        entirely outside the pulse (nothing to measure).
+ */
 int main()
 {
     const double kPi = 3.14159265358979323846;

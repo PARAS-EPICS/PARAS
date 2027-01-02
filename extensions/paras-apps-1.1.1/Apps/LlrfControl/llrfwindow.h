@@ -1,8 +1,9 @@
 // SPDX-License-Identifier: LicenseRef-PARAS
 #ifndef LLRFWINDOW_H
 #define LLRFWINDOW_H
-/*
- * LlrfControl main window, laid out like RFControl:
+/**
+ * @file llrfwindow.h
+ * @brief LlrfControl main window, laid out like RFControl:
  *
  *   +-------------------------------------+---------------------------+
  *   | table: one row per parameter,       | graphs of the selected    |
@@ -40,7 +41,7 @@ class LlrfWindow : public QMainWindow
     Q_OBJECT
 public:
     LlrfWindow(ParasPVManager *manager, const LlrfConfig &config, QWidget *parent = nullptr);
-    void selectCavityByKey(const QString &key);     // e.g. "SB" (--cavity)
+    void selectCavityByKey(const QString &key);     ///< e.g. "SB" (--cavity)
 
 private:
     QWidget *buildTable();
@@ -58,7 +59,7 @@ private:
         QString signal, refSignal;
         QString wavePV, refPV;
         FnSink wave, ref;
-        QList<QWidget *> sourceMenus;        // one per cavity: what this SRAM channel holds
+        QList<QWidget *> sourceMenus;        ///< one per cavity: what this SRAM channel holds
     };
 
     ParasPVManager *m_manager;
@@ -66,7 +67,7 @@ private:
     PvHub *m_hub;
     QTableWidget *m_table = nullptr;
     QList<AnalogControlWindow *> m_sliderWindows;
-    QStringList m_sliderNames;               // "<cavity> <slider label>", cavity by cavity
+    QStringList m_sliderNames;               ///< "\<cavity> \<slider label>", cavity by cavity
     QList<QPushButton *> m_cavityButtons;
     QCheckBox *m_hold = nullptr;
     QLabel *m_status = nullptr, *m_lastWrite = nullptr;

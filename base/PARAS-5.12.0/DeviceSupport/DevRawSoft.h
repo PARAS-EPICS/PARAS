@@ -2,9 +2,10 @@
 #ifndef PARAS_DEV_RAW_SOFT_H
 #define PARAS_DEV_RAW_SOFT_H
 
-/*
- * "Soft Channel" for mbbi, and "Raw Soft Channel" for ai, ao, mbbi, mbbo,
- * mbbiDirect and mbboDirect, as in EPICS.
+/**
+ * @file DevRawSoft.h
+ * @brief "Soft Channel" for mbbi, and "Raw Soft Channel" for ai, ao, mbbi,
+ *        mbbo, mbbiDirect and mbboDirect, as in EPICS.
  *
  *   DevInputRawSoft   (ai, mbbi, mbbiDirect "Raw Soft Channel"): the input is
  *                     a raw value; a CONSTANT INP sets RVAL at initialization,

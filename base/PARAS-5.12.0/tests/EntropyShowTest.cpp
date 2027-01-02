@@ -1,10 +1,11 @@
 // SPDX-License-Identifier: LicenseRef-PARAS
-/*
- * Regression test of entropyShow (Framework/ParasEntropyShow.cpp): the
- * measurements on known data (a good source, one read faster than it makes
- * words, a shift register, a stuck source, a biased bit), the report's
- * verdicts, and the shell command with a source, without one, after a stuck
- * source, and with bad arguments.
+/**
+ * @file EntropyShowTest.cpp
+ * @brief Regression test of entropyShow (Framework/ParasEntropyShow.cpp): the
+ *        measurements on known data (a good source, one read faster than it
+ *        makes words, a shift register, a stuck source, a biased bit), the
+ *        report's verdicts, and the shell command with a source, without one,
+ *        after a stuck source, and with bad arguments.
  *
  * The board provides paras_entropy_source() and paras_entropy_raw()
  * (OSAL/FreeRTOS/zynqmp/paras_entropy.c); this test provides its own, so the
@@ -61,8 +62,10 @@ extern "C" int paras_entropy_raw(uint32_t* words, std::size_t count)
     return static_cast<int>(count);
 }
 
-/* TRNG diagnostics hooks: a fake core with 64 registers; word changes every
- * `g_period` reads (0 = never changes). */
+/**
+ * @brief TRNG diagnostics hooks: a fake core with 64 registers; word changes
+ *        every `g_period` reads (0 = never changes).
+ */
 uint32_t g_regs[64];
 int g_period = 1;
 bool g_trng = true;

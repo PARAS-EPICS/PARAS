@@ -1,7 +1,9 @@
 /* SPDX-License-Identifier: LicenseRef-PARAS */
-/*
- * Loader tests: every kind of bad definition is refused with a message that
- * names the file, the state and the part; good ones load as written.
+/**
+ * @file SeqLoaderTest.cpp
+ * @brief Loader tests: every kind of bad definition is refused with a message
+ *        that names the file, the state and the part; good ones load as
+ *        written.
  */
 #include "SeqLoader.h"
 
@@ -15,8 +17,10 @@ namespace {
 
 int g_checks = 0, g_failures = 0;
 
-// check(): count a check, print it when it fails. main() exits non-zero if
-// any failed, which is how make test knows.
+/**
+ * @brief check(): count a check, print it when it fails. main() exits non-zero
+ *        if any failed, which is how make test knows.
+ */
 void check(bool ok, const std::string& what, const std::string& detail = std::string())
 {
     ++g_checks;
@@ -27,14 +31,16 @@ void check(bool ok, const std::string& what, const std::string& detail = std::st
     }
 }
 
-// The FunctionCheck the loader gets: pretends only these BSP functions are
-// registered, so "call" actions can be tested without an IOC.
+/**
+ * @brief The FunctionCheck the loader gets: pretends only these BSP functions
+ *        are registered, so "call" actions can be tested without an IOC.
+ */
 bool registered(const std::string& name)
 {
     return name == "tunerStep";
 }
 
-/* The definition must be refused with an error containing `expect`. */
+/** @brief The definition must be refused with an error containing `expect`. */
 void refused(const std::string& what, const std::string& json, const std::string& expect,
              const std::string& macros = "")
 {

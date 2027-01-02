@@ -1,8 +1,11 @@
 // SPDX-License-Identifier: LicenseRef-PARAS
-/*
- * HAL, driver layer and AXI DMA tests on the sim backend (make test-hal).
- * What the ZynqMP board runs is the same code: only Hal/HalZynqMP.cpp
- * differs, and `make check-hal` type-checks it against the Xilinx APIs.
+/**
+ * @file HalTest.cpp
+ * @brief HAL, driver layer and AXI DMA tests on the sim backend (make
+ *        test-hal).
+ *
+ * What the ZynqMP board runs is the same code: only Hal/HalZynqMP.cpp differs,
+ * and `make check-hal` type-checks it against the Xilinx APIs.
  */
 #include "Hal.h"
 #include "HalSim.h"
@@ -45,7 +48,7 @@ static const char* kBoard =
     "irq.mm2s = 131\n"
     "sim.model = axi-dma-loopback\n";
 
-/* Wait until a parameter reaches at least `value`. */
+/** @brief Wait until a parameter reaches at least `value`. */
 static bool waitParam(Driver* d, const char* name, int32_t value, uint32_t timeoutMs = 5000)
 {
     const int p = d->findParam(name);
@@ -123,7 +126,7 @@ static void testRegionAndBuffers()
     delete b;
 }
 
-/* The engine on its own, with interrupt handlers and events. */
+/** @brief The engine on its own, with interrupt handlers and events. */
 struct IrqCtx
 {
     axidma::Engine* engine;

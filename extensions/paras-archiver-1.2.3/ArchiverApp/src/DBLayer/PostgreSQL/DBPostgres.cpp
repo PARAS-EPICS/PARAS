@@ -1,13 +1,15 @@
 // SPDX-License-Identifier: LicenseRef-PARAS
-/*
- * DBLayer backend "postgresql": PostgreSQL 10 or newer (TimescaleDB optional).
+/**
+ * @file DBPostgres.cpp
+ * @brief DBLayer backend "postgresql": PostgreSQL 10 or newer (TimescaleDB
+ *        optional).
  *
- * storage.uri  postgresql://user[:password]@host[:port]/database
+ * storage.uri  postgresql://user[:password]\@host[:port]/database
  *              (password also from storage.password or PGPASSWORD)
  * storage.collection (default "samples") names the table; it may carry a
  * schema ("archive.samples"). Created on first connection:
  *
- *   <table>            one row per archived event
+ *   \<table>            one row per archived event
  *     pv text, t timestamptz, t_ns bigint (EPICS time, ns since 1970),
  *     event text, acquisition text, protocol text, archiver text,
  *     kind text ('number' | 'string' | 'enum' | 'none'), is_array boolean,
@@ -18,12 +20,12 @@
  *     type_id text, structure jsonb, waveform_ref jsonb,
  *     received_ms bigint, ioc_time boolean
  *     index (pv, t_ns)
- *   <table>_pvs        pv text primary key, protocol, first_ns, last_ns
- *   <table>_snapshots  id text primary key, name, comment, author,
+ *   \<table>_pvs        pv text primary key, protocol, first_ns, last_ns
+ *   \<table>_snapshots  id text primary key, name, comment, author,
  *                      created_ns, at_ns, count, doc jsonb (the whole snapshot)
  *
  * With storage.timescale and the timescaledb extension installed in the
- * database, <table> becomes a hypertable on t.
+ * database, \<table> becomes a hypertable on t.
  *
  * Example queries:
  *   SELECT t, value_num FROM samples WHERE pv = 'LLRF:CAV1:FPWR' AND t > now() - interval '1 hour' ORDER BY t_ns;
@@ -53,7 +55,7 @@ std::string floatLiteral(double v)
     return std::isfinite(v) ? numberText(v) : (std::isnan(v) ? "'NaN'" : (v > 0 ? "'Infinity'" : "'-Infinity'"));
 }
 
-// A waveform as a PostgreSQL float8[] literal: '{1,2,3}'.
+/** @brief A waveform as a PostgreSQL float8[] literal: '{1,2,3}'. */
 std::string arrayLiteral(const std::vector<double>& values)
 {
     std::string out = "'{";
@@ -335,9 +337,12 @@ private:
     uint16_t port() const { return uri_.port != 0 ? uri_.port : 5432; }
     std::string tableBase() const { return config_.collection; }
 
-    // After a failed statement, check whether the connection itself is gone;
-    // the next call (ready()) then reconnects. The writer's retry and spool
-    // logic needs nothing more.
+    /**
+     * @brief After a failed statement, check whether the connection itself is
+     *        gone; the next call (ready()) then reconnects.
+     *
+     * The writer's retry and spool logic needs nothing more.
+     */
     void dropIfLost()
     {
         /* A server-side error (bad data) leaves the connection usable; a lost
@@ -358,8 +363,10 @@ private:
         return true;
     }
 
-    // Connect if not connected, and on the first connection create the tables
-    // and index if they do not exist.
+    /**
+     * @brief Connect if not connected, and on the first connection create the
+     *        tables and index if they do not exist.
+     */
     bool ready(std::string& error)
     {
         if(client_.isOpen() && prepared_)
@@ -403,9 +410,13 @@ private:
         return true;
     }
 
-    // One sample as one row of the INSERT. The value goes into the column
-    // that suits it: value_num (number), value_array (waveform) or value_json
-    // (strings, enums); the others stay NULL.
+    /**
+     * @brief One sample as one row of the INSERT.
+     *
+     * The value goes into the column that suits it: value_num (number),
+     * value_array (waveform) or value_json (strings, enums); the others stay
+     * NULL.
+     */
     static void appendRow(std::string& out, const Sample& s)
     {
         out += '(';
@@ -456,7 +467,10 @@ private:
         out += ')';
     }
 
-    /* t: the timestamptz column, from t_ns (kept separately for SQL users). */
+    /**
+     * @brief t: the timestamptz column, from t_ns (kept separately for SQL
+     *        users).
+     */
     static bool rowsToSamples(const PgResult& r, std::vector<Sample>& out, std::string& error)
     {
         for(std::size_t i = 0; i < r.rows.size(); ++i)

@@ -1,13 +1,15 @@
 // SPDX-License-Identifier: LicenseRef-PARAS
-/*
- * Regression test of the SNTP client (Framework/ParasTimeSync.cpp) against a
- * fake NTP server in this process. Covers: a normal answer, the server's
- * clock ahead, kiss-o'-death, an unsynchronised server (leap 3, stratum 16),
- * a forged reply (wrong origin), a non-server reply, an old version, a reply
- * with no transmit time, a short datagram, a silent server, address and port
- * errors, NTP era 1 (after 2036), formatUtc, startFromEnvironment (off,
- * success, failure and recovery through the update task), and the shell
- * commands ntpShow and ntpSync.
+/**
+ * @file TimeSyncTest.cpp
+ * @brief Regression test of the SNTP client (Framework/ParasTimeSync.cpp)
+ *        against a fake NTP server in this process.
+ *
+ * Covers: a normal answer, the server's clock ahead, kiss-o'-death, an
+ * unsynchronised server (leap 3, stratum 16), a forged reply (wrong origin), a
+ * non-server reply, an old version, a reply with no transmit time, a short
+ * datagram, a silent server, address and port errors, NTP era 1 (after 2036),
+ * formatUtc, startFromEnvironment (off, success, failure and recovery through
+ * the update task), and the shell commands ntpShow and ntpSync.
  *
  * On Linux the operating system owns the clock: the client queries and never
  * sets it, which the test checks too.

@@ -1,7 +1,11 @@
 // SPDX-License-Identifier: LicenseRef-PARAS
-// The interactive IOC shell (paras>): read a line, split it into words,
-// run the command registered under the first word. Ctrl-D (end of input)
-// runs the shutdown handler, as "exit" does.
+/**
+ * @file IOCShell.cpp
+ * @brief The interactive IOC shell (paras>): read a line, split it into words,
+ *        run the command registered under the first word.
+ *
+ * Ctrl-D (end of input) runs the shutdown handler, as "exit" does.
+ */
 #include "IOCShell.h"
 #include "CommandParser.h"
 #include <sstream>
@@ -15,7 +19,7 @@ IOCShell::IOCShell(IConsole& console, CommandRegistry& registry,
       version_("unknown"), running_(false), shutdownHandler_()
 {}
 
-// The built-in commands: help [command], version, exit.
+/** @brief The built-in commands: help [command], version, exit. */
 void IOCShell::registerBuiltins(const std::string& version)
 {
     version_ = version;

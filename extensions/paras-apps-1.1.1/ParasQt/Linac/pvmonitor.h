@@ -2,10 +2,12 @@
 #ifndef PVMONITOR_H
 #define PVMONITOR_H
 
-/*
- * PvMonitor: one monitored PV, with the API the LINAC widgets were written
- * against (it used to wrap QEFramework's QEString). It now runs on the PARAS
- * native client through ParasPVManager::shared().
+/**
+ * @file pvmonitor.h
+ * @brief PvMonitor: one monitored PV, with the API the LINAC widgets were
+ *        written against (it used to wrap QEFramework's QEString).
+ *
+ * It now runs on the PARAS native client through ParasPVManager::shared().
  *
  *   dataAvailable(text, pv)   text as QEString gave it: enum state text, or
  *                             the value with the PV's precision and " EGU"
@@ -38,7 +40,7 @@ public:
     bool isConnected() const { return connected; }
     void setDecimalAfterPoint(int );
 
-    /* round number n to d decimal points */
+    /** @brief round number n to d decimal points */
     inline double round(double n, unsigned d)
     {
           return floor(n * pow(10., d) + .5) / pow(10., d);

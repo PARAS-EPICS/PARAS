@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: LicenseRef-PARAS
-/*
- * PUT_GET (0x0C), ARRAY (0x0E) and big-endian clients at message level.
+/**
+ * @file PVAPutGetArrayTest.cpp
+ * @brief PUT_GET (0x0C), ARRAY (0x0E) and big-endian clients at message level.
  *
  *  1. PUT_GET: INIT returns put and get types; PUT_GET writes and returns the
  *     processed value; GET_GET / GET_PUT read; a rejected put is an error.
@@ -62,8 +63,11 @@ private:
     std::vector<uint8_t> bytes_;
 };
 
-/* Writes merge into the database, like PARASIOC::put without processing.
- * Writes to a record named in `reject` fail. */
+/**
+ * @brief Writes merge into the database, like PARASIOC::put without processing.
+ *
+ * Writes to a record named in `reject` fail.
+ */
 class MergeService : public IProcessVariable
 {
 public:
@@ -112,7 +116,9 @@ static uint32_t channel(PVAConnection& c, const std::string& name)
     return 0;
 }
 
-/* Reply header check: request ID (little-endian), subcommand, status. */
+/**
+ * @brief Reply header check: request ID (little-endian), subcommand, status.
+ */
 static bool ok(const std::vector<uint8_t>& r, BufferReader& in, uint32_t ioid, std::string* message = 0)
 {
     uint32_t id; uint8_t sub, st;

@@ -1,7 +1,9 @@
 // SPDX-License-Identifier: LicenseRef-PARAS
-/*
- * Monitor overrun probe (used by tests/monitor_overrun_test.py): a deliberately
- * slow PVA subscriber to a waveform whose element 0 counts the puts.
+/**
+ * @file MonitorOverrunProbe.cpp
+ * @brief Monitor overrun probe (used by tests/monitor_overrun_test.py): a
+ *        deliberately slow PVA subscriber to a waveform whose element 0 counts
+ *        the puts.
  *
  *   MonitorOverrunProbe PV QUEUE_SIZE SLEEP_MS SECONDS
  *

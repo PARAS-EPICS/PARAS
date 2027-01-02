@@ -1,8 +1,11 @@
 // SPDX-License-Identifier: LicenseRef-PARAS
-/*
- * CLK104 chip drivers, card layer and the llrf-clock driver against the sim
- * model of the card (make test-clk104). The board runs the same code; only
- * the HAL backend (PS I2C, AXI GPIO) differs.
+/**
+ * @file Clk104Test.cpp
+ * @brief CLK104 chip drivers, card layer and the llrf-clock driver against the
+ *        sim model of the card (make test-clk104).
+ *
+ * The board runs the same code; only the HAL backend (PS I2C, AXI GPIO)
+ * differs.
  */
 #include "Hal.h"
 #include "HalSim.h"

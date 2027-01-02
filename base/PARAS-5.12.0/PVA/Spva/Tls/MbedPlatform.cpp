@@ -1,9 +1,8 @@
 // SPDX-License-Identifier: LicenseRef-PARAS
-/*
- * MbedPlatform.cpp
- *
- * Entropy, time and the global lock for the Mbed TLS backend
- * (see MbedPlatform.h and paras_mbedtls_config.h).
+/**
+ * @file MbedPlatform.cpp
+ * @brief Entropy, time and the global lock for the Mbed TLS backend (see
+ *        MbedPlatform.h and paras_mbedtls_config.h).
  */
 #include "MbedPlatform.h"
 
@@ -138,8 +137,10 @@ bool mbedClockValid()
     return pva::osal::getCurrentTime(now) && now.secondsPastEpoch > 1577836800;
 }
 
-// Once per process: set up mbedTLS (PSA crypto and the random generator,
-// seeded from the platform entropy source, which must answer first).
+/**
+ * @brief Once per process: set up mbedTLS (PSA crypto and the random generator,
+ *        seeded from the platform entropy source, which must answer first).
+ */
 bool mbedInit(std::string& error)
 {
     pva::osal::LockGuard lock(mbedLock());

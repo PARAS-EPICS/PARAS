@@ -1,9 +1,12 @@
 // SPDX-License-Identifier: LicenseRef-PARAS
-/*
- * bpm support module: the record type "bpm" (BpmRecordSupport) and its two
- * device supports, "Soft Channel" (DevBpmSoft) and "BPM Sim" (DevBpmSim).
- * The DTYP names are in bpmSupport.dbd, which st.cmd loads after the module
- * is added.
+/**
+ * @file bpmModule.cpp
+ * @brief bpm support module: the record type "bpm" (BpmRecordSupport) and its
+ *        two device supports, "Soft Channel" (DevBpmSoft) and "BPM Sim"
+ *        (DevBpmSim).
+ *
+ * The DTYP names are in bpmSupport.dbd, which st.cmd loads after the module is
+ * added.
  *
  * An IOC uses it with:
  *   PARAS_USE_MODULE(bpm);
@@ -30,9 +33,12 @@
 #define APP_VERSION "0.0.0"
 #endif
 
-// One object of each support class for the whole IOC. They hold no per-record
-// state: anything a record needs is kept in the record itself or in the
-// "private data" a device support creates for each record.
+/**
+ * @brief One object of each support class for the whole IOC.
+ *
+ * They hold no per-record state: anything a record needs is kept in the record
+ * itself or in the "private data" a device support creates for each record.
+ */
 static BpmRecordSupport s_bpmRecord;
 static DevBpmSoft s_bpmSoft;
 static DevBpmSim s_bpmSim;

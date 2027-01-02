@@ -2,10 +2,13 @@
 #ifndef PARAS_FREERTOS_CONSOLE_H
 #define PARAS_FREERTOS_CONSOLE_H
 
-/*
- * IOC shell console for an RTOS: FreeRTOS and uC/OS-III (RtosConsole is
- * the same class). Waiting uses pva::osal::sleepMilliseconds(), i.e.
- * vTaskDelay() or OSTimeDly().
+/**
+ * @file FreeRTOSConsole.h
+ * @brief IOC shell console for an RTOS: FreeRTOS and uC/OS-III (RtosConsole is
+ *        the same class).
+ *
+ * Waiting uses pva::osal::sleepMilliseconds(), i.e. vTaskDelay() or
+ * OSTimeDly().
  *
  * readLine() never blocks inside the OS: it polls the character source and
  * yields with a kernel delay while no input is waiting. A blocking read would
@@ -42,7 +45,7 @@ namespace shell {
 class FreeRTOSConsole : public IConsole
 {
 public:
-    /* pollMs: delay between polls while idle (default 20 ms). */
+    /** @brief pollMs: delay between polls while idle (default 20 ms). */
     explicit FreeRTOSConsole(unsigned pollMs = 20);
 
     virtual bool readLine(std::string& line);

@@ -1,9 +1,9 @@
 /* SPDX-License-Identifier: LicenseRef-PARAS */
-/*
- * PVABeacon.h
- *
- *  Created on: Aug 7, 2026
- *      Author: radhika
+/**
+ * @file PVABeacon.h
+ * @brief True for an all-zero IPv4-mapped address: use the datagram source.
+ * @date Aug 7, 2026
+ * @author radhika
  */
 
 #ifndef PVABEACON_H_
@@ -31,17 +31,20 @@ public:
 
     void print() const;
 
-    /* True for an all-zero IPv4-mapped address: use the datagram source. */
+    /**
+     * @brief True for an all-zero IPv4-mapped address: use the datagram source.
+     */
     bool addressIsSender() const;
 
     /* Data */
 
     PVAHeader hdr;
 
-    /*
-     * Beacon payload (pvAccess protocol, command 0x00), in wire order.
-     * Multi-byte fields use the byte order given by the header flags
-     * (PARAS sends little-endian; see PVAUDP::buildBeacon()).
+    /**
+     * @brief Beacon payload (pvAccess protocol, command 0x00), in wire order.
+     *
+     * Multi-byte fields use the byte order given by the header flags (PARAS
+     * sends little-endian; see PVAUDP::buildBeacon()).
      */
     uint8_t guid[12];
 

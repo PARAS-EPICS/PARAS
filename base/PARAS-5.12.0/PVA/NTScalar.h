@@ -1,9 +1,11 @@
 /* SPDX-License-Identifier: LicenseRef-PARAS */
-/*
- * NTScalar.h
- *
- *  Created on: Aug 19, 2026
- *      Author: radhika
+/**
+ * @file NTScalar.h
+ * @brief NTScalar: the plain C++ view of an epics:nt/NTScalar:1.0 value (value,
+ *        alarm, timeStamp, display, control) that the PVA server fills and
+ *        encodes.
+ * @date Aug 19, 2026
+ * @author radhika
  */
 
 #ifndef NTSCALAR_H_

@@ -1,8 +1,11 @@
 // SPDX-License-Identifier: LicenseRef-PARAS
-// PARASIOCTest: load a database into the IOC and serve it over PVA, without
-// the scanner (see PARASIOCDemo.cpp).
-//
-//   PARASIOCTest [database.db] [support.dbd]    (make OS=LINUX parasioc)
+/**
+ * @file main.cpp
+ * @brief PARASIOCTest: load a database into the IOC and serve it over PVA,
+ *        without the scanner (see PARASIOCDemo.cpp).
+ *
+ *   PARASIOCTest [database.db] [support.dbd]    (make OS=LINUX parasioc)
+ */
 #include "paras_config.h"
 #include "PARASIOCDemo.h"
 #include "PARASRegisterRecordDeviceDriver.h"
@@ -22,8 +25,10 @@ extern "C" {
 #include "FreeRTOSNetworkSupport.h"
 
 
-// FreeRTOS: wait for the network, then load the database and run the
-// server.
+/**
+ * @brief FreeRTOS: wait for the network, then load the database and run the
+ *        server.
+ */
 static void PARASApplicationTask(void *pvParameter)
 {
     PARASIOCDemo *demo =

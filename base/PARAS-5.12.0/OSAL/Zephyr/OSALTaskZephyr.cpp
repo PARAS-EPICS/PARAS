@@ -1,4 +1,9 @@
 // SPDX-License-Identifier: LicenseRef-PARAS
+/**
+ * @file OSALTaskZephyr.cpp
+ * @brief OSAL task (thread with name, priority and stack size) on Zephyr.
+ *        Implements OSALTask.h.
+ */
 #include "OSALTask.h"
 #include "OSALConfig.h"
 
@@ -60,8 +65,10 @@ void reaperEntry(void*, void*, void*)
     }
 }
 
-/* Started by the first createTask(); runs at the lowest PARAS priority, so
- * freeing stacks never delays record processing. */
+/**
+ * @brief Started by the first createTask(); runs at the lowest PARAS priority,
+ *        so freeing stacks never delays record processing.
+ */
 void ensureReaper()
 {
     if(atomic_get(&g_reaperState) == 2)
@@ -228,10 +235,11 @@ int nativeTaskPriority(int priority)
     return zephyros::zephyrPriority(priority);
 }
 
-/*
- * Free stack never used by the calling task, in bytes. Needs
- * CONFIG_INIT_STACKS and CONFIG_THREAD_STACK_INFO (the stack is filled with
- * a pattern at creation); 0 without them.
+/**
+ * @brief Free stack never used by the calling task, in bytes.
+ *
+ * Needs CONFIG_INIT_STACKS and CONFIG_THREAD_STACK_INFO (the stack is filled
+ * with a pattern at creation); 0 without them.
  */
 unsigned int currentTaskStackHighWaterBytes()
 {

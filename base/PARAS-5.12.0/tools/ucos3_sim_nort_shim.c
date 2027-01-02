@@ -1,10 +1,17 @@
 /* SPDX-License-Identifier: LicenseRef-PARAS */
-/* Build: gcc -shared -fPIC -O2 tools/ucos3_sim_nort_shim.c -o libnort.so -ldl
- * Use:   LD_PRELOAD=./libnort.so ./build/UCOS3/PVAServerDemo ...            */
-/* TEST ONLY: lets the uC/OS-III POSIX simulator start in a container that
- * forbids real-time scheduling. Reports RLIMIT_RTPRIO as unlimited and makes
- * new threads inherit the normal policy instead of SCHED_RR. Task switching
- * is still done by the port's semaphores; only host-level RT priority is lost. */
+/**
+ * @file ucos3_sim_nort_shim.c
+ * @brief Build: gcc -shared -fPIC -O2 tools/ucos3_sim_nort_shim.c -o libnort.so -ldl
+ * Use:   LD_PRELOAD=./libnort.so ./build/UCOS3/PVAServerDemo ...
+ */
+/**
+ * @brief TEST ONLY: lets the uC/OS-III POSIX simulator start in a container
+ *        that forbids real-time scheduling.
+ *
+ * Reports RLIMIT_RTPRIO as unlimited and makes new threads inherit the normal
+ * policy instead of SCHED_RR. Task switching is still done by the port's
+ * semaphores; only host-level RT priority is lost.
+ */
 #define _GNU_SOURCE
 #include <dlfcn.h>
 #include <pthread.h>

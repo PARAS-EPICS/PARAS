@@ -1,8 +1,11 @@
 // SPDX-License-Identifier: LicenseRef-PARAS
-/*
- * psu support module: registers the device support implementations
- * (the EPICS registrar). The DTYP names are in psuSupport.dbd, which
- * st.cmd loads with dbLoadDatabase after the module is added.
+/**
+ * @file psuModule.cpp
+ * @brief psu support module: registers the device support implementations (the
+ *        EPICS registrar).
+ *
+ * The DTYP names are in psuSupport.dbd, which st.cmd loads with dbLoadDatabase
+ * after the module is added.
  *
  * An IOC uses it with:
  *   PARAS_USE_MODULE(psu);
@@ -16,8 +19,10 @@
 #endif
 
 class DeviceSupport;
-// The device support objects live in devpsu.cpp; these functions hand them
-// over without making their classes public.
+/**
+ * @brief The device support objects live in devpsu.cpp; these functions hand
+ *        them over without making their classes public.
+ */
 DeviceSupport* psu_devAi();
 DeviceSupport* psu_devAo();
 DeviceSupport* psu_devBi();

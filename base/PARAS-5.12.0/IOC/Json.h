@@ -2,10 +2,13 @@
 #ifndef PARAS_JSON_H
 #define PARAS_JSON_H
 
-/*
- * A small JSON reader for database info() values (Q:group), relaxed as EPICS
- * 7 accepts it: keys and string values may be unquoted words (letters,
- * digits and _ + - . : *), as well as "quoted". Objects keep their key order.
+/**
+ * @file Json.h
+ * @brief A small JSON reader for database info() values (Q:group), relaxed as
+ *        EPICS 7 accepts it: keys and string values may be unquoted words
+ *        (letters, digits and _ + - . : *), as well as "quoted".
+ *
+ * Objects keep their key order.
  */
 
 #include <string>
@@ -14,19 +17,22 @@
 
 namespace paras {
 
-// One node of a parsed JSON document. `type` says which of the members
-// holds its content; objects and arrays hold further JsonValues, so a
-// document is a tree. get("key") finds a member of an object (null if
-// absent).
+/**
+ * @brief One node of a parsed JSON document.
+ *
+ * `type` says which of the members holds its content; objects and arrays hold
+ * further JsonValues, so a document is a tree. get("key") finds a member of an
+ * object (null if absent).
+ */
 struct JsonValue
 {
     enum Type { NUL, BOOL, NUMBER, STRING, OBJECT, ARRAY };
     Type type;
     bool boolean;
     double number;
-    std::string text;                                       // STRING (and the word read)
-    std::vector<std::pair<std::string, JsonValue> > members; // OBJECT, in order
-    std::vector<JsonValue> items;                            // ARRAY
+    std::string text;                                       ///< STRING (and the word read)
+    std::vector<std::pair<std::string, JsonValue> > members; ///< OBJECT, in order
+    std::vector<JsonValue> items;                            ///< ARRAY
 
     JsonValue() : type(NUL), boolean(false), number(0.0), text(), members(), items() {}
 
@@ -39,7 +45,10 @@ struct JsonValue
     }
 };
 
-/* Parse `text`; false with `error` (position and reason) if it is not valid. */
+/**
+ * @brief Parse `text`; false with `error` (position and reason) if it is not
+ *        valid.
+ */
 bool parseJson(const std::string& text, JsonValue& out, std::string& error);
 
 } // namespace paras

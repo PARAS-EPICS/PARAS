@@ -1,8 +1,12 @@
 // SPDX-License-Identifier: LicenseRef-PARAS
-// TCP and UDP sockets (OSALSocket.h) for the PVA and CA servers: listen,
-// accept, connect, send and receive with timeouts, UDP broadcast for
-// searches and beacons.
-// FreeRTOS: the FreeRTOS+TCP API (FreeRTOS_socket, _recv ...).
+/**
+ * @file OSALSocketFreeRTOS.cpp
+ * @brief TCP and UDP sockets (OSALSocket.h) for the PVA and CA servers: listen,
+ *        accept, connect, send and receive with timeouts, UDP broadcast for
+ *        searches and beacons.
+ *
+ * FreeRTOS: the FreeRTOS+TCP API (FreeRTOS_socket, _recv ...).
+ */
 #include <cerrno>
 #include "OSALSocket.h"
 
@@ -222,11 +226,13 @@ public:
     }
 
 
-    /*
-     * Client side (OSALSocket.h): connect to an IPv4 dotted address within
-     * timeoutMs. Used by device support that talks to a TCP server, e.g.
-     * the LLRF network driver (Demo/LLRFController/LLRFNetDriver.cpp) and
-     * StreamDevice-style instruments.
+    /**
+     * @brief Client side (OSALSocket.h): connect to an IPv4 dotted address
+     *        within timeoutMs.
+     *
+     * Used by device support that talks to a TCP server, e.g. the LLRF network
+     * driver (Demo/LLRFController/LLRFNetDriver.cpp) and StreamDevice-style
+     * instruments.
      *
      * FreeRTOS_connect() blocks for at most the socket's receive timeout,
      * so that bounds the attempt. Afterwards the receive timeout is
@@ -445,11 +451,14 @@ public:
         }
     }
 
-    /* FreeRTOS_shutdown() starts a graceful close (FIN). TARGET VALIDATION
-     * REQUIRED: confirm on the deployed FreeRTOS+TCP version that a task
-     * blocked in FreeRTOS_send()/FreeRTOS_recv() on this socket returns
-     * promptly afterwards. Even if it does not, the send timeout still
-     * bounds a blocked send. */
+    /**
+     * @brief FreeRTOS_shutdown() starts a graceful close (FIN).
+     *
+     * TARGET VALIDATION REQUIRED: confirm on the deployed FreeRTOS+TCP version
+     * that a task blocked in FreeRTOS_send()/FreeRTOS_recv() on this socket
+     * returns promptly afterwards. Even if it does not, the send timeout still
+     * bounds a blocked send.
+     */
     void shutdown() override
     {
         if(socket_ != FREERTOS_INVALID_SOCKET &&
@@ -471,7 +480,10 @@ public:
         }
     }
 
-    /* Numeric IPv4 address of the connected peer (logs, SPVA audit lines). */
+    /**
+     * @brief Numeric IPv4 address of the connected peer (logs, SPVA audit
+     *        lines).
+     */
     bool peerAddress(char* text, std::size_t size) const override
     {
         if(text == nullptr || size == 0 ||
@@ -818,8 +830,10 @@ IUdpSocket* createUdpSocket()
 }
 
 
-// No host name in the network stack: $EPICS_HOSTNAME (e.g. from /paras/env),
-// else "paras-freertos".
+/**
+ * @brief No host name in the network stack: $EPICS_HOSTNAME (e.g. from
+ *        /paras/env), else "paras-freertos".
+ */
 bool hostName(char* buf, std::size_t size)
 {
     if(buf == 0 || size == 0)

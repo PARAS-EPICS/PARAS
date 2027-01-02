@@ -1,9 +1,11 @@
 // SPDX-License-Identifier: LicenseRef-PARAS
-/*
- * PVABeacon.cpp
+/**
+ * @file PVABeacon.cpp
+ * @brief True for an all-zero IPv4-mapped address: use the datagram source.
  *
- *  Created on: Aug 7, 2026
- *      Author: radhika
+ * Implements PVABeacon.h.
+ * @date Aug 7, 2026
+ * @author radhika
  */
 
 
@@ -17,7 +19,7 @@
 #include <stdio.h>
 #include <string.h>
 
-// An empty beacon: header 0xCA version 2, from server.
+/** @brief An empty beacon: header 0xCA version 2, from server. */
 PVABeacon::PVABeacon()
 {
     memset(guid,0,sizeof(guid));
@@ -35,8 +37,8 @@ PVABeacon::PVABeacon()
     protocol[0] = '\0';
 }
 
-/*
- * Wire layout (after the 8-byte header):
+/**
+ * @brief Wire layout (after the 8-byte header):
  *   guid[12] flags(u8) beaconSequence(u8) changeCount(u16)
  *   serverAddress[16] serverPort(u16) protocol(string) [serverStatus]
  *
@@ -81,7 +83,7 @@ bool PVABeacon::deserialize(BufferReader& in)
 }
 
 
-/* Little-endian, matching PVAUDP::buildBeacon(). */
+/** @brief Little-endian, matching PVAUDP::buildBeacon(). */
 bool PVABeacon::serialize(BufferWriter& out) const
 {
     PVAHeader header = hdr;
@@ -122,7 +124,7 @@ bool PVABeacon::addressIsSender() const
     return memcmp(serverAddress, mappedAny, sizeof(mappedAny)) == 0;
 }
 
-// Dump the beacon (DEBUG).
+/** @brief Dump the beacon (DEBUG). */
 void PVABeacon::print() const
 {
     PVA_LOG(LogLevel::INFO,"\n===== PVA Beacon =====\n");

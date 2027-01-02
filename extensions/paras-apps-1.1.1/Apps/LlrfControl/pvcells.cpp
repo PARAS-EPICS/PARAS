@@ -1,6 +1,9 @@
 // SPDX-License-Identifier: LicenseRef-PARAS
-// Implementation of pvcells.h: the header describes what it shows,
-// which PVs it uses and how it is configured.
+/**
+ * @file pvcells.cpp
+ * @brief Implementation of pvcells.h: the header describes what it shows, which
+ *        PVs it uses and how it is configured.
+ */
 #include "pvcells.h"
 
 #include "ParasPVManager.h"
@@ -39,7 +42,7 @@ QHBoxLayout *tightRow(QWidget *w)
     return l;
 }
 
-/* "-0", "-0.000": noise rounded to zero shows without the sign. */
+/** @brief "-0", "-0.000": noise rounded to zero shows without the sign. */
 QString noMinusZero(const QString &text)
 {
     if (!text.startsWith('-')) return text;

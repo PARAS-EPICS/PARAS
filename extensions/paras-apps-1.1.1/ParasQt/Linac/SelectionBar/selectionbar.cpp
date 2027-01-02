@@ -1,4 +1,12 @@
 // SPDX-License-Identifier: LicenseRef-PARAS
+/**
+ * @file selectionbar.cpp
+ * @brief SelectionBar: the strip on top of a meter or analog window: A (assign
+ *        a parameter from the list), the parameter's name (one or two lines), R
+ *        (release it).
+ *
+ * Implements selectionbar.h.
+ */
 #include<SelectionBar/selectionbar.h>
 #include<QHBoxLayout>
 #include<QLabel>

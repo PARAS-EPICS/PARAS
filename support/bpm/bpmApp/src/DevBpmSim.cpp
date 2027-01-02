@@ -1,20 +1,24 @@
 // SPDX-License-Identifier: LicenseRef-PARAS
-// "BPM Sim": simulated BPM electronics for the bpm record. Read this file as
-// a model for real interrupt-driven hardware:
-//
-//   acquisition task (one per record)        IOC scan task
-//   ---------------------------------        ------------------------------
-//   wait for the next trigger
-//   take a sample, time-stamp it
-//   store it under the mutex     ------>      (sample waits in SimChannel)
-//   scanIoRequest(&scanList)     ------>      process the record:
-//                                               read() copies the sample
-//                                               under the mutex and fills
-//                                               A, B, C, D; the record
-//                                               support computes X and Y
-//
-// The acquisition task never touches the record; the scan task never waits
-// for the hardware. The mutex makes the hand-over of one Sample safe.
+/**
+ * @file DevBpmSim.cpp
+ * @brief "BPM Sim": simulated BPM electronics for the bpm record.
+ *
+ * Read this file as a model for real interrupt-driven hardware:
+ *
+ *   acquisition task (one per record)        IOC scan task
+ *   ---------------------------------        ------------------------------
+ *   wait for the next trigger
+ *   take a sample, time-stamp it
+ *   store it under the mutex     ------>      (sample waits in SimChannel)
+ *   scanIoRequest(&scanList)     ------>      process the record:
+ *                                               read() copies the sample
+ *                                               under the mutex and fills
+ *                                               A, B, C, D; the record
+ *                                               support computes X and Y
+ *
+ * The acquisition task never touches the record; the scan task never waits
+ * for the hardware. The mutex makes the hand-over of one Sample safe.
+ */
 #include "DevBpmSim.h"
 
 #include "IoScan.h"
@@ -32,16 +36,20 @@
 #include <sstream>
 #include <string>
 
-// The OSAL (operating-system abstraction layer) gives tasks, mutexes, time
-// and atomics with one API on Linux, FreeRTOS, uC/OS-III, RTEMS and Zephyr,
-// so this file builds unchanged for every board.
+/**
+ * @brief The OSAL (operating-system abstraction layer) gives tasks, mutexes,
+ *        time and atomics with one API on Linux, FreeRTOS, uC/OS-III, RTEMS and
+ *        Zephyr, so this file builds unchanged for every board.
+ */
 namespace osal = pva::osal;
 
 namespace
 {
 
-/* One sample of the electronics: its sequence number, trigger time and the
- * noise of the four channels (standard normal). */
+/**
+ * @brief One sample of the electronics: its sequence number, trigger time and
+ *        the noise of the four channels (standard normal).
+ */
 struct Sample
 {
     Sample() : seq(0) { n[0] = n[1] = n[2] = n[3] = 0.0; }
@@ -51,37 +59,45 @@ struct Sample
 };
 
 /* Per-record state. */
-// Everything one bpm record needs from its electronics. It is the record's
-// "private data": createPrivateData() makes it, the IOC passes it back to
-// every call for that record.
+/**
+ * @brief Everything one bpm record needs from its electronics.
+ *
+ * It is the record's "private data": createPrivateData() makes it, the IOC
+ * passes it back to every call for that record.
+ */
 struct SimChannel
 {
     explicit SimChannel(const std::string& name)
         : scanList(name), mutex(osal::createMutex()), task(0), stop(false),
           rate(10.0), k(10.0), noise(0.001), seed(0x2545F4914F6CDD1DULL), fault(false) {}
-    paras::IoScanList scanList;   // one acquisition clock -> one scan list
-    osal::IMutex* mutex;          // protects latest
+    paras::IoScanList scanList;   ///< one acquisition clock -> one scan list
+    osal::IMutex* mutex;          ///< protects latest
     osal::ITask* task;
     osal::Atomic<bool> stop;
     double rate, k, noise;
     uint64_t seed;
     Sample latest;
-    bool fault;                   // last read() saw SIMF=1 (read under the record lock)
+    bool fault;                   ///< last read() saw SIMF=1 (read under the record lock)
 };
 
 /* xorshift64* and Box-Muller: portable, no <random> state per platform. */
-// Pseudo-random numbers for the noise. A small generator of our own gives
-// the same behaviour on every platform (some RTOS C libraries have no
-// <random>). uniform() returns a number in [0, 1).
+/**
+ * @brief Pseudo-random numbers for the noise.
+ *
+ * A small generator of our own gives the same behaviour on every platform (some
+ * RTOS C libraries have no \<random>). uniform() returns a number in [0, 1).
+ */
 double uniform(uint64_t& s)
 {
     s ^= s >> 12; s ^= s << 25; s ^= s >> 27;
     return ((s * 2685821657736338717ULL) >> 11) * (1.0 / 9007199254740992.0);
 }
 
-// Box-Muller transform: two uniform numbers give one number from a normal
-// (Gaussian) distribution with mean 0 and standard deviation 1, the usual
-// model for electronic noise.
+/**
+ * @brief Box-Muller transform: two uniform numbers give one number from a
+ *        normal (Gaussian) distribution with mean 0 and standard deviation 1,
+ *        the usual model for electronic noise.
+ */
 double gaussian(uint64_t& s)
 {
     double u1 = uniform(s);
@@ -90,10 +106,14 @@ double gaussian(uint64_t& s)
 }
 
 /* INP "@rate=10 k=10 noise=0.001": key=value words after the '@'. */
-// For an INP that is not a link, EPICS convention is that device-specific
-// text follows '@'. Each word must be key=value with a valid number in
-// range; anything else is an error, so a typo in the .db is found at
-// start-up instead of silently using a default.
+/**
+ * @brief For an INP that is not a link, EPICS convention is that
+ *        device-specific text follows '@'.
+ *
+ * Each word must be key=value with a valid number in range; anything else is an
+ * error, so a typo in the .db is found at start-up instead of silently using a
+ * default.
+ */
 bool parseInp(const std::string& inp, SimChannel& ch, const std::string& recordName)
 {
     std::string text = inp;
@@ -123,10 +143,14 @@ bool parseInp(const std::string& inp, SimChannel& ch, const std::string& recordN
 }
 
 /* The electronics: trigger, sample, ask the IOC to process the record. */
-// The body of the acquisition task. "next" is the time of the next trigger
-// on a fixed grid, so small delays do not accumulate into drift. If the
-// task fell behind (the system was busy) it restarts the grid from now
-// rather than sending a burst of samples to catch up.
+/**
+ * @brief The body of the acquisition task.
+ *
+ * "next" is the time of the next trigger on a fixed grid, so small delays do
+ * not accumulate into drift. If the task fell behind (the system was busy) it
+ * restarts the grid from now rather than sending a burst of samples to catch
+ * up.
+ */
 void acquisitionLoop(SimChannel* ch)
 {
     const unsigned periodMs = static_cast<unsigned>(1000.0 / ch->rate + 0.5);
@@ -165,8 +189,10 @@ void* DevBpmSim::createPrivateData(PVRecord& record)
     return new SimChannel(record.name);
 }
 
-// Stop the task before freeing what it uses: set stop, then join() waits
-// for the loop to see it and return.
+/**
+ * @brief Stop the task before freeing what it uses: set stop, then join() waits
+ *        for the loop to see it and return.
+ */
 void DevBpmSim::destroyPrivateData(void* data)
 {
     SimChannel* ch = static_cast<SimChannel*>(data);
@@ -206,10 +232,14 @@ long DevBpmSim::initRecord(PVRecord& record, void* privateData)
     return 0;
 }
 
-// Called for SCAN "I/O Intr" records when they are added to (cmd 0) or
-// removed from (cmd 1) I/O scanning: we hand back the scan list that
-// scanIoRequest() will trigger. One list per record here, because each
-// record has its own electronics; one list per board is common too.
+/**
+ * @brief Called for SCAN "I/O Intr" records when they are added to (cmd 0) or
+ *        removed from (cmd 1) I/O scanning: we hand back the scan list that
+ *        scanIoRequest() will trigger.
+ *
+ * One list per record here, because each record has its own electronics; one
+ * list per board is common too.
+ */
 long DevBpmSim::getIoIntInfo(int cmd, PVRecord& record, void* privateData,
                              paras::IoScanList*& list)
 {
@@ -267,10 +297,13 @@ long DevBpmSim::read(PVRecord& record, void* privateData)
     return 0;
 }
 
-// After process(), the IOC asks the device support for its own alarm and
-// combines it with the record's alarm, the most severe winning. Returning
-// a severity with status "COMM" makes CA show STAT COMM; returning 0 with
-// the same status clears an alarm this device raised earlier.
+/**
+ * @brief After process(), the IOC asks the device support for its own alarm and
+ *        combines it with the record's alarm, the most severe winning.
+ *
+ * Returning a severity with status "COMM" makes CA show STAT COMM; returning 0
+ * with the same status clears an alarm this device raised earlier.
+ */
 int DevBpmSim::deviceAlarm(void* privateData, const char*& status, std::string& message) const
 {
     const SimChannel* ch = static_cast<const SimChannel*>(privateData);

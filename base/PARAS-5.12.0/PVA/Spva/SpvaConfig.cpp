@@ -1,8 +1,7 @@
 // SPDX-License-Identifier: LicenseRef-PARAS
-/*
- * SpvaConfig.cpp
- *
- * Reading the Secure PVA server settings (see SpvaConfig.h).
+/**
+ * @file SpvaConfig.cpp
+ * @brief Reading the Secure PVA server settings (see SpvaConfig.h).
  */
 #include "SpvaConfig.h"
 
@@ -15,8 +14,12 @@ namespace spva {
 
 namespace {
 
-/* EPICS_PVAS_TLS_<suffix>, else EPICS_PVA_TLS_<suffix>; nullptr when neither
- * is set. An empty value counts as set (it switches the setting off). */
+/**
+ * @brief EPICS_PVAS_TLS_\<suffix>, else EPICS_PVA_TLS_\<suffix>; nullptr when
+ *        neither is set.
+ *
+ * An empty value counts as set (it switches the setting off).
+ */
 const char* serverSetting(const EnvLookup& env, const std::string& suffix)
 {
     const std::string server = "EPICS_PVAS_TLS_" + suffix;
@@ -38,9 +41,12 @@ bool isNo(const std::string& text)
            text == "FALSE" || text == "false";
 }
 
-// EPICS_PVAS_TLS_OPTIONS: words separated by spaces: client_cert=require,
-// client_cert=optional, no_revocation_check. Anything else is ignored with
-// a warning.
+/**
+ * @brief EPICS_PVAS_TLS_OPTIONS: words separated by spaces:
+ *        client_cert=require, client_cert=optional, no_revocation_check.
+ *
+ * Anything else is ignored with a warning.
+ */
 void readOptions(const std::string& text, TlsServerConfig& config)
 {
     std::istringstream words(text);
@@ -60,9 +66,13 @@ void readOptions(const std::string& text, TlsServerConfig& config)
 
 } // namespace
 
-// The server's TLS settings from the environment: EPICS_PVAS_TLS_* first,
-// then EPICS_PVA_TLS_* (keychain, password file, port, options,
-// stop-if-no-certificate). Bad values give warnings and the defaults.
+/**
+ * @brief The server's TLS settings from the environment: EPICS_PVAS_TLS_*
+ *        first, then EPICS_PVA_TLS_* (keychain, password file, port, options,
+ *        stop-if-no-certificate).
+ *
+ * Bad values give warnings and the defaults.
+ */
 TlsServerConfig readTlsServerConfig(const EnvLookup& env)
 {
     TlsServerConfig config;

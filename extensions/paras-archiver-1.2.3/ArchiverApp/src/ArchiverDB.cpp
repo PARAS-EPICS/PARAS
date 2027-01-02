@@ -1,7 +1,9 @@
 // SPDX-License-Identifier: LicenseRef-PARAS
-/*
- * The archiver's side of the DBLayer: configuration mapping, the writer's
- * Storage over any DBLayer store, and opening the archive for reading.
+/**
+ * @file ArchiverDB.cpp
+ * @brief The archiver's side of the DBLayer: configuration mapping, the
+ *        writer's Storage over any DBLayer store, and opening the archive for
+ *        reading.
  */
 #include "Archiver.h"
 
@@ -10,9 +12,11 @@ namespace archiver {
 
 namespace {
 
-/* The writer's Storage interface over a DBLayer store: the archive
- * documents go to writeDocuments() (MongoDB and files store them as they
- * are; the other backends decode them into their own columns or fields). */
+/**
+ * @brief The writer's Storage interface over a DBLayer store: the archive
+ *        documents go to writeDocuments() (MongoDB and files store them as they
+ *        are; the other backends decode them into their own columns or fields).
+ */
 class DBStorage : public Storage
 {
 public:

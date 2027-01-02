@@ -2,9 +2,11 @@
 #ifndef OSAL_RTEMS_H_
 #define OSAL_RTEMS_H_
 
-/*
- * Internal helpers shared by the RTEMS OSAL files (Classic API). Not part of
- * the OSAL API; include only from the OSAL RTEMS source files.
+/**
+ * @file OSALRtems.h
+ * @brief Internal helpers shared by the RTEMS OSAL files (Classic API).
+ *
+ * Not part of the OSAL API; include only from the OSAL RTEMS source files.
  *
  * Unlike the uC/OS-III simulator, RTEMS blocks a task inside the kernel for
  * every wait (semaphores, sockets via libbsd, console reads), so blocking
@@ -51,7 +53,7 @@ namespace pva {
 namespace osal {
 namespace rtemsos {
 
-/* Milliseconds to ticks, rounded up; at least one tick for ms > 0. */
+/** @brief Milliseconds to ticks, rounded up; at least one tick for ms > 0. */
 inline rtems_interval msToTicks(unsigned int ms)
 {
     if(ms == 0u)
@@ -61,7 +63,7 @@ inline rtems_interval msToTicks(unsigned int ms)
     return ticks == 0u ? 1u : static_cast<rtems_interval>(ticks);
 }
 
-/* Classic object name from the first four characters of a string. */
+/** @brief Classic object name from the first four characters of a string. */
 inline rtems_name makeName(const char* text)
 {
     char c[4] = { ' ', ' ', ' ', ' ' };
@@ -70,8 +72,12 @@ inline rtems_name makeName(const char* text)
     return rtems_build_name(c[0], c[1], c[2], c[3]);
 }
 
-/* Priority-inheritance mutex (Classic binary semaphore; the owner may obtain
- * it again, so it also serves as a recursive mutex). RTEMS_ID_NONE on error. */
+/**
+ * @brief Priority-inheritance mutex (Classic binary semaphore; the owner may
+ *        obtain it again, so it also serves as a recursive mutex).
+ *
+ * RTEMS_ID_NONE on error.
+ */
 inline rtems_id createMutexSemaphore(const char* name)
 {
     rtems_id id = RTEMS_ID_NONE;
@@ -82,8 +88,11 @@ inline rtems_id createMutexSemaphore(const char* name)
     return sc == RTEMS_SUCCESSFUL ? id : RTEMS_ID_NONE;
 }
 
-/* Wake-up semaphore whose count saturates at 1 (signals coalesce).
- * Releasable from an ISR. RTEMS_ID_NONE on error. */
+/**
+ * @brief Wake-up semaphore whose count saturates at 1 (signals coalesce).
+ *
+ * Releasable from an ISR. RTEMS_ID_NONE on error.
+ */
 inline rtems_id createWakeSemaphore(const char* name)
 {
     rtems_id id = RTEMS_ID_NONE;

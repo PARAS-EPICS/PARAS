@@ -1,8 +1,10 @@
 // SPDX-License-Identifier: LicenseRef-PARAS
-/*
- * seqModule.cpp: paras-sequencer as a PARAS support module (ParasModule.h):
- * the "pseq" device support, the start-up command seqLoad and the shell
- * commands seqShow, seqCmd, seqEnable, seqOverride and seqLog.
+/**
+ * @file seqModule.cpp
+ * @brief seqModule.cpp: paras-sequencer as a PARAS support module
+ *        (ParasModule.h): the "pseq" device support, the start-up command
+ *        seqLoad and the shell commands seqShow, seqCmd, seqEnable, seqOverride
+ *        and seqLog.
  *
  * An IOC adds it with
  *     PARAS_USE_MODULE(pseq);
@@ -30,8 +32,11 @@
 
 namespace {
 
-// One device support object per record type it serves. DevSeq: a machine's
-// status records; DevRun: the run control records.
+/**
+ * @brief One device support object per record type it serves.
+ *
+ * DevSeq: a machine's status records; DevRun: the run control records.
+ */
 DevSeq s_stringin(DevSeq::Stringin);
 DevSeq s_stringout(DevSeq::Stringout);
 DevSeq s_waveform(DevSeq::Waveform);
@@ -41,9 +46,13 @@ DevRun r_stringin(DevRun::Stringin);
 DevRun r_stringout(DevRun::Stringout);
 DevRun r_waveform(DevRun::Waveform);
 
-// The table of what to register: record type, implementation name, object.
-// PARAS_MODULE below turns each row into a deviceSupport() call plus a .dbd
-// device() line, so the DTYP names "pseq" and "pseqRun" need no .dbd file.
+/**
+ * @brief The table of what to register: record type, implementation name,
+ *        object.
+ *
+ * PARAS_MODULE below turns each row into a deviceSupport() call plus a .dbd
+ * device() line, so the DTYP names "pseq" and "pseqRun" need no .dbd file.
+ */
 struct Entry { const char* record; const char* name; DevSeq* impl; };
 const Entry kEntries[] = {
     { "stringin",  "devStringinSeq",  &s_stringin },
@@ -60,10 +69,13 @@ const RunEntry kRunEntries[] = {
 };
 
 /* seqRunSetup PREFIX IDNAME SEQDIR (st.cmd, before iocInit). */
-// A start-up command: st.cmd calls it before iocInit. a[0] is the command
-// name, a[1].. its arguments, as typed in st.cmd. It sets up the run control
-// and loads its records from text (no .db file needed). Returning non-zero
-// reports a failed st.cmd line.
+/**
+ * @brief A start-up command: st.cmd calls it before iocInit. a[0] is the
+ *        command name, a[1].. its arguments, as typed in st.cmd.
+ *
+ * It sets up the run control and loads its records from text (no .db file
+ * needed). Returning non-zero reports a failed st.cmd line.
+ */
 int seqRunSetup(paras::Ioc& ioc, const std::vector<std::string>& a)
 {
     if(a.size() != 4)
@@ -88,9 +100,11 @@ int seqRunSetup(paras::Ioc& ioc, const std::vector<std::string>& a)
 }
 
 /* seqLoad FILE [MACROS] (st.cmd, before iocInit). */
-// seqLoad must run before iocInit because it creates records (the machine's
-// status records), and records can only be added while the database is
-// being loaded, as with dbLoadRecords in EPICS.
+/**
+ * @brief seqLoad must run before iocInit because it creates records (the
+ *        machine's status records), and records can only be added while the
+ *        database is being loaded, as with dbLoadRecords in EPICS.
+ */
 int seqLoad(paras::Ioc& ioc, const std::vector<std::string>& a)
 {
     if(a.size() < 2 || a.size() > 3)
@@ -117,9 +131,11 @@ int seqLoad(paras::Ioc& ioc, const std::vector<std::string>& a)
 using paras::shell::CommandContext;
 using paras::shell::CommandInfo;
 
-// Registers one shell command: its name, a usage line and a description
-// (shown by "help"), and the handler, a lambda that gets the words typed
-// and writes its answer through `out`.
+/**
+ * @brief Registers one shell command: its name, a usage line and a description
+ *        (shown by "help"), and the handler, a lambda that gets the words typed
+ *        and writes its answer through `out`.
+ */
 void addCommand(paras::Ioc& ioc, const char* name, const char* usage, const char* description,
                 const paras::shell::CommandHandler& handler)
 {

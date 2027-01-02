@@ -1,6 +1,10 @@
 // SPDX-License-Identifier: LicenseRef-PARAS
-// "Sim" images for the ndarray record: each processing makes a test image
-// (a moving pattern) so image clients can be tried without a camera.
+/**
+ * @file DevNDArraySim.cpp
+ * @brief "Sim" images for the ndarray record: each processing makes a test
+ *        image (a moving pattern) so image clients can be tried without a
+ *        camera.
+ */
 #include "DevNDArraySim.h"
 #include "OSALTime.h"
 #include "PVRecord.h"
@@ -17,21 +21,30 @@ struct SimState
     std::vector<int32_t> dims;
     int32_t frame;
     std::vector<uint8_t> buffer;
-    /* The 256 levels encoded as the element type, repeated to cover one row
-     * plus a full period: element k holds level k & 0xFF. Any row of the
-     * pattern is then one memcpy from offset (row start level). */
+    /**
+     * @brief The 256 levels encoded as the element type, repeated to cover one
+     *        row plus a full period: element k holds level k & 0xFF.
+     *
+     * Any row of the pattern is then one memcpy from offset (row start level).
+     */
     std::vector<uint8_t> strip;
     SimState() : elementCode(0x24), frame(0) {}
 };
 
-// Store v little-endian in `width` bytes: NTNDArray data is a byte array.
+/**
+ * @brief Store v little-endian in `width` bytes: NTNDArray data is a byte
+ *        array.
+ */
 void putLE(uint8_t* p, uint64_t v, unsigned width)
 {
     for(unsigned i = 0; i < width; ++i)
         p[i] = static_cast<uint8_t>(v >> (8 * i));
 }
 
-/* level 0..255 encoded as the element type (integers scaled to their range). */
+/**
+ * @brief level 0..255 encoded as the element type (integers scaled to their
+ *        range).
+ */
 void encode(uint8_t* p, uint8_t code, unsigned level)
 {
     const unsigned width = pvDataElementWidth(code);
@@ -62,7 +75,7 @@ void DevNDArraySim::destroyPrivateData(void* data)
     delete static_cast<SimState*>(data);
 }
 
-// Needs DIMS (the image size); pre-encodes a strip of pixel values.
+/** @brief Needs DIMS (the image size); pre-encodes a strip of pixel values. */
 long DevNDArraySim::initRecord(PVRecord& record, void* privateData)
 {
     SimState* state = static_cast<SimState*>(privateData);
@@ -80,9 +93,13 @@ long DevNDArraySim::initRecord(PVRecord& record, void* privateData)
     return state->dims.empty() ? -1 : 0;   // the simulation needs DIMS
 }
 
-// A new frame: a gradient moving 4 levels per frame (element (x, y) has
-// level (x + y + 4 * frame) & 0xFF). Each row is copied from the
-// pre-encoded strip, which makes a 640x480 image about 8 times faster.
+/**
+ * @brief A new frame: a gradient moving 4 levels per frame (element (x, y) has
+ *        level (x + y + 4 * frame) & 0xFF).
+ *
+ * Each row is copied from the pre-encoded strip, which makes a 640x480 image
+ * about 8 times faster.
+ */
 long DevNDArraySim::read(PVRecord& record, void* privateData)
 {
     SimState* s = static_cast<SimState*>(privateData);

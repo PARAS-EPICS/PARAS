@@ -1,7 +1,10 @@
 // SPDX-License-Identifier: _LICENSE_
-/*
- * _APPNAME_DriverTest: the _APPNAME_ driver against its sim model (HAL sim
- * backend), without records or network. `make test` (TARGET=LINUX) runs it.
+/**
+ * @file _APPNAME_DriverTest.cpp
+ * @brief _APPNAME_DriverTest: the _APPNAME_ driver against its sim model (HAL
+ *        sim backend), without records or network.
+ *
+ * `make test` (TARGET=LINUX) runs it.
  *
  * Three devices: interrupt mode, polling mode, and one that never delivers
  * data (timeout alarm). Add a check here for every behaviour you add to
@@ -72,7 +75,9 @@ bool write(paras::Driver* d, const char* param, int32_t value, std::string& erro
     return d->writeInt32(d->findParam(param), value, error);
 }
 
-/* Acquire for a while; check blocks arrive and look like the model's. */
+/**
+ * @brief Acquire for a while; check blocks arrive and look like the model's.
+ */
 void acquire(_APPNAME_::Driver* d, const char* name, std::size_t samples, bool interrupts)
 {
     const std::string n(name);

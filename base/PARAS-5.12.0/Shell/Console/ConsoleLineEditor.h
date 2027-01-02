@@ -2,11 +2,14 @@
 #ifndef PARAS_CONSOLE_LINE_EDITOR_H
 #define PARAS_CONSOLE_LINE_EDITOR_H
 
-/*
- * Builds command lines from single characters, for consoles that receive
- * raw characters (UART, the FreeRTOS POSIX simulator's stdin) rather than
- * whole lines. No OS dependencies; used by FreeRTOSConsole and tested on
- * Linux (tests/ConsoleLineEditorTest.cpp).
+/**
+ * @file ConsoleLineEditor.h
+ * @brief Builds command lines from single characters, for consoles that receive
+ *        raw characters (UART, the FreeRTOS POSIX simulator's stdin) rather
+ *        than whole lines.
+ *
+ * No OS dependencies; used by FreeRTOSConsole and tested on Linux
+ * (tests/ConsoleLineEditorTest.cpp).
  *
  *  - CR, LF and CR LF all end a line (CR LF counts once).
  *  - Backspace (0x08) and DEL (0x7F) erase the last character.
@@ -31,10 +34,12 @@ public:
 
     void setEcho(bool echo) { echo_ = echo; }
 
-    /*
-     * Feed one character. Returns true when a line is complete; it is then
-     * moved into `line`. `echo` receives what should be written back to
-     * the terminal (empty if nothing).
+    /**
+     * @brief Feed one character.
+     *
+     * Returns true when a line is complete; it is then moved into `line`.
+     * `echo` receives what should be written back to the terminal (empty if
+     * nothing).
      */
     bool feed(char c, std::string& line, std::string& echo)
     {
@@ -84,10 +89,12 @@ public:
         return false;
     }
 
-    /* True if the line most recently returned by feed() was truncated. */
+    /**
+     * @brief True if the line most recently returned by feed() was truncated.
+     */
     bool lastLineOverflowed() const { return lastOverflowed_; }
 
-    /* Partial line typed so far (e.g. to discard at end of input). */
+    /** @brief Partial line typed so far (e.g. to discard at end of input). */
     const std::string& pending() const { return buffer_; }
 
 private:

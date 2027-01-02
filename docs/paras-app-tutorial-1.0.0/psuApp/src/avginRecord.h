@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: LicenseRef-PARAS
-/*
- * Record type "avgin": an analog input that averages its last NAVG readings.
+/**
+ * @file avginRecord.h
+ * @brief Record type "avgin": an analog input that averages its last NAVG
+ *        readings.
  *
  * PV structure: the ai layout (NTScalar double: value, alarm, timeStamp,
  * display, control, valueAlarm) plus
@@ -21,18 +23,24 @@
 #include "RecordSupport.h"
 #include "DBRecord.h"
 
-// A new record type is two pieces of code: createRecord() builds the PV
-// structure clients see, and the RecordSupport methods give its behaviour
-// when the IOC initialises and processes it. Device support stays separate,
-// so the same averaging works with any source of readings.
+/**
+ * @brief A new record type is two pieces of code: createRecord() builds the PV
+ *        structure clients see, and the RecordSupport methods give its
+ *        behaviour when the IOC initialises and processes it.
+ *
+ * Device support stays separate, so the same averaging works with any source of
+ * readings.
+ */
 class AvginRecordSupport : public RecordSupport
 {
 public:
     long initRecord(PVRecord& record, int pass) override;
     long process(PVRecord& record, DeviceSupport* device, void* devicePrivate) override;
-    long write(PVRecord& record, DeviceSupport* device, void* devicePrivate) override;  // input: refused
+    long write(PVRecord& record, DeviceSupport* device, void* devicePrivate) override;  ///< input: refused
 
-    /* Builds an avgin record's PV structure (registered with the type). */
+    /**
+     * @brief Builds an avgin record's PV structure (registered with the type).
+     */
     static bool createRecord(const DBRecordDef& def, PVRecord& record);
 };
 

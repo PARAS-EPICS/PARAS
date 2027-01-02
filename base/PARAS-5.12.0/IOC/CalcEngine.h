@@ -2,8 +2,9 @@
 #ifndef PARAS_CALC_ENGINE_H
 #define PARAS_CALC_ENGINE_H
 
-/*
- * Expressions of the EPICS calc and calcout records (CALC, OCAL).
+/**
+ * @file CalcEngine.h
+ * @brief Expressions of the EPICS calc and calcout records (CALC, OCAL).
  *
  * Variables A..L (the record's inputs) and VAL (its previous value);
  * assignment to A..L with ":=", statements separated by ";" (the last one
@@ -37,11 +38,18 @@ public:
     CalcExpression(const CalcExpression&) = delete;
     CalcExpression& operator=(const CalcExpression&) = delete;
 
-    /* Compile `text`; false with `error` set (position and reason) if invalid.
-     * An empty expression is valid and evaluates to 0. */
+    /**
+     * @brief Compile `text`; false with `error` set (position and reason) if
+     *        invalid.
+     *
+     * An empty expression is valid and evaluates to 0.
+     */
     bool compile(const std::string& text, std::string& error);
 
-    /* Evaluate with inputs A..L (12 values, updated by assignments) and VAL. */
+    /**
+     * @brief Evaluate with inputs A..L (12 values, updated by assignments) and
+     *        VAL.
+     */
     double evaluate(double* args, double val) const;
 
     bool compiled() const { return ok_; }
@@ -51,7 +59,10 @@ private:
     bool ok_;
 };
 
-/* One-shot convenience: compile and evaluate; false if `text` is invalid. */
+/**
+ * @brief One-shot convenience: compile and evaluate; false if `text` is
+ *        invalid.
+ */
 bool calcEvaluate(const std::string& text, double* args, double val, double& result,
                   std::string& error);
 

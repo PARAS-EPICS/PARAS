@@ -1,7 +1,12 @@
 // SPDX-License-Identifier: LicenseRef-PARAS
-// Hostile input: an array whose declared element count (4.2 million) is
-// far larger than the bytes actually received must be rejected, not
-// allocated. For structure, double and string arrays.
+/**
+ * @file HostileInputTest.cpp
+ * @brief Hostile input: an array whose declared element count (4.2 million) is
+ *        far larger than the bytes actually received must be rejected, not
+ *        allocated.
+ *
+ * For structure, double and string arrays.
+ */
 #include "PVA/Serialization.h"
 #include <cassert>
 #include <cstdint>

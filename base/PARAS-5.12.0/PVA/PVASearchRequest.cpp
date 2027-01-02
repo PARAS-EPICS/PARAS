@@ -1,7 +1,10 @@
 // SPDX-License-Identifier: LicenseRef-PARAS
-// Decoding a SEARCH message: sequence id, flags (unicast or broadcast,
-// "reply required"), the reply address and port, the protocols the client
-// accepts ("tcp", "tls"), then the list of (search id, PV name).
+/**
+ * @file PVASearchRequest.cpp
+ * @brief Decoding a SEARCH message: sequence id, flags (unicast or broadcast,
+ *        "reply required"), the reply address and port, the protocols the
+ *        client accepts ("tcp", "tls"), then the list of (search id, PV name).
+ */
 #include "PVASearchRequest.h"
 #include "Serialization.h"
 #include "PVALog.h"
@@ -9,7 +12,7 @@
 #include <stdio.h>
 #include <string.h>
 
-// An empty SEARCH: header 0xCA version 2, client to server.
+/** @brief An empty SEARCH: header 0xCA version 2, client to server. */
 PVASearchRequest::PVASearchRequest()
 {
     memset(&hdr, 0, sizeof(hdr));
@@ -43,7 +46,7 @@ PVASearchRequest::PVASearchRequest()
     responsePort = 0;
 }
 
-// Add a protocol the client accepts ("tcp", "tls").
+/** @brief Add a protocol the client accepts ("tcp", "tls"). */
 bool PVASearchRequest::addProtocol(
         const std::string& protocol)
 {
@@ -71,7 +74,7 @@ void PVASearchRequest::setResponsePort(uint16_t port)
     PVA_LOG(LogLevel::DEBUG,"set response port %d\n",responsePort);
 }
 
-// Add a name to look for, with the client's search id for it.
+/** @brief Add a name to look for, with the client's search id for it. */
 bool PVASearchRequest::addChannel(
         int32_t searchInstanceID,
         const std::string& channelName)
@@ -105,7 +108,9 @@ bool PVASearchRequest::addChannel(
     return true;
 }
 
-// Where the reply goes: an IPv4 address, stored IPv4-mapped (16 bytes).
+/**
+ * @brief Where the reply goes: an IPv4 address, stored IPv4-mapped (16 bytes).
+ */
 void PVASearchRequest::setIPv4ResponseAddress(
         const uint8_t addr[4])
 {
@@ -131,7 +136,7 @@ void PVASearchRequest::clearResponseAddress()
     memset(responseAddress, 0, 16);
 }
 
-// Encode as a SEARCH payload (PVASearchRequest.h shows the layout).
+/** @brief Encode as a SEARCH payload (PVASearchRequest.h shows the layout). */
 bool PVASearchRequest::serialize(
         BufferWriter& out) const
 {
@@ -377,8 +382,10 @@ payloadWriter.put8(
     return out.good();
 }
 
-// Decode a SEARCH payload, checking every count and length against the
-// bytes received.
+/**
+ * @brief Decode a SEARCH payload, checking every count and length against the
+ *        bytes received.
+ */
 bool PVASearchRequest::deserialize(
         BufferReader& in)
 {
@@ -582,7 +589,7 @@ bool PVASearchRequest::deserialize(
     return in.good();
 }
 
-// Dump the request (DEBUG).
+/** @brief Dump the request (DEBUG). */
 void PVASearchRequest::print() const
 {
     PVA_LOG(LogLevel::DEBUG,"\n");

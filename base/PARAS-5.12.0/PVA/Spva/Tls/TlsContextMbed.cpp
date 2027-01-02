@@ -1,9 +1,8 @@
 // SPDX-License-Identifier: LicenseRef-PARAS
-/*
- * TlsContextMbed.cpp
- *
- * TlsContext with Mbed TLS 3.6 (PARAS_TLS_BACKEND=mbedtls): the same SPVA
- * server profile as TlsContext.cpp (OpenSSL), from a PEM identity.
+/**
+ * @file TlsContextMbed.cpp
+ * @brief TlsContext with Mbed TLS 3.6 (PARAS_TLS_BACKEND=mbedtls): the same
+ *        SPVA server profile as TlsContext.cpp (OpenSSL), from a PEM identity.
  *
  * Identity (EPICS_PVAS_TLS_KEYCHAIN):
  *   a folder        key.pem (private key), cert.pem (this server's
@@ -70,7 +69,9 @@ MbedSession::~MbedSession()
 
 namespace {
 
-/* Spec 3.3 / 3.4 / 3.5 (Mbed TLS has no Ed25519; the rest as OpenSSL). */
+/**
+ * @brief Spec 3.3 / 3.4 / 3.5 (Mbed TLS has no Ed25519; the rest as OpenSSL).
+ */
 const int kCipherSuites[] = {
     MBEDTLS_TLS1_3_AES_256_GCM_SHA384,
     MBEDTLS_TLS1_3_CHACHA20_POLY1305_SHA256,
@@ -116,8 +117,10 @@ bool endsWith(const std::string& text, const char* suffix)
     return text.size() >= s.size() && text.compare(text.size() - s.size(), s.size(), s) == 0;
 }
 
-/* The PEM blocks of one kind ("CERTIFICATE"), each with its own NUL end as
- * mbedtls_x509_crt_parse() wants it. */
+/**
+ * @brief The PEM blocks of one kind ("CERTIFICATE"), each with its own NUL end
+ *        as mbedtls_x509_crt_parse() wants it.
+ */
 std::vector<std::string> pemBlocks(const std::string& text, const char* kind)
 {
     std::vector<std::string> blocks;
@@ -138,7 +141,7 @@ std::vector<std::string> pemBlocks(const std::string& text, const char* kind)
     return blocks;
 }
 
-/* The private key block, whatever its PEM label. */
+/** @brief The private key block, whatever its PEM label. */
 std::string keyBlock(const std::string& text)
 {
     static const char* const kinds[] = { "PRIVATE KEY", "ENCRYPTED PRIVATE KEY", "EC PRIVATE KEY",
@@ -170,8 +173,10 @@ bool selfIssued(const mbedtls_x509_crt* cert)
            std::equal(cert->issuer_raw.p, cert->issuer_raw.p + cert->issuer_raw.len, cert->subject_raw.p);
 }
 
-/* Spec 4.2: a client certificate MUST name clientAuth in its extended key
- * usage (Mbed TLS itself accepts one without the extension). */
+/**
+ * @brief Spec 4.2: a client certificate MUST name clientAuth in its extended
+ *        key usage (Mbed TLS itself accepts one without the extension).
+ */
 int verifyClient(void*, mbedtls_x509_crt* cert, int depth, uint32_t* flags)
 {
     if(depth == 0 && !mbedHasClientAuth(cert))
@@ -219,8 +224,11 @@ TlsContext* TlsContext::create(const TlsServerConfig& config, std::string& error
     return context;
 }
 
-// mbedTLS build: read the keychain (key, our certificate, intermediates,
-// trust anchors) and set the TLS 1.3 profile and client-certificate policy.
+/**
+ * @brief mbedTLS build: read the keychain (key, our certificate, intermediates,
+ *        trust anchors) and set the TLS 1.3 profile and client-certificate
+ *        policy.
+ */
 bool TlsContext::load(std::string& error)
 {
     if(!mbedInit(error))
@@ -400,7 +408,10 @@ bool TlsContext::load(std::string& error)
     return true;
 }
 
-// Wrap an accepted TCP connection in a new TLS session (handshake later).
+/**
+ * @brief Wrap an accepted TCP connection in a new TLS session (handshake
+ *        later).
+ */
 TlsSocket* TlsContext::wrap(pva::osal::ITcpSocket* accepted)
 {
     MbedSession* session = new MbedSession(mbed_);

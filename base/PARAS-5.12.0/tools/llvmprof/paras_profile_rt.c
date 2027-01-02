@@ -1,5 +1,8 @@
 /* SPDX-License-Identifier: LicenseRef-PARAS */
-/* Minimal LLVM 18 source-based-coverage runtime for PARAS coverage builds.
+/**
+ * @file paras_profile_rt.c
+ * @brief Minimal LLVM 18 source-based-coverage runtime for PARAS coverage
+ *        builds.
  *
  * Used only when the toolchain lacks compiler-rt's libclang_rt.profile
  * (Ubuntu packages it separately as libclang-rt-18-dev). At exit it writes
@@ -9,7 +12,7 @@
  * file. No value profiling: build with -mllvm -disable-vp=true.
  *
  * File name: $LLVM_PROFILE_FILE with %p replaced by the process id, or
- * default-<pid>.profraw.
+ * default-\<pid>.profraw.
  */
 #include <stdint.h>
 #include <stdio.h>
@@ -32,9 +35,9 @@ int __llvm_profile_runtime = 0;
 
 static uint64_t padTo8(uint64_t n) { return (8 - (n % 8)) % 8; }
 
-/*
- * Write the coverage profile at exit, to LLVM_PROFILE_FILE (%p: the process
- * id), default default-%p.profraw.
+/**
+ * @brief Write the coverage profile at exit, to LLVM_PROFILE_FILE (%p: the
+ *        process id), default default-%p.profraw.
  */
 static void writeProfile(void)
 {
@@ -99,7 +102,9 @@ static void writeProfile(void)
 
 __attribute__((constructor)) static void registerWriter(void) { atexit(writeProfile); }
 
-/* Value-profiling entry point, in case a translation unit was built without
- * -mllvm -disable-vp=true: ignore the samples. */
+/**
+ * @brief Value-profiling entry point, in case a translation unit was built
+ *        without -mllvm -disable-vp=true: ignore the samples.
+ */
 void __llvm_profile_instrument_target(uint64_t v, void* d, uint32_t i) { (void)v; (void)d; (void)i; }
 void __llvm_profile_instrument_memop(uint64_t v, void* d, uint32_t i) { (void)v; (void)d; (void)i; }

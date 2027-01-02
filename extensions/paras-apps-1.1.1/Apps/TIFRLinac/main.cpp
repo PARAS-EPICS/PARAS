@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: LicenseRef-PARAS
-/*
- * TIFRLinac: LINAC master control on the PARAS native client (ParasQt).
+/**
+ * @file main.cpp
+ * @brief TIFRLinac: LINAC master control on the PARAS native client (ParasQt).
  *
  *   TIFRLinac [--config tifrlinac.ini]
  *

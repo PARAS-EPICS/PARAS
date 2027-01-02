@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: LicenseRef-PARAS
-/*
- * Value-alarm evaluation (RecordSupport/ValueAlarmSupport.h).
+/**
+ * @file ValueAlarmTest.cpp
+ * @brief Value-alarm evaluation (RecordSupport/ValueAlarmSupport.h).
  *
  * Part 1 drives paras::evaluateValueAlarm() directly on NTScalar records
  * built by PVRecordFactory, covering priority order and hysteresis.
@@ -76,7 +77,9 @@ DBRecordDef aiDef(const std::string& name)
     return def;
 }
 
-/* Feed a sequence of values to one record; each step checks the result. */
+/**
+ * @brief Feed a sequence of values to one record; each step checks the result.
+ */
 struct Step { double value; int severity; int status; const char* message; const char* what; };
 
 void runSequence(const char* title, const DBRecordDef& def,

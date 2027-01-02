@@ -2,8 +2,9 @@
 #ifndef PARAS_VALUE_ALARM_SUPPORT_H
 #define PARAS_VALUE_ALARM_SUPPORT_H
 
-/*
- * Shared value-alarm (limit alarm) evaluation for numeric records.
+/**
+ * @file ValueAlarmSupport.h
+ * @brief Shared value-alarm (limit alarm) evaluation for numeric records.
  *
  * Two layers:
  *   selectValueAlarm()   - pure function: value + limits + previously
@@ -116,7 +117,7 @@ inline int valueAlarmStatus(ValueAlarmLevel level)
     }
 }
 
-/* Active level recorded in alarm.message by a previous evaluation. */
+/** @brief Active level recorded in alarm.message by a previous evaluation. */
 inline ValueAlarmLevel valueAlarmLevelFromMessage(const std::string& message)
 {
     if(message == "HIHI") return ValueAlarmLevel::HiHi;
@@ -126,10 +127,11 @@ inline ValueAlarmLevel valueAlarmLevelFromMessage(const std::string& message)
     return ValueAlarmLevel::None;
 }
 
-/*
- * Pure evaluation. `value` must be finite (callers check). `previous` is
- * the level active before this evaluation; only that level gets the
- * hysteresis band.
+/**
+ * @brief Pure evaluation.
+ *
+ * `value` must be finite (callers check). `previous` is the level active before
+ * this evaluation; only that level gets the hysteresis band.
  */
 inline ValueAlarmResult selectValueAlarm(double value,
                                          const ValueAlarmLimits& limits,
@@ -232,7 +234,7 @@ inline bool alarmBool(
         && n->boolValue;
 }
 
-/* Numeric scalar value as double: Float64, Int32 or Int64. */
+/** @brief Numeric scalar value as double: Float64, Int32 or Int64. */
 inline bool alarmNumericValue(const PVRecord& record, double& value)
 {
     const PVValue::Node* n = record.value.find("value");
@@ -248,7 +250,9 @@ inline bool alarmNumericValue(const PVRecord& record, double& value)
     }
 }
 
-// The alarm limits and severities of a record's valueAlarm structure.
+/**
+ * @brief The alarm limits and severities of a record's valueAlarm structure.
+ */
 inline ValueAlarmLimits readValueAlarmLimits(const PVRecord& record)
 {
     const double nan = std::numeric_limits<double>::quiet_NaN();
@@ -266,8 +270,8 @@ inline ValueAlarmLimits readValueAlarmLimits(const PVRecord& record)
     return l;
 }
 
-/*
- * Evaluate and store the value alarm of a numeric NTScalar record.
+/**
+ * @brief Evaluate and store the value alarm of a numeric NTScalar record.
  *
  * Returns the new severity (0..3), 0 without touching the alarm when
  * valueAlarm.active is false, or -1 when the value is missing,

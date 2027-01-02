@@ -1,8 +1,11 @@
 // SPDX-License-Identifier: LicenseRef-PARAS
-/*
- * entropyShow [words]: measure the raw output of the board's entropy source
- * (ZYNQMP_ENTROPY: a PL TRNG, RF-ADC noise, jitter-test) before it is folded
- * for TLS. Read N words (default 4096) through the same code path TLS uses
+/**
+ * @file ParasEntropyShow.cpp
+ * @brief entropyShow [words]: measure the raw output of the board's entropy
+ *        source (ZYNQMP_ENTROPY: a PL TRNG, RF-ADC noise, jitter-test) before
+ *        it is folded for TLS.
+ *
+ * Read N words (default 4096) through the same code path TLS uses
  * (paras_entropy_raw(), OSAL/FreeRTOS/zynqmp/paras_entropy.c) and print:
  *
  *   ones           fraction of 1 bits, overall and the worst bit position
@@ -71,9 +74,11 @@ extern "C" __attribute__((weak)) int paras_trng_sample(uint32_t* words, uint64_t
 namespace paras {
 namespace entropy {
 
-// Statistics of n raw words: the share of one bits (overall and per bit),
-// a chi-square over byte values, lag-1 correlation, repeats and the
-// longest run of equal words.
+/**
+ * @brief Statistics of n raw words: the share of one bits (overall and per
+ *        bit), a chi-square over byte values, lag-1 correlation, repeats and
+ *        the longest run of equal words.
+ */
 EntropyStats measure(const uint32_t* w, std::size_t n)
 {
     EntropyStats s;
@@ -131,8 +136,10 @@ EntropyStats measure(const uint32_t* w, std::size_t n)
     return s;
 }
 
-// The statistics against the bands of an ideal source (4 sigma; byte
-// chi-square about 165..345), each marked ok or suspect.
+/**
+ * @brief The statistics against the bands of an ideal source (4 sigma; byte
+ *        chi-square about 165..345), each marked ok or suspect.
+ */
 std::string report(const EntropyStats& s, double wordsPerSecond)
 {
     const double n = static_cast<double>(s.words);
@@ -169,8 +176,10 @@ std::string report(const EntropyStats& s, double wordsPerSecond)
 }
 
 #if PARAS_SHELL
-// Shell command entropyShow [words] (64..1048576, default 4096): sample the
-// hardware entropy source and report its quality.
+/**
+ * @brief Shell command entropyShow [words] (64..1048576, default 4096): sample
+ *        the hardware entropy source and report its quality.
+ */
 void registerCommands(shell::CommandRegistry& registry)
 {
     shell::CommandInfo show;

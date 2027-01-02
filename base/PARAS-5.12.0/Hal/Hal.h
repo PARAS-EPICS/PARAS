@@ -1,10 +1,12 @@
 /* SPDX-License-Identifier: LicenseRef-PARAS */
 #ifndef PARAS_HAL_H
 #define PARAS_HAL_H
-/*
- * PARAS HAL: hardware access for drivers, the same API on every target
- * (docs/HAL.md). The OSAL hides the operating system; the HAL hides the
- * hardware platform:
+/**
+ * @file Hal.h
+ * @brief PARAS HAL: hardware access for drivers, the same API on every target
+ *        (docs/HAL.md).
+ *
+ * The OSAL hides the operating system; the HAL hides the hardware platform:
  *
  *   Region     memory-mapped registers of one device (bounds-checked)
  *   Interrupt  an interrupt line: attach a handler, enable, disable, count
@@ -32,11 +34,17 @@
 namespace paras {
 namespace hal {
 
-/* Interrupt handler: plain function + context (callable from an ISR). */
+/**
+ * @brief Interrupt handler: plain function + context (callable from an ISR).
+ */
 typedef void (*Handler)(void* context);
 
-/* Memory-mapped registers of one device. Offsets are in bytes; accesses
- * outside the region are ignored (write) or read 0 and count a fault. */
+/**
+ * @brief Memory-mapped registers of one device.
+ *
+ * Offsets are in bytes; accesses outside the region are ignored (write) or read
+ * 0 and count a fault.
+ */
 class Region
 {
 public:
@@ -54,12 +62,15 @@ public:
     {
         if(inRange(offset)) doWrite32(offset, value);
     }
-    /* value = (value & ~clear) | set */
+    /** @brief value = (value & ~clear) | set */
     void modify32(uint32_t offset, uint32_t clear, uint32_t set)
     {
         if(inRange(offset)) doWrite32(offset, (doRead32(offset) & ~clear) | set);
     }
-    /* Accesses rejected because they were outside the region or unaligned. */
+    /**
+     * @brief Accesses rejected because they were outside the region or
+     *        unaligned.
+     */
     unsigned long faults() const { return faults_; }
 
 protected:
@@ -83,20 +94,23 @@ private:
     unsigned long faults_;
 };
 
-/* One interrupt line. */
+/** @brief One interrupt line. */
 class Interrupt
 {
 public:
     virtual ~Interrupt() {}
     const std::string& name() const { return name_; }
-    /* Platform interrupt number (GIC ID on ZynqMP; the model's line on sim). */
+    /**
+     * @brief Platform interrupt number (GIC ID on ZynqMP; the model's line on
+     *        sim).
+     */
     unsigned number() const { return number_; }
 
-    /* Install the handler (once, before enable()). */
+    /** @brief Install the handler (once, before enable()). */
     virtual bool attach(Handler handler, void* context) = 0;
     virtual bool enable() = 0;
     virtual void disable() = 0;
-    /* Times the handler ran. */
+    /** @brief Times the handler ran. */
     virtual unsigned long count() const = 0;
 
 protected:
@@ -107,30 +121,40 @@ private:
     unsigned number_;
 };
 
-/* Binary event: an interrupt handler signals, a driver task waits. */
+/** @brief Binary event: an interrupt handler signals, a driver task waits. */
 class Event
 {
 public:
     virtual ~Event() {}
-    virtual void signalFromIsr() = 0;     // interrupt context
-    virtual void signal() = 0;            // task context
-    /* true when signalled within timeoutMs (consumes the signal). */
+    virtual void signalFromIsr() = 0;     ///< interrupt context
+    virtual void signal() = 0;            ///< task context
+    /** @brief true when signalled within timeoutMs (consumes the signal). */
     virtual bool wait(uint32_t timeoutMs) = 0;
 };
 
-/* Memory a DMA engine can reach. Allocated cache-line aligned and sized. */
+/**
+ * @brief Memory a DMA engine can reach.
+ *
+ * Allocated cache-line aligned and sized.
+ */
 class DmaBuffer
 {
 public:
     virtual ~DmaBuffer() {}
     void* cpu() const { return cpu_; }
-    /* Address the device uses (physical / bus address). */
+    /** @brief Address the device uses (physical / bus address). */
     uint64_t bus() const { return bus_; }
     std::size_t size() const { return size_; }
 
-    /* Before the device reads the buffer (CPU wrote it): clean the cache. */
+    /**
+     * @brief Before the device reads the buffer (CPU wrote it): clean the
+     *        cache.
+     */
     virtual void syncForDevice(std::size_t offset, std::size_t length) = 0;
-    /* After the device wrote the buffer, before the CPU reads it: invalidate. */
+    /**
+     * @brief After the device wrote the buffer, before the CPU reads it:
+     *        invalidate.
+     */
     virtual void syncForCpu(std::size_t offset, std::size_t length) = 0;
     void syncForDevice() { syncForDevice(0, size_); }
     void syncForCpu() { syncForCpu(0, size_); }
@@ -144,16 +168,23 @@ private:
     std::size_t size_;
 };
 
-/* An I2C bus master, 7-bit addresses, one complete transfer per call
- * (START, address, data, STOP). Calls from several tasks are serialized by
- * the backend. Up to kMaxTransfer bytes per call. */
+/**
+ * @brief An I2C bus master, 7-bit addresses, one complete transfer per call
+ *        (START, address, data, STOP).
+ *
+ * Calls from several tasks are serialized by the backend. Up to kMaxTransfer
+ * bytes per call.
+ */
 class I2cBus
 {
 public:
     static const std::size_t kMaxTransfer = 16;
     virtual ~I2cBus() {}
     const std::string& name() const { return name_; }
-    /* False with error text on NACK, arbitration loss, timeout or a bad length. */
+    /**
+     * @brief False with error text on NACK, arbitration loss, timeout or a bad
+     *        length.
+     */
     virtual bool write(uint8_t address, const uint8_t* data, std::size_t length, std::string& error) = 0;
     virtual bool read(uint8_t address, uint8_t* data, std::size_t length, std::string& error) = 0;
 
@@ -172,50 +203,65 @@ private:
  *   irq.s2mm   = 122
  *   driver     = axidma-loopback dma0
  * Keys are free-form; drivers and backends read the ones they need. */
-// One [section] of the board file: the device's name and its keys, e.g.
-//     [adc0]
-//     regs   = 0xA0010000 0x10000
-//     irq    = 123
-//     driver = adc adc0
-// Drivers read their keys with value()/number(); the HAL itself uses
-// regs, irq and the other resource keys.
+/**
+ * @brief One [section] of the board file: the device's name and its keys, e.g.
+ *     [adc0]
+ *     regs   = 0xA0010000 0x10000
+ *     irq    = 123
+ *     driver = adc adc0
+ * Drivers read their keys with value()/number(); the HAL itself uses
+ * regs, irq and the other resource keys.
+ */
 struct DeviceDesc
 {
     std::string name;
     std::map<std::string, std::string> keys;
 
     std::string value(const std::string& key, const std::string& fallback = std::string()) const;
-    /* Numbers: decimal or 0x hex. */
+    /** @brief Numbers: decimal or 0x hex. */
     bool number(const std::string& key, uint64_t& out) const;
 };
 
 /* The board: devices from board files, resources created on demand. */
-// The loaded board file: every device by name, and the resources the HAL
-// created for them (regions, interrupts). board() is the one Board of the
-// program; st.cmd loads it (halLoadBoard) before the drivers are created.
+/**
+ * @brief The loaded board file: every device by name, and the resources the HAL
+ *        created for them (regions, interrupts). board() is the one Board of
+ *        the program; st.cmd loads it (halLoadBoard) before the drivers are
+ *        created.
+ */
 class Board
 {
 public:
-    /* Add the devices of a board file (may be called more than once). */
+    /**
+     * @brief Add the devices of a board file (may be called more than once).
+     */
     bool loadFile(const std::string& path, std::string& error);
     bool loadText(const std::string& text, const std::string& sourceName, std::string& error);
 
     const DeviceDesc* device(const std::string& name) const;
     std::vector<std::string> devices() const;
 
-    /* "regs = <base> <size>" of the device, mapped by the backend.
-     * Owned by the board; the same object is returned on every call. */
+    /**
+     * @brief "regs = \<base> \<size>" of the device, mapped by the backend.
+     *
+     * Owned by the board; the same object is returned on every call.
+     */
     Region* region(const std::string& device, std::string& error, const std::string& key = "regs");
-    /* "irq.<line> = <number>" (or "irq = <n>" with line ""). */
+    /** @brief "irq.\<line> = \<number>" (or "irq = \<n>" with line ""). */
     Interrupt* interrupt(const std::string& device, const std::string& line, std::string& error);
-    /* "i2c = <controller>" (ZynqMP: 0 = PS I2C0, 1 = PS I2C1; optional
-     * "i2c.hz" bus clock, default 100000, and "i2c.ref_hz" controller clock). */
+    /**
+     * @brief "i2c = \<controller>" (ZynqMP: 0 = PS I2C0, 1 = PS I2C1; optional
+     *        "i2c.hz" bus clock, default 100000, and "i2c.ref_hz" controller
+     *        clock).
+     */
     I2cBus* i2c(const std::string& device, std::string& error, const std::string& key = "i2c");
 
-    /* Name of the compiled-in backend ("sim", "zynqmp"). */
+    /** @brief Name of the compiled-in backend ("sim", "zynqmp"). */
     const char* backend() const;
-    /* Human-readable list of devices and resources (shell: dbior, as part of
-     * the "driver" report). */
+    /**
+     * @brief Human-readable list of devices and resources (shell: dbior, as
+     *        part of the "driver" report).
+     */
     std::string report() const;
 
 private:
@@ -225,16 +271,23 @@ private:
     std::map<std::string, I2cBus*> i2c_;
 };
 
-/* The process-wide board. */
+/** @brief The process-wide board. */
 Board& board();
 
-/* Allocate DMA memory (nullptr on failure). Freed with delete. */
+/**
+ * @brief Allocate DMA memory (nullptr on failure).
+ *
+ * Freed with delete.
+ */
 DmaBuffer* allocDmaBuffer(std::size_t size);
 Event* createEvent();
-/* True inside an interrupt handler. */
+/** @brief True inside an interrupt handler. */
 bool inInterrupt();
 
-/* ---- backend interface (implemented once per backend) ---------------------- */
+/**
+ * @brief ---- backend interface (implemented once per backend)
+ *        ----------------------
+ */
 namespace backend {
 const char* name();
 Region* createRegion(const DeviceDesc& device, const std::string& key, uint64_t base, uint64_t size,

@@ -1,4 +1,9 @@
 // SPDX-License-Identifier: LicenseRef-PARAS
+/**
+ * @file OSALEventUcos.cpp
+ * @brief OSAL event (signal and wait with timeout) on uC/OS-III. Implements
+ *        OSALEvent.h.
+ */
 #include "OSALEvent.h"
 #include "OSALAtomic.h"
 #include "OSALConfig.h"
@@ -10,11 +15,12 @@
 namespace pva {
 namespace osal {
 
-/*
- * Binary event on an OSSem, matching the FreeRTOS binary semaphore: signals
- * while nothing waits collapse into one. Created on first use while the
- * kernel runs. signalFromIsr() needs the event to exist already (it has, if
- * any task waited on it).
+/**
+ * @brief Binary event on an OSSem, matching the FreeRTOS binary semaphore:
+ *        signals while nothing waits collapse into one.
+ *
+ * Created on first use while the kernel runs. signalFromIsr() needs the event
+ * to exist already (it has, if any task waited on it).
  */
 class UcosEvent final : public IEvent
 {
@@ -78,8 +84,10 @@ private:
         return created_;
     }
 
-    /* Read by signalFromIsr(): atomic, so an ISR sees it true only after
-     * OSSemCreate() has finished. */
+    /**
+     * @brief Read by signalFromIsr(): atomic, so an ISR sees it true only after
+     *        OSSemCreate() has finished.
+     */
     Atomic<bool> created_;
     OS_SEM sem_;
 };

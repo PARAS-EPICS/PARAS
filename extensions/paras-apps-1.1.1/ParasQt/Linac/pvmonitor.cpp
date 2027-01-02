@@ -1,8 +1,12 @@
 // SPDX-License-Identifier: LicenseRef-PARAS
-// PvMonitor implementation: registers the PV with ParasPVManager::shared()
-// and turns its value and connection signals into the QEString-style ones
-// the widgets expect. replayCurrentState() gives a PvMonitor created for a
-// PV already in use the current value at once.
+/**
+ * @file pvmonitor.cpp
+ * @brief PvMonitor implementation: registers the PV with
+ *        ParasPVManager::shared() and turns its value and connection signals
+ *        into the QEString-style ones the widgets expect. replayCurrentState()
+ *        gives a PvMonitor created for a PV already in use the current value at
+ *        once.
+ */
 #include "pvmonitor.h"
 #include "ParasPVManager.h"
 

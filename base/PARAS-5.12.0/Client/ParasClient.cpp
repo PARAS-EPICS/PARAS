@@ -1,4 +1,11 @@
 // SPDX-License-Identifier: LicenseRef-PARAS
+/**
+ * @file ParasClient.cpp
+ * @brief PARAS client core: Channel Access and pvAccess client for any C++
+ *        application.
+ *
+ * Implements ParasClient.h.
+ */
 #include "ParasClient.h"
 
 #include <cmath>
@@ -23,8 +30,10 @@ double Value::toDouble() const
     return numbers_.empty() ? 0.0 : numbers_[0];
 }
 
-// The value as text: a string as it is, an enum as its choice, a number
-// (the first element of an array) with %g.
+/**
+ * @brief The value as text: a string as it is, an enum as its choice, a number
+ *        (the first element of an array) with %g.
+ */
 std::string Value::toString() const
 {
     if(kind_ == STRING)
@@ -63,9 +72,11 @@ Config::Config()
     userName = user ? user : "paras";
 }
 
-// The client reads the same environment variables as EPICS clients
-// (EPICS_CA_ADDR_LIST, EPICS_CA_AUTO_ADDR_LIST, EPICS_PVA_ADDR_LIST ...), so
-// it finds IOCs the same way caget and pvget do.
+/**
+ * @brief The client reads the same environment variables as EPICS clients
+ *        (EPICS_CA_ADDR_LIST, EPICS_CA_AUTO_ADDR_LIST, EPICS_PVA_ADDR_LIST
+ *        ...), so it finds IOCs the same way caget and pvget do.
+ */
 Config Config::fromEnvironment()
 {
     Config c;

@@ -1,6 +1,9 @@
 /* SPDX-License-Identifier: LicenseRef-PARAS */
-// ParasPVLineEdit: a QLineEdit bound to a PV: shows the value and writes
-// what the operator types when editing is finished (Enter or focus out).
+/**
+ * @file ParasPVLineEdit.h
+ * @brief ParasPVLineEdit: a QLineEdit bound to a PV: shows the value and writes
+ *        what the operator types when editing is finished (Enter or focus out).
+ */
 #ifndef PARASPVLINEEDIT_H
 #define PARASPVLINEEDIT_H
 #include "ParasQtGlobal.h"

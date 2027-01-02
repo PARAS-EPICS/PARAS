@@ -1,8 +1,10 @@
 /* SPDX-License-Identifier: LicenseRef-PARAS */
-/*
- * PARAS archive retrieval: the operations of the MASAR-style API, shared by
- * the paras-archive CLI and the paras-archive-service pvAccess RPC service,
- * so both answer every question in the same way whatever the database.
+/**
+ * @file ArchiveQuery.h
+ * @brief PARAS archive retrieval: the operations of the MASAR-style API, shared
+ *        by the paras-archive CLI and the paras-archive-service pvAccess RPC
+ *        service, so both answer every question in the same way whatever the
+ *        database.
  *
  *   function          arguments                              result
  *   ---------------   ------------------------------------   ------------------------------
@@ -43,39 +45,49 @@ struct QueryResult
 {
     enum Kind { SAMPLES, SNAPSHOTS, NAMES, GROUPS, ID, TEXT };
     Kind kind;
-    std::string function;                // canonical name of the function that ran
+    std::string function;                ///< canonical name of the function that ran
     std::vector<db::Sample> samples;
-    std::vector<std::string> missing;    // valuesAt / retrieveSnapshot: PVs with no archived value
-    db::SnapshotInfo snapshot;           // retrieveSnapshot, saveSnapshot: the header
+    std::vector<std::string> missing;    ///< valuesAt / retrieveSnapshot: PVs with no archived value
+    db::SnapshotInfo snapshot;           ///< retrieveSnapshot, saveSnapshot: the header
     std::vector<db::SnapshotInfo> snapshots;
     std::vector<std::string> names;
     std::map<std::string, std::vector<std::string> > groups;
-    std::map<std::string, std::pair<std::string, std::string> > groupInfo;   // system, description
-    std::string text;                    // ID: the id; TEXT: the text
+    std::map<std::string, std::pair<std::string, std::string> > groupInfo;   ///< system, description
+    std::string text;                    ///< ID: the id; TEXT: the text
     QueryResult() : kind(TEXT), function(), samples(), missing(), snapshot(), snapshots(), names(), groups(), groupInfo(),
                     text() {}
 };
 
-/* Run one function; false with `error` for a bad request or a database error. */
+/**
+ * @brief Run one function; false with `error` for a bad request or a database
+ *        error.
+ */
 bool runQuery(db::IArchiveStore& store, const Config& config, const std::string& function, const QueryArgs& args,
               QueryResult& result, std::string& error);
 
-/* The result as JSON (what format=json returns and paras-archive --json prints):
+/**
+ * @brief The result as JSON (what format=json returns and paras-archive --json prints):
  *   {"function": ..., "samples": [row...], "missing": [...], "snapshot": {...},
  *    "snapshots": [...], "names": [...], "groups": {...}, "id": ..., "text": ...}
  * (only the members the function fills). A row:
  *   {"pv", "time": ISO, "secondsPastEpoch", "nanoseconds", "event", "acquisition",
  *    "protocol", "kind": number|string|enum|none, "array", "count", "value",
- *    "severity", "status", "message", "type", "structure"} */
+ *    "severity", "status", "message", "type", "structure"}
+ */
 std::string resultJson(const QueryResult& result);
-/* The inverse: a result read back from resultJson() text (RPC clients). */
+/**
+ * @brief The inverse: a result read back from resultJson() text (RPC clients).
+ */
 bool parseResultJson(const std::string& json, QueryResult& result, std::string& error);
 std::string sampleJson(const db::Sample& sample);
 std::string snapshotInfoJson(const db::SnapshotInfo& info);
 
-/* "*"/"?" glob. */
+/** @brief "*"/"?" glob. */
 bool globMatch(const std::string& pattern, const std::string& text);
-/* PV names of `pvs` (comma or space separated) or of the configured `group`. */
+/**
+ * @brief PV names of `pvs` (comma or space separated) or of the configured
+ *        `group`.
+ */
 bool resolvePVs(const Config& config, const QueryArgs& args, std::vector<std::string>& pvs, std::string& group,
                 std::string& error);
 const char* kindName(const db::Sample& s);

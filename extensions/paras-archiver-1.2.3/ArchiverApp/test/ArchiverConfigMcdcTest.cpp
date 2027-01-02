@@ -1,10 +1,11 @@
 // SPDX-License-Identifier: LicenseRef-PARAS
-/*
- * ArchiverConfigMcdcTest: the archiver's configuration checks
- * (Archiver::parseConfig) with one input per condition, for MC/DC: each key
- * of the wrong type, each enumerated value and its neighbours, each limit at
- * and beyond its bound, duplicates, the file storage writing into a new
- * directory tree.
+/**
+ * @file ArchiverConfigMcdcTest.cpp
+ * @brief ArchiverConfigMcdcTest: the archiver's configuration checks
+ *        (Archiver::parseConfig) with one input per condition, for MC/DC: each
+ *        key of the wrong type, each enumerated value and its neighbours, each
+ *        limit at and beyond its bound, duplicates, the file storage writing
+ *        into a new directory tree.
  */
 #include "Archiver.h"
 

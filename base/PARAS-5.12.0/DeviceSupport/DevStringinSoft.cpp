@@ -1,7 +1,10 @@
 // SPDX-License-Identifier: LicenseRef-PARAS
-// stringin Soft Channel: INP may be a string constant, quoted or not, the
-// initial VAL; it is cut to 39 characters, the EPICS MAX_STRING_SIZE less
-// the terminating NUL.
+/**
+ * @file DevStringinSoft.cpp
+ * @brief stringin Soft Channel: INP may be a string constant, quoted or not,
+ *        the initial VAL; it is cut to 39 characters, the EPICS MAX_STRING_SIZE
+ *        less the terminating NUL.
+ */
 #include "DevStringinSoft.h"
 #include "PVRecord.h"
 
@@ -9,7 +12,7 @@
 
 namespace {
 
-const std::string::size_type kMaxStringLength = 39;   // MAX_STRING_SIZE - 1
+const std::string::size_type kMaxStringLength = 39;   ///< MAX_STRING_SIZE - 1
 
 std::string trimmed(const std::string& text)
 {

@@ -1,14 +1,18 @@
 /* SPDX-License-Identifier: LicenseRef-PARAS */
-// AnalogControlWidget: the control for one analog parameter, built from a
-// ParasAnalogSlider (setpoint), an AnalogProcessValueViewer (readback), a
-// RateSelector and ContinousButtonsGroupBox (continuous up/down at the
-// chosen rate) and PreciseControl (fine steps from the keyboard).
-//
-// Part of the linac console widgets (ParasQt/Linac), ported from a
-// QEFramework GUI to the PARAS native client. PVs are reached through
-// PvMonitor (pvmonitor.h) and ParasPVManager::shared(); the console
-// configuration comes from Settings.ini and the channel CSV files in
-// INI_FILE_PATH (set by the application's main()).
+/**
+ * @file analogcontrolwidget.h
+ * @brief AnalogControlWidget: the control for one analog parameter, built from
+ *        a ParasAnalogSlider (setpoint), an AnalogProcessValueViewer
+ *        (readback), a RateSelector and ContinousButtonsGroupBox (continuous
+ *        up/down at the chosen rate) and PreciseControl (fine steps from the
+ *        keyboard).
+ *
+ * Part of the linac console widgets (ParasQt/Linac), ported from a
+ * QEFramework GUI to the PARAS native client. PVs are reached through
+ * PvMonitor (pvmonitor.h) and ParasPVManager::shared(); the console
+ * configuration comes from Settings.ini and the channel CSV files in
+ * INI_FILE_PATH (set by the application's main()).
+ */
 #ifndef ANALOGCONTROLWIDGET_H
 #define ANALOGCONTROLWIDGET_H
 
@@ -58,7 +62,7 @@ private slots:
   void onRateChange(int mode);
 
 private:
-    // DRVL..DRVH, or LOPR..HOPR without a drive range
+    /** @brief DRVL..DRVH, or LOPR..HOPR without a drive range */
     void driveRange(double& lower, double& upper);
 
     static const int INCREMENT=0;

@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: _LICENSE_
-/*
- * _APPNAME_: a PARAS IOC with the _APPNAME_ driver.
+/**
+ * @file _APPNAME_Main.cpp
+ * @brief _APPNAME_: a PARAS IOC with the _APPNAME_ driver.
  *
  *   PC (sim model):  cd iocBoot/ioc_APPNAME_ && ../../bin/LINUX/_APPNAME_ st.cmd
  *   board:           make TARGET=FREERTOS_ZYNQMP_BZ10V2, BOOT.BIN on the SD card

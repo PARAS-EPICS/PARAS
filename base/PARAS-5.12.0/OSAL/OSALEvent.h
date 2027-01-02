@@ -1,4 +1,9 @@
 /* SPDX-License-Identifier: LicenseRef-PARAS */
+/**
+ * @file OSALEvent.h
+ * @brief OSAL event: a signal one task (or an interrupt handler) gives and
+ *        another task waits for, with one API on every OS.
+ */
 #ifndef OSAL_EVENT_H_
 #define OSAL_EVENT_H_
 
@@ -16,11 +21,13 @@ namespace osal {
  * lock and re-check it after every wake-up, so a coalesced or early wake-up
  * is always harmless.
  */
-// The usual pattern between an interrupt (or another task) and a worker:
-//     producer:  store the data under a lock (or in an Atomic), then signal()
-//                (signalFromIsr() inside an interrupt handler)
-//     worker:    wait(), then read the data (for a wait with a timeout use
-//                paras::hal::Event, Hal.h)
+/**
+ * @brief The usual pattern between an interrupt (or another task) and a worker:
+ *     producer:  store the data under a lock (or in an Atomic), then signal()
+ *                (signalFromIsr() inside an interrupt handler)
+ *     worker:    wait(), then read the data (for a wait with a timeout use
+ *                paras::hal::Event, Hal.h)
+ */
 class IEvent
 {
 public:
@@ -28,12 +35,13 @@ public:
 
     virtual void signal() = 0;
 
-    /*
-     * Same as signal(), from an interrupt service routine. The contract, on
-     * every port: it never blocks, never allocates and never takes a mutex;
-     * a signal may be lost only before the event's first wait() (uC/OS-III,
-     * below), so the waiting task must check its state before it first
-     * waits, as IoScanService does. An ISR may otherwise use only
+    /**
+     * @brief Same as signal(), from an interrupt service routine.
+     *
+     * The contract, on every port: it never blocks, never allocates and never
+     * takes a mutex; a signal may be lost only before the event's first wait()
+     * (uC/OS-III, below), so the waiting task must check its state before it
+     * first waits, as IoScanService does. An ISR may otherwise use only
      * osal::Atomic (OSALAtomic.h), never a mutex.
      *
      *   FreeRTOS   xSemaphoreGiveFromISR, then a context switch on exit if a
@@ -56,7 +64,10 @@ public:
     virtual void wait() = 0;
 };
 
-/* Returns nullptr if the OS object cannot be created; callers must check. */
+/**
+ * @brief Returns nullptr if the OS object cannot be created; callers must
+ *        check.
+ */
 IEvent* createEvent();
 
 } // namespace osal

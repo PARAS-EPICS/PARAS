@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: LicenseRef-PARAS
-/*
- * Monitor queue (MonitorOutbox, pvRequest record[queueSize=N]):
+/**
+ * @file MonitorQueueTest.cpp
+ * @brief Monitor queue (MonitorOutbox, pvRequest record[queueSize=N]):
  *   - default queue of 1: a newer post replaces the pending one, overrun
  *     bits mark the fields whose earlier value was lost (as before 4.15,
  *     plus the overrun bits);

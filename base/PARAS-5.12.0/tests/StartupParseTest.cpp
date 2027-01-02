@@ -1,9 +1,10 @@
 // SPDX-License-Identifier: LicenseRef-PARAS
-/*
- * StartupParseTest: the st.cmd syntax (Framework/ParasStartup.h) -
- * iocsh call and shell forms, quoting, commas, comments, includes,
- * environment expansion with defaults, and the errors; and an
- * application's start-up commands (Ioc::addStartupCommand) run before iocInit.
+/**
+ * @file StartupParseTest.cpp
+ * @brief StartupParseTest: the st.cmd syntax (Framework/ParasStartup.h) - iocsh
+ *        call and shell forms, quoting, commas, comments, includes, environment
+ *        expansion with defaults, and the errors; and an application's start-up
+ *        commands (Ioc::addStartupCommand) run before iocInit.
  */
 #include "ParasStartup.h"
 #include "ParasIoc.h"

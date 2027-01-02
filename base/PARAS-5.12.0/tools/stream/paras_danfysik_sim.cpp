@@ -1,8 +1,10 @@
 // SPDX-License-Identifier: LicenseRef-PARAS
-/*
- * paras-danfysik-sim: a Danfysik System 8000 magnet power supply simulator
- * for StreamDevice tests and demos (Linux host tool), speaking the ASCII
- * protocol over TCP as a power supply behind a terminal server does.
+/**
+ * @file paras_danfysik_sim.cpp
+ * @brief paras-danfysik-sim: a Danfysik System 8000 magnet power supply
+ *        simulator for StreamDevice tests and demos (Linux host tool), speaking
+ *        the ASCII protocol over TCP as a power supply behind a terminal server
+ *        does.
  *
  *   paras-danfysik-sim [--port 4001] [--bind 127.0.0.1] [--slew 200000]
  *                      [--full-scale 100] [--quiet]
@@ -60,13 +62,13 @@ namespace {
 
 struct Supply
 {
-    double current = 0;          // ppm
-    long setpoint = 0;           // ppm
+    double current = 0;          ///< ppm
+    long setpoint = 0;           ///< ppm
     bool on = false;
     bool reversed = false;
     bool local = false;
     bool status[24] = {};
-    double slew = 200000;        // ppm per second
+    double slew = 200000;        ///< ppm per second
     std::string address = "0";
 };
 
@@ -120,7 +122,7 @@ std::string six(long v)
     return b;
 }
 
-/* The reply to one command (without terminator); empty: no reply. */
+/** @brief The reply to one command (without terminator); empty: no reply. */
 std::string answer(const std::string& line, bool& reply)
 {
     reply = true;
@@ -211,8 +213,10 @@ std::string answer(const std::string& line, bool& reply)
     return "?";
 }
 
-// A command on the simulator's standard input: get, interlock (a trip
-// switches the supply off), mute, drop, stats, quit.
+/**
+ * @brief A command on the simulator's standard input: get, interlock (a trip
+ *        switches the supply off), mute, drop, stats, quit.
+ */
 void control(const std::string& line, std::vector<int>& clients)
 {
     char what[64] = {}, onoff[16] = {};
@@ -260,7 +264,10 @@ void control(const std::string& line, std::vector<int>& clients)
 
 } // namespace
 
-// SIGTERM or SIGINT ends the simulator normally (so a coverage build writes its counts).
+/**
+ * @brief SIGTERM or SIGINT ends the simulator normally (so a coverage build
+ *        writes its counts).
+ */
 static volatile sig_atomic_t g_stop = 0;
 static void onStop(int) { g_stop = 1; }
 

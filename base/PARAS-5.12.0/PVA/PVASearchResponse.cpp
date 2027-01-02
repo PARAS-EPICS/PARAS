@@ -1,7 +1,10 @@
 // SPDX-License-Identifier: LicenseRef-PARAS
-// Encoding a SEARCH_RESPONSE: our GUID (a server identity), the sequence
-// id, where to connect (address, port, protocol) and the search ids of the
-// names we have.
+/**
+ * @file PVASearchResponse.cpp
+ * @brief Encoding a SEARCH_RESPONSE: our GUID (a server identity), the sequence
+ *        id, where to connect (address, port, protocol) and the search ids of
+ *        the names we have.
+ */
 #include "PVASearchResponse.h"
 #include "Serialization.h"
 #include "PVALog.h"
@@ -36,8 +39,10 @@ void PVASearchResponse::clear()
 }
 
 
-// Decode a SEARCH_RESPONSE: GUID, sequence id, server address and port,
-// protocol, found flag, and the search ids answered.
+/**
+ * @brief Decode a SEARCH_RESPONSE: GUID, sequence id, server address and port,
+ *        protocol, found flag, and the search ids answered.
+ */
 bool PVASearchResponse::deserialize(BufferReader& in)
 {
 
@@ -150,8 +155,10 @@ bool PVASearchResponse::deserialize(BufferReader& in)
     return in.good();
 }
 
-// Encode a SEARCH_RESPONSE (the payload first, then the header with its
-// size).
+/**
+ * @brief Encode a SEARCH_RESPONSE (the payload first, then the header with its
+ *        size).
+ */
 bool PVASearchResponse::serialize(BufferWriter& out) const
 {
     /*
@@ -324,7 +331,7 @@ bool PVASearchResponse::isProtocolSupported(
     return protocol == supported;
 }
 
-// Dump the response (DEBUG).
+/** @brief Dump the response (DEBUG). */
 void PVASearchResponse::print() const
 {
     PVA_LOG(LogLevel::DEBUG,"\n");

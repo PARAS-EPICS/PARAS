@@ -1,15 +1,20 @@
 /* SPDX-License-Identifier: LicenseRef-PARAS */
+/**
+ * @file IrqInRecordSupport.h
+ * @brief Record type "irqin" (tutorial): an analog input that is updated by an
+ *        interrupt and keeps interrupt statistics.
+ */
 #ifndef PARAS_IRQIN_RECORD_SUPPORT_H
 #define PARAS_IRQIN_RECORD_SUPPORT_H
 
 #include "RecordSupport.h"
 #include "DBRecord.h"
 
-/*
- * Record type "irqin" (tutorial): an analog input that is updated by an
- * interrupt and keeps interrupt statistics.
+/**
+ * @brief Record type "irqin" (tutorial): an analog input that is updated by an
+ *        interrupt and keeps interrupt statistics.
  *
- * PV structure: the standard NTScalar<double> of ai records (value, alarm,
+ * PV structure: the standard NTScalar\<double> of ai records (value, alarm,
  * timeStamp, display, control, valueAlarm) plus
  *
  *     irq.count   int64    sequence number of the interrupt last processed
@@ -30,12 +35,14 @@ public:
     long initRecord(PVRecord& record, int pass);
     long process(PVRecord& record, DeviceSupport* deviceSupport,
                  void* devicePrivate);
-    /* Input record: client writes are refused. */
+    /** @brief Input record: client writes are refused. */
     long write(PVRecord& record, DeviceSupport* deviceSupport,
                void* devicePrivate);
 
-    /* Builds the PV structure of an irqin record; registered with
-     * PVRecordFactory::registerRecordType("irqin", ...). */
+    /**
+     * @brief Builds the PV structure of an irqin record; registered with
+     *        PVRecordFactory::registerRecordType("irqin", ...).
+     */
     static bool createRecord(const DBRecordDef& def, PVRecord& record);
 };
 

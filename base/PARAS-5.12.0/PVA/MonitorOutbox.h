@@ -1,4 +1,11 @@
 /* SPDX-License-Identifier: LicenseRef-PARAS */
+/**
+ * @file MonitorOutbox.h
+ * @brief The queue between record processing and one monitor's sender: updates
+ *        are added (changed-bits merged into the pending one when the client
+ *        has no free queue slot, so the newest value always gets through) and
+ *        the sender takes them in order.
+ */
 #ifndef PVA_MONITOR_OUTBOX_H
 #define PVA_MONITOR_OUTBOX_H
 
@@ -20,11 +27,13 @@
 #define PARAS_PVA_MONITOR_QUEUE_MAX 32
 #endif
 
-/*
- * Identity of one monitor on one connection. The request ID alone is not
- * used as the key: even though MONITOR INIT enforces connection-wide
- * request-ID uniqueness, keying by (channel, request) guarantees that two
- * monitors can never share a slot and exchange values or schemas.
+/**
+ * @brief Identity of one monitor on one connection.
+ *
+ * The request ID alone is not used as the key: even though MONITOR INIT
+ * enforces connection-wide request-ID uniqueness, keying by (channel, request)
+ * guarantees that two monitors can never share a slot and exchange values or
+ * schemas.
  */
 struct MonitorKey
 {
@@ -44,8 +53,8 @@ struct MonitorKey
     }
 };
 
-/*
- * Per-connection queue of monitor events waiting to be sent.
+/**
+ * @brief Per-connection queue of monitor events waiting to be sent.
  *
  * Producers (the IOC scanner, PUT handlers on any connection, MONITOR START)
  * call post(). post() copies the value under the outbox's own short lock and
@@ -102,45 +111,74 @@ public:
     MonitorOutbox();
     ~MonitorOutbox();
 
-    /* False if an OS primitive could not be created (for example a FreeRTOS
-     * heap exhaustion). An invalid outbox accepts no posts and next() returns
-     * false at once; the owner must not start a sender task for it. */
+    /**
+     * @brief False if an OS primitive could not be created (for example a
+     *        FreeRTOS heap exhaustion).
+     *
+     * An invalid outbox accepts no posts and next() returns false at once; the
+     * owner must not start a sender task for it.
+     */
     bool valid() const;
 
-    /* Queue an update for one monitor. Ignored after close(). */
+    /**
+     * @brief Queue an update for one monitor.
+     *
+     * Ignored after close().
+     */
     void post(const MonitorKey& key,
               const TypeDef& type,
               const PVValue& value,
               const BitSet& changed,
               uint64_t sequence);
 
-    /* Pending updates kept for one monitor (1 .. PARAS_PVA_MONITOR_QUEUE_MAX;
-     * other values are clamped). Set at MONITOR START, before the first post. */
+    /**
+     * @brief Pending updates kept for one monitor (1 ..
+     *
+     * PARAS_PVA_MONITOR_QUEUE_MAX; other values are clamped). Set at MONITOR
+     * START, before the first post.
+     */
     void setQueueSize(const MonitorKey& key, size_t queueSize);
     static size_t clampQueueSize(long long requested);
-    /* Updates merged away because a monitor's queue was full (all monitors
-     * of this outbox, since creation). Diagnostics. */
+    /**
+     * @brief Updates merged away because a monitor's queue was full (all
+     *        monitors of this outbox, since creation).
+     *
+     * Diagnostics.
+     */
     uint64_t overruns() const;
 
-    /* Drop the monitor's pending update and ordering state, then wait until
-     * no send for it is in flight (see the lifecycle guarantee above).
+    /**
+     * @brief Drop the monitor's pending update and ordering state, then wait
+     *        until no send for it is in flight (see the lifecycle guarantee
+     *        above).
+     *
      * Call it only from the connection's own (receive/owner) thread, one call
      * at a time; never from the sender task, and never while holding the
-     * monitor registry lock or the connection's send mutex. */
+     * monitor registry lock or the connection's send mutex.
+     */
     void forget(const MonitorKey& key);
 
-    /* Consumer: block until an update is pending, move it into `update`,
-     * mark it in flight and return true. Returns false once closed. */
+    /**
+     * @brief Consumer: block until an update is pending, move it into `update`,
+     *        mark it in flight and return true.
+     *
+     * Returns false once closed.
+     */
     bool next(Update& update);
 
-    /* Consumer: the update returned by next() has been sent (or failed). */
+    /**
+     * @brief Consumer: the update returned by next() has been sent (or failed).
+     */
     void finished();
 
-    /* Stop accepting updates and release the consumer from next(). */
+    /** @brief Stop accepting updates and release the consumer from next(). */
     void close();
 
-    /* True when nothing is pending and nothing is in flight. For tests and
-     * diagnostics; the answer can change as soon as it returns. */
+    /**
+     * @brief True when nothing is pending and nothing is in flight.
+     *
+     * For tests and diagnostics; the answer can change as soon as it returns.
+     */
     bool idle() const;
 
 private:
@@ -164,12 +202,12 @@ private:
     bool closed_;
     bool inFlight_;
     MonitorKey inFlightKey_;
-    MonitorKey lastSentKey_;   // round-robin position, so no monitor starves
+    MonitorKey lastSentKey_;   ///< round-robin position, so no monitor starves
     uint64_t overruns_;
 
     pva::osal::IMutex* mutex_;
-    pva::osal::IEvent* wakeup_;    // signalled by post() and close()
-    pva::osal::IEvent* sendDone_;  // signalled by finished(); awaited by forget()
+    pva::osal::IEvent* wakeup_;    ///< signalled by post() and close()
+    pva::osal::IEvent* sendDone_;  ///< signalled by finished(); awaited by forget()
 };
 
 #endif

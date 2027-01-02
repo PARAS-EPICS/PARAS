@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: LicenseRef-PARAS
-/*
- * Monitor changed sets.
+/**
+ * @file MonitorChangedSetTest.cpp
+ * @brief Monitor changed sets.
  *
  *  1. Serialization::buildDiffBitSet() marks exactly the leaf fields whose
  *     value differs (scalars, strings, arrays, NaN-safe doubles) and never a
@@ -46,7 +47,9 @@ public:
     void shutdown() override {}
     void close() override {}
 
-    /* Payloads of every complete frame with this command (frames kept). */
+    /**
+     * @brief Payloads of every complete frame with this command (frames kept).
+     */
     std::vector<std::vector<uint8_t> > all(uint8_t command)
     {
         std::lock_guard<std::mutex> lock(mutex_);
@@ -90,8 +93,10 @@ private:
 };
 
 
-/* Merges the write, then does what record processing does: value above 10
- * raises a MAJOR alarm, and every processing stamps a new time. */
+/**
+ * @brief Merges the write, then does what record processing does: value above
+ *        10 raises a MAJOR alarm, and every processing stamps a new time.
+ */
 class ProcessingService : public IProcessVariable
 {
 public:
@@ -257,8 +262,10 @@ static void testOutboxCarry()
     std::puts("  outbox: late changed bits merged into pending or carried to the next update");
 }
 
-/* Changed set of the newest monitor event (0x0D, subcommand 0x00) sent so
- * far; waits for `count` events. */
+/**
+ * @brief Changed set of the newest monitor event (0x0D, subcommand 0x00) sent
+ *        so far; waits for `count` events.
+ */
 static BitSet monitorChanged(CaptureSocket& socket, std::size_t count)
 {
     for(int i = 0; i < 2000; ++i)

@@ -1,6 +1,9 @@
 // SPDX-License-Identifier: LicenseRef-PARAS
-// Implementation of AxisPanel.h: the header describes what it shows,
-// which PVs it uses and how it is configured.
+/**
+ * @file AxisPanel.cpp
+ * @brief Implementation of AxisPanel.h: the header describes what it shows,
+ *        which PVs it uses and how it is configured.
+ */
 #include "AxisPanel.h"
 #include "ParasPVBinding.h"
 #include "ParasPVManager.h"

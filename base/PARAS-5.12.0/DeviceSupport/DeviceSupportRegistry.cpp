@@ -1,4 +1,12 @@
 // SPDX-License-Identifier: LicenseRef-PARAS
+/**
+ * @file DeviceSupportRegistry.cpp
+ * @brief The key is "\<record type>:\<DTYP>": record(ai) with DTYP "Soft
+ *        Channel" and record(ao) with DTYP "Soft Channel" find different
+ *        objects.
+ *
+ * Implements DeviceSupportRegistry.h.
+ */
 #include "DeviceSupportRegistry.h"
 
 #include "DeviceSupport.h"
@@ -46,8 +54,10 @@ DeviceSupport* DeviceSupportRegistry::find(
             makeKey(recordType, deviceType)));
 }
 
-// Every registered device support (the IOC calls each one's init before
-// and after the records).
+/**
+ * @brief Every registered device support (the IOC calls each one's init before
+ *        and after the records).
+ */
 std::vector<DeviceSupport*> DeviceSupportRegistry::all()
 {
     std::vector<DeviceSupport*> result;

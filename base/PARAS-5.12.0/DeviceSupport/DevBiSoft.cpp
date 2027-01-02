@@ -1,7 +1,11 @@
 // SPDX-License-Identifier: LicenseRef-PARAS
-// bi Soft Channel: as in EPICS, INP may be a constant (0 or 1) giving the
-// initial state; otherwise the value is put by clients or links. PV and
-// hardware input links are refused at init with an error, not ignored.
+/**
+ * @file DevBiSoft.cpp
+ * @brief bi Soft Channel: as in EPICS, INP may be a constant (0 or 1) giving
+ *        the initial state; otherwise the value is put by clients or links.
+ *
+ * PV and hardware input links are refused at init with an error, not ignored.
+ */
 #include "DevBiSoft.h"
 #include "ConstantLink.h"
 #include "PVRecord.h"

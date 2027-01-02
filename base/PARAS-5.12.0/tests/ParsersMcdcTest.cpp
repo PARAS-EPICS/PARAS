@@ -1,7 +1,9 @@
 // SPDX-License-Identifier: LicenseRef-PARAS
-/*
- * ParsersMcdcTest: the text parsers of the IOC, with inputs chosen so that
- * each condition of their decisions has an independence pair (MC/DC):
+/**
+ * @file ParsersMcdcTest.cpp
+ * @brief ParsersMcdcTest: the text parsers of the IOC, with inputs chosen so
+ *        that each condition of their decisions has an independence pair
+ *        (MC/DC):
  *
  *   IOC/CalcEngine   EPICS calc expressions: every operator spelling and
  *                    its look-alikes (= vs == vs =< , < vs <<, * vs **,

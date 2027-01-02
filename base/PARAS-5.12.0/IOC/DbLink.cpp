@@ -1,7 +1,10 @@
 // SPDX-License-Identifier: LicenseRef-PARAS
-// Parsing a link field's text into a DbLink (DbLink.h): a number (constant
-// link), "@..." (device-specific text, left to the device support), or
-// "RECORD[.FIELD] [PP|NPP|CP|CPP|CA] [MS|NMS|MSS|MSI]".
+/**
+ * @file DbLink.cpp
+ * @brief Parsing a link field's text into a DbLink (DbLink.h): a number
+ *        (constant link), "@..." (device-specific text, left to the device
+ *        support), or "RECORD[.FIELD] [PP|NPP|CP|CPP|CA] [MS|NMS|MSS|MSI]".
+ */
 #include "DbLink.h"
 
 #include <cstdlib>
@@ -36,9 +39,12 @@ bool parseNumber(const std::string& t, double& v)
 
 } // namespace
 
-// A database link "REC[.FIELD] [PP|NPP|CA|CP|CPP] [MS|NMS|MSS|MSI]"; the
-// field defaults to VAL. MS, MSS and MSI are kept apart (msMode). JSON links
-// are refused.
+/**
+ * @brief A database link "REC[.FIELD] [PP|NPP|CA|CP|CPP] [MS|NMS|MSS|MSI]"; the
+ *        field defaults to VAL.
+ *
+ * MS, MSS and MSI are kept apart (msMode). JSON links are refused.
+ */
 bool parseDbLink(const std::string& raw, DbLink& out, std::string& error)
 {
     out = DbLink();

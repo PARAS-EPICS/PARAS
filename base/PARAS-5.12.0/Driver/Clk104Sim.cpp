@@ -1,12 +1,16 @@
 // SPDX-License-Identifier: LicenseRef-PARAS
-// Simulation model of the CLK104 clock card ("clk104" in a board file), so
-// the Clk104 driver runs without hardware. Like the card, it sits behind an
-// I2C switch (0x74, channel 5) and an I2C-to-SPI bridge (0x2F); SPI slave
-// selects reach the LMK04828 jitter cleaner and the two LMX2594
-// synthesizers (ADC and DAC clocks). The model keeps their registers and
-// computes what the card would do: LMK PLL1 lock (input CLKin selected),
-// PLL2 lock (VCO in range), output and SYSREF frequencies, LMX output after
-// calibration. Shown by the shell's HAL report.
+/**
+ * @file Clk104Sim.cpp
+ * @brief Simulation model of the CLK104 clock card ("clk104" in a board file),
+ *        so the Clk104 driver runs without hardware.
+ *
+ * Like the card, it sits behind an I2C switch (0x74, channel 5) and an
+ * I2C-to-SPI bridge (0x2F); SPI slave selects reach the LMK04828 jitter cleaner
+ * and the two LMX2594 synthesizers (ADC and DAC clocks). The model keeps their
+ * registers and computes what the card would do: LMK PLL1 lock (input CLKin
+ * selected), PLL2 lock (VCO in range), output and SYSREF frequencies, LMX
+ * output after calibration. Shown by the shell's HAL report.
+ */
 #include "Clk104Sim.h"
 
 #include "HalSim.h"
@@ -155,7 +159,7 @@ public:
         shift_ = static_cast<unsigned>(shift);
     }
 
-    /* AXI GPIO */
+    /** @brief AXI GPIO */
     uint32_t read32(uint32_t offset) override { return offset == 0 ? gpioData_ : offset == 4 ? gpioTri_ : 0; }
     void write32(uint32_t offset, uint32_t value) override
     {
@@ -165,7 +169,7 @@ public:
             gpioTri_ = value;
     }
 
-    /* I2C */
+    /** @brief I2C */
     bool i2cWrite(uint8_t address, const uint8_t* data, std::size_t length) override
     {
         if(address == kSwitch)
@@ -212,7 +216,7 @@ public:
         return o.str();
     }
 
-    /* SimCard (tests) */
+    /** @brief SimCard (tests) */
     void setReference(unsigned clkin, double mhz) override
     {
         if(clkin < 3)
@@ -226,7 +230,10 @@ public:
     unsigned long spiWords() const override { return spiWords_; }
 
 private:
-    /* One SPI transfer; slave selects as on the CLK104: SS3 LMX ADC, SS2 LMX DAC, SS1 LMK. */
+    /**
+     * @brief One SPI transfer; slave selects as on the CLK104: SS3 LMX ADC, SS2
+     *        LMX DAC, SS1 LMK.
+     */
     void spi(uint8_t ss, const uint8_t* b, std::size_t n)
     {
         miso_.assign(n, 0xFF);

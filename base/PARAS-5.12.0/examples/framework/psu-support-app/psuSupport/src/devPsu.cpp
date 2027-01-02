@@ -1,15 +1,16 @@
 // SPDX-License-Identifier: LicenseRef-PARAS
-/*
- * psuSupport device support (DTYP "PSU") and the module registration.
+/**
+ * @file devPsu.cpp
+ * @brief psuSupport device support (DTYP "PSU") and the module registration.
  *
  * Links name the port and the parameter:
- *   INP "@PS1 CURR"   ai        measured current       (SCAN "I/O Intr")
- *   INP "@PS1 VOLT"   ai        measured voltage       (SCAN "I/O Intr")
- *   INP "@PS1 SETP"   ai        setpoint read back     (SCAN "I/O Intr")
- *   INP "@PS1 OUTP"   bi        output state           (SCAN "I/O Intr")
- *   INP "@PS1 IDN"    stringin  identification         (SCAN "I/O Intr")
- *   OUT "@PS1 CURR"   ao        current setpoint
- *   OUT "@PS1 OUTP"   bo        output off/on
+ *   INP "\@PS1 CURR"   ai        measured current       (SCAN "I/O Intr")
+ *   INP "\@PS1 VOLT"   ai        measured voltage       (SCAN "I/O Intr")
+ *   INP "\@PS1 SETP"   ai        setpoint read back     (SCAN "I/O Intr")
+ *   INP "\@PS1 OUTP"   bi        output state           (SCAN "I/O Intr")
+ *   INP "\@PS1 IDN"    stringin  identification         (SCAN "I/O Intr")
+ *   OUT "\@PS1 CURR"   ao        current setpoint
+ *   OUT "\@PS1 OUTP"   bo        output off/on
  *
  * Readbacks come from the port's poll task (no I/O in the record's scan);
  * outputs send their command at once. A lost device puts the records in
@@ -33,13 +34,15 @@ struct PsuRecord
 {
     psu::PsuPort* port = 0;
     Param param = CURR;
-    int severity = 0;               // alarm of the last processing
+    int severity = 0;               ///< alarm of the last processing
     const char* status = 0;
     std::string message;
 };
 
-// The link: "@<port> <param>", param one of CURR VOLT SETP OUTP IDN; the
-// port must be configured (psu::configurePort or --port).
+/**
+ * @brief The link: "@\<port> \<param>", param one of CURR VOLT SETP OUTP IDN;
+ *        the port must be configured (psu::configurePort or --port).
+ */
 bool parseLink(const PVRecord& record, const std::string& link, PsuRecord& p)
 {
     std::istringstream in(link.size() > 0 && link[0] == '@' ? link.substr(1) : link);
@@ -74,14 +77,16 @@ void setAlarm(PsuRecord& p, int severity, const char* status, const std::string&
     p.message = message;
 }
 
-/* Common part of every PSU device support. */
+/** @brief Common part of every PSU device support. */
 class PsuBase : public DeviceSupport
 {
 public:
     void* createPrivateData(PVRecord&) override { return new PsuRecord(); }
     void destroyPrivateData(void* p) override { delete static_cast<PsuRecord*>(p); }
 
-    /* init(1): every record is initialized; start the configured ports. */
+    /**
+     * @brief init(1): every record is initialized; start the configured ports.
+     */
     long init(int after) override
     {
         if(after == 1)
@@ -187,7 +192,7 @@ public:
     }
 };
 
-DevPsuIn s_psuIn;     // static lifetime: the framework keeps plain pointers
+DevPsuIn s_psuIn;     ///< static lifetime: the framework keeps plain pointers
 DevPsuOut s_psuOut;
 
 } // namespace

@@ -1,7 +1,11 @@
 // SPDX-License-Identifier: LicenseRef-PARAS
-// A constant link: an INP or DOL holding a number ("3.5") instead of a
-// record name. It gives the record its value once, at initialisation, as
-// in EPICS.
+/**
+ * @file ConstantLink.cpp
+ * @brief A constant link: an INP or DOL holding a number ("3.5") instead of a
+ *        record name.
+ *
+ * It gives the record its value once, at initialisation, as in EPICS.
+ */
 #include "ConstantLink.h"
 
 #include <cmath>
@@ -21,11 +25,15 @@ std::string trim(const std::string& text)
     return text.substr(first, last - first + 1);
 }
 
-/* Read exactly one T from `text`, requiring that nothing follows it. */
+/**
+ * @brief Read exactly one T from `text`, requiring that nothing follows it.
+ */
 template<typename T>
-// One whole number from a CONSTANT link: only digits, sign, '.' and
-// exponent markers may appear (hex "0x1A" and names such as "inf" or
-// "OTHER:PV" are refused up front), and nothing may follow the number.
+/**
+ * @brief One whole number from a CONSTANT link: only digits, sign, '.' and
+ *        exponent markers may appear (hex "0x1A" and names such as "inf" or
+ *        "OTHER:PV" are refused up front), and nothing may follow the number.
+ */
 bool parseWhole(const std::string& text, T& value)
 {
     const std::string trimmed = trim(text);

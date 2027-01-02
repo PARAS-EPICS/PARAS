@@ -1,8 +1,11 @@
 // SPDX-License-Identifier: LicenseRef-PARAS
-// The demo IOC object: parses a .db (from a file, or from text on targets
-// without a file system), loads the records into the IOC in the EPICS
-// iocInit order, starts the PVA TCP and UDP servers and runs them until
-// stop().
+/**
+ * @file PVAServerDemo.cpp
+ * @brief The demo IOC object: parses a .db (from a file, or from text on
+ *        targets without a file system), loads the records into the IOC in the
+ *        EPICS iocInit order, starts the PVA TCP and UDP servers and runs them
+ *        until stop().
+ */
 #include "PVAServerDemo.h"
 
 #include "DBParser.h"
@@ -15,10 +18,12 @@
 
 namespace
 {
-/*
- * Example RPC service, so that `pvcall PARAS:DEMO:ADD a=1 b=2` works out of
- * the box. Applications register their own services the same way, before
- * the PVA server starts.
+/**
+ * @brief Example RPC service, so that `pvcall PARAS:DEMO:ADD a=1 b=2` works out
+ *        of the box.
+ *
+ * Applications register their own services the same way, before the PVA server
+ * starts.
  */
 class DemoAddService : public IRpcService
 {
@@ -50,9 +55,11 @@ public:
 #include <iostream>
 #include <vector>
 
-// The demo IOC: database, IOC and PVA server, and PVA monitors fed from
-// the IOC's monitor events (EPICS semantics: MDEL/ADEL deadbands, alarm
-// changes).
+/**
+ * @brief The demo IOC: database, IOC and PVA server, and PVA monitors fed from
+ *        the IOC's monitor events (EPICS semantics: MDEL/ADEL deadbands, alarm
+ *        changes).
+ */
 PVAServerDemo::PVAServerDemo()
     : database(),
 	  parasIOC(database),
@@ -93,8 +100,12 @@ bool PVAServerDemo::loadDatabase(const char *filename)
     return createRecordsFromDatabase(filename);
 }
 
-// Same, from database text in memory (an image without a file system, e.g.
-// Zephyr, embeds it). `name` is only used in messages.
+/**
+ * @brief Same, from database text in memory (an image without a file system,
+ *        e.g. Zephyr, embeds it).
+ *
+ * `name` is only used in messages.
+ */
 bool PVAServerDemo::loadDatabaseText(const char *text, const char *name)
 {
     DBParser parser;
@@ -111,8 +122,10 @@ bool PVAServerDemo::loadDatabaseText(const char *text, const char *name)
 }
 
 
-// Parse the database and hand every record definition to PARASIOC, which
-// initializes them in EPICS order and owns the resulting instances.
+/**
+ * @brief Parse the database and hand every record definition to PARASIOC, which
+ *        initializes them in EPICS order and owns the resulting instances.
+ */
 bool PVAServerDemo::createRecordsFromDatabase(
     const char* filename)
 {
@@ -129,8 +142,11 @@ bool PVAServerDemo::createRecordsFromDatabase(
     return loadRecords(records, filename);
 }
 
-// Create the records in the EPICS iocInit order: support init, pass 0 for
-// every record, forward links, pass 1, then add them and schedule scans.
+/**
+ * @brief Create the records in the EPICS iocInit order: support init, pass 0
+ *        for every record, forward links, pass 1, then add them and schedule
+ *        scans.
+ */
 bool PVAServerDemo::loadRecords(const std::vector<DBRecordDef>& records,
                                 const char* filename)
 {
@@ -153,8 +169,12 @@ bool PVAServerDemo::loadRecords(const std::vector<DBRecordDef>& records,
 }
 
 
-// Start in dependency order: discovery socket, TCP listener, then scanner.
-// If any stage fails, unwind the resources that were already opened.
+/**
+ * @brief Start in dependency order: discovery socket, TCP listener, then
+ *        scanner.
+ *
+ * If any stage fails, unwind the resources that were already opened.
+ */
 bool PVAServerDemo::start(uint16_t tcpPort, uint16_t udpPort)
 {
     if(!server.open(udpPort))
@@ -198,8 +218,11 @@ void PVAServerDemo::run()
     server.run();
 }
 
-// Stop producers before transport teardown: scanner callbacks may publish
-// monitor events, so they must be quiescent before connections are closed.
+/**
+ * @brief Stop producers before transport teardown: scanner callbacks may
+ *        publish monitor events, so they must be quiescent before connections
+ *        are closed.
+ */
 void PVAServerDemo::stop()
 {
     /* Stop record callbacks before closing transport or destroying IOC state. */

@@ -1,8 +1,11 @@
 // SPDX-License-Identifier: LicenseRef-PARAS
-// NDArray Soft Channel (write side): checks that the dimensions describe
-// the data and fills the sizes of the NTNDArray (uncompressedSize and
-// compressedSize in bytes; for compressed data, as given by codec.name,
-// only compressedSize).
+/**
+ * @file DevNDArraySoft.cpp
+ * @brief NDArray Soft Channel (write side): checks that the dimensions describe
+ *        the data and fills the sizes of the NTNDArray (uncompressedSize and
+ *        compressedSize in bytes; for compressed data, as given by codec.name,
+ *        only compressedSize).
+ */
 #include "DevNDArraySoft.h"
 #include "PVRecord.h"
 #include "NTNDArray.h"

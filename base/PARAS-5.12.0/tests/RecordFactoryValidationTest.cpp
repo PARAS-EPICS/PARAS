@@ -1,9 +1,10 @@
 // SPDX-License-Identifier: LicenseRef-PARAS
-/*
- * PVRecordFactory input validation (2.3.1): bad numbers, booleans, field
- * paths, schema conflicts and array literals are load errors, never
- * exceptions; and PVDatabase::withRecords() releases its locks when the
- * callback throws.
+/**
+ * @file RecordFactoryValidationTest.cpp
+ * @brief PVRecordFactory input validation (2.3.1): bad numbers, booleans, field
+ *        paths, schema conflicts and array literals are load errors, never
+ *        exceptions; and PVDatabase::withRecords() releases its locks when the
+ *        callback throws.
  */
 #include "PVRecordFactory.h"
 #include "PVDatabase.h"

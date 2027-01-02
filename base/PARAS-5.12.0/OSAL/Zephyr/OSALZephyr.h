@@ -2,9 +2,11 @@
 #ifndef OSAL_ZEPHYR_H_
 #define OSAL_ZEPHYR_H_
 
-/*
- * Internal helpers shared by the Zephyr OSAL files. Not part of the OSAL
- * API; include only from the OSAL Zephyr source files.
+/**
+ * @file OSALZephyr.h
+ * @brief Internal helpers shared by the Zephyr OSAL files.
+ *
+ * Not part of the OSAL API; include only from the OSAL Zephyr source files.
  *
  * Zephyr blocks a thread inside the kernel for every wait (k_sem, k_mutex,
  * socket calls), so, as on RTEMS, the OSAL maps straight onto kernel objects
@@ -41,7 +43,10 @@
 #  ifdef CONFIG_PARAS_ZEPHYR_PRIO_LOWEST
 #    define PARAS_ZEPHYR_PRIO_LOWEST CONFIG_PARAS_ZEPHYR_PRIO_LOWEST
 #  else
-     /* The lowest an application thread may use (the idle thread is below). */
+     /**
+      * @brief The lowest an application thread may use (the idle thread is
+      *        below).
+      */
 #    define PARAS_ZEPHYR_PRIO_LOWEST K_LOWEST_APPLICATION_THREAD_PRIO
 #  endif
 #endif
@@ -87,13 +92,13 @@ namespace pva {
 namespace osal {
 namespace zephyros {
 
-/* Milliseconds to a kernel timeout, rounded up to whole ticks. */
+/** @brief Milliseconds to a kernel timeout, rounded up to whole ticks. */
 inline k_timeout_t msTimeout(unsigned int ms)
 {
     return K_TICKS(k_ms_to_ticks_ceil64(ms));
 }
 
-/* Clamp a value into the preemptible range an application may use. */
+/** @brief Clamp a value into the preemptible range an application may use. */
 inline int clampPriority(int p)
 {
     if(p < 0)
@@ -103,9 +108,12 @@ inline int clampPriority(int p)
     return p;
 }
 
-/* PARAS priority 0..99 (or kTaskPriorityDefault, < 0) to Zephyr. Linear, as
- * on RTEMS; with fewer Zephyr levels than PARAS levels neighbouring PARAS
- * priorities share one (raise CONFIG_NUM_PREEMPT_PRIORITIES for more). */
+/**
+ * @brief PARAS priority 0..99 (or kTaskPriorityDefault, < 0) to Zephyr.
+ *
+ * Linear, as on RTEMS; with fewer Zephyr levels than PARAS levels neighbouring
+ * PARAS priorities share one (raise CONFIG_NUM_PREEMPT_PRIORITIES for more).
+ */
 inline int zephyrPriority(int priority)
 {
     if(priority < 0)

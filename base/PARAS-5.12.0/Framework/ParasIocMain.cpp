@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: LicenseRef-PARAS
-/*
- * PARAS-FRAMEWORK: paras::iocMain(), a standard IOC program (EPICS softIoc).
+/**
+ * @file ParasIocMain.cpp
+ * @brief PARAS-FRAMEWORK: paras::iocMain(), a standard IOC program (EPICS
+ *        softIoc).
  *
  *   prog [-b board.hal] [-d file.dbd]... [-m "P=..,R=.."] [--no-shell] [-h] db-file...
  *   prog [--no-shell] st.cmd           (EPICS-style start-up script, ParasStartup.h)
@@ -44,10 +46,13 @@ struct DbArg
 
 } // namespace
 
-// The main of an IOC program: either an st.cmd script (EPICS style: it
-// loads and starts the IOC), or options -d database, -m macros, -b board,
-// --no-shell. The Ioc lives for the whole process (a shell task may
-// outlive run()).
+/**
+ * @brief The main of an IOC program: either an st.cmd script (EPICS style: it
+ *        loads and starts the IOC), or options -d database, -m macros, -b
+ *        board, --no-shell.
+ *
+ * The Ioc lives for the whole process (a shell task may outlive run()).
+ */
 int iocMain(int argc, char** argv, const std::function<bool(Ioc&)>& setup)
 {
     const char* prog = argc > 0 ? argv[0] : "paras-ioc";

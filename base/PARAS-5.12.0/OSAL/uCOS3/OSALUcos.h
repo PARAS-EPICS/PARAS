@@ -2,9 +2,11 @@
 #ifndef OSAL_UCOS_H_
 #define OSAL_UCOS_H_
 
-/*
- * Internal helpers shared by the uC/OS-III OSAL files. Not part of the OSAL
- * API; include only from the OSAL uC/OS-III source files.
+/**
+ * @file OSALUcos.h
+ * @brief Internal helpers shared by the uC/OS-III OSAL files.
+ *
+ * Not part of the OSAL API; include only from the OSAL uC/OS-III source files.
  *
  * Rules every uC/OS-III OSAL file follows:
  *  - Wait only through the kernel (OSMutexPend, OSSemPend, OSTimeDly).
@@ -57,7 +59,7 @@ inline bool inIsr()
     return OSIntNestingCtr > 0u;
 }
 
-/* Milliseconds to ticks, rounded up; at least one tick for ms > 0. */
+/** @brief Milliseconds to ticks, rounded up; at least one tick for ms > 0. */
 inline OS_TICK msToTicks(unsigned int ms)
 {
     if(ms == 0u)
@@ -67,7 +69,7 @@ inline OS_TICK msToTicks(unsigned int ms)
     return ticks == 0u ? 1u : static_cast<OS_TICK>(ticks);
 }
 
-/* Yield the CPU for at least one tick. */
+/** @brief Yield the CPU for at least one tick. */
 inline void delayTicks(OS_TICK ticks)
 {
     OS_ERR err;
@@ -75,8 +77,10 @@ inline void delayTicks(OS_TICK ticks)
     (void)err;
 }
 
-/* Scheduler lock for short task-level critical sections (no-op before the
- * kernel runs or inside an ISR). */
+/**
+ * @brief Scheduler lock for short task-level critical sections (no-op before
+ *        the kernel runs or inside an ISR).
+ */
 class SchedLock
 {
 public:

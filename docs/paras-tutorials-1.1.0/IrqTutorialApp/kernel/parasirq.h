@@ -1,6 +1,8 @@
 /* SPDX-License-Identifier: GPL-2.0 WITH Linux-syscall-note */
-/*
- * parasirq.h - interface between the parasirq kernel module and user space.
+/**
+ * @file parasirq.h
+ * @brief parasirq.h - interface between the parasirq kernel module and user
+ *        space.
  *
  * Included by the kernel module and by the PARAS device support
  * (IrqTutorialApp/src/DevIrqKernel.cpp), so both agree on the record layout.

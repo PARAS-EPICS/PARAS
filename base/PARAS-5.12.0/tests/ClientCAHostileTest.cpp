@@ -1,8 +1,10 @@
 // SPDX-License-Identifier: LicenseRef-PARAS
-/*
- * ClientCAHostileTest: the Channel Access client (Client/ClientCA.cpp)
- * against a scripted fake CA server in this process, so that the client's
- * error and edge paths run (MC/DC): replies a real server does not send.
+/**
+ * @file ClientCAHostileTest.cpp
+ * @brief ClientCAHostileTest: the Channel Access client (Client/ClientCA.cpp)
+ *        against a scripted fake CA server in this process, so that the
+ *        client's error and edge paths run (MC/DC): replies a real server does
+ *        not send.
  *
  * The fake server answers UDP searches (with its own address or "use the
  * sender", after a VERSION, and with replies to ignore: an unknown channel
@@ -514,8 +516,10 @@ static Config config(double timeout = 30.0)
     return c;
 }
 
-/* The callbacks may run after a helper gave up waiting, so they keep their
- * results in shared state, never in the helper's stack frame. */
+/**
+ * @brief The callbacks may run after a helper gave up waiting, so they keep
+ *        their results in shared state, never in the helper's stack frame.
+ */
 template<typename T>
 struct Slot
 {

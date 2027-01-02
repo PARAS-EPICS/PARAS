@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: LicenseRef-PARAS
-/*
- * AXI DMA loopback bring-up test: HAL + axidma::Engine only, no IOC.
+/**
+ * @file dma_test.cpp
+ * @brief AXI DMA loopback bring-up test: HAL + axidma::Engine only, no IOC.
+ *
  * The same file runs on a PC (HAL sim backend) and on the BZ10V2.
  *
  * PC (PARAS built for Linux, from the PARAS top directory):
@@ -34,7 +36,7 @@ static hal::Event* g_s2mmDone = 0;
 static volatile uint32_t g_mm2sSr = 0;
 static volatile uint32_t g_s2mmSr = 0;
 
-/* Interrupt handlers: acknowledge, keep the status, wake the test. */
+/** @brief Interrupt handlers: acknowledge, keep the status, wake the test. */
 static void onMm2s(void*)
 {
     g_mm2sSr = g_dma->ackInterrupts(axidma::MM2S);
@@ -53,7 +55,10 @@ static int fail(const char* step, const std::string& why)
     return 1;
 }
 
-/* One loopback transfer of `words` 32-bit words; returns mismatched words or -1. */
+/**
+ * @brief One loopback transfer of `words` 32-bit words; returns mismatched
+ *        words or -1.
+ */
 static int transfer(hal::DmaBuffer* tx, hal::DmaBuffer* rx, uint32_t words, uint32_t seed, double* us)
 {
     const uint32_t bytes = words * 4;

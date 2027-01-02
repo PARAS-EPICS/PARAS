@@ -1,11 +1,12 @@
 /* SPDX-License-Identifier: LicenseRef-PARAS */
 #ifndef PARAS_OSAL_ATOMIC_H
 #define PARAS_OSAL_ATOMIC_H
-/*
- * Atomic flags, counters and pointers shared between OSAL tasks.
+/**
+ * @file OSALAtomic.h
+ * @brief Atomic flags, counters and pointers shared between OSAL tasks.
  *
- * PARAS code built into an RTOS image uses pva::osal::Atomic<T> instead of
- * std::atomic<T>. It is std::atomic underneath, but it only accepts types
+ * PARAS code built into an RTOS image uses pva::osal::Atomic\<T> instead of
+ * std::atomic\<T>. It is std::atomic underneath, but it only accepts types
  * the CPU updates atomically by itself (bool, integers up to pointer size,
  * enums, pointers) and fails to compile on a target where those would need
  * a hidden lock. A 64-bit counter on a 32-bit target, for instance, would
@@ -14,7 +15,7 @@
  * mutex; use an OSAL mutex for those (as PVDatabase does for its 64-bit
  * counter).
  *
- * Interrupt handlers. Every Atomic<T> is always lock-free (checked at
+ * Interrupt handlers. Every Atomic\<T> is always lock-free (checked at
  * compile time for its exact type, below), and a lock-free atomic never
  * calls a helper that could block or take a lock, so it may be used from an
  * ISR. With IEvent::signalFromIsr() (OSALEvent.h) it is the only OSAL
@@ -32,8 +33,12 @@ namespace osal {
 
 namespace detail {
 
-/* ATOMIC_xxx_LOCK_FREE for a type: 2 means "always lock-free" on this
- * target. Chosen by kind and size; pointers have their own macro. */
+/**
+ * @brief ATOMIC_xxx_LOCK_FREE for a type: 2 means "always lock-free" on this
+ *        target.
+ *
+ * Chosen by kind and size; pointers have their own macro.
+ */
 template<typename T, bool isPointer = std::is_pointer<T>::value, std::size_t size = sizeof(T)>
 struct LockFree { static const int value = 0; };
 template<typename T> struct LockFree<T, true, sizeof(void*)> { static const int value = ATOMIC_POINTER_LOCK_FREE; };
@@ -52,10 +57,12 @@ template<> struct LockFree<bool, false, sizeof(bool)> { static const int value =
 } // namespace detail
 
 template<typename T>
-// Typical uses:
-//     pva::osal::Atomic<bool> stop_;          // a flag set by one task, read by another
-//     pva::osal::Atomic<uint32_t> irqs_;      // a counter incremented in an ISR
-//     ++irqs_;  uint32_t n = irqs_.load();  stop_.store(true);
+/**
+ * @brief Typical uses:
+ *     pva::osal::Atomic\<bool> stop_;          // a flag set by one task, read by another
+ *     pva::osal::Atomic\<uint32_t> irqs_;      // a counter incremented in an ISR
+ *     ++irqs_;  uint32_t n = irqs_.load();  stop_.store(true);
+ */
 class Atomic
 {
     static_assert(std::is_integral<T>::value || std::is_enum<T>::value || std::is_pointer<T>::value,
@@ -82,7 +89,7 @@ public:
     }
     operator T() const { return value_.load(); }
 
-    /* Counters (integers only). */
+    /** @brief Counters (integers only). */
     T operator++() { return ++value_; }
     T operator++(int) { return value_++; }
     T operator--() { return --value_; }

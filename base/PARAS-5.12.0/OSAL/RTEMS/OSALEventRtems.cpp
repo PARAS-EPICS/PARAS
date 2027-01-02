@@ -1,4 +1,9 @@
 // SPDX-License-Identifier: LicenseRef-PARAS
+/**
+ * @file OSALEventRtems.cpp
+ * @brief OSAL event (signal and wait with timeout) on RTEMS. Implements
+ *        OSALEvent.h.
+ */
 #include "OSALEvent.h"
 #include "OSALConfig.h"
 
@@ -9,12 +14,13 @@
 namespace pva {
 namespace osal {
 
-/*
- * Binary event on a Classic simple binary semaphore. Its count saturates at
- * one, so signals while nothing waits collapse into one pending wake-up
- * (releasing an already-set semaphore just returns RTEMS_UNSATISFIED).
- * rtems_semaphore_release() on this kind of semaphore is ISR-safe, so
- * signalFromIsr() is the same call.
+/**
+ * @brief Binary event on a Classic simple binary semaphore.
+ *
+ * Its count saturates at one, so signals while nothing waits collapse into one
+ * pending wake-up (releasing an already-set semaphore just returns
+ * RTEMS_UNSATISFIED). rtems_semaphore_release() on this kind of semaphore is
+ * ISR-safe, so signalFromIsr() is the same call.
  */
 class RtemsEvent final : public IEvent
 {

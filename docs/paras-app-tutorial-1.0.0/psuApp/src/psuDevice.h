@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: LicenseRef-PARAS
-/*
- * psuDevice: the hardware side of psu support (one object per
- * device, found by name from the record links).
+/**
+ * @file psuDevice.h
+ * @brief psuDevice: the hardware side of psu support (one object per device,
+ *        found by name from the record links).
  *
  * This template simulates a device with named channels: an output channel
  * keeps its setpoint, and its readback follows it with a small ripple. Replace
@@ -18,9 +19,11 @@ namespace pva { namespace osal { class IMutex; } }
 
 namespace psu {
 
-// Keeping the hardware access in its own class (not in the device support)
-// means the records' code never changes when the hardware does: only
-// read() and write() here.
+/**
+ * @brief Keeping the hardware access in its own class (not in the device
+ *        support) means the records' code never changes when the hardware does:
+ *        only read() and write() here.
+ */
 class Device
 {
 public:
@@ -29,10 +32,13 @@ public:
 
     const std::string& name() const { return name_; }
 
-    /* Read channel `channel` into `value`; false if there is no such channel
-     * or the device does not answer (the record goes to INVALID/READ). */
+    /**
+     * @brief Read channel `channel` into `value`; false if there is no such
+     *        channel or the device does not answer (the record goes to
+     *        INVALID/READ).
+     */
     bool read(const std::string& channel, double& value);
-    /* Write a setpoint; false if refused. */
+    /** @brief Write a setpoint; false if refused. */
     bool write(const std::string& channel, double value);
 
 private:
@@ -41,7 +47,7 @@ private:
     std::map<std::string, double> setpoints_;
 };
 
-/* The device called `name`, created at its first use. */
+/** @brief The device called `name`, created at its first use. */
 Device* findDevice(const std::string& name);
 
 } // namespace psu

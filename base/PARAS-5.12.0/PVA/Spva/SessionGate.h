@@ -1,10 +1,9 @@
 /* SPDX-License-Identifier: LicenseRef-PARAS */
-/*
- * SessionGate.h
- *
- * Certificate-status state of one Secure PVA session, shared between the
- * session (PVAConnection, which asks whether it may go on) and the status
- * monitors (which change it from their own tasks):
+/**
+ * @file SessionGate.h
+ * @brief Certificate-status state of one Secure PVA session, shared between the
+ *        session (PVAConnection, which asks whether it may go on) and the
+ *        status monitors (which change it from their own tasks):
  *
  *   both certificates GOOD    the session runs
  *   either one UNKNOWN        paused: the socket stays open; requests are
@@ -35,7 +34,9 @@ public:
     }
     ~SessionGate() { delete mutex_; }
 
-    /* The session's socket, for close(); detach() when the session ends. */
+    /**
+     * @brief The session's socket, for close(); detach() when the session ends.
+     */
     void attach(pva::osal::ITcpSocket* socket)
     {
         pva::osal::LockGuard lock(*mutex_);
@@ -52,7 +53,7 @@ public:
     void setOwnGood(bool good) { ownGood_ = good; }
     void setPeerGood(bool good) { peerGood_ = good; }
 
-    /* BAD: end the session (from any task). */
+    /** @brief BAD: end the session (from any task). */
     void close()
     {
         pva::osal::LockGuard lock(*mutex_);
@@ -64,7 +65,7 @@ public:
     bool paused() const { return !(ownGood_.load() && peerGood_.load()); }
     bool closed() const { return closed_.load(); }
 
-    /* A session is running on it (attach() done, detach() not yet). */
+    /** @brief A session is running on it (attach() done, detach() not yet). */
     bool running() const
     {
         pva::osal::LockGuard lock(*mutex_);

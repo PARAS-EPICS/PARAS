@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: LicenseRef-PARAS
-/*
- * Zephyr OSAL backend (OSAL/Zephyr), run on the host against the kernel
- * shim in tools/zephyr_host_shim (make OS=LINUX test-zephyr-osal).
+/**
+ * @file OSALZephyrBackendTest.cpp
+ * @brief Zephyr OSAL backend (OSAL/Zephyr), run on the host against the kernel
+ *        shim in tools/zephyr_host_shim (make OS=LINUX test-zephyr-osal).
  *
  * Checks what the Zephyr backend does differently from the other ports:
  *  - tasks: join() returns after the function's captures are destroyed;
@@ -43,9 +44,11 @@ struct Flag
     Atomic<bool>& f_;
 };
 
-/* The OSAL contract (as on Linux and RTEMS): the running task's copy of the
- * function, with its captures, is gone by the time join() returns; the
- * wrapper keeps its own copy until it is deleted. */
+/**
+ * @brief The OSAL contract (as on Linux and RTEMS): the running task's copy of
+ *        the function, with its captures, is gone by the time join() returns;
+ *        the wrapper keeps its own copy until it is deleted.
+ */
 void testJoinDestroysCaptures()
 {
     Atomic<bool> destroyed(false);

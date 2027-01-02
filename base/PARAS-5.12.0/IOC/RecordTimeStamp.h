@@ -2,8 +2,9 @@
 #ifndef PARAS_RECORD_TIME_STAMP_H
 #define PARAS_RECORD_TIME_STAMP_H
 
-/*
- * Record timestamping (the PARAS equivalent of recGblGetTimeStamp).
+/**
+ * @file RecordTimeStamp.h
+ * @brief Record timestamping (the PARAS equivalent of recGblGetTimeStamp).
  *
  * The IOC stamps a record after it is processed successfully (scan, I/O
  * Intr, event, forward link, PUT), while the record is still locked, so
@@ -50,7 +51,7 @@ inline bool setRecordTimeStamp(PVRecord& record, const pva::osal::TimeStamp& t)
            record.value.setInt32("timeStamp.nanoseconds", t.nanoseconds);
 }
 
-/* Apply the record's TSE after successful processing. */
+/** @brief Apply the record's TSE after successful processing. */
 inline void stampProcessedRecord(PVRecord& record, int tse)
 {
     if(tse != TSE_CURRENT_TIME || !recordHasTimeStamp(record))

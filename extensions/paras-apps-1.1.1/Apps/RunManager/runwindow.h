@@ -2,10 +2,12 @@
 #ifndef RUNWINDOW_H
 #define RUNWINDOW_H
 
-/*
- * The RunManager console window (README.md). It only reads and writes PVs of
- * the seqApp (paras-sequencer): no private protocol, so any number of
- * consoles can watch and command the same run.
+/**
+ * @file runwindow.h
+ * @brief The RunManager console window (README.md).
+ *
+ * It only reads and writes PVs of the seqApp (paras-sequencer): no private
+ * protocol, so any number of consoles can watch and command the same run.
  *
  *   title bar            machine, console host, how this console is signed
  *                        in (Secure PVA x509 or plain), clock
@@ -73,35 +75,35 @@ private:
     RunConfig m_cfg;
     ParasPVManager *m_pvs;
     QHash<QString, std::function<void(const QVariant &)> > m_onValue;
-    QHash<QString, Tile> m_tiles;         // by machine prefix
-    QString m_selected;                   // selected machine prefix
-    QHash<QString, QVariant> m_last;      // last value of every PV used
+    QHash<QString, Tile> m_tiles;         ///< by machine prefix
+    QString m_selected;                   ///< selected machine prefix
+    QHash<QString, QVariant> m_last;      ///< last value of every PV used
     int m_connected = 0;
 
-    // title bar
+    /** @brief title bar */
     QLabel *m_clock;
     QLabel *m_security;
     QLabel *m_runId;
-    // operational strip
+    /** @brief operational strip */
     QList<QLabel *> m_opChips;
-    QHBoxLayout *m_opCommands;            // the operational machine's commands allowed now
+    QHBoxLayout *m_opCommands;            ///< the operational machine's commands allowed now
     QLabel *m_opMessage;
     QPushButton *m_safe;
-    // run toolbar
-    QHash<QString, QPushButton *> m_ctrl; // control word -> button
+    /** @brief run toolbar */
+    QHash<QString, QPushButton *> m_ctrl; ///< control word -> button
     QLabel *m_runState;
     QLabel *m_runMessage;
-    // sequence tree
+    /** @brief sequence tree */
     QTreeWidget *m_tree;
-    QHash<QString, QTreeWidgetItem *> m_treeItems;   // path -> item
-    // machine panel
+    QHash<QString, QTreeWidgetItem *> m_treeItems;   ///< path -> item
+    /** @brief machine panel */
     QLabel *m_mName, *m_mState, *m_mSince, *m_mType, *m_mMsg, *m_mResult;
     QHBoxLayout *m_mCommands;
     QLineEdit *m_mCommandLine;
     QCheckBox *m_mEnable;
-    // current step
+    /** @brief current step */
     QLabel *m_stepPath, *m_stepGuard;
-    // queue and results
+    /** @brief queue and results */
     QTableWidget *m_queue;
     QLabel *m_counts;
     QListWidget *m_log;
@@ -141,19 +143,28 @@ private:
     void showResult(QLabel *label, bool ok, const QString &text);
 };
 
-/* Display helpers, kept apart from the widgets. */
+/** @brief Display helpers, kept apart from the widgets. */
 namespace runlogic {
-/* Alarm severity -> tile colours (background, text). -1: not connected. */
+/**
+ * @brief Alarm severity -> tile colours (background, text). -1: not connected.
+ */
 QString severityStyle(int severity);
-/* A step result -> the symbol shown in the tree ("Success" -> check mark). */
+/**
+ * @brief A step result -> the symbol shown in the tree ("Success" -> check
+ *        mark).
+ */
 QString resultSymbol(const QString &result);
-/* Parallel RUN:TREE columns -> rows; short columns padded with "". */
+/** @brief Parallel RUN:TREE columns -> rows; short columns padded with "". */
 struct TreeRow { QString path, result, duration, message; };
 QList<TreeRow> treeRows(const QStringList &paths, const QStringList &results,
                         const QStringList &durations, const QStringList &messages);
-/* "Init/Check MPS" -> {"Init", "Check MPS"}; empty segments dropped. */
+/**
+ * @brief "Init/Check MPS" -> {"Init", "Check MPS"}; empty segments dropped.
+ */
 QStringList pathSegments(const QString &path);
-/* RUN:CTRL words the toolbar sends for a button and the selected step. */
+/**
+ * @brief RUN:CTRL words the toolbar sends for a button and the selected step.
+ */
 QString controlWord(const QString &button, const QString &stepPath, bool stepHasBreakpoint);
 }
 

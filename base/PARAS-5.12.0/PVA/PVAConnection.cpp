@@ -1,26 +1,30 @@
 // SPDX-License-Identifier: LicenseRef-PARAS
-// One pvAccess TCP connection to a client, server side. The protocol, as
-// this file implements it:
-//
-//   handshake    we send SET_BYTE_ORDER and CONNECTION_VALIDATION (buffer
-//                sizes, offered authentication); the client answers with
-//                its choice ("anonymous", "ca", or x509 over TLS); we send
-//                CONNECTION_VALIDATED
-//   channels     CREATE_CHANNEL (a PV name -> a server channel id),
-//                DESTROY_CHANNEL
-//   operations   each uses a request id chosen by the client and has two
-//                phases: INIT (the client sends a pvRequest, we answer with
-//                the type, the "introspection") then the data exchange:
-//                  GET      value(s) of the fields asked for
-//                  PUT      client sends values; PUT_GET too
-//                  MONITOR  we send updates until the client cancels
-//                  RPC      arguments in, a result structure out
-//   liveness     ECHO both ways; a silent peer is dropped
-//
-// Every message has an 8-byte header: magic 0xCA, version, flags (byte
-// order, segmented, from server), command, then the 32-bit payload size.
-// Values are sent as changed-bits (BitSet) plus those fields only, so an
-// update carries just what changed.
+/**
+ * @file PVAConnection.cpp
+ * @brief One pvAccess TCP connection to a client, server side.
+ *
+ * The protocol, as this file implements it:
+ *
+ *   handshake    we send SET_BYTE_ORDER and CONNECTION_VALIDATION (buffer
+ *                sizes, offered authentication); the client answers with
+ *                its choice ("anonymous", "ca", or x509 over TLS); we send
+ *                CONNECTION_VALIDATED
+ *   channels     CREATE_CHANNEL (a PV name -> a server channel id),
+ *                DESTROY_CHANNEL
+ *   operations   each uses a request id chosen by the client and has two
+ *                phases: INIT (the client sends a pvRequest, we answer with
+ *                the type, the "introspection") then the data exchange:
+ *                  GET      value(s) of the fields asked for
+ *                  PUT      client sends values; PUT_GET too
+ *                  MONITOR  we send updates until the client cancels
+ *                  RPC      arguments in, a result structure out
+ *   liveness     ECHO both ways; a silent peer is dropped
+ *
+ * Every message has an 8-byte header: magic 0xCA, version, flags (byte
+ * order, segmented, from server), command, then the 32-bit payload size.
+ * Values are sent as changed-bits (BitSet) plus those fields only, so an
+ * update carries just what changed.
+ */
 #include "PVAConnection.h"
 #include "Spva/SpvaBuild.h"
 
@@ -39,11 +43,14 @@
 #include <cstdlib>
 #include <cstring>
 
-/* Payload of the server's own echo probes. A client that answers a probe
- * mirrors it, so an echo carrying exactly this payload is the answer to our
- * probe; any other echo from the client is the client's own liveness probe
- * and must be answered (pvAccess clients send one every 15 s and drop the
- * connection when it goes unanswered). */
+/**
+ * @brief Payload of the server's own echo probes.
+ *
+ * A client that answers a probe mirrors it, so an echo carrying exactly this
+ * payload is the answer to our probe; any other echo from the client is the
+ * client's own liveness probe and must be answered (pvAccess clients send one
+ * every 15 s and drop the connection when it goes unanswered).
+ */
 static const uint8_t kServerEchoTag[4] = { 'P', 'R', 'A', 'S' };
 
 #include <cmath>
@@ -53,8 +60,12 @@ static const uint8_t kServerEchoTag[4] = { 'P', 'R', 'A', 'S' };
 static constexpr int ECHO_TIMEOUT_SECONDS = 15;
 static constexpr unsigned MAX_UNANSWERED_ECHOES = 3;
 
-/* Upper bound on one blocking send. A peer that stops reading for longer
- * than this is treated as lost (see markStreamBroken()). */
+/**
+ * @brief Upper bound on one blocking send.
+ *
+ * A peer that stops reading for longer than this is treated as lost (see
+ * markStreamBroken()).
+ */
 static constexpr int SEND_TIMEOUT_MILLISECONDS = 2000;
 
 /* Stack for each connection's monitor sender task (used on the RTOS targets;
@@ -67,30 +78,32 @@ static constexpr int SEND_TIMEOUT_MILLISECONDS = 2000;
 #define PARAS_MONITOR_SENDER_STACK_BYTES (32u * 1024u)
 #endif
 
-// ============================================================================
-// Process-wide monitor registry
-//
-// Maps (connection, channel, request) to the connection's MonitorOutbox so
-// that an update produced anywhere in the process (scanner, IOC shell, a PUT
-// on another connection) can reach every subscribed client.
-//
-// Locking rules:
-//   - The registry mutex protects only the vector below. While holding it,
-//     code may call MonitorOutbox::post()/forget() (which take the outbox's
-//     own short lock) but must never send on a socket.
-//   - Publishers therefore never dereference a PVAConnection. They hold a
-//     shared_ptr to the outbox, which stays valid even if the connection is
-//     being destroyed concurrently; a closed outbox ignores posts.
-//   - Lock order: registry mutex -> outbox mutex. Never the reverse.
-// ============================================================================
+/**
+ * @brief ============================================================================
+ *        Process-wide monitor registry
+ *
+ * Maps (connection, channel, request) to the connection's MonitorOutbox so
+ * that an update produced anywhere in the process (scanner, IOC shell, a PUT
+ * on another connection) can reach every subscribed client.
+ *
+ * Locking rules:
+ *   - The registry mutex protects only the vector below. While holding it,
+ *     code may call MonitorOutbox::post()/forget() (which take the outbox's
+ *     own short lock) but must never send on a socket.
+ *   - Publishers therefore never dereference a PVAConnection. They hold a
+ *     shared_ptr to the outbox, which stays valid even if the connection is
+ *     being destroyed concurrently; a closed outbox ignores posts.
+ *   - Lock order: registry mutex -> outbox mutex. Never the reverse.
+ * ============================================================================
+ */
 namespace
 {
 struct MonitorRegistration
 {
-    const PVAConnection* owner;  // identity only; never dereferenced
+    const PVAConnection* owner;  ///< identity only; never dereferenced
     std::shared_ptr<MonitorOutbox> outbox;
     std::string channelName;
-    MonitorKey key;              // (server channel ID, request ID)
+    MonitorKey key;              ///< (server channel ID, request ID)
 };
 
 std::vector<MonitorRegistration>& monitorRegistry()
@@ -109,17 +122,21 @@ pva::osal::IMutex& monitorRegistryMutex()
     return *mutex;
 }
 
-/*
- * Remove the registrations of `owner` that match `predicate`, then make the
- * outbox forget them. The two steps are deliberately separate: forget() may
- * wait for an in-flight send (bounded by the socket send timeout), and that
- * wait must not happen under the process-wide registry lock. Once removed
- * from the registry no new post can reach the monitor, so after forget()
- * returns nothing more is sent for it.
+/**
+ * @brief Remove the registrations of `owner` that match `predicate`, then make
+ *        the outbox forget them.
+ *
+ * The two steps are deliberately separate: forget() may wait for an in-flight
+ * send (bounded by the socket send timeout), and that wait must not happen
+ * under the process-wide registry lock. Once removed from the registry no new
+ * post can reach the monitor, so after forget() returns nothing more is sent
+ * for it.
  */
 template<typename Predicate>
-// The monitor registry: every active subscription of every connection, so
-// a record update (publishMonitorUpdate) can find its subscribers.
+/**
+ * @brief The monitor registry: every active subscription of every connection,
+ *        so a record update (publishMonitorUpdate) can find its subscribers.
+ */
 void unregisterMonitorsIf(const PVAConnection* owner, Predicate predicate)
 {
     std::vector<std::pair<std::shared_ptr<MonitorOutbox>, MonitorKey> > removed;
@@ -172,9 +189,12 @@ void unregisterAllMonitors(const PVAConnection* owner)
 }
 }
 
-// One client connection. Channel ids the server hands out start at
-// 0x07050301; byte order is little-endian until the handshake says
-// otherwise.
+/**
+ * @brief One client connection.
+ *
+ * Channel ids the server hands out start at 0x07050301; byte order is
+ * little-endian until the handshake says otherwise.
+ */
 PVAConnection::PVAConnection(
     pva::osal::ITcpSocket* socket,
     PVDatabase& db,
@@ -202,9 +222,11 @@ PVAConnection::PVAConnection(
     }
 }
 
-// Shutdown order matters: leave the monitor registry first, so no new
-// updates reach the outbox, then close the outbox and join the sender task,
-// and only then destroy the send mutex.
+/**
+ * @brief Shutdown order matters: leave the monitor registry first, so no new
+ *        updates reach the outbox, then close the outbox and join the sender
+ *        task, and only then destroy the send mutex.
+ */
 PVAConnection::~PVAConnection()
 {
     /* Order matters: stop new posts reaching the outbox, release the sender
@@ -279,20 +301,26 @@ bool PVAConnection::publishOwnPuts()
 
 namespace
 {
-/* The value last queued for each monitored channel, so an update carries
- * only the fields that changed since (as QSRV does), not the whole
- * structure: display, control and valueAlarm go once, then only on change.
+/**
+ * @brief The value last queued for each monitored channel, so an update carries
+ *        only the fields that changed since (as QSRV does), not the whole
+ *        structure: display, control and valueAlarm go once, then only on
+ *        change.
+ *
  * Kept only while the channel has subscribers; guarded by
- * monitorRegistryMutex(). */
+ * monitorRegistryMutex().
+ */
 struct LastPublished
 {
     const TypeDef* type;
     PVValue value;
 };
 
-/* The leaf bits of `field` (writeGenericPVValue walks structures and writes
- * the leaves whose bit is set; a structure's own bit would make the client
- * expect the whole structure). */
+/**
+ * @brief The leaf bits of `field` (writeGenericPVValue walks structures and
+ *        writes the leaves whose bit is set; a structure's own bit would make
+ *        the client expect the whole structure).
+ */
 void markLeaves(const TypeDef::Field* field, BitSet& changed)
 {
     if(field == nullptr)
@@ -313,9 +341,13 @@ std::map<std::string, LastPublished>& lastPublished()
 }
 } // namespace
 
-// Called for every record update. Works out which fields changed since the
-// value last published for this channel (so only those are sent), then
-// queues the update for every subscriber.
+/**
+ * @brief Called for every record update.
+ *
+ * Works out which fields changed since the value last published for this
+ * channel (so only those are sent), then queues the update for every
+ * subscriber.
+ */
 void PVAConnection::publishMonitorUpdate(
         const std::string& channelName,
         const TypeDef& type,
@@ -341,8 +373,11 @@ void PVAConnection::publishMonitorUpdate(
     publishMonitorUpdate(channelName, type, value, changed, sequence);
 }
 
-// The same with the changed fields already known. Only queues: each
-// subscriber's sender task does the socket I/O.
+/**
+ * @brief The same with the changed fields already known.
+ *
+ * Only queues: each subscriber's sender task does the socket I/O.
+ */
 void PVAConnection::publishMonitorUpdate(
         const std::string& channelName,
         const TypeDef& type,
@@ -379,7 +414,10 @@ void PVAConnection::publishMonitorUpdate(
     }
 }
 
-// Start this connection's monitor sender task, once, at network priority.
+/**
+ * @brief Start this connection's monitor sender task, once, at network
+ *        priority.
+ */
 bool PVAConnection::startMonitorSender()
 {
     if(monitorSender_ != nullptr)
@@ -405,9 +443,11 @@ bool PVAConnection::startMonitorSender()
     return true;
 }
 
-// Each connection has its own sender task for monitor updates: record
-// processing only queues the update (MonitorOutbox) and returns, so one
-// slow client never slows down the IOC or the other clients.
+/**
+ * @brief Each connection has its own sender task for monitor updates: record
+ *        processing only queues the update (MonitorOutbox) and returns, so one
+ *        slow client never slows down the IOC or the other clients.
+ */
 void PVAConnection::monitorSenderLoop()
 {
     MonitorOutbox::Update update;
@@ -452,8 +492,10 @@ void PVAConnection::markStreamBroken()
         socket_->shutdown();
 }
 
-// SET_BYTE_ORDER, the first message of every connection: the server sends
-// little-endian and lets the client choose its own.
+/**
+ * @brief SET_BYTE_ORDER, the first message of every connection: the server
+ *        sends little-endian and lets the client choose its own.
+ */
 bool PVAConnection::sendByteOrder()
 {
     pva::osal::LockGuard frameLock(*sendMutex_);
@@ -479,9 +521,11 @@ bool PVAConnection::sendByteOrder()
     return true;
 }
 
-// CONNECTION_VALIDATION request: our buffer sizes and the authentication
-// methods we accept, in increasing priority ("anonymous", "ca", and "x509"
-// when the client showed a verified certificate over TLS).
+/**
+ * @brief CONNECTION_VALIDATION request: our buffer sizes and the authentication
+ *        methods we accept, in increasing priority ("anonymous", "ca", and
+ *        "x509" when the client showed a verified certificate over TLS).
+ */
 bool PVAConnection::sendValidationRequest()
 {
     pva::osal::LockGuard frameLock(*sendMutex_);
@@ -529,10 +573,14 @@ bool PVAConnection::sendValidationRequest()
     return sendAll(msg, sizeof(msg));
 }
 
-// The client's CONNECTION_VALIDATION answer (at most 4 KiB): the method it
-// chose and that method's data. With Secure PVA the choice is checked; a
-// refused one gets CONNECTION_VALIDATED with an error status (so the client
-// sees why) and the connection closes.
+/**
+ * @brief The client's CONNECTION_VALIDATION answer (at most 4 KiB): the method
+ *        it chose and that method's data.
+ *
+ * With Secure PVA the choice is checked; a refused one gets
+ * CONNECTION_VALIDATED with an error status (so the client sees why) and the
+ * connection closes.
+ */
 bool PVAConnection::receiveValidationResponse()
 {
     uint8_t header[8];
@@ -605,12 +653,14 @@ bool PVAConnection::receiveValidationResponse()
     return true;
 }
 
-/* CONNECTION_VALIDATION from the client (every build: access security needs
+/**
+ * @brief CONNECTION_VALIDATION from the client (every build: access security needs
  * the "ca" user and host in plain PVA too):
  *   int receiveBufferSize, short introspectionRegistrySize, short qos,
  *   string method, auth data (a pvData field with its type; for "ca" a
  *   structure {string user, string host}, for "x509" and "anonymous" none).
- * Same reading as PVXS (serverconn.cpp handle_CONNECTION_VALIDATION). */
+ * Same reading as PVXS (serverconn.cpp handle_CONNECTION_VALIDATION).
+ */
 bool PVAConnection::readValidationReply(const uint8_t* payload, uint32_t payloadSize,
                                         std::string& error)
 {
@@ -663,12 +713,15 @@ bool PVAConnection::readValidationReply(const uint8_t* payload, uint32_t payload
     return true;
 }
 
-// Access security (IOC/AccessSecurity.h) for this client on a channel: empty
-// when reading (write false) or writing is allowed, else the refusal text
-// for the request's status. The user is the account of the "ca" or "x509"
-// method (none for anonymous); the host is the one a "ca" client gave, else
-// the client's address. PVA channels are records (their VAL, level 0) and
-// group PVs.
+/**
+ * @brief Access security (IOC/AccessSecurity.h) for this client on a channel:
+ *        empty when reading (write false) or writing is allowed, else the
+ *        refusal text for the request's status.
+ *
+ * The user is the account of the "ca" or "x509" method (none for anonymous);
+ * the host is the one a "ca" client gave, else the client's address. PVA
+ * channels are records (their VAL, level 0) and group PVs.
+ */
 std::string PVAConnection::accessRefusal(const std::string& channel, bool write) const
 {
     const std::string user = peer_.method == "anonymous" ? std::string() : peer_.account;
@@ -679,8 +732,12 @@ std::string PVAConnection::accessRefusal(const std::string& channel, bool write)
     return write ? "Put not permitted (access security)" : "Get not permitted (access security)";
 }
 
-// Send a whole frame or nothing. A short send breaks the stream for good (a
-// partial frame may be on the wire), so the connection is shut down.
+/**
+ * @brief Send a whole frame or nothing.
+ *
+ * A short send breaks the stream for good (a partial frame may be on the wire),
+ * so the connection is shut down.
+ */
 bool PVAConnection::sendAll(const uint8_t* data,
                             size_t len)
 {
@@ -704,7 +761,7 @@ bool PVAConnection::sendAll(const uint8_t* data,
     return true;
 }
 
-// Receive exactly len bytes, or fail.
+/** @brief Receive exactly len bytes, or fail. */
 bool PVAConnection::recvAll(uint8_t* data,
                             size_t len)
 {
@@ -727,8 +784,12 @@ bool PVAConnection::recvAll(uint8_t* data,
 
 
 PVAConnection::RecvHeaderResult
-// Wait for the next 8-byte header. A receive timeout is not an error: it is
-// when the connection sends an echo to check the peer is still there.
+/**
+ * @brief Wait for the next 8-byte header.
+ *
+ * A receive timeout is not an error: it is when the connection sends an echo to
+ * check the peer is still there.
+ */
 PVAConnection::recvHeaderTimed(uint8_t* header)
 {
     size_t received = 0;
@@ -759,9 +820,13 @@ PVAConnection::recvHeaderTimed(uint8_t* header)
     return RecvHeaderResult::Ok;
 }
 
-// The connection handshake, in order: SET_BYTE_ORDER, CONNECTION_VALIDATION
-// request, the client's response, CONNECTION_VALIDATED. Held under the send
-// mutex so no other frame can come in between.
+/**
+ * @brief The connection handshake, in order: SET_BYTE_ORDER,
+ *        CONNECTION_VALIDATION request, the client's response,
+ *        CONNECTION_VALIDATED.
+ *
+ * Held under the send mutex so no other frame can come in between.
+ */
 bool PVAConnection::handshake()
 {
     pva::osal::LockGuard frameLock(*sendMutex_);
@@ -841,9 +906,13 @@ ChannelContext* PVAConnection::findChannel(
     return &it->second;
 }
 
-// Look each requested name up in the database; answer with a channel id
-// and status for each (a client may create several channels in one
-// message). Unknown names get an error status.
+/**
+ * @brief Look each requested name up in the database; answer with a channel id
+ *        and status for each (a client may create several channels in one
+ *        message).
+ *
+ * Unknown names get an error status.
+ */
 bool PVAConnection::handleCreateChannel(
     const uint8_t* payload,
     uint32_t payloadSize)
@@ -945,9 +1014,13 @@ bool PVAConnection::handleCreateChannel(
 
 
 
-// Read and dispatch one complete PVA message. The header determines the
-// exact payload length; a timeout is treated as an idle period and triggers
-// the protocol echo/responsiveness mechanism rather than a partial decode.
+/**
+ * @brief Read and dispatch one complete PVA message.
+ *
+ * The header determines the exact payload length; a timeout is treated as an
+ * idle period and triggers the protocol echo/responsiveness mechanism rather
+ * than a partial decode.
+ */
 bool PVAConnection::receiveNextMessage()
 {
 #if PARAS_PROTO_SPVA
@@ -1108,7 +1181,9 @@ bool PVAConnection::receiveNextMessage()
     return dispatchMessage(header, command, payload, payloadSize);
 }
 
-// One complete message from the client, dispatched by its command byte.
+/**
+ * @brief One complete message from the client, dispatched by its command byte.
+ */
 bool PVAConnection::dispatchMessage(const uint8_t* header, uint8_t command,
                                     const uint8_t* payload, uint32_t payloadSize)
 {
@@ -1193,14 +1268,16 @@ bool PVAConnection::dispatchMessage(const uint8_t* header, uint8_t command,
 
 #if PARAS_PROTO_SPVA
 namespace {
-/* Bound on what a paused session holds before it is closed. */
+/** @brief Bound on what a paused session holds before it is closed. */
 constexpr std::size_t kMaxHeldMessages = 256;
 constexpr std::size_t kMaxHeldBytes = 8u * 1024u * 1024u;
 }
 
-// Secure PVA: while the client certificate's status is not GOOD (e.g. the
-// status service has not answered yet), requests are held, up to 256
-// messages or 8 MiB, then the connection is closed.
+/**
+ * @brief Secure PVA: while the client certificate's status is not GOOD (e.g.
+ *        the status service has not answered yet), requests are held, up to 256
+ *        messages or 8 MiB, then the connection is closed.
+ */
 bool PVAConnection::holdMessage(const uint8_t* header, const uint8_t* payload, uint32_t payloadSize)
 {
     if(held_.size() >= kMaxHeldMessages || heldBytes_ + payloadSize > kMaxHeldBytes)
@@ -1221,7 +1298,9 @@ bool PVAConnection::holdMessage(const uint8_t* header, const uint8_t* payload, u
     return true;
 }
 
-// Run the oldest held request once the certificate status is GOOD again.
+/**
+ * @brief Run the oldest held request once the certificate status is GOOD again.
+ */
 bool PVAConnection::replayHeldMessage()
 {
     HeldMessage m = std::move(held_.front());
@@ -1239,8 +1318,10 @@ bool PVAConnection::replayHeldMessage()
 }
 #endif
 
-// DESTROY_CHANNEL: drop the channel, its requests and its monitor
-// registrations, and confirm.
+/**
+ * @brief DESTROY_CHANNEL: drop the channel, its requests and its monitor
+ *        registrations, and confirm.
+ */
 bool PVAConnection::handleDestroyChannel(
     const uint8_t* payload,
     uint32_t payloadSize)
@@ -1322,7 +1403,7 @@ bool PVAConnection::handleDestroyChannel(
         ok);
 }
 
-// The DESTROY_CHANNEL reply: both channel ids and the status.
+/** @brief The DESTROY_CHANNEL reply: both channel ids and the status. */
 bool PVAConnection::sendDestroyChannelResponse(
     uint32_t clientChannelID,
     uint32_t serverChannelID,
@@ -1409,7 +1490,7 @@ bool PVAConnection::sendDestroyChannelResponse(
 }
 
 
-// The CREATE_CHANNEL reply: client id, our server id, OK status.
+/** @brief The CREATE_CHANNEL reply: client id, our server id, OK status. */
 bool PVAConnection::sendCreateChannelResponse(
     uint32_t clientChannelID,
     uint32_t serverChannelID)
@@ -1486,8 +1567,11 @@ bool PVAConnection::sendCreateChannelResponse(
 }
 
 
-// GET: on INIT parse the pvRequest (which fields, options) and answer with
-// the type of the selected fields; later requests send the current values.
+/**
+ * @brief GET: on INIT parse the pvRequest (which fields, options) and answer
+ *        with the type of the selected fields; later requests send the current
+ *        values.
+ */
 bool PVAConnection::handleGet(const uint8_t* payload,
                               uint32_t payloadSize)
 {
@@ -1756,7 +1840,10 @@ bool PVAConnection::handleGet(const uint8_t* payload,
     return false;
 }
 
-// DESTROY_REQUEST: forget one request (GET, PUT, MONITOR ...) of a channel.
+/**
+ * @brief DESTROY_REQUEST: forget one request (GET, PUT, MONITOR ...) of a
+ *        channel.
+ */
 bool PVAConnection::handleGetDestroy(
     const uint8_t* payload,
     uint32_t payloadSize)
@@ -1845,8 +1932,12 @@ bool PVAConnection::handleGetDestroy(
     return true;
 }
 
-// CANCEL_REQUEST. Cancelling a request that no longer exists is not an
-// error: the client may have raced a destroy.
+/**
+ * @brief CANCEL_REQUEST.
+ *
+ * Cancelling a request that no longer exists is not an error: the client may
+ * have raced a destroy.
+ */
 bool PVAConnection::handleCancelRequest(
     const uint8_t* payload,
     uint32_t payloadSize)
@@ -1946,8 +2037,10 @@ bool PVAConnection::handleCancelRequest(
 
     return true;
 }
-// GET INIT reply: the status and the type (introspection) of the fields the
-// pvRequest selected.
+/**
+ * @brief GET INIT reply: the status and the type (introspection) of the fields
+ *        the pvRequest selected.
+ */
 bool PVAConnection::sendGetInitResponse(
         uint32_t serverID,
         uint32_t requestID)
@@ -2188,7 +2281,10 @@ bool PVAConnection::sendGetInitResponse(
     return true;
 }
 
-// GET reply: the changed-bits (here every selected field) and the values.
+/**
+ * @brief GET reply: the changed-bits (here every selected field) and the
+ *        values.
+ */
 bool PVAConnection::sendGetValueResponse(
     const TypeDef& type,
     const PVValue& genericValue,
@@ -2471,10 +2567,14 @@ bool PVAConnection::sendGetValueResponse(
 
 
 }
-// ECHO. An echo while our probe is pending marks the peer responsive. The
-// peer's answer to our probe (our tag mirrored) needs no reply; the peer's
-// own probe is answered with the same bytes. (Any message resets the count
-// of unanswered probes; after 3 the connection is closed.)
+/**
+ * @brief ECHO.
+ *
+ * An echo while our probe is pending marks the peer responsive. The peer's
+ * answer to our probe (our tag mirrored) needs no reply; the peer's own probe
+ * is answered with the same bytes. (Any message resets the count of unanswered
+ * probes; after 3 the connection is closed.)
+ */
 bool PVAConnection::handleEcho(
     const uint8_t* payload,
     uint32_t payloadSize)
@@ -2513,7 +2613,7 @@ bool PVAConnection::handleEcho(
     return sendEchoMessage(payload, payloadSize);
 }
 
-// An ECHO frame with the given payload (at most 4 KiB).
+/** @brief An ECHO frame with the given payload (at most 4 KiB). */
 bool PVAConnection::sendEchoMessage(
     const uint8_t* payload,
     uint32_t payloadSize)
@@ -2554,9 +2654,11 @@ bool PVAConnection::sendEchoRequest()
 
 
 
-// PUT: after INIT, the client sends a changed-bits set and the values; they
-// are written into the record, which is processed (record.value put, as
-// EPICS dbPutField), and the outcome is sent back.
+/**
+ * @brief PUT: after INIT, the client sends a changed-bits set and the values;
+ *        they are written into the record, which is processed (record.value
+ *        put, as EPICS dbPutField), and the outcome is sent back.
+ */
 bool PVAConnection::handlePut(const uint8_t* payload,
                               uint32_t payloadSize)
 {
@@ -3153,7 +3255,7 @@ bool PVAConnection::handlePut(const uint8_t* payload,
 }
 
 
-// PUT INIT reply: the status and the type the client may write.
+/** @brief PUT INIT reply: the status and the type the client may write. */
 bool PVAConnection::sendPutInitResponse(
     uint32_t requestID,
     const TypeDef& type)
@@ -3264,8 +3366,10 @@ bool PVAConnection::sendPutInitResponse(
 
     return true;
 }
-// PUT reply: OK, or an error status with its message (e.g. a value out of
-// range, or access denied).
+/**
+ * @brief PUT reply: OK, or an error status with its message (e.g. a value out
+ *        of range, or access denied).
+ */
 bool PVAConnection::sendPutResponse(
     uint32_t requestID,
     bool ok,
@@ -3346,7 +3450,9 @@ bool PVAConnection::sendPutResponse(
     return true;
 }
 
-// PUT_GET reply: the record's values after the put and its processing.
+/**
+ * @brief PUT_GET reply: the record's values after the put and its processing.
+ */
 bool PVAConnection::sendPutGetResponse(
     uint32_t requestID,
     const TypeDef& type,
@@ -3514,9 +3620,11 @@ bool PVAConnection::sendPutGetResponse(
     return true;
 }
 
-// MONITOR: INIT selects fields and the queue size; START begins updates
-// (the first complete, then only changes); STOP pauses them, DESTROY
-// ends the subscription.
+/**
+ * @brief MONITOR: INIT selects fields and the queue size; START begins updates
+ *        (the first complete, then only changes); STOP pauses them, DESTROY
+ *        ends the subscription.
+ */
 bool PVAConnection::handleMonitor(
     const uint8_t* payload,
     uint32_t payloadSize)
@@ -3667,8 +3775,12 @@ bool PVAConnection::handleMonitor(
     }
 }
 
-// MONITOR INIT: parse the pvRequest (fields, queueSize), create the request
-// and answer with the type. Updates only start with START.
+/**
+ * @brief MONITOR INIT: parse the pvRequest (fields, queueSize), create the
+ *        request and answer with the type.
+ *
+ * Updates only start with START.
+ */
 bool PVAConnection::handleMonitorInit(
     const uint8_t* payload,
     uint32_t payloadSize)
@@ -3863,7 +3975,9 @@ bool PVAConnection::handleMonitorInit(
         requestID);
 }
 
-// MONITOR INIT reply: the status and the type of the selected fields.
+/**
+ * @brief MONITOR INIT reply: the status and the type of the selected fields.
+ */
 bool PVAConnection::sendMonitorInitResponse(
     const TypeDef& type,
     uint32_t requestID)
@@ -4068,9 +4182,12 @@ bool PVAConnection::sendMonitorInitResponse(
 
 
 
-// Serialize one monitor update as a complete PVA frame. The send lock covers
-// header and payload together so concurrent GET replies and monitor events
-// cannot interleave bytes on the same TCP stream.
+/**
+ * @brief Serialize one monitor update as a complete PVA frame.
+ *
+ * The send lock covers header and payload together so concurrent GET replies
+ * and monitor events cannot interleave bytes on the same TCP stream.
+ */
 bool PVAConnection::sendMonitorEvent(
     const TypeDef& type,
     const PVValue& value,
@@ -4338,10 +4455,14 @@ bool PVAConnection::sendMonitorEvent(
 }
 
 
-// MONITOR START. Idempotent: a repeated START makes no second registration
-// or initial event. The subscriber is registered before the initial
-// snapshot is taken, and older updates are dropped by sequence number, so
-// the client never sees a value older than its first one.
+/**
+ * @brief MONITOR START.
+ *
+ * Idempotent: a repeated START makes no second registration or initial event.
+ * The subscriber is registered before the initial snapshot is taken, and older
+ * updates are dropped by sequence number, so the client never sees a value
+ * older than its first one.
+ */
 bool PVAConnection::handleMonitorStart(
     uint32_t serverChannelID,
     uint32_t requestID)
@@ -4444,14 +4565,16 @@ bool PVAConnection::handleMonitorStart(
 
 namespace
 {
-/* Largest GET_FIELD / RPC response; covers a channel list of several
- * thousand names. */
+/**
+ * @brief Largest GET_FIELD / RPC response; covers a channel list of several
+ *        thousand names.
+ */
 const std::size_t MAX_RESPONSE = 256 * 1024;
 }
 
 namespace
 {
-/* Upper bound of the encoded size of a value node (data only). */
+/** @brief Upper bound of the encoded size of a value node (data only). */
 std::size_t valueBytes(const PVValue::Node& node)
 {
     std::size_t total = 16 + node.stringValue.size() + node.rawBytes.size() +
@@ -4505,8 +4628,10 @@ bool PVAConnection::sendRequestError(uint8_t command, uint32_t requestID, uint8_
     return sendFrame(command, buffer.data(), out.position());
 }
 
-// One server application message: header (0xCA, version 2, flags 0x40 =
-// from server, little-endian, the command, the size) and the payload.
+/**
+ * @brief One server application message: header (0xCA, version 2, flags 0x40 =
+ *        from server, little-endian, the command, the size) and the payload.
+ */
 bool PVAConnection::sendFrame(uint8_t command, const uint8_t* payload, std::size_t size)
 {
     std::vector<uint8_t> frame(8 + size);
@@ -4524,7 +4649,7 @@ bool PVAConnection::sendFrame(uint8_t command, const uint8_t* payload, std::size
     return sendAll(frame.data(), frame.size());
 }
 
-// GET_FIELD (pvinfo): the type of the channel, or of one sub-field.
+/** @brief GET_FIELD (pvinfo): the type of the channel, or of one sub-field. */
 bool PVAConnection::handleGetField(const uint8_t* payload, uint32_t payloadSize)
 {
     BufferReader in(payload, payloadSize);
@@ -4575,8 +4700,10 @@ bool PVAConnection::handleGetField(const uint8_t* payload, uint32_t payloadSize)
     return sendFrame(CMD_GET_FIELD, buffer.data(), out.position());
 }
 
-// The server's own RPC service (pvlist, pvinfo on the server): op
-// "channels" lists the PV names, "info" gives version and product.
+/**
+ * @brief The server's own RPC service (pvlist, pvinfo on the server): op
+ *        "channels" lists the PV names, "info" gives version and product.
+ */
 bool PVAConnection::serverInformation(const PVValue& arguments, TypeDef& type,
                                       PVValue& result, std::string& error)
 {
@@ -4610,8 +4737,10 @@ bool PVAConnection::serverInformation(const PVValue& arguments, TypeDef& type,
     return false;
 }
 
-// RPC: arguments go to the registered service for this channel name
-// (PVARpc.h); its result structure is sent back.
+/**
+ * @brief RPC: arguments go to the registered service for this channel name
+ *        (PVARpc.h); its result structure is sent back.
+ */
 bool PVAConnection::handleRpc(const uint8_t* payload, uint32_t payloadSize)
 {
     BufferReader in(payload, payloadSize);
@@ -4755,8 +4884,8 @@ bool PVAConnection::writeFullValue(BufferWriter& out, const std::string& name)
     return ok && out.good();
 }
 
-/*
- * PUT_GET: write a value and read the result in one request.
+/**
+ * @brief PUT_GET: write a value and read the result in one request.
  *   0x08 INIT     -> status, put type, get type (both the record type)
  *   0x00 PUT_GET  -> changed set + data in; status + full value out
  *   0x40 GET_GET  -> status + current value ("get" side)
@@ -4863,7 +4992,7 @@ bool PVAConnection::handlePutGet(const uint8_t* payload, uint32_t payloadSize)
 
 namespace
 {
-/* First field named in a pvRequest, e.g. "value" from field(value). */
+/** @brief First field named in a pvRequest, e.g. "value" from field(value). */
 std::string requestedField(const PVValue& pvRequest)
 {
     const PVValue::Node* field = pvRequest.find("field");
@@ -4872,9 +5001,13 @@ std::string requestedField(const PVValue& pvRequest)
     return "value";
 }
 
-/* The longest array an ARRAY request may make: what one message can carry.
- * Checked before the array is resized, so that a request cannot make the
- * server allocate gigabytes (the record then applies its own NELM). */
+/**
+ * @brief The longest array an ARRAY request may make: what one message can
+ *        carry.
+ *
+ * Checked before the array is resized, so that a request cannot make the server
+ * allocate gigabytes (the record then applies its own NELM).
+ */
 const std::size_t kMaxArrayElements = PVA_MAX_MESSAGE_BYTES / 8;
 
 bool readCount(BufferReader& in, std::size_t& value)
@@ -4887,8 +5020,8 @@ bool readCount(BufferReader& in, std::size_t& value)
 }
 }
 
-/*
- * ARRAY: partial access to an array field (waveform value).
+/**
+ * @brief ARRAY: partial access to an array field (waveform value).
  *   0x08 INIT        pvRequest selects the field -> status, array type
  *   0x40 GET         offset, count, stride -> status, elements
  *   0x00 PUT         offset, stride, elements -> status
@@ -5114,8 +5247,10 @@ void PVAConnection::setSearchIdentity(const uint8_t guid[12], uint16_t tcpPort)
     searchTcpPort_ = tcpPort;
 }
 
-// A search received over TCP (clients may search on an open connection):
-// answered like a UDP search.
+/**
+ * @brief A search received over TCP (clients may search on an open connection):
+ *        answered like a UDP search.
+ */
 bool PVAConnection::handleSearch(const uint8_t* header,
                                  const uint8_t* payload,
                                  uint32_t payloadSize)

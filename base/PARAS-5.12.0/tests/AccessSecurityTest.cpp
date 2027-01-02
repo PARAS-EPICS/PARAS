@@ -1,7 +1,10 @@
 // SPDX-License-Identifier: LicenseRef-PARAS
-// Access security (IOC/AccessSecurity.h): the .acf grammar and its errors,
-// rule matching by level, user and host, DEFAULT, and the IOC's access()
-// for records (ASG field), aliases and group PVs.
+/**
+ * @file AccessSecurityTest.cpp
+ * @brief Access security (IOC/AccessSecurity.h): the .acf grammar and its
+ *        errors, rule matching by level, user and host, DEFAULT, and the IOC's
+ *        access() for records (ASG field), aliases and group PVs.
+ */
 #include "AccessSecurity.h"
 #include "DBRecord.h"
 #include "DeviceSupportDBD.h"

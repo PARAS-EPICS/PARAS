@@ -1,8 +1,9 @@
 // SPDX-License-Identifier: LicenseRef-PARAS
-/*
- * ai/ao conversion (RecordConvert.h) and multi-bit binary helpers
- * (MbbRecordSupport.h), checked against the EPICS aiRecord / aoRecord /
- * mbbiRecord formulas.
+/**
+ * @file RecordConvertTest.cpp
+ * @brief ai/ao conversion (RecordConvert.h) and multi-bit binary helpers
+ *        (MbbRecordSupport.h), checked against the EPICS aiRecord / aoRecord /
+ *        mbbiRecord formulas.
  */
 #include "RecordConvert.h"
 #include "MbbRecordSupport.h"

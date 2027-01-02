@@ -1,8 +1,9 @@
 // SPDX-License-Identifier: LicenseRef-PARAS
-/*
- * StreamDevice formats at run time: a record's value to device text
- * (formatValue, buildMessage) and device text back to a value (scanValue,
- * matchMessage).
+/**
+ * @file StreamFormat.cpp
+ * @brief StreamDevice formats at run time: a record's value to device text
+ *        (formatValue, buildMessage) and device text back to a value
+ *        (scanValue, matchMessage).
  */
 #include "StreamProtocol.h"
 
@@ -19,7 +20,7 @@ namespace {
 
 /* ---- Output helpers ------------------------------------------------- */
 
-/* A printf conversion with the format's flags, width and precision. */
+/** @brief A printf conversion with the format's flags, width and precision. */
 std::string printfSpec(const Format& f, const char* length, char conversion)
 {
     std::string spec = "%";
@@ -35,7 +36,9 @@ std::string printfSpec(const Format& f, const char* length, char conversion)
     return spec;
 }
 
-/* Pad to the format's width, on the right with '-', else on the left. */
+/**
+ * @brief Pad to the format's width, on the right with '-', else on the left.
+ */
 std::string pad(const Format& f, const std::string& s, char fill = ' ')
 {
     if(f.width < 0 || static_cast<int>(s.size()) >= f.width)
@@ -55,7 +58,10 @@ std::string binaryDigits(unsigned long long u)
     return bits;
 }
 
-/* %r: `width` bytes (default 1, at most 8), big endian; '#' little endian. */
+/**
+ * @brief %r: `width` bytes (default 1, at most 8), big endian; '#' little
+ *        endian.
+ */
 bool rawBytes(const Format& f, long long value, std::string& out, std::string& error)
 {
     const int n = f.width > 0 ? f.width : 1;
@@ -73,8 +79,10 @@ bool rawBytes(const Format& f, long long value, std::string& out, std::string& e
     return true;
 }
 
-/* The text a checksum adds: binary bytes (high first; '-' low first), or
- * hex digits with the '0' flag. */
+/**
+ * @brief The text a checksum adds: binary bytes (high first; '-' low first), or
+ *        hex digits with the '0' flag.
+ */
 std::string checksumText(const Format& f, uint32_t sum, int bytes)
 {
     if(f.zero)
@@ -149,8 +157,10 @@ bool formatValue(const Format& f, const Value& v, std::string& out, std::string&
     return false;
 }
 
-// An out message: literal text and the value formatted by each
-// conversion; %< adds a checksum over what comes before it.
+/**
+ * @brief An out message: literal text and the value formatted by each
+ *        conversion; %< adds a checksum over what comes before it.
+ */
 bool buildMessage(const std::vector<Item>& items, const Value& value, std::string& out, std::string& error)
 {
     out.clear();
@@ -220,7 +230,7 @@ bool scanInteger(const Format& f, const std::string& field, const std::string& a
     return true;
 }
 
-// Read a number for a %f/%e/%g conversion.
+/** @brief Read a number for a %f/%e/%g conversion. */
 bool scanDouble(const Format& f, const std::string& field, const std::string& at, Value& got, std::size_t& used,
                 std::string& error)
 {
@@ -238,7 +248,7 @@ bool scanDouble(const Format& f, const std::string& field, const std::string& at
     return true;
 }
 
-/* %s: up to the next space or tab. */
+/** @brief %s: up to the next space or tab. */
 bool scanWord(const std::string& field, Value& got, std::size_t& used, std::string& error)
 {
     while(used < field.size() && field[used] != ' ' && field[used] != '\t')
@@ -253,7 +263,7 @@ bool scanWord(const std::string& field, Value& got, std::size_t& used, std::stri
     return true;
 }
 
-/* %c: exactly `width` characters (default 1), spaces included. */
+/** @brief %c: exactly `width` characters (default 1), spaces included. */
 bool scanChars(const Format& f, const std::string& field, Value& got, std::size_t& used, std::string& error)
 {
     const std::size_t n = f.width > 0 ? static_cast<std::size_t>(f.width) : 1;
@@ -270,7 +280,7 @@ bool scanChars(const Format& f, const std::string& field, Value& got, std::size_
     return true;
 }
 
-/* %r: `width` bytes, big endian ('#': little endian). */
+/** @brief %r: `width` bytes, big endian ('#': little endian). */
 bool scanRaw(const Format& f, const std::string& field, Value& got, std::size_t& used, std::string& error)
 {
     const std::size_t n = f.width > 0 ? static_cast<std::size_t>(f.width) : 1;
@@ -293,7 +303,10 @@ bool scanRaw(const Format& f, const std::string& field, Value& got, std::size_t&
     return true;
 }
 
-/* %[set]: as many characters of the set (or, with '^', not in it) as there are. */
+/**
+ * @brief %[set]: as many characters of the set (or, with '^', not in it) as
+ *        there are.
+ */
 bool scanCharset(const Format& f, const std::string& field, const std::string& at, Value& got, std::size_t& used,
                  std::string& error)
 {
@@ -310,7 +323,9 @@ bool scanCharset(const Format& f, const std::string& field, const std::string& a
     return true;
 }
 
-/* %{a|b}: the longest choice the input starts with ("ON" before "O"). */
+/**
+ * @brief %{a|b}: the longest choice the input starts with ("ON" before "O").
+ */
 bool scanEnum(const Format& f, const std::string& at, Value& got, std::size_t& used, std::string& error)
 {
     std::size_t best = std::string::npos;
@@ -336,9 +351,12 @@ bool scanEnum(const Format& f, const std::string& at, Value& got, std::size_t& u
 
 } // namespace
 
-// Read one conversion from the input, as scanf does: numbers and words may
-// follow spaces; %c, %r, %[ and %{ take the input exactly. With '?' the
-// field may be absent (value 0 or empty).
+/**
+ * @brief Read one conversion from the input, as scanf does: numbers and words
+ *        may follow spaces; %c, %r, %[ and %{ take the input exactly.
+ *
+ * With '?' the field may be absent (value 0 or empty).
+ */
 bool scanValue(const Format& f, const std::string& in, std::size_t& pos, Value& v, std::string& error)
 {
     /* Numbers and words may follow spaces, as in scanf; %c, %r, %[ and
@@ -408,8 +426,12 @@ bool scanValue(const Format& f, const std::string& in, std::size_t& pos, Value& 
     return true;
 }
 
-// Match an in message: literal text exactly, each conversion read, a
-// checksum checked. Extra input is an error when extraInputError.
+/**
+ * @brief Match an in message: literal text exactly, each conversion read, a
+ *        checksum checked.
+ *
+ * Extra input is an error when extraInputError.
+ */
 bool matchMessage(const std::vector<Item>& items, const std::string& input, bool extraInputError,
                   Value& value, bool& stored, std::string& error)
 {

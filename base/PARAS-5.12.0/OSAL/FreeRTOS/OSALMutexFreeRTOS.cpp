@@ -1,8 +1,7 @@
 // SPDX-License-Identifier: LicenseRef-PARAS
-/*
- * OSALMutexFreeRTOS.cpp
- *
- * FreeRTOS implementation of the PVA OSAL mutex interface.
+/**
+ * @file OSALMutexFreeRTOS.cpp
+ * @brief FreeRTOS implementation of the PVA OSAL mutex interface.
  */
 
 #include "OSALMutex.h"

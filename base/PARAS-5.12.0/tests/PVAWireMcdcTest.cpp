@@ -1,8 +1,9 @@
 // SPDX-License-Identifier: LicenseRef-PARAS
-/*
- * PVAWireMcdcTest: the pvData introspection and value codec (PVA/PVAWire)
- * on malformed and edge-case input, written to give each condition of its
- * decisions an independence pair (MC/DC):
+/**
+ * @file PVAWireMcdcTest.cpp
+ * @brief PVAWireMcdcTest: the pvData introspection and value codec
+ *        (PVA/PVAWire) on malformed and edge-case input, written to give each
+ *        condition of its decisions an independence pair (MC/DC):
  *
  *   - every size field as -1 (0xFF), extended (0xFE + 32-bit), over the
  *     limits, and truncated;
@@ -40,7 +41,7 @@ static bool desc(const Bytes& b)
     return desc(b, f, cache);
 }
 
-/* FieldDesc followed by its value. */
+/** @brief FieldDesc followed by its value. */
 static bool typed(const Bytes& b, PVValue& v, bool bigEndian = false)
 {
     IntrospectionCache cache;
@@ -56,7 +57,10 @@ static bool typed(const Bytes& b)
     return typed(b, v);
 }
 
-/* Every prefix of a valid encoding must be refused (truncation at each byte). */
+/**
+ * @brief Every prefix of a valid encoding must be refused (truncation at each
+ *        byte).
+ */
 static bool everyPrefixFails(const Bytes& b)
 {
     for(std::size_t n = 0; n < b.size(); ++n)

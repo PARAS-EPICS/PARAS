@@ -1,6 +1,9 @@
 // SPDX-License-Identifier: LicenseRef-PARAS
-// Implementation of scopeview.h: the header describes what it shows,
-// which PVs it uses and how it is configured.
+/**
+ * @file scopeview.cpp
+ * @brief Implementation of scopeview.h: the header describes what it shows,
+ *        which PVs it uses and how it is configured.
+ */
 #include "scopeview.h"
 #include <QPainter>
 #include <QPen>

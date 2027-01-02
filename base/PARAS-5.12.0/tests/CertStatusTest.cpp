@@ -1,10 +1,12 @@
 // SPDX-License-Identifier: LicenseRef-PARAS
-/*
- * Certificate-status classification (PVA/Spva/CertStatus): every branch of
- * classify() and age(), and checkOcsp() on input that is not a usable OCSP
- * response, for MC/DC coverage. Signed OCSP responses (good, revoked,
- * foreign signer, another certificate, stale) are tested end to end by
- * tests/spva_status_test.py against FakePvacms.
+/**
+ * @file CertStatusTest.cpp
+ * @brief Certificate-status classification (PVA/Spva/CertStatus): every branch
+ *        of classify() and age(), and checkOcsp() on input that is not a usable
+ *        OCSP response, for MC/DC coverage.
+ *
+ * Signed OCSP responses (good, revoked, foreign signer, another certificate,
+ * stale) are tested end to end by tests/spva_status_test.py against FakePvacms.
  */
 #include "Spva/CertStatus.h"
 
@@ -18,7 +20,7 @@ static int failures = 0;
 #define CHECK(cond) do { if(!(cond)) { ++failures; \
     std::printf("FAIL %s:%d: %s\n", __FILE__, __LINE__, #cond); } } while(0)
 
-static const int64_t NOW = 1800000000;          // 2027-01-15
+static const int64_t NOW = 1800000000;          ///< 2027-01-15
 static const int64_t HOUR = 3600;
 
 static OcspResult verified(OcspResult::Status status, int64_t thisUpdate, int64_t nextUpdate)

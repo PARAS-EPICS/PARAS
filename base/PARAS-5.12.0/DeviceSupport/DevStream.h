@@ -1,21 +1,24 @@
 /* SPDX-License-Identifier: LicenseRef-PARAS */
 #ifndef PARAS_DEV_STREAM_H
 #define PARAS_DEV_STREAM_H
-/*
- * "stream" device support: EPICS StreamDevice protocol files (.proto) for
- * message-based devices (power supplies, gauges, controllers) over TCP
- * (serial devices through a terminal server). Records: ai, ao, bi, bo, longin, longout, mbbi, mbbo,
- * stringin, stringout. Guide: docs/STREAM.md.
+/**
+ * @file DevStream.h
+ * @brief "stream" device support: EPICS StreamDevice protocol files (.proto)
+ *        for message-based devices (power supplies, gauges, controllers) over
+ *        TCP (serial devices through a terminal server).
+ *
+ * Records: ai, ao, bi, bo, longin, longout, mbbi, mbbo, stringin, stringout.
+ * Guide: docs/STREAM.md.
  *
  *   record(ai, "PS1:I") {
  *       field(DTYP, "stream")
- *       field(INP,  "@danfysik.proto getCurrent PS1")
+ *       field(INP,  "\@danfysik.proto getCurrent PS1")
  *       field(SCAN, "1 second")
  *   }
  *
- * Link: "@<file> <protocol>[(arg1,arg2,...)] <port>"; the file
+ * Link: "@\<file> \<protocol>[(arg1,arg2,...)] \<port>"; the file
  * is found as given or in STREAM_PROTOCOL_PATH; the port is a name (defined
- * by PARAS_STREAM_PORT_<NAME>) or host:port (DeviceSupport/StreamPort.h).
+ * by PARAS_STREAM_PORT_\<NAME>) or host:port (DeviceSupport/StreamPort.h).
  *
  * A scan (or event, or link) runs the protocol on the port's worker task
  * and the record completes when it is done (asynchronous device support,
@@ -23,7 +26,7 @@
  * A put runs it at once, so the client gets the device's answer. Either
  * way it holds the port for the whole protocol, bounded by its timeouts; a
  * port that is down fails at once (reconnects in the background). Records with SCAN "I/O Intr" and a protocol starting with
- * "in" process for each matching unsolicited message. Outputs run @init at
+ * "in" process for each matching unsolicited message. Outputs run \@init at
  * start, so they start from the device's value.
  *
  * Integer formats on ai/ao/mbbi/mbbo go through RVAL (the record converts:
@@ -59,7 +62,9 @@ public:
     bool acceptsOutputLink() const override { return isOutput(); }
     bool isOutput() const { return kind_ == Ao || kind_ == Bo || kind_ == Longout || kind_ == Mbbo || kind_ == Stringout; }
 
-    /* Split "@file protocol(arg1,arg2) PORT" into its parts. */
+    /**
+     * @brief \@brief Split "\@file protocol(arg1,arg2) PORT" into its parts.
+     */
     static bool parseLink(const std::string& link, std::string& file, std::string& protocol,
                           std::vector<std::string>& args, std::string& port, std::string& error);
 private:
