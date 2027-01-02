@@ -56,6 +56,10 @@ extern const unsigned long paras_rootfs_tar_size;
 /* Demo/PVAServerDemo/main.cpp */
 extern int main(int argc, char **argv);
 
+/*
+ * libbsd networking: loopback, then the interface with the build's address
+ * (PARAS_RTEMS_IFNAME, PARAS_RTEMS_IPADDR) and the default route.
+ */
 static void paras_network_init(void)
 {
     static char *ifcfg[] = {
@@ -79,6 +83,10 @@ static void paras_network_init(void)
            PARAS_RTEMS_NETMASK, PARAS_RTEMS_GATEWAY);
 }
 
+/*
+ * The RTEMS entry task: start libbsd, configure the network, then run the
+ * demo's main; when it returns RTEMS ends (QEMU with -no-reboot exits).
+ */
 rtems_task Init(rtems_task_argument arg)
 {
     static char *argv[] = {

@@ -166,6 +166,9 @@ unsigned envNumber(const char* name, unsigned fallback)
     return (end != v && *end == '\0' && n > 0) ? static_cast<unsigned>(n) : fallback;
 }
 
+// The CA server settings: the build's defaults, then EPICS_CA_SERVER_PORT,
+// EPICS_CA_REPEATER_PORT (beacons), EPICS_CA_MAX_ARRAY_BYTES and
+// EPICS_CAS_BEACON_ADDR_LIST from the environment.
 paras::ca::CAServerConfig configFromEnvironment()
 {
     paras::ca::CAServerConfig c = buildTimeConfig();
@@ -185,6 +188,9 @@ paras::ca::CAServerConfig configFromEnvironment()
 
 } // namespace
 
+// Linux: load the database and DBD (arguments, or the test database), start
+// the servers and the shell; SIGINT/SIGTERM (or the shell's exit) stop
+// the IOC.
 int main(int argc, char** argv)
 {
     const char* dbFile  = (argc > 1) ? argv[1] : "Demo/db/paras_ioc_test.db";
@@ -263,6 +269,7 @@ extern "C" __attribute__((weak)) void paras_time_init(void)
 }
 
 #if PARAS_SHELL
+// The shell on its own task (FreeRTOS).
 static void IOCShellTask(void*)
 {
     static paras::shell::FreeRTOSConsole shellConsole;
@@ -306,6 +313,8 @@ static void CAPVAApplicationTask(void*)
     vTaskDelete(nullptr);
 }
 
+// FreeRTOS: load the database and DBD, bring up the network, create the
+// application task, start the scheduler.
 int main(int argc, char** argv)
 {
     const char* dbFile  = (argc > 1) ? argv[1] : "Demo/db/paras_ioc_test.db";
@@ -365,6 +374,7 @@ static OS_TCB  g_appTcb;
 static CPU_STK g_appStack[PARAS_UCOS_APP_STACK_WORDS];
 
 #if PARAS_SHELL
+// The shell on its own task (uC/OS-III).
 static void startIOCShell()
 {
     pva::osal::ITask* task = pva::osal::createTask(
@@ -387,6 +397,8 @@ static void startIOCShell()
 }
 #endif
 
+// The application task (uC/OS-III): start the tick, set the clock, start
+// the servers (the database was loaded in main) and the shell.
 static void UcosApplicationTask(void*)
 {
     OS_ERR err;
@@ -409,6 +421,8 @@ static void UcosApplicationTask(void*)
         OSTimeDly(OS_CFG_TICK_RATE_HZ, OS_OPT_TIME_DLY, &err);
 }
 
+// uC/OS-III: load the database and DBD, OSInit, create the application
+// task, OSStart.
 int main(int argc, char** argv)
 {
     const char* dbFile  = (argc > 1) ? argv[1] : "Demo/db/paras_ioc_test.db";
@@ -461,6 +475,8 @@ extern "C" __attribute__((weak)) void paras_time_init(void)
  * Init ends RTEMS (QEMU started with -no-reboot exits). */
 static std::atomic<bool> g_rtemsShutdownRequested(false);
 
+// RTEMS, called from Init (rtems_init.c): load /paras/ioc.db and the DBD,
+// serve until stopped.
 int main(int argc, char** argv)
 {
     const char* dbFile  = (argc > 1) ? argv[1] : "/paras/ioc.db";

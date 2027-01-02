@@ -402,6 +402,8 @@ void CAChannel::onConnection(const ConnectionCallback& callback)
         callback(true);
 }
 
+// READ_NOTIFY as DBR_TIME_<native type> (value, alarm, time stamp); on a
+// channel that is not connected the callback gets an error at once.
 void CAChannel::get(const GetCallback& callback)
 {
     std::shared_ptr<Context::Impl> c = ctx.lock();
@@ -426,6 +428,10 @@ void CAChannel::get(const GetCallback& callback)
         callback(Status::error(ECA_DISCONN, "channel not connected"), Data());
 }
 
+// A put. Text goes as DBR_STRING, an enum as DBR_ENUM, numbers as
+// DBR_DOUBLE; the server converts. Without a callback a plain WRITE, with
+// one a WRITE_NOTIFY (completion after the record has processed). More
+// elements than the channel holds: refused, nothing sent (ECA_BADCOUNT).
 bool CAChannel::put(const Value& value, const PutCallback& callback)
 {
     std::shared_ptr<Context::Impl> c = ctx.lock();
@@ -472,6 +478,8 @@ bool CAChannel::put(const Value& value, const PutCallback& callback)
     return false;
 }
 
+// EVENT_ADD with the DBE mask (default value and alarm). It lives as long
+// as the returned Subscription and is added again after a reconnect.
 std::shared_ptr<Subscription> CAChannel::monitor(unsigned mask, const MonitorCallback& callback)
 {
     std::shared_ptr<Context::Impl> c = ctx.lock();
@@ -489,6 +497,7 @@ std::shared_ptr<Subscription> CAChannel::monitor(unsigned mask, const MonitorCal
     return std::shared_ptr<Subscription>(new CASubscription(c, shared_from_this(), subid));
 }
 
+// CLEAR_CHANNEL if connected, then drop the channel's requests.
 void CAChannel::close()
 {
     std::shared_ptr<Context::Impl> c = ctx.lock();
@@ -550,6 +559,7 @@ Context::Impl::~Impl()
     delete mutex;
 }
 
+// Bind the UDP search socket and start the search task.
 void Context::Impl::start()
 {
     if(udp == 0 || !udp->bind(0))
@@ -566,6 +576,7 @@ void Context::Impl::start()
         running.store(false);
 }
 
+// Stop the search task and every circuit's task.
 void Context::Impl::stop()
 {
     if(!running.exchange(false))
@@ -594,6 +605,9 @@ void Context::Impl::stop()
     }
 }
 
+// The search task: receive replies, and send the searches that are due.
+// Each unanswered search doubles the channel's interval, up to
+// EPICS_CA_MAX_SEARCH_PERIOD, as EPICS does.
 void Context::Impl::searchLoop()
 {
     uint8_t buf[2048];
@@ -630,6 +644,9 @@ void Context::Impl::searchLoop()
     }
 }
 
+// Datagrams of up to about 1 kB: a VERSION, then one SEARCH per name, to
+// every address of EPICS_CA_ADDR_LIST (and the broadcast address with
+// EPICS_CA_AUTO_ADDR_LIST).
 void Context::Impl::sendSearches(const std::vector<std::shared_ptr<CAChannel> >& due)
 {
     /* Datagrams of up to ~1 kB: VERSION, then SEARCH requests. */
@@ -656,6 +673,8 @@ void Context::Impl::sendSearches(const std::vector<std::shared_ptr<CAChannel> >&
     }
 }
 
+// Search replies: a channel still searching gets the server's address and
+// a circuit (one TCP connection per server, shared by its channels).
 void Context::Impl::onDatagram(const uint8_t* data, int len, const char* from)
 {
     std::size_t at = 0;
@@ -767,6 +786,7 @@ void Context::Impl::circuitReady(Circuit* circuit)
             sendCreate(*it->second);
 }
 
+// A circuit closed: its channels report the disconnect and search again.
 void Context::Impl::circuitDown(Circuit* circuit)
 {
     std::vector<std::function<void()> > calls;
@@ -789,6 +809,9 @@ void Context::Impl::circuitDown(Circuit* circuit)
         calls[i]();
 }
 
+// A circuit's task: connect, send VERSION, HOST_NAME and CLIENT_NAME (the
+// identity the server's access security sees), then read messages. A
+// silent server gets an ECHO; no answer means it is dead.
 void Circuit::run()
 {
     std::shared_ptr<Context::Impl> c = ctx.lock();
@@ -859,6 +882,9 @@ void Circuit::run()
     c->circuitDown(this);
 }
 
+// One message from a server, by command: channel created (with its native
+// type and count), access rights, read/write replies, monitor events,
+// errors, echo. Callbacks are collected and run after the lock.
 void Context::Impl::onMessage(Circuit* circuit, const Header& h, const uint8_t* payload)
 {
     std::vector<std::function<void()> > calls;
@@ -1058,6 +1084,8 @@ std::string Context::tlsDescription() const
     return detail::pvaTlsDescription(pva);
 }
 
+// A channel by name. "ca://" or "pva://" in front chooses the protocol;
+// otherwise the default provider (PARAS_CLIENT_PROVIDER).
 std::shared_ptr<Channel> Context::channel(const std::string& requested)
 {
     std::string name = requested;

@@ -90,6 +90,8 @@ extern "C" __attribute__((weak)) void paras_time_init(void)
 #define PARAS_SHELL_TASK_PRIORITY (tskIDLE_PRIORITY + 1)
 #endif
 
+// The shell task (FreeRTOS): the prompt loop with the IOC commands. When
+// the shell stops, the IOC keeps running.
 static void IOCShellTask(void *pvParameter)
 {
     PVAServerDemo *server = static_cast<PVAServerDemo *>(pvParameter);
@@ -107,6 +109,7 @@ static void IOCShellTask(void *pvParameter)
     vTaskDelete(nullptr);
 }
 
+// Start the shell on its own task (FreeRTOS).
 static void startIOCShell(PVAServerDemo *server)
 {
     if(xTaskCreate(IOCShellTask, "IOCShell", PARAS_SHELL_TASK_STACK,
@@ -248,6 +251,8 @@ static OS_TCB  g_appTcb;
 static CPU_STK g_appStack[PARAS_UCOS_APP_STACK_WORDS];
 
 #if PARAS_SHELL
+// Start the shell on its own PARAS task (uC/OS-III); the console polls the
+// UART and yields.
 static void startIOCShell(PVAServerDemo *server)
 {
     /* Shell in its own PARAS task; RtosConsole polls and yields. */
@@ -272,6 +277,8 @@ static void startIOCShell(PVAServerDemo *server)
 }
 #endif
 
+// The application task (uC/OS-III): the tick (the first task must start
+// it), then the server.
 static void UcosApplicationTask(void *argument)
 {
     PVAServerDemo *server = static_cast<PVAServerDemo *>(argument);
@@ -350,6 +357,8 @@ extern "C" __attribute__((weak)) void paras_time_init(void)
 static std::atomic<bool> g_rtemsShutdownRequested(false);
 
 #if PARAS_SHELL
+// Start the shell on its own task (RTEMS); console reads block in termios,
+// so it can use the plain blocking read.
 static void startIOCShell(PVAServerDemo *server)
 {
     /* Console reads block inside RTEMS (termios), so the shell can use the
@@ -417,6 +426,7 @@ extern "C" __attribute__((weak)) void paras_time_init(void)
 static pva::osal::Atomic<bool> g_zephyrShutdownRequested(false);
 
 #if PARAS_SHELL
+// Start the shell on its own task (Zephyr); the console polls the UART.
 static void startIOCShell(PVAServerDemo *server)
 {
     /* RtosConsole polls the console UART (paras_console_read_char) and
@@ -453,6 +463,8 @@ extern "C" int paras_pvaserver_main(int argc, char **argv);
 #define PARAS_DEMO_MAIN main
 #endif
 
+// The common start-up (main, or the RTEMS/Zephyr entry calls it): database
+// and DBD from the arguments or the defaults, then load and run.
 int PARAS_DEMO_MAIN(int argc, char **argv)
 {
     const char *dbFile =

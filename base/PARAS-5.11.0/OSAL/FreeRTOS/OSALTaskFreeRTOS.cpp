@@ -205,6 +205,8 @@ ITask* createTask(
                             PVA_OSAL_FREERTOS_TASK_PRIORITY);
 }
 
+// A task with a name, stack size in bytes (rounded up to stack words; 0 for
+// the default, never below the minimum) and a PARAS priority.
 ITask* createTask(
     const std::function<void()>& function,
     const char* name,

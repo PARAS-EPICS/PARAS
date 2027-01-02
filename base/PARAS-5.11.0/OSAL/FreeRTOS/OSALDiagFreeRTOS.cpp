@@ -27,6 +27,8 @@ extern "C" {
 namespace pva {
 namespace osal {
 
+// The shell's network report: address, the GEM receive and transmit ring
+// sizes, and FreeRTOS+TCP's own socket table (FreeRTOS_netstat).
 std::string freertosNetworkReport()
 {
     char line[200];
@@ -52,6 +54,7 @@ std::string freertosNetworkReport()
     return out;
 }
 
+// Heap: bytes free now and the lowest ever (the margin that is left).
 std::string freertosMemoryReport()
 {
     char line[160];
@@ -71,6 +74,8 @@ std::string freertosMemoryReport()
     return out;
 }
 
+// Every task with its state, priority and unused stack; needs
+// configUSE_TRACE_FACILITY 1 (otherwise it says so).
 std::string freertosTaskReport()
 {
 #if !defined(configUSE_TRACE_FACILITY) || (configUSE_TRACE_FACILITY == 0)

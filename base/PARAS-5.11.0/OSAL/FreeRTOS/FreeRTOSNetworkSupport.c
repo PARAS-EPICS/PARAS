@@ -91,6 +91,11 @@ static const uint8_t ucMACAddress[6] =
 static volatile int xPVA_NetworkUp = 0;
 
 
+/*
+ * Start FreeRTOS+TCP on the simulator's libslirp interface (user-mode NAT,
+ * no host configuration needed). The network is up when the IP event hook
+ * below reports it.
+ */
 int FreeRTOSNetworkInit(void)
 {
     BaseType_t xResult;
@@ -173,6 +178,10 @@ int FreeRTOSNetworkIsUp(void)
 
 
 
+/*
+ * FreeRTOS+TCP calls this when the network goes up (the address is known)
+ * or down; FreeRTOSNetworkIsUp() reports it.
+ */
 void vApplicationIPNetworkEventHook_Multi(
     eIPCallbackEvent_t eNetworkEvent,
     struct xNetworkEndPoint * pxEndPoint )
@@ -400,6 +409,9 @@ const char * pcApplicationHostnameHook( void )
 #if defined( ipconfigIPv4_BACKWARD_COMPATIBLE ) && \
     ( ipconfigIPv4_BACKWARD_COMPATIBLE == 0 )
 
+/*
+ * LLMNR/NBNS name queries: answer only for the name "PVA".
+ */
 BaseType_t xApplicationDNSQueryHook_Multi(
     struct xNetworkEndPoint * pxEndPoint,
     const char * pcName )

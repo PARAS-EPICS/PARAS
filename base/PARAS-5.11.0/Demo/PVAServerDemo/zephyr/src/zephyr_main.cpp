@@ -116,6 +116,8 @@ extern "C" int paras_pvaserver_main(int argc, char **argv);
 #define PARAS_ZEPHYR_DB_NAME "ioc.db"
 #endif
 
+// Zephyr entry: the database and DBD are compiled into the image (no file
+// system); their names here are only for messages.
 int main(void)
 {
     static char arg0[] = "PVAServerDemo";

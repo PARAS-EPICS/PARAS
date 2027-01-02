@@ -41,6 +41,7 @@ void paras_fault_init( void );
 
 int paras_test_main( int argc, char ** argv );
 
+// The driver test task: runs the test with PARAS_TEST_ARGS.
 static void prvTestTask( void * pvParameters )
 {
     static char a0[] = "drvtest";
@@ -57,6 +58,8 @@ static void prvTestTask( void * pvParameters )
     vTaskSuspend( nullptr );
 }
 
+// Driver test image entry: console, fault reporting, the test task, the
+// scheduler.
 int main( void )
 {
     paras_console_init();

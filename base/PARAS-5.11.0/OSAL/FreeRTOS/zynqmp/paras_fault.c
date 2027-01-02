@@ -24,6 +24,9 @@
 #include "xil_exception.h"
 #include "xil_printf.h"
 
+/*
+ * Print a number in hex without printf (a fault may have broken the heap).
+ */
 static void prvHex( unsigned long long ullValue, int iDigits )
 {
     static const char cHex[] = "0123456789abcdef";
@@ -40,6 +43,10 @@ static void prvHex( unsigned long long ullValue, int iDigits )
     xil_printf( "%s", cOut );
 }
 
+/*
+ * The exception class of ESR_EL1 in words (data abort, undefined
+ * instruction ...).
+ */
 static const char * prvClass( unsigned long long ullEsr )
 {
     switch( ( ullEsr >> 26 ) & 0x3Fu )
@@ -89,6 +96,11 @@ static void prvStackReport( void )
     #endif
 }
 
+/*
+ * On a CPU exception: print ESR, ELR (the faulting instruction), FAR (the
+ * faulting address), SPSR and the running task, then stop. This replaces a
+ * silent halt.
+ */
 static void prvReport( const char * pcWhat )
 {
     unsigned long long ullEsr, ullElr, ullFar, ullSpsr;

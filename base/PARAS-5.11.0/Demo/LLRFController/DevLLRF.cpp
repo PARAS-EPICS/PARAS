@@ -280,6 +280,8 @@ void setAlarm(LLRFRecord& m, int severity, const char* status, const std::string
     m.message = status == 0 ? std::string() : std::string(status) + (detail.empty() ? "" : ": " + detail);
 }
 
+// The link: "@<device> reg=<register>" (or wave=<channel>, diag=<name>) and
+// options such as group=; the device picks the driver (createDriver).
 bool parseLink(const std::string& link, std::string& device, LLRFRecord& m, std::string& error)
 {
     std::istringstream in(link);
@@ -419,6 +421,8 @@ void DevLLRF::destroyPrivateData(void* data)
     delete static_cast<LLRFRecord*>(data);
 }
 
+// Connect the record to its target. Outputs start from the controller's
+// current value (bumpless) and are then defined: not UDF, stamped now.
 long DevLLRF::initRecord(PVRecord& record, void* privateData)
 {
     LLRFRecord& m = *static_cast<LLRFRecord*>(privateData);
@@ -492,6 +496,9 @@ long DevLLRF::getIoIntInfo(int cmd, PVRecord& record, void* privateData, paras::
     return 0;
 }
 
+// I/O Intr records read the register snapshot of the frame that triggered
+// them; a passive record reads the live value. Returns "raw read" so the
+// record applies LINR/ESLO/EOFF.
 long DevLLRF::read(PVRecord& record, void* privateData)
 {
     LLRFRecord& m = *static_cast<LLRFRecord*>(privateData);
@@ -599,6 +606,7 @@ long DevLLRF::read(PVRecord& record, void* privateData)
     return rc;
 }
 
+// Write RVAL (VAL already converted by the record) to the register.
 long DevLLRF::write(PVRecord& record, void* privateData)
 {
     LLRFRecord& m = *static_cast<LLRFRecord*>(privateData);

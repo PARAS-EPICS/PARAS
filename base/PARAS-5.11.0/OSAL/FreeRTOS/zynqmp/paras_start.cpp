@@ -172,6 +172,8 @@ extern "C" void paras_time_init( void )
 #endif
 #endif
 
+// The IOC task: wait for the network, set the clock, then run the startup
+// script /paras/st.cmd like an EPICS IOC's st.cmd.
 static void paras_ioc_task( void * )
 {
     static char a0[] = "ioc";
@@ -188,6 +190,9 @@ static void paras_ioc_task( void * )
     vTaskDelete( nullptr );
 }
 
+// Board entry (application image): console and fault reporting, TOP=/paras,
+// the image's environment and TLS identity, the network, then the IOC task
+// and the scheduler.
 int main( void )
 {
     paras_console_init();
@@ -221,6 +226,8 @@ int main( void )
 
 #else /* the core's demo images */
 
+// Board entry (the core's demo images): load the built-in database and DBD
+// named at build time (PARAS_ROOTFS_DB, PARAS_ROOTFS_DBD) and run the IOC.
 int main( void )
 {
     static char a0[] = "paras";

@@ -80,6 +80,9 @@ bool channelFromName(const std::string& name, Channel& ch)
     return false;
 }
 
+// The driver for a link's device name: "sim" or "sim:<name>" (this
+// simulator), "net" or "net:<address>:<port>" (NetDriver). A board adds its
+// FPGA device here.
 Driver* createDriver(const std::string& device, std::string& error)
 {
     if(device == "sim" || device.compare(0, 4, "sim:") == 0)
@@ -117,6 +120,7 @@ Simulator::Simulator(const std::string& name)
     regs_[REG_FPGA_VERSION] = 0x0103;    // "1.3"
 }
 
+// Stop and join the simulation task, then its timer.
 Simulator::~Simulator()
 {
     running_ = false;
@@ -139,6 +143,8 @@ void Simulator::setInterruptHandler(InterruptHandler handler, void* arg)
     handlerArg_ = arg;
 }
 
+// Start the simulation task ("LLRFSimFPGA", playing the FPGA): it steps
+// the cavity model and raises the frame interrupt.
 bool Simulator::start(std::string& error)
 {
     if(running_)
@@ -168,6 +174,8 @@ bool Simulator::readRegister(Register reg, int32_t& value)
     return true;
 }
 
+// A setpoint write. Read-only registers are refused; FAULT_RESET is a pulse
+// that clears a latched interlock and reads back 0.
 bool Simulator::writeRegister(Register reg, int32_t value)
 {
     if(!registerWritable(reg))
@@ -233,6 +241,10 @@ void Simulator::run()
     }
 }
 
+// Advance the cavity model by dt: microphonics detuning (150 Hz and 30 Hz
+// lines and a slow random walk), the feedback loop on the measured phase,
+// first-order filling, and the interlock (reflected power above half the
+// forward power, over 50 W, for 30 ms).
 void Simulator::step(double dt)
 {
     time_ += dt;

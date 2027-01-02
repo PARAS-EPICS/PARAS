@@ -52,6 +52,8 @@ void putU32(uint8_t* p, uint32_t v)
 
 } // namespace
 
+// "net" (address from PARAS_LLRF_NET, else 127.0.0.1:29900) or
+// "net:<IPv4 address>:<port>".
 bool NetDriver::parseDevice(const std::string& device, std::string& host,
                             uint16_t& port, std::string& error)
 {
@@ -90,6 +92,8 @@ bool NetDriver::parseDevice(const std::string& device, std::string& host,
     return true;
 }
 
+// Register defaults until the IOC writes: RF off, open loop, 100 % field,
+// and the phase rotation that compensates the model's -37 degree cable.
 NetDriver::NetDriver(const std::string& device)
     : handler_(0), handlerArg_(0),
       mutex_(pva::osal::createMutex()),
@@ -130,6 +134,7 @@ void NetDriver::setInterruptHandler(InterruptHandler handler, void* arg)
     handlerArg_ = arg;
 }
 
+// Start the connection task (once).
 bool NetDriver::start(std::string& error)
 {
     if(running_)
@@ -185,6 +190,8 @@ bool NetDriver::latestFrame(Frame& frame)
     return true;
 }
 
+// The connection task: connect, run a session, and after a loss reconnect,
+// logging the loss once rather than at every attempt.
 void NetDriver::run()
 {
     bool reported = false;
@@ -229,6 +236,8 @@ bool NetDriver::readExact(pva::osal::ITcpSocket& socket, uint8_t* data, std::siz
     return got == size;
 }
 
+// Send the setpoints written since the last call; with all, every writable
+// register (except the fault-reset pulse), as at the start of a session.
 bool NetDriver::sendPendingWrites(pva::osal::ITcpSocket& socket, bool all)
 {
     uint8_t msg[kHeaderBytes + 8];
@@ -258,6 +267,10 @@ bool NetDriver::sendPendingWrites(pva::osal::ITcpSocket& socket, bool all)
     return true;
 }
 
+// One connection: send all setpoints first (the IOC owns them), then for
+// each FRAME from the model take its read-only registers and samples and
+// raise the frame "interrupt", as LLRFSimulator does. A frame not yet
+// consumed by DevLLRF counts a buffer overrun.
 bool NetDriver::session(pva::osal::ITcpSocket& socket)
 {
     /* The IOC owns the setpoints: send all of them first. */

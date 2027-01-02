@@ -204,6 +204,10 @@ int paras_trng_reg_access( uint32_t offset, int write, uint32_t * value )
     return 0;
 }
 
+/*
+ * Read count words from the entropy source, gap_us apart, with the time of
+ * each (the shell's entropy test uses this to show the source's quality).
+ */
 int paras_trng_sample( uint32_t * words, uint64_t * times_us, size_t count, uint32_t gap_us )
 {
     const uint64_t hz = paras_counter_hz();
@@ -259,6 +263,12 @@ const char * paras_entropy_source( void )
 /* Crude health check (stuck output): too many equal words in a row. */
 static int paras_entropy_failed = 0;
 
+/*
+ * The entropy callback of mbedTLS: fills buffer from the board's entropy
+ * source, folding each raw word into a byte, and fails when the source is
+ * stuck (too many equal words in a row). The jitter source prints a
+ * warning once: it is for QEMU and bring-up only.
+ */
 int paras_spva_entropy( unsigned char * buffer, size_t size )
 {
     static int warned = 0;

@@ -50,6 +50,9 @@ public:
 #include <iostream>
 #include <vector>
 
+// The demo IOC: database, IOC and PVA server, and PVA monitors fed from
+// the IOC's monitor events (EPICS semantics: MDEL/ADEL deadbands, alarm
+// changes).
 PVAServerDemo::PVAServerDemo()
     : database(),
 	  parasIOC(database),
@@ -126,6 +129,8 @@ bool PVAServerDemo::createRecordsFromDatabase(
     return loadRecords(records, filename);
 }
 
+// Create the records in the EPICS iocInit order: support init, pass 0 for
+// every record, forward links, pass 1, then add them and schedule scans.
 bool PVAServerDemo::loadRecords(const std::vector<DBRecordDef>& records,
                                 const char* filename)
 {

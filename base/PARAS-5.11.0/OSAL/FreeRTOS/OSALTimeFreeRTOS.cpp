@@ -37,6 +37,8 @@ int64_t g_baseSeconds = 0;
 int32_t g_baseNanoseconds = 0;
 uint64_t g_baseTicks = 0;
 
+// The tick count widened to 64 bits: FreeRTOS counts overflows in its
+// timeout state, so a 32-bit tick counter does not wrap after 49 days.
 uint64_t ticks64()
 {
     TimeOut_t state;
@@ -63,6 +65,9 @@ bool validTime(const TimeStamp& t)
 
 } // namespace
 
+// The current time: from the registered time provider if there is one,
+// else the calibrated clock (the time set last plus the ticks since). On
+// the POSIX simulator the host clock calibrates it once at first use.
 bool getCurrentTime(TimeStamp& now)
 {
     TimeProvider provider;
@@ -134,6 +139,7 @@ void setTimeProvider(TimeProvider provider, void* context)
     taskEXIT_CRITICAL();
 }
 
+// Calibrate the clock: remember this time and the tick count now.
 bool setCurrentTime(const TimeStamp& now)
 {
     if(!validTime(now))
