@@ -29,6 +29,7 @@
 
 /* ---- the plot ------------------------------------------------------------ */
 
+/** @brief The pressure plot of every gauge over the time window. */
 class VacuumPlot : public QWidget
 {
 public:
@@ -48,6 +49,7 @@ public:
     qint64 windowMs = 10 * 60 * 1000;
 
 protected:
+    /** @brief Draw the axes and traces. */
     void paintEvent(QPaintEvent *) override
     {
         QPainter p(this);
@@ -169,6 +171,7 @@ protected:
 
 /* ---- the tab ------------------------------------------------------------- */
 
+/** @brief A colour by name, or `fallback`. */
 static QColor colorFrom(const QString &name, const QColor &fallback)
 {
     QString n = name.trimmed().toLower();
@@ -177,6 +180,7 @@ static QColor colorFrom(const QString &name, const QColor &fallback)
     return c.isValid() ? c : fallback;
 }
 
+/** @brief The vacuum graph of the gauges in `settingsFile`. */
 VacuumGraph::VacuumGraph(const QString &settingsFile, QWidget *parent)
     : QWidget(parent), m_intervalMs(1000), m_logEnabled(false), m_log(nullptr)
 {
@@ -250,11 +254,13 @@ VacuumGraph::VacuumGraph(const QString &settingsFile, QWidget *parent)
     m_timer->start(qMax(200, m_intervalMs));
 }
 
+/** @brief Closes the log. */
 VacuumGraph::~VacuumGraph()
 {
     if (m_log) m_log->close();
 }
 
+/** @brief Read the gauges and options. */
 void VacuumGraph::readSettings(const QString &file)
 {
     QSettings s(file, QSettings::IniFormat);
@@ -297,6 +303,7 @@ void VacuumGraph::readSettings(const QString &file)
     if (!(m_plot->yMax > m_plot->yMin)) { m_plot->yMin = 1e-7; m_plot->yMax = 1e-2; }
 }
 
+/** @brief A new pressure. */
 void VacuumGraph::onValue(const QString &pv, const QVariant &value)
 {
     bool ok = false;
@@ -311,12 +318,14 @@ void VacuumGraph::onValue(const QString &pv, const QVariant &value)
     refreshReadings();
 }
 
+/** @brief Connected or disconnected. */
 void VacuumGraph::onConnection(const QString &pv, bool connected)
 {
     for (VacuumGauge &g : m_gauges) if (g.pv == pv) g.connected = connected;
     refreshReadings();
 }
 
+/** @brief Update the readings. */
 void VacuumGraph::refreshReadings()
 {
     for (int i = 0; i < m_gauges.size() && i < m_readings.size(); ++i) {
@@ -327,6 +336,7 @@ void VacuumGraph::refreshReadings()
     }
 }
 
+/** @brief Add a sample of every gauge (and log it). */
 void VacuumGraph::sample()
 {
     const qint64 now = QDateTime::currentMSecsSinceEpoch();
@@ -357,6 +367,7 @@ void VacuumGraph::sample()
     }
 }
 
+/** @brief Open the log file. */
 void VacuumGraph::openLog()
 {
     if (m_log) { m_log->close(); delete m_log; m_log = nullptr; }
@@ -380,6 +391,7 @@ void VacuumGraph::openLog()
     m_status->setText(tr("Logging to %1").arg(name));
 }
 
+/** @brief Show the last 10 min .. 24 h. */
 void VacuumGraph::setWindowMinutes(int index)
 {
     const int minutes[] = {10, 30, 60, 240, 720, 1440};
@@ -387,6 +399,7 @@ void VacuumGraph::setWindowMinutes(int index)
     m_plot->update();
 }
 
+/** @brief Use a logarithmic axis. */
 void VacuumGraph::toggleLogScale(bool on)
 {
     m_plot->log = on;

@@ -13,6 +13,7 @@
 #include<QSettings>
 #include<DigitalOut/doutbuttondetails.h>
 #include<ParasPVManager.h>
+/** @brief A digital output `id`. */
 DigitalOut::DigitalOut(QString id, QWidget *parent) : QWidget(parent),idKey(id)
 {
    // idKey=id;
@@ -52,12 +53,14 @@ DigitalOut::DigitalOut(QString id, QWidget *parent) : QWidget(parent),idKey(id)
 
 }
 
+/** @brief Set the font. */
 void DigitalOut::setFont(const QFont & f)
 {
     /// This is a public slot. Can be set from outside.
     rb->setFont(f);
 }
 
+/** @brief Read the settings (INI_FILE_PATH). */
 void DigitalOut::loadSettings()
 {
 
@@ -68,6 +71,7 @@ void DigitalOut::loadSettings()
 
 }
 
+/** @brief A new value: show its text. */
 void DigitalOut::updateText(const QString& data,QString pvn)
 {
    /// This is slot , which is called when the dataAvailable
@@ -86,6 +90,7 @@ void DigitalOut::updateText(const QString& data,QString pvn)
   emit stateChanged(rb->isChecked());
 }
 
+/** @brief Update the colours. */
 void DigitalOut::updateState(const QString& /*data*/)
 {
 
@@ -95,6 +100,7 @@ void DigitalOut::updateState(const QString& /*data*/)
 }
 
 
+/** @brief Toggle: write the opposite state. */
 void DigitalOut::onRadioButtonClick()
 {
     /// This is slot connected with the Radio button Click.
@@ -110,6 +116,7 @@ void DigitalOut::onRadioButtonClick()
     }
 }
 
+/** @brief Press-release button, press: write the opposite state. */
 void DigitalOut::onRadioButtonPressed()
 {
     /// Press-release button, press: write the opposite of the present state.
@@ -120,6 +127,7 @@ void DigitalOut::onRadioButtonPressed()
     }
 }
 
+/** @brief Press-release button, release: write the previous state. */
 void DigitalOut::onRadioButtonReleased()
 {
     /// Press-release button, release: write back the value from before the
@@ -136,11 +144,13 @@ bool DigitalOut::canWrite() const
     return pvm && pvm->isConnected() && !pvm->getCurrentState().isEmpty() && rb->isEnabled();
 }
 
+/** @brief Write `value`. */
 void DigitalOut::writeValue(int value)
 {
     ParasPVManager::shared()->writePV(pvName, value);
 }
 
+/** @brief Show a disconnection and stop a press-release cycle. */
 void DigitalOut::onConnectionChanged(const QString &, bool state)
 {
     /// Disconnected: show it, as QE widgets did, and stop a press-release cycle.
@@ -151,6 +161,7 @@ void DigitalOut::onConnectionChanged(const QString &, bool state)
     }
 }
 
+/** @brief Hide or show the widget. */
 void DigitalOut::hideWidget(bool state)
 {
    if(state)
@@ -165,6 +176,7 @@ void DigitalOut::hideWidget(bool state)
 
 
 
+/** @brief Use PV `vnp_str` (its button details from the configuration). */
 void DigitalOut::setVariableNameProperty(QString  vnp_str)
 {
     /// This is a Public Method. This receives the Pv Name
@@ -227,6 +239,7 @@ void DigitalOut::setVariableNameProperty(QString  vnp_str)
 
 }
 
+/** @brief Colour by state. */
 void DigitalOut::updatePellete()
 {
     if(pvm->getIntegerValue()==0)
@@ -262,6 +275,7 @@ void DigitalOut::updatePellete()
 
 
 
+/** @brief The text colours of the two states. */
 void DigitalOut::createPalette()
 {
     /// Creating default text color string for zero and one state
@@ -283,6 +297,7 @@ void DigitalOut::createPalette()
 
 
 
+/** @brief Create the radio button. */
 void DigitalOut::createRadioButton()
 {
     /// Creating new Radio Button.
@@ -304,6 +319,7 @@ void DigitalOut::createRadioButton()
 }
 
 
+/** @brief Read the button details of PV `pvnm`. */
 void DigitalOut::getButtonDetails(QString pvnm)
 {
     DoutButtonDetails *b_deails= DoutButtonDetails::getInstance();

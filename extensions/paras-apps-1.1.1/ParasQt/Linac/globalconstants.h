@@ -9,12 +9,15 @@
 
 #include <QObject>
 
+/** @brief Shared string constants. */
 class GlobalConstants : public QObject
 {
     Q_OBJECT
 public:
     explicit GlobalConstants(QObject *parent = 0);
+    /** @brief "". */
     static char * getBlankString(){return "";}
+    /** @brief " ". */
     static char * getSpaceString(){return " ";}
 signals:
 

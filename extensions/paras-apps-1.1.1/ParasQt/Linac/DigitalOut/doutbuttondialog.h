@@ -13,6 +13,7 @@ namespace Ui {
 class DoutButtonDialog;
 }
 
+/** @brief A dialog to set a button's colours, font size and type. */
 class DoutButtonDialog : public QDialog
 {
     Q_OBJECT

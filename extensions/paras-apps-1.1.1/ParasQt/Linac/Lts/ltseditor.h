@@ -15,12 +15,17 @@
  */
 #include <QWidget>
 
+/**
+ * @brief An editor of the LTS (low-level timing) PVs listed in the settings.
+ */
 class LtsEditor : public QWidget
 {
     Q_OBJECT
 public:
     explicit LtsEditor(const QString &settingsFile, QWidget *parent = 0);
+    /** @brief The tooltip text. */
     QString toolTipText() const { return m_tooltip; }
+    /** @brief True when no PVs are configured. */
     bool isEmpty() const { return m_rows == 0; }
 signals:
     void message(const QString &text);

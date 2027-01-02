@@ -16,6 +16,7 @@
 #include <QObject>
 #include<pvmonitor.h>
 
+/** @brief Hands out one PvMonitor per PV name. */
 class PvMonitorFactory : public QObject
 {
     Q_OBJECT

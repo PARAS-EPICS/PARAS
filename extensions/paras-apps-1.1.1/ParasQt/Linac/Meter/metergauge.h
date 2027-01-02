@@ -14,6 +14,7 @@
 #include <QWidget>
 #include <QString>
 
+/** @brief A meter: circular dial or linear (optionally logarithmic) scale. */
 class MeterGauge : public QWidget
 {
     Q_OBJECT
@@ -22,9 +23,12 @@ public:
     explicit MeterGauge(QWidget *parent = 0);
 
     void setType(Type t);
+    /** @brief The type. */
     Type type() const { return m_type; }
     void setRange(double low, double high);
+    /** @brief The low end. */
     double low() const { return m_low; }
+    /** @brief The high end. */
     double high() const { return m_high; }
     void setMajorInterval(double v);   ///< <= 0: chosen from the range
     void setMinorInterval(double v);   ///< <= 0: chosen from the range

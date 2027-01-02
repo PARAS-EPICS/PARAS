@@ -15,6 +15,7 @@
 #include <QWidget>
 #include<QLabel>
 #include<pvmonitor.h>
+/** @brief The states of a few digital input PVs. */
 class DigitalInWidget : public QWidget
 {
     Q_OBJECT

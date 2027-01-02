@@ -83,6 +83,7 @@ ContinousButtonsGroupBox::ContinousButtonsGroupBox(QWidget *parent) :
 
 }
 
+/** @brief Press button `buttonType` (up, stop or down). */
 void ContinousButtonsGroupBox::clickButton(int buttonType)
 {
 
@@ -104,17 +105,20 @@ void ContinousButtonsGroupBox::clickButton(int buttonType)
     }
 }
 
+/** @brief Enable the up button. */
 void ContinousButtonsGroupBox::setEnabledUpButton(bool condition)
 {
     continuousUpPb->setEnabled(condition);
 }
 
+/** @brief Enable the down button. */
 void ContinousButtonsGroupBox::setEnabledDownButton(bool condition)
 {
     continousDownPb->setEnabled(condition);
 }
 
 
+/** @brief Use the repeat interval of rate `mode`. */
 void ContinousButtonsGroupBox::receiveTimeIntervalMode(int mode)
 {
     if(mode==AnalogControlConstants::RATE_SLOW)
@@ -137,6 +141,7 @@ void ContinousButtonsGroupBox::receiveTimeIntervalMode(int mode)
 }
 
 
+/** @brief Set the repeat interval in ms (non-negative). */
 void ContinousButtonsGroupBox::setTimeInterval(int interval)
 {
 
@@ -158,6 +163,7 @@ void ContinousButtonsGroupBox::setTimeInterval(int interval)
 
 }
 
+/** @brief Signal one step in the present mode. */
 void ContinousButtonsGroupBox::onTimerTimeout()
 {
    emit timeOut(presentMode);
@@ -173,6 +179,7 @@ void ContinousButtonsGroupBox::onTimerTimeout()
 
 
 
+/** @brief Start moving up. */
 void ContinousButtonsGroupBox::continuousUpPbclicked()
 {
     /// this private slot is called when continuousUpPb button is clicked.
@@ -182,6 +189,7 @@ void ContinousButtonsGroupBox::continuousUpPbclicked()
 
 }
 
+/** @brief Start moving down. */
 void ContinousButtonsGroupBox::continuousDownPbclicked()
 {
     /// this private slot is called when continuousDownPb button is clicked.
@@ -193,6 +201,7 @@ void ContinousButtonsGroupBox::continuousDownPbclicked()
    timer->start(timeoutTime);
 }
 
+/** @brief Stop. */
 void ContinousButtonsGroupBox::stopPbclicked()
 {
     /// this private slot is called when stopPb button is clicked.
@@ -204,6 +213,7 @@ void ContinousButtonsGroupBox::stopPbclicked()
 
 }
 
+/** @brief Start or stop the timer for the present mode. */
 void ContinousButtonsGroupBox::changeState()
 {
     switch(presentMode)
@@ -229,6 +239,7 @@ void ContinousButtonsGroupBox::changeState()
     }
 }
 
+/** @brief Show `pb` as active or not. */
 void ContinousButtonsGroupBox::changeLook(QPushButton *pb,bool state)
 {
     /* Change look is a private function which change the look of the active button.
@@ -252,6 +263,7 @@ void ContinousButtonsGroupBox::changeLook(QPushButton *pb,bool state)
     }
 }
 
+/** @brief True while moving. */
 bool ContinousButtonsGroupBox::isTimerRunning() const
 {
     /* This is a public function which inform that timer is running or not.
@@ -261,6 +273,7 @@ bool ContinousButtonsGroupBox::isTimerRunning() const
 }
 
 
+/** @brief Set the repeat interval of rate `mode`. */
 void ContinousButtonsGroupBox::setTimeIntervalValues(int mode,int value)
 {
 

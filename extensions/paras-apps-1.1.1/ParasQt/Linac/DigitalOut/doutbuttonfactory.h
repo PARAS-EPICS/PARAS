@@ -15,6 +15,7 @@
 
 #include <QObject>
 #include<QMap>
+/** @brief Creates the configured output widget for a PV. */
 class DoutButtonFactory : public QObject
 {
     Q_OBJECT

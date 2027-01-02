@@ -5,6 +5,7 @@
  */
 #include "analogcontrolconstants.h"
 
+/** @brief No state. */
 AnalogControlConstants::AnalogControlConstants(QWidget *parent) : QWidget(parent)
 {
 

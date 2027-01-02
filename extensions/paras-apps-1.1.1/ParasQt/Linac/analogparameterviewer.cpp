@@ -11,6 +11,7 @@
 #include<QPainter>
 #include<QPen>
 #include <QPaintEvent>
+/** @brief A viewer with name, value and unit labels (conversion factor 1). */
 AnalogParameterViewer::AnalogParameterViewer(QWidget *parent) : QWidget(parent),convFactor(1.00)
 {
 parameterLabel=new QLabel(this);
@@ -41,6 +42,7 @@ setLayout(hbox1);
 setFixedHeight(50);
 }
 
+/** @brief Draw the boundary rectangle. */
 void AnalogParameterViewer::paintEvent(QPaintEvent *) //aPaintEvent
 {
 /// This draws the boundary rectangle

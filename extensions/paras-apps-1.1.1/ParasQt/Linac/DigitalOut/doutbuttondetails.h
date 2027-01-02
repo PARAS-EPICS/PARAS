@@ -15,6 +15,10 @@
 
 #include <QObject>
 #include<QMap>
+/**
+ * @brief The configured details of each digital output button (type, colours,
+ *        images).
+ */
 class DoutButtonDetails : public QObject
 {
     Q_OBJECT
@@ -28,6 +32,7 @@ public:
 
 
 
+    /** @brief Field positions in a configuration line. */
     enum Location{PARAMETER_NAME_LOCATION=0,PV_KEY_LOCATION,BUTTON_TYPE_LOCATION,FUNCTIONAL_TYPE_LOCATION,
           HIGH_TEXT_COLOR_LOCATION,LOW_TEXT_COLOR_LOCATION,HIGH_IMAGE_LOCATION,LOW_IMAGE_LOCATION};
 

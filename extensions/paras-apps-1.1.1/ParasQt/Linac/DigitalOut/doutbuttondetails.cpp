@@ -14,6 +14,7 @@ DoutButtonDetails * DoutButtonDetails::_theOnlyInstance;
 
 
 
+/** @brief Reads the configuration. */
 DoutButtonDetails::DoutButtonDetails(QObject *parent) : QObject(parent)
 {
    readConfigFile();
@@ -21,6 +22,7 @@ DoutButtonDetails::DoutButtonDetails(QObject *parent) : QObject(parent)
 }
 
 
+/** @brief Forgets the single instance. */
 DoutButtonDetails::~DoutButtonDetails()
 {
 
@@ -30,6 +32,7 @@ DoutButtonDetails::~DoutButtonDetails()
 }
 
 
+/** @brief The single instance (created on first use). */
 DoutButtonDetails*  DoutButtonDetails::getInstance()
 {
 
@@ -44,6 +47,7 @@ DoutButtonDetails*  DoutButtonDetails::getInstance()
 }
 
 
+/** @brief Field `parameter` of the button of PV `pvnm`. */
 QString DoutButtonDetails::getDoutButtonParameter(const QString & pvnm,int parameter)
 {
     checkPvName(pvnm);
@@ -88,6 +92,7 @@ return returnString;
 
 
 
+/** @brief True when `nm` is configured. */
 bool DoutButtonDetails::checkPvName(const QString & nm)
 {
     if(!pvPropertiesMap.contains(nm))
@@ -99,6 +104,7 @@ bool DoutButtonDetails::checkPvName(const QString & nm)
 }
 
 
+/** @brief Read the digital output configuration file. */
 void DoutButtonDetails::readConfigFile()
 {
 

@@ -22,6 +22,9 @@
 #include<analogprocessvalueviewer.h>
 #include<QPainter>
 #include<QPen>
+/**
+ * @brief Base widget of the analog control classes (no behaviour of its own).
+ */
 class AnalogControl : public QWidget
 {
     Q_OBJECT

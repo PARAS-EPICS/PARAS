@@ -24,6 +24,7 @@ const QColor kNeedle(0x1a, 0x1a, 0xa0);
 const QColor kHigh(0xd0, 0x20, 0x20);
 }
 
+/** @brief A circular gauge 0..100. */
 MeterGauge::MeterGauge(QWidget *parent)
     : QWidget(parent), m_type(Circular), m_low(0), m_high(100), m_major(-1), m_minor(-1),
       m_value(0), m_valid(false), m_hasValue(false), m_logMode(-1)
@@ -31,8 +32,10 @@ MeterGauge::MeterGauge(QWidget *parent)
     setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Expanding);
 }
 
+/** @brief Set the type. */
 void MeterGauge::setType(Type t) { m_type = t; update(); }
 
+/** @brief Set the range (high must be above low). */
 void MeterGauge::setRange(double low, double high)
 {
     if (!(high > low)) return;
@@ -43,9 +46,14 @@ void MeterGauge::setRange(double low, double high)
 
 void MeterGauge::setMajorInterval(double v) { m_major = v; update(); }
 void MeterGauge::setMinorInterval(double v) { m_minor = v; update(); }
+/** @brief Set the unit. */
 void MeterGauge::setUnit(const QString &u) { m_unit = u; update(); }
 void MeterGauge::setLogScale(bool on) { m_logMode = on ? 1 : 0; update(); }
 
+/**
+ * @brief True for a logarithmic linear scale: forced, or automatic when the
+ *        range covers 3 decades.
+ */
 bool MeterGauge::isLogScale() const
 {
     if (m_type != Linear) return false;
@@ -53,6 +61,7 @@ bool MeterGauge::isLogScale() const
     return m_low > 0 && m_high / m_low >= 1000.0;
 }
 
+/** @brief Show `v`. */
 void MeterGauge::setValue(double v)
 {
     m_value = v;
@@ -62,11 +71,15 @@ void MeterGauge::setValue(double v)
 }
 
 void MeterGauge::setValid(bool valid) { m_valid = valid; update(); }
+/** @brief Show no value. */
 void MeterGauge::clear() { m_hasValue = false; m_valid = false; update(); }
 
+/** @brief 220 x 120. */
 QSize MeterGauge::sizeHint() const { return QSize(220, 120); }
+/** @brief 100 x 55. */
 QSize MeterGauge::minimumSizeHint() const { return QSize(100, 55); }
 
+/** @brief A 1-2-5 step giving about `targetTicks` ticks over `span`. */
 double MeterGauge::niceStep(double span, int targetTicks)
 {
     if (span <= 0 || targetTicks <= 0) return 1;
@@ -77,6 +90,7 @@ double MeterGauge::niceStep(double span, int targetTicks)
     return nice * mag;
 }
 
+/** @brief The major tick step. */
 double MeterGauge::majorStep() const
 {
     const double span = m_high - m_low;
@@ -84,6 +98,7 @@ double MeterGauge::majorStep() const
     return niceStep(span, 5);
 }
 
+/** @brief The minor tick step. */
 double MeterGauge::minorStep() const
 {
     const double maj = majorStep();
@@ -101,6 +116,7 @@ double MeterGauge::fraction(double v) const
     return qBound(0.0, (v - m_low) / (m_high - m_low), 1.0);
 }
 
+/** @brief A tick label (exponent form for very small or large values). */
 QString MeterGauge::tickText(double v)
 {
     const double a = std::fabs(v);
@@ -108,6 +124,7 @@ QString MeterGauge::tickText(double v)
     return QString::number(v, 'g', 4);
 }
 
+/** @brief Draw the gauge. */
 void MeterGauge::paintEvent(QPaintEvent *)
 {
     QPainter p(this);
@@ -120,6 +137,7 @@ void MeterGauge::paintEvent(QPaintEvent *)
     else paintLinear(p, r.adjusted(6, 4, -6, -4));
 }
 
+/** @brief Draw a 240-degree dial. */
 void MeterGauge::paintCircular(QPainter &p, const QRectF &area)
 {
     // 240-degree dial, centred, using as much of the panel as fits.
@@ -186,6 +204,7 @@ void MeterGauge::paintCircular(QPainter &p, const QRectF &area)
     p.drawEllipse(c, radius * 0.06 + 1, radius * 0.06 + 1);
 }
 
+/** @brief Draw a linear scale. */
 void MeterGauge::paintLinear(QPainter &p, const QRectF &area)
 {
     QFont f = font();

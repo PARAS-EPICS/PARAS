@@ -6,6 +6,7 @@
 #ifndef CONFIGFILEPROCESSINGTEST_H
 #define CONFIGFILEPROCESSINGTEST_H
 
+/** @brief Tests of ConfigFileProcessing. */
 class ConfigFileProcessingTest
 {
 public:

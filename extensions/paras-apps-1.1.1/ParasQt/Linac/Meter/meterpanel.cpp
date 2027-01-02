@@ -11,6 +11,11 @@
 #include <QFileInfo>
 #include <QDebug>
 
+/**
+ * @brief The channels of CSV file `csvPath`.
+ *
+ * @return the channels; `error` is set on failure
+ */
 QList<MeterChannel> MeterPanel::readChannels(const QString &csvPath, QString *error)
 {
     QList<MeterChannel> out;
@@ -39,6 +44,7 @@ QList<MeterChannel> MeterPanel::readChannels(const QString &csvPath, QString *er
     return out;
 }
 
+/** @brief Meter panel `panelId`. */
 MeterPanel::MeterPanel(int panelId, QWidget *parent) : QWidget(parent), m_panel(panelId)
 {
     setObjectName(QString("MeterPanel-%1").arg(panelId));
@@ -75,12 +81,14 @@ MeterPanel::MeterPanel(int panelId, QWidget *parent) : QWidget(parent), m_panel(
     setMinimumWidth(130);
 }
 
+/** @brief Remember the channel of window `window` in the user settings. */
 void MeterPanel::remember(int window, const QString &name)
 {
     QSettings user("LEHIPA", "LEHIPA_GUI");
     user.setValue(QString("METER_%1_%2").arg(m_panel).arg(window), name);
 }
 
+/** @brief Show the default channels again. */
 void MeterPanel::resetToDefaults()
 {
     for (int w = 0; w < m_windows.size(); ++w) m_windows.at(w)->select(m_defaults.value(w));

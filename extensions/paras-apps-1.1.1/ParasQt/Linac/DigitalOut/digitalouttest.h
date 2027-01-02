@@ -8,6 +8,7 @@
 
 #include <QWidget>
 #include <DigitalOut/digitalout.h>
+/** @brief A test window for DigitalOut. */
 class DigitalOutTest : public QWidget
 {
     Q_OBJECT

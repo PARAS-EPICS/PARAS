@@ -10,6 +10,10 @@
 #include<QDateTime>
 #include<QTextStream>
 #include<QMessageBox>
+/**
+ * @brief Read key=value file `fullFilePath`, skipping lines starting with
+ *        `commentString`.
+ */
 SettingsFileReader::SettingsFileReader(const QString & fullFilePath,
                                        const QString & commentString,
                                        QObject *parent) : QObject(parent)
@@ -39,6 +43,7 @@ SettingsFileReader::SettingsFileReader(const QString & fullFilePath,
      readFile(fullFilePath,commentString);
 }
 
+/** @brief Read `fileName` into the key/value map. */
 void SettingsFileReader::readFile(QString fileName,
                                   QString commentString )
 {
@@ -121,6 +126,7 @@ void SettingsFileReader::readFile(QString fileName,
 
 }
 
+/** @brief The key/value map. */
 QMap<QString,QString> SettingsFileReader::getKeyValueMap()
 {
     // This is public method , via which Key Value map is accessed

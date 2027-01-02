@@ -19,6 +19,7 @@ class SelectionBar;
 class MeterGauge;
 class PvMonitor;
 
+/** @brief A channel a meter can show: name, PV, gauge type and range. */
 struct MeterChannel
 {
     QString name;          ///< shown in the bar and in the selection list
@@ -29,13 +30,16 @@ struct MeterChannel
     double minor = -1;
 };
 
+/** @brief A meter with a selection bar and a gauge. */
 class MeterWindow : public QWidget
 {
     Q_OBJECT
 public:
     MeterWindow(int id, const QList<MeterChannel> &channels, QWidget *parent = 0);
 
+    /** @brief The window id. */
     int id() const { return m_id; }
+    /** @brief The channel shown, or "". */
     QString selectedName() const { return m_current >= 0 ? m_channels.at(m_current).name : QString(); }
     void setAllowedCharactersForName(int n);
 

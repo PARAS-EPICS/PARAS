@@ -22,6 +22,10 @@
 #include <QBrush>
 #include <QFontMetrics>
 
+/**
+ * @brief The paged table: reads the settings and table database and builds the
+ *        pages.
+ */
 TableWidget::TableWidget(QWidget *parent) : QWidget(parent)
 {
 
@@ -37,6 +41,7 @@ TableWidget::TableWidget(QWidget *parent) : QWidget(parent)
 
 }
 
+/** @brief Set up every page. */
 void TableWidget::setupPages()
 {
 
@@ -45,6 +50,7 @@ void TableWidget::setupPages()
         setupPage(i);
     }
 }
+/** @brief Set up page `num` from the table database. */
 void TableWidget::setupPage(int num)
 {
 
@@ -169,6 +175,7 @@ void TableWidget::setupPage(int num)
 }
 
 
+/** @brief Show page `num`. */
 void TableWidget::onSpinboxValueChange(int num)
 {
     // This is public slot.
@@ -192,6 +199,7 @@ QString TableWidget::pageTitle(int page) const
 
 
 
+/** @brief Read the table settings. */
 void TableWidget::readSettings()
 {
     /* Private Method:1
@@ -241,6 +249,7 @@ void TableWidget::readSettings()
 }
 
 
+/** @brief Read the table database. */
 void TableWidget::readTableDatabase()
 {
     /* Private Method:2
@@ -327,6 +336,7 @@ void TableWidget::readTableDatabase()
 }
 
 
+/** @brief Read the table database (current format). */
 void TableWidget::readTableDatabase_Updated()
 {
     /* Private Method:2
@@ -359,6 +369,7 @@ void TableWidget::readTableDatabase_Updated()
 
 
 
+/** @brief Create the pages. */
 void TableWidget::initialize()
 {
 
@@ -397,6 +408,7 @@ void TableWidget::initialize()
 
 }
 
+/** @brief Put the pages in a stacked widget. */
 void TableWidget::createStackedWidget()
 {
     /* Private Method:4
@@ -425,6 +437,7 @@ void TableWidget::createStackedWidget()
 }
 
 
+/** @brief Set the background picture of `pButton`. */
 void TableWidget::SetBgImage(QWidget *pButton)
     {
         QPixmap pixmap(":/IMAGES/Res.jpg");
@@ -439,6 +452,7 @@ void TableWidget::SetBgImage(QWidget *pButton)
     }
 
 
+/** @brief Build the widget. */
 void TableWidget::setupGUI()
 {
 
@@ -485,6 +499,7 @@ void TableWidget::setupGUI()
 
 
 
+/** @brief Draw the boundary rectangle. */
 void TableWidget::paintEvent(QPaintEvent *) //aPaintEvent
 {
 /// This draws the boundary rectangle

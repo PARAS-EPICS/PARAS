@@ -20,6 +20,10 @@
 #include<AnalogControl/analogcontrolwidget.h>
 #include <QKeyEvent>
 #include <QPaintEvent>
+/**
+ * @brief A window with a parameter selection bar and the control of the
+ *        selected parameter.
+ */
 class AnalogControlWindow : public QWidget
 {
     Q_OBJECT

@@ -14,6 +14,7 @@
 #include <QLabel>
 #include <QStringList>
 
+/** @brief The editor of the PVs in `settingsFile`. */
 LtsEditor::LtsEditor(const QString &settingsFile, QWidget *parent) : QWidget(parent), m_rows(0)
 {
     QSettings s(settingsFile, QSettings::IniFormat);

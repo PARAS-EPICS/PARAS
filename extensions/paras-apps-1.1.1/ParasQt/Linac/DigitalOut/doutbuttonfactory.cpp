@@ -13,6 +13,7 @@ DoutButtonFactory * DoutButtonFactory::_theOnlyInstance;
 
 
 
+/** @brief Reads the configuration. */
 DoutButtonFactory::DoutButtonFactory(QObject *parent) : QObject(parent)
 {
    readConfigFile();
@@ -20,6 +21,7 @@ DoutButtonFactory::DoutButtonFactory(QObject *parent) : QObject(parent)
 }
 
 
+/** @brief Forgets the single instance. */
 DoutButtonFactory::~DoutButtonFactory()
 {
 
@@ -29,6 +31,7 @@ DoutButtonFactory::~DoutButtonFactory()
 }
 
 
+/** @brief The single instance (created on first use). */
 DoutButtonFactory*  DoutButtonFactory::getInstance()
 {
 
@@ -44,6 +47,7 @@ DoutButtonFactory*  DoutButtonFactory::getInstance()
 
 
 
+/** @brief The output widget configured for PV `pvnm`. */
 QWidget * DoutButtonFactory::getDoutButton(const QString & pvnm)
 {
     checkPvName(pvnm);
@@ -67,6 +71,7 @@ QWidget * DoutButtonFactory::getDoutButton(const QString & pvnm)
 }
 
 
+/** @brief True when `nm` is configured. */
 bool DoutButtonFactory::checkPvName(const QString & nm)
 {
     if(!pvPropertiesMap.contains(nm))
@@ -78,6 +83,7 @@ bool DoutButtonFactory::checkPvName(const QString & nm)
 }
 
 
+/** @brief Read the digital output configuration file (7 fields per line). */
 void DoutButtonFactory::readConfigFile()
 {
 

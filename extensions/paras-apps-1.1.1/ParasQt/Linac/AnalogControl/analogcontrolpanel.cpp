@@ -10,6 +10,7 @@
 #include<QSettings>
 #include<AnalogControl/analogcontrolconstants.h>
 #include <QVBoxLayout>
+/** @brief The panel; INI_FILE_PATH gives the configuration directory. */
 AnalogControlPanel::AnalogControlPanel(QWidget *parent) : QWidget(parent)
 {
 
@@ -23,6 +24,7 @@ createGUI();
 }
 
 
+/** @brief Read Settings.ini. */
 void AnalogControlPanel::readSettings()
 {
     QString fileName=QString("%1/Settings.ini").arg(iniFilePath);
@@ -60,6 +62,9 @@ void AnalogControlPanel::readSettings()
 }
 
 
+/**
+ * @brief Read the analog output channel settings ("Ao Channel Settings.csv").
+ */
 void AnalogControlPanel::readDatabase()
 {
 
@@ -141,6 +146,7 @@ void AnalogControlPanel::readDatabase()
 //qDebug()<<" MAjor Interval"<<majorIntervalList;
 }
 
+/** @brief Print the lists read (debugging). */
 void AnalogControlPanel::printLists()
 {
     qDebug()<<" Ao Parameter Name List"<<aoParameterNameList;
@@ -149,6 +155,7 @@ void AnalogControlPanel::printLists()
     qDebug()<<" Ao Parameter StepSize List"<<stepSizeList;
 }
 
+/** @brief Build the analog control windows. */
 void AnalogControlPanel::createGUI()
 {
 
@@ -238,6 +245,7 @@ setLayout(VBOX);
 
 }
 
+/** @brief No key handling (kept for the event filter interface). */
 bool AnalogControlPanel::eventFilter(QObject *, QEvent * )
 {
   /*  QKeyEvent* key = static_cast<QKeyEvent*>(ev);

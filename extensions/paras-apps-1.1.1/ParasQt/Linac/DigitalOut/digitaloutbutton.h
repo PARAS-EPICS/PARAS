@@ -25,6 +25,7 @@
 
 
 
+/** @brief An on/off output button, normal or reverse. */
 class DigitalOutButton : public QWidget
 {
     Q_OBJECT
@@ -39,6 +40,7 @@ public:
     explicit DigitalOutButton(QString pvname,QString id,QWidget *parent);
     void setId(QString id);
 
+    /** @brief True when checked. */
     bool isChecked() {return rb->isChecked();}
     void setButtonType(int type);
 signals:
@@ -54,12 +56,14 @@ public slots:
 
 void setFont(const QFont & f);
 
+/** @brief Set the text of the 1 state. */
 void setTrueText(QString  t_str)
     {
         trueText=t_str;
         if(rb->isChecked()) rb->setText(trueText);
     }
 
+/** @brief Set the text of the 0 state. */
 void setFalseText(QString  f_str)
     {
         falseText=f_str;
@@ -67,6 +71,7 @@ void setFalseText(QString  f_str)
 
     }
 
+/** @brief Set the style sheet. */
 void setStyleSheetString(QString  ss_str)
     {
        ssString=ss_str;
@@ -82,9 +87,11 @@ void  hideWidget(bool state=false);
 
 
 
+/** @brief Click the button. */
 void click() {rb->click(); }
 
 
+/** @brief Set the text colour of the 0 state. */
 void setZeroStateTextColor ( const QString & color )
      {
          if(!color.isEmpty())
@@ -96,6 +103,7 @@ void setZeroStateTextColor ( const QString & color )
      }
 
 
+/** @brief Set the text colour of the 1 state. */
 void setOneStateTextColor ( const QString & color )
      {
          if(!color.isEmpty())
@@ -106,6 +114,7 @@ void setOneStateTextColor ( const QString & color )
      }
 
 
+/** @brief Check or uncheck without writing (no readback). */
 void setChecked ( bool state )
      {
        /// This method is useful when control pv readback is not available

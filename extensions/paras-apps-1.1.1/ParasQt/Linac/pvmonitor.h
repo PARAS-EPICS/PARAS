@@ -21,6 +21,10 @@
 
 class ParasPVManager;
 
+/**
+ * @brief One PV for the linac widgets: value, state text, units and limits,
+ *        with Qt signals (over ParasPVManager).
+ */
 class PvMonitor : public QObject
 {
     Q_OBJECT
@@ -37,6 +41,7 @@ public:
     double getControlLimitUpper();
     double getControlLimitLower();
 
+    /** @brief True while connected. */
     bool isConnected() const { return connected; }
     void setDecimalAfterPoint(int );
 

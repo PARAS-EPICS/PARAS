@@ -30,6 +30,10 @@
 #include<DigitalOut/digitalout.h>
 #include<DigitalOut/digitaloutbutton.h>
 #include <QPaintEvent>
+/**
+ * @brief One page of the PV table: names, analog and digital columns and output
+ *        buttons.
+ */
 class TableInterface : public QWidget
 {
     Q_OBJECT
@@ -96,6 +100,7 @@ void setFonts();
 bool aofontColorsSet;
 int  callCount;
 
+/** @brief Column numbers. */
 enum{NAME_COLUMN=0,
      AO_0_COLUMN,
      AO_1_COLUMN,

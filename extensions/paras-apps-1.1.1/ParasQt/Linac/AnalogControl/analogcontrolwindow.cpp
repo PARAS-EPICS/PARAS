@@ -12,6 +12,10 @@
 #include<QPainter>
 #include <QPaintEvent>
 #include <QPen>
+/**
+ * @brief Window `id` with one control per parameter of `nmList` (with their PV
+ *        keys, steps and intervals).
+ */
 AnalogControlWindow::AnalogControlWindow(int id, const QStringList & nmList,
                                          const QStringList & procPvKeyList,
                                          const QStringList & sigPvKeyList,
@@ -89,6 +93,7 @@ AnalogControlWindow::AnalogControlWindow(int id, const QStringList & nmList,
 
 }
 
+/** @brief One control per parameter in a stacked widget. */
 void AnalogControlWindow::createStackedWidget()
 {
    stackedWidget=new QStackedWidget(this);
@@ -127,6 +132,7 @@ void AnalogControlWindow::createStackedWidget()
 
 }
 
+/** @brief Show the control of the selected parameter. */
 void AnalogControlWindow::onSelectionChange(int ,QString parameter)
 {
     //qDebug()<<QString(" Index %1 Name %2").arg(index).arg(parameter);
@@ -146,6 +152,7 @@ void AnalogControlWindow::onSelectionChange(int ,QString parameter)
     }
 }
 
+/** @brief Show the last control again. */
 void AnalogControlWindow::onReleaseClick()
 {
     stackedWidget->setCurrentIndex(lastIndex);
@@ -154,6 +161,7 @@ void AnalogControlWindow::onReleaseClick()
 }
 
 
+/** @brief Pass the process value to the selection bar. */
 void AnalogControlWindow::setProcessValue()
 {
     /// This is a slot. Via this slot process value is transfered to Bar for display.
@@ -166,11 +174,13 @@ void AnalogControlWindow::setProcessValue()
 
 
 
+/** @brief Set the key code that moves up. */
 void AnalogControlWindow::setUpKeyCode(int num)
 {
    upkeyCode=num;
 }
 
+/** @brief Set the key code that moves down. */
 void AnalogControlWindow::setDownKeyCode(int num)
 {
    downkeyCode=num;
@@ -178,6 +188,7 @@ void AnalogControlWindow::setDownKeyCode(int num)
 
 
 
+/** @brief Draw the boundary rectangle. */
 void AnalogControlWindow::paintEvent(QPaintEvent *) //aPaintEvent
 {
 /// This draws the boundary rectangle
@@ -195,6 +206,7 @@ void AnalogControlWindow::paintEvent(QPaintEvent *) //aPaintEvent
         painter.drawRect(0,0,width(),height());
 }
 
+/** @brief No key handling here (kept for the event filter interface). */
 bool AnalogControlWindow::eventFilter(QObject *, QEvent *event) // QObject * obj
 {
 

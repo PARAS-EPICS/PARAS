@@ -12,6 +12,10 @@
 #include <QVBoxLayout>   // came in through the QE headers before the port
 #include<AnalogControl/analogcontrolconstants.h>
 #include <QDebug>
+/**
+ * @brief The control of one parameter: slider, process value, continuous
+ *        buttons and rate selector.
+ */
 AnalogControlWidget::AnalogControlWidget(int id,QWidget *parent) : QWidget(parent),stepSize(0.001)
 {
 
@@ -92,6 +96,7 @@ AnalogControlWidget::AnalogControlWidget(int id,QWidget *parent) : QWidget(paren
 
 }
 
+/** @brief Use change rate `mode` (step size and repeat interval). */
 void AnalogControlWidget::onRateChange(int mode) // Added this function to tweak the settings of value change in continous mode.
 {
     if(mode==AnalogControlConstants::RATE_SLOW)
@@ -169,6 +174,10 @@ void AnalogControlWidget::decrementSliderValue()
 
 
 
+/**
+ * @brief Move the slider by `changeAmount` in direction `type`, within the
+ *        limits.
+ */
 void AnalogControlWidget::changeSliderValue(int type,double changeAmount)
 {
     double lower, upper;
@@ -194,6 +203,7 @@ void AnalogControlWidget::changeSliderValue(int type,double changeAmount)
 
 
 
+/** @brief Set the control (setpoint) PV. */
 void AnalogControlWidget::setAnalogOutControlSignalPvName(const QString & csPvnm)
 {
     variablePropertyName=csPvnm;
@@ -217,6 +227,7 @@ void AnalogControlWidget::setAnalogOutControlSignalPvName(const QString & csPvnm
 
 }
 
+/** @brief Set the readback PV. */
 void AnalogControlWidget::setAnalogOutReadbackSignalPvName(const QString & rbPvnm)
 {
     readbackPropertyName=rbPvnm;
@@ -225,6 +236,7 @@ void AnalogControlWidget::setAnalogOutReadbackSignalPvName(const QString & rbPvn
     pvm=pvmFactory->getPvMonitor(readbackPropertyName);
 }
 
+/** @brief Set the process PV shown under the slider. */
 void AnalogControlWidget::setAnalogOutProcessPvName(const QString & prPvnm)
 {
     processPropertyName=prPvnm;
@@ -233,6 +245,7 @@ void AnalogControlWidget::setAnalogOutProcessPvName(const QString & prPvnm)
 
 }
 
+/** @brief Set the process name shown. */
 void AnalogControlWidget::setAnalogOutProcessName(const QString & prNm)
 {
     processName=prNm;
@@ -240,6 +253,7 @@ void AnalogControlWidget::setAnalogOutProcessName(const QString & prNm)
 }
 
 
+/** @brief Set the step size. */
 void AnalogControlWidget::setStepSize(double stSize)
 {
    // It is being set from the parent Widget void AnalogControlWindow::createStackedWidget()
@@ -248,12 +262,14 @@ void AnalogControlWidget::setStepSize(double stSize)
     baseStepSize=stSize;
 }
 
+/** @brief Set the major tick interval. */
 void AnalogControlWidget::setMajorInterval(double majIntSize)
 {
   majorIntervalSize=majIntSize;
 
 
 }
+/** @brief Set the minor tick interval. */
 void AnalogControlWidget::setMinorInterval(double minIntSize)
 {
   minorintervalSize=minIntSize;
@@ -262,12 +278,17 @@ void AnalogControlWidget::setMinorInterval(double minIntSize)
 }
 
 
+/** @brief Enable or disable the controls. */
 void AnalogControlWidget::setEnabled(bool state)
 {
     contControl->setEnabled(state);
     pc->setEnabled(state);
 }
 
+/**
+ * @brief The repeat interval comes from the rate selector (kept for the
+ *        signal).
+ */
 void AnalogControlWidget::setTimeInterval(int )
 {
     /// This slot sets the time interval for the continous control  timer. This is connected with the RateSelector's ratechange(int) signal
@@ -279,6 +300,7 @@ void AnalogControlWidget::setTimeInterval(int )
 
 
 
+/** @brief Alt+key starts continuous moves. */
 void AnalogControlWidget::acceptKeyPressEvent(QKeyEvent *keyEvent )
 {
 
@@ -291,6 +313,7 @@ void AnalogControlWidget::acceptKeyPressEvent(QKeyEvent *keyEvent )
 
 }
 
+/** @brief Releasing the key stops them. */
 void AnalogControlWidget::acceptKeyReleaseEvent(QKeyEvent *keyEvent )
 {
 //qDebug()<<"Stop Hello"<<keyEvent->text();

@@ -25,6 +25,9 @@
  *
  */
 
+/**
+ * @brief The panel of analog control windows, from the console configuration.
+ */
 class AnalogControlPanel : public QWidget
 {
     Q_OBJECT

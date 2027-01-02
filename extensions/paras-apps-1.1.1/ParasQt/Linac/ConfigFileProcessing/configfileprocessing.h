@@ -20,6 +20,7 @@
 #include<QStringList>
 #include<QFile>
 
+/** @brief Reads the sections of the console's CSV configuration files. */
 class ConfigFileProcessing 
 {
     

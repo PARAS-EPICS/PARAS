@@ -17,14 +17,21 @@
 
 #include <QWidget>
 
+/**
+ * @brief Constants of the analog control: rates, modes, button ids and timer
+ *        intervals.
+ */
 class AnalogControlConstants : public QWidget
 {
     Q_OBJECT
 public:
     explicit AnalogControlConstants(QWidget *parent = 0);
 
+    /** @brief Change rate. */
     typedef enum  {RATE_SLOW=-1,RATE_MEDIUM,RATE_HIGH} CHANGE_RATE;
+    /** @brief Continuous mode. */
     typedef enum {MODE_DOWN=-1,MODE_STOP,MODE_UP} MODE;
+    /** @brief Continuous button ids. */
     typedef enum {BUTTON_CONT_DOWN=-11,BUTTON_CONT_STOP,BUTTON_CONT_UP} BUTTON_DESCRIPTION;
 
 

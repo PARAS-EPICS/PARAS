@@ -16,6 +16,10 @@
 #include <QObject>
 #include<settingsandconstants.h>
 #include<QMap>
+/**
+ * @brief The console settings (Settings.ini key/values) and screen constants,
+ *        shared by the linac widgets.
+ */
 class SettingsAndConstants : public QObject
 {
     Q_OBJECT

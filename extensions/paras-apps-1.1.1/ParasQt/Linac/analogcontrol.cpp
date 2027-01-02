@@ -10,6 +10,7 @@
 #include<QSettings>
 #include<QDebug>
 
+/** @brief An empty widget. */
 AnalogControl::AnalogControl(QWidget *parent) : QWidget(parent)
 {
 

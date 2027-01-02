@@ -26,6 +26,7 @@
 #include<SelectionBar/selectionbar.h>
 #include<AnalogControl/precisecontrol.h>
 #include <QKeyEvent>
+/** @brief The control of one analog parameter. */
 class AnalogControlWidget : public QWidget
 {
     Q_OBJECT
@@ -40,8 +41,10 @@ public:
     void setMinorInterval(double);
 
     void setEnabled(bool state);
+    /** @brief Press Stop. */
     void clickStopButton() { contControl->clickButton(ContinousButtonsGroupBox::BUTTON_CONT_STOP); }
 
+    /** @brief The process value text. */
     QString getProcessValue(){return apvw->getProcessValue();}
 
 signals:

@@ -21,6 +21,7 @@
 #include<QSettings>
 #include<Table/tableinterface.h>
 #include <QPaintEvent>
+/** @brief The paged PV table of the console. */
 class TableWidget : public QWidget
 {
     Q_OBJECT

@@ -7,6 +7,7 @@
 #include "analogprocessvalueviewer.h"
 #include<QHBoxLayout>
 #include <QDebug>
+/** @brief A viewer with name and value labels. */
 AnalogProcessValueViewer::AnalogProcessValueViewer(QWidget *parent) : QWidget(parent)
 {
    name=new QLabel(this);
@@ -24,6 +25,7 @@ AnalogProcessValueViewer::AnalogProcessValueViewer(QWidget *parent) : QWidget(pa
    setLayout(hb);
 }
 
+/** @brief Monitor the process PV `pvnm`. */
 void AnalogProcessValueViewer::setProcessParameterPV(const QString pvnm)
 {
     pvMonitorFactoryInstance= PvMonitorFactory::getInstance();
@@ -31,6 +33,7 @@ void AnalogProcessValueViewer::setProcessParameterPV(const QString pvnm)
     connect(pvm,SIGNAL(dataAvailable(QString,QString)),this,SLOT(refreshProcessValue(QString,QString)));
 }
 
+/** @brief Show the PV's value and unit. */
 void AnalogProcessValueViewer::refreshProcessValue(QString , QString)
 {
    valueString=QString("%1 %2").arg(pvm->getFloatingValue()).arg(pvm->getUnit());

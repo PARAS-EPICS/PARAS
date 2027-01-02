@@ -19,12 +19,14 @@
 #include <QList>
 #include "meterwindow.h"
 
+/** @brief A row of meter windows. */
 class MeterPanel : public QWidget
 {
     Q_OBJECT
 public:
     explicit MeterPanel(int panelId, QWidget *parent = 0);
     static QList<MeterChannel> readChannels(const QString &csvPath, QString *error = 0);
+    /** @brief The number of windows. */
     int windowCount() const { return m_windows.size(); }
 
 public slots:

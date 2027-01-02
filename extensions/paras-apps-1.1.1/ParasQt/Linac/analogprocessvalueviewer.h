@@ -17,13 +17,16 @@
 #include<QLabel>
 #include<pvmonitorfactory.h>
 #include<pvmonitor.h>
+/** @brief A process value (name, value and unit) under a slider. */
 class AnalogProcessValueViewer : public QWidget
 {
     Q_OBJECT
 public:
     explicit AnalogProcessValueViewer(QWidget *parent = 0);
     void setProcessParameterPV(const QString pvnm);
+    /** @brief Set the name shown. */
     void setProcessParameterName(const QString prnm) const {name->setText(prnm);}
+    /** @brief The value text shown. */
     QString  getProcessValue(){return valueString;}
 signals:
     void processValueReady(const QString &);

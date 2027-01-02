@@ -30,6 +30,7 @@ class QTimer;
 class QFile;
 class VacuumPlot;
 
+/** @brief One vacuum gauge: location, PV, unit and its samples. */
 struct VacuumGauge
 {
     QString location, pv, unit;
@@ -45,12 +46,14 @@ struct VacuumGauge
     QVector<double> v;
 };
 
+/** @brief Pressure trends of the vacuum gauges, with an optional log file. */
 class VacuumGraph : public QWidget
 {
     Q_OBJECT
 public:
     explicit VacuumGraph(const QString &settingsFile, QWidget *parent = 0);
     ~VacuumGraph();
+    /** @brief The gauges. */
     const QVector<VacuumGauge> &gauges() const { return m_gauges; }
 
 private slots:

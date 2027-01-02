@@ -14,12 +14,14 @@
 //#include<QDebug>
 #include<QSettings>
 #include <QTableWidgetItem>
+/** @brief Nothing to free. */
 GeneralPurposeTable::~GeneralPurposeTable()
 {
 
 }
 
 
+/** @brief A table of the default size. */
 GeneralPurposeTable::GeneralPurposeTable(QWidget *parent) :
     QTableWidget(parent),
     tableId(DEFAULT_TABLLE_ID),
@@ -33,6 +35,7 @@ GeneralPurposeTable::GeneralPurposeTable(QWidget *parent) :
     createTable();
 }
 
+/** @brief A table of `rw` rows and `cl` columns. */
 GeneralPurposeTable::GeneralPurposeTable(int rw, int cl  , QWidget *parent ):
         QTableWidget(parent),tableId(DEFAULT_TABLLE_ID)
 {
@@ -135,6 +138,7 @@ bool GeneralPurposeTable::setCellButton(int r, int c, QWidget *w ){
 
 
 
+/** @brief Create the rows, columns and cells. */
 void GeneralPurposeTable::createTable()
 {
     setRowCount(rowNum) ;
@@ -149,6 +153,7 @@ void GeneralPurposeTable::createTable()
 
 
 
+/** @brief Set the column headers (one per column). */
 void GeneralPurposeTable::setHorizontalHeader(QStringList l)
 {
 
@@ -172,6 +177,7 @@ void GeneralPurposeTable::setHorizontalHeader(QStringList l)
 
 
 
+/** @brief The default cell decoration. */
 void GeneralPurposeTable::loadDefaultValues()
 {
 
@@ -221,6 +227,7 @@ void GeneralPurposeTable::loadDefaultValues()
 
 }
 
+/** @brief Read the table settings (INI_FILE_PATH). */
 void GeneralPurposeTable::loadSettings()
 {
     QByteArray value = qgetenv("INI_FILE_PATH");
@@ -286,6 +293,7 @@ void GeneralPurposeTable::loadSettings()
 
 }
 
+/** @brief Create every cell item. */
 void GeneralPurposeTable::createCellItems()
 {
     for(int rcount=0;rcount<rowNum;++rcount)
@@ -323,6 +331,7 @@ void GeneralPurposeTable::createCellItems()
 }
 
 
+/** @brief Set the text colour of cell (`r`, `c`). */
 void GeneralPurposeTable::setCellFontColor(int r,int c,QColor cl)
 {
 
@@ -337,6 +346,7 @@ void GeneralPurposeTable::setCellFontColor(int r,int c,QColor cl)
     }
 }
 
+/** @brief Set the text colour of cell `location`. */
 void GeneralPurposeTable::setCellFontColor(QPair<int,int> location,QColor cl)
 {
     /// This is a public method used to change the font color of a cell.
@@ -358,6 +368,7 @@ void GeneralPurposeTable::setCellFontColor(QPair<int,int> location,QColor cl)
 
 
 
+/** @brief Set the font of cell (`r`, `c`). */
 void GeneralPurposeTable::setCellFont(int r,int c,QFont fn){
 
     if(validateRowNumber(r) && validateColumnNumber(c))
@@ -388,6 +399,7 @@ void GeneralPurposeTable::setCellBackgroundColor(int r,int c,QColor bgColor)
 }
 
 
+/** @brief Set the tooltip of cell (`r`, `c`). */
 void GeneralPurposeTable::setCellTooltip(int r,int c,const QString & tp)
 {
     if(validateRowNumber(r) && validateColumnNumber(c))
@@ -403,6 +415,7 @@ void GeneralPurposeTable::setCellTooltip(int r,int c,const QString & tp)
 
 
 
+/** @brief True for a valid row. */
 bool GeneralPurposeTable::validateRowNumber(int rNum)
 {
     if(rNum>=0 && rNum<rowNum)
@@ -412,6 +425,7 @@ bool GeneralPurposeTable::validateRowNumber(int rNum)
     else return false;
 }
 
+/** @brief True for a valid column. */
 bool GeneralPurposeTable::validateColumnNumber(int cNum)
 {
     if(cNum>=0 && cNum<colNum)

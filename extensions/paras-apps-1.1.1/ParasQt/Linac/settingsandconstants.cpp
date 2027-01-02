@@ -25,6 +25,7 @@ bool SettingsAndConstants::instance_exists;
 SettingsAndConstants * SettingsAndConstants::_theOnlyInstance;
 
 
+/** @brief The settings object. */
 SettingsAndConstants::SettingsAndConstants( QObject *parent) : QObject(parent)
 {
    /*SettingsFileReader fs("/home/arindam/EPICS_QT_Projects/LEBT(EPICSSQT)/LEBT_EPICSQT/Settings.ini",QString("#"));
@@ -39,11 +40,13 @@ const QMap<QString,QString> & SettingsAndConstants::getSettingsMap()
     return settingsKeyValueMap;
 }
 
+/** @brief Setting `key`, or "". */
 QString SettingsAndConstants::getSettngsValue(const QString & key)
 {
     return settingsKeyValueMap.value(key,QString(""));
 }
 
+/** @brief Forgets the single instance. */
 SettingsAndConstants::~SettingsAndConstants()
 {
 
@@ -53,6 +56,7 @@ SettingsAndConstants::~SettingsAndConstants()
 }
 
 
+/** @brief The single settings object (created on first use). */
 SettingsAndConstants*  SettingsAndConstants::getInstance()
 {
     if(!instance_exists)    {
@@ -64,11 +68,13 @@ SettingsAndConstants*  SettingsAndConstants::getInstance()
     }
 }
 
+/** @brief Set environment variable `key`. */
 void SettingsAndConstants::setEnvironmentVariable(const char * key,const char * val)
 {
    qputenv(key,val);
 }
 
+/** @brief Use `map` as the settings. */
 void SettingsAndConstants::setKeyValueMap(QMap<QString,QString> map)
 {
    settingsKeyValueMap=map;

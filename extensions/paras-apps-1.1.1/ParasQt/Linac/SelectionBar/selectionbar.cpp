@@ -23,6 +23,7 @@
  *
  */
 
+/** @brief Selection bar `num` choosing among `pvnm`. */
 SelectionBar::SelectionBar(int num /* selectionbar self id */,QStringList pvnm,QWidget *parent) :
     QWidget(parent),
     id(num),
@@ -53,6 +54,7 @@ SelectionBar::SelectionBar(int num /* selectionbar self id */,QStringList pvnm,Q
     setSizePolicy(QSizePolicy::Minimum,QSizePolicy::Fixed);
 }
 
+/** @brief Enable or disable the Assign button. */
 void SelectionBar::setAssignButtonEnabled(bool state)
 {
     /// This slot must be called from outside object to enable or disable the
@@ -60,6 +62,7 @@ void SelectionBar::setAssignButtonEnabled(bool state)
     assignRb->setEnabled(state);
 }
 
+/** @brief Set the id. */
 void SelectionBar::setId(int num)
 {
     /// Public Method
@@ -78,6 +81,9 @@ void SelectionBar::setId(int num)
 
 
 
+/**
+ * @brief Build the Assign and Release buttons and the name and value labels.
+ */
 void SelectionBar::setupGUI()
 {
 
@@ -146,6 +152,7 @@ void SelectionBar::setupGUI()
 
 
 
+/** @brief Set the style sheet of button `btnnum`. */
 void SelectionBar::setButtonStyleSheet(int btnnum,QString ssStr)
 {
     if(btnnum==ASSIGN)
@@ -158,6 +165,7 @@ void SelectionBar::setButtonStyleSheet(int btnnum,QString ssStr)
     }
 }
 
+/** @brief Set the tooltip of button `btnnum`. */
 void SelectionBar::setButtonTooltip(int btnnum,QString ttStr)
 {
     if(btnnum==ASSIGN)
@@ -170,6 +178,7 @@ void SelectionBar::setButtonTooltip(int btnnum,QString ttStr)
     }
 }
 
+/** @brief Set the font of button `btnnum`. */
 void SelectionBar::setButtonFont(int btnnum,QFont fnt)
 {
     if(btnnum==ASSIGN)
@@ -183,6 +192,7 @@ void SelectionBar::setButtonFont(int btnnum,QFont fnt)
 }
 
 
+/** @brief Set the text of button `btnnum`. */
 void SelectionBar::setButtonText(int btnnum,QString txt)
 {
     if(btnnum==ASSIGN)
@@ -197,6 +207,7 @@ void SelectionBar::setButtonText(int btnnum,QString txt)
 
 
 
+/** @brief Create the selection dialog. */
 void SelectionBar::setupSelectionDialog()
 {
     selectDialog=new SelectionDialog(this);
@@ -209,6 +220,7 @@ void SelectionBar::setupSelectionDialog()
 
 }
 
+/** @brief Open the selection dialog at the cursor. */
 void SelectionBar::onAssignBtnClick()
 {
     QPoint p = QCursor::pos(); /// Determining the position of the cursor
@@ -217,6 +229,7 @@ void SelectionBar::onAssignBtnClick()
 }
 
 
+/** @brief Release the assigned PV. */
 void SelectionBar::onReleaseBtnClick()
 {
     /// This is a private slot. It is connected with the signal  clicked() of releaseRb
@@ -229,6 +242,7 @@ void SelectionBar::onReleaseBtnClick()
 }
 
 
+/** @brief Assign PV `pvname`. */
 void SelectionBar::receivePvSelection(QString pvname){
 
     selectedPvName=pvname;
@@ -249,6 +263,7 @@ void SelectionBar::receivePvSelection(QString pvname){
 
 
 
+/** @brief Show the name and value on one or two lines. */
 void SelectionBar::setDoubleLineDisplay(bool status)
 {
    /// This is a public method.Parent object can use this public method to set or unset the
@@ -261,6 +276,7 @@ void SelectionBar::setDoubleLineDisplay(bool status)
 
 }
 
+/** @brief Show process value `val`. */
 void SelectionBar::setProcessValue(const QString & val)
 {
     //qDebug()<<"SelectionBar::setProcessValue"<<val;
@@ -288,6 +304,7 @@ void SelectionBar::setProcessValue(const QString & val)
 
 
 
+/** @brief Show `val` if `nm` is the assigned PV. */
 void SelectionBar::setProcessValue(const QString & val,const QString & nm)
 {
     /// This method checks that a Pv is already assigned.
@@ -306,6 +323,7 @@ void SelectionBar::setProcessValue(const QString & val,const QString & nm)
 
 
 
+/** @brief Set how many characters of the name are shown (positive only). */
 void SelectionBar::setAllowedCharactersForName(int num)
 {
     if(num>0)

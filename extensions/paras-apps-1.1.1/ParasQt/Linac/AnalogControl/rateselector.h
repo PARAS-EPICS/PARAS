@@ -28,6 +28,7 @@ public:
    public:
 
 
+    /** @brief Change rate. */
     enum CHANGE_RATE {RATE_SLOW=-1,RATE_MEDIUM,RATE_HIGH};
 
     explicit RateSelector(QWidget *parent = 0);

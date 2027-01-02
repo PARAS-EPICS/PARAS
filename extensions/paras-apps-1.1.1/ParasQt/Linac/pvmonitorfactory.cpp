@@ -12,6 +12,7 @@ bool PvMonitorFactory::instance_exists;
 PvMonitorFactory * PvMonitorFactory::_theOnlyInstance;
 
 
+/** @brief An empty factory. */
 PvMonitorFactory::PvMonitorFactory( QObject *parent) : QObject(parent)
 {
 
@@ -36,6 +37,7 @@ PvMonitor * PvMonitorFactory::getPvMonitor(const QString & pvnm)
 }
 
 
+/** @brief Forgets the single instance. */
 PvMonitorFactory::~PvMonitorFactory()
 {
 
@@ -45,6 +47,7 @@ PvMonitorFactory::~PvMonitorFactory()
 }
 
 
+/** @brief The single factory (created on first use). */
 PvMonitorFactory*  PvMonitorFactory::getInstance()
 {
     if(!instance_exists)    {

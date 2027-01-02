@@ -16,6 +16,7 @@
 #include <QMetaObject>
 #include <cmath>
 
+/** @brief Meter window `id` choosing from `channels`. */
 MeterWindow::MeterWindow(int id, const QList<MeterChannel> &channels, QWidget *parent)
     : QWidget(parent), m_id(id), m_channels(channels), m_current(-1), m_pvm(nullptr), m_rangeFromPv(false)
 {
@@ -40,6 +41,7 @@ MeterWindow::MeterWindow(int id, const QList<MeterChannel> &channels, QWidget *p
     m_gauge->setEnabled(false);
 }
 
+/** @brief The characters of the name shown. */
 void MeterWindow::setAllowedCharactersForName(int n) { m_bar->setAllowedCharactersForName(n); }
 
 void MeterWindow::select(const QString &name)
@@ -49,12 +51,14 @@ void MeterWindow::select(const QString &name)
         if (c.name == name) { m_bar->receivePvSelection(name); return; }   // emits pvChosen -> onChosen
 }
 
+/** @brief Release the channel (as the R button). */
 void MeterWindow::release()
 {
     // Same as clicking R: the bar clears its label and emits releaseClicked().
     QMetaObject::invokeMethod(m_bar, "onReleaseBtnClick");
 }
 
+/** @brief Show the chosen channel. */
 void MeterWindow::onChosen(int, const QString &name)
 {
     for (int i = 0; i < m_channels.size(); ++i) {
@@ -66,12 +70,14 @@ void MeterWindow::onChosen(int, const QString &name)
     }
 }
 
+/** @brief Show no channel. */
 void MeterWindow::onRelease()
 {
     unbind();
     emit selectionChanged(m_id, QString());
 }
 
+/** @brief Stop following the current PV. */
 void MeterWindow::unbind()
 {
     if (m_pvm) disconnect(m_pvm, nullptr, this, nullptr);
@@ -83,6 +89,7 @@ void MeterWindow::unbind()
     setToolTip(QString());
 }
 
+/** @brief Follow channel `index`. */
 void MeterWindow::bind(int index)
 {
     unbind();
@@ -104,6 +111,7 @@ void MeterWindow::bind(int index)
     else m_bar->setProcessValue(QString("----"));
 }
 
+/** @brief Take the range from the PV's display limits, if it has them. */
 void MeterWindow::applyRange()
 {
     if (!m_pvm || m_current < 0) return;
@@ -119,6 +127,7 @@ void MeterWindow::applyRange()
     }
 }
 
+/** @brief Widen the range to include `v` (decades for a log scale). */
 void MeterWindow::autoRange(double v)
 {
     if (m_rangeFromPv) return;
@@ -139,6 +148,7 @@ void MeterWindow::autoRange(double v)
     else m_gauge->setRange(-top, qMax(0.0, m_gauge->high()));
 }
 
+/** @brief A new value. */
 void MeterWindow::onData(const QString &text, const QString &)
 {
     if (!m_pvm) return;
@@ -151,17 +161,20 @@ void MeterWindow::onData(const QString &text, const QString &)
     }
 }
 
+/** @brief Connected or disconnected. */
 void MeterWindow::onConnection(const QString &, bool connected)
 {
     m_gauge->setValid(connected && m_pvm && m_pvm->isConnected());
     if (!connected) m_bar->setProcessValue(QString("----"));
 }
 
+/** @brief The PV's limits arrived. */
 void MeterWindow::onDisplayChanged(const QString &pv)
 {
     if (m_current >= 0 && pv == m_channels.at(m_current).processPv) applyRange();
 }
 
+/** @brief Draw the frame. */
 void MeterWindow::paintEvent(QPaintEvent *)
 {
     QPainter p(this);

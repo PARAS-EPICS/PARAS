@@ -8,6 +8,7 @@
 #include<QMessageBox>
 #include<QTextStream>
 #include<QDebug>
+/** @brief No state. */
 ConfigFileProcessing::ConfigFileProcessing(){
 }
 
@@ -133,6 +134,9 @@ int ConfigFileProcessing::getStartPositionOfParameters(QStringList lines,QString
 	return startIndex;
 }
 
+/**
+ * @brief The line after the start delimiter line (the parameter count), or -1.
+ */
 int ConfigFileProcessing::getPositionOfParametersCount(QStringList lines,QString startDelimiter){
     int index=-1;
     if(getStartCharacterLineNumber(lines,startDelimiter)>=0){
@@ -141,6 +145,7 @@ int ConfigFileProcessing::getPositionOfParametersCount(QStringList lines,QString
     return index;
 }
 
+/** @brief The line whose first field contains `startDelimiter`, or -1. */
 int ConfigFileProcessing::getStartCharacterLineNumber(QStringList lineList,QString startDelimiter){
    /// This returns the Line number where the start Character is found.
 

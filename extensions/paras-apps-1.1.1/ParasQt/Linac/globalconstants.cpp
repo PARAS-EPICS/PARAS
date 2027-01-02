@@ -5,6 +5,7 @@
  */
 #include "globalconstants.h"
 
+/** @brief No state. */
 GlobalConstants::GlobalConstants(QObject *parent) : QObject(parent)
 {
 

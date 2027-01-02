@@ -34,6 +34,7 @@
 DoutButtonFactory *bf;// = DoutButtonFactory::getInstance();
 
 
+/** @brief Table page `ID`. */
 TableInterface::TableInterface(int ID, QWidget *parent) :
     QWidget(parent),id(ID)
 {
@@ -78,6 +79,7 @@ TableInterface::TableInterface(int ID, QWidget *parent) :
 
 }
 
+/** @brief Nothing extra to free. */
 TableInterface::~TableInterface()
 {
   //delete spinbox ;
@@ -86,6 +88,7 @@ TableInterface::~TableInterface()
 
 
 
+/** @brief Create the table. */
 void TableInterface::createTable()
 {
 
@@ -117,6 +120,7 @@ void TableInterface::createTable()
 
 
 
+/** @brief Read the fonts (INI_FILE_PATH). */
 void TableInterface::setFonts()
 {
 
@@ -158,6 +162,7 @@ void TableInterface::setFonts()
 
 
 
+/** @brief Create the digital output buttons in their cells. */
 void TableInterface::createDoutButtons()
 {
 
@@ -237,6 +242,7 @@ void TableInterface::createDoutButtons()
 
 
 
+/** @brief Set the id. */
 void TableInterface::setId(int num)
 {
 
@@ -255,6 +261,7 @@ void TableInterface::setId(int num)
 
 
 
+/** @brief Hide the digital output buttons. */
 void TableInterface::hideDoutButtons()
 {
 /// Hiding Dout Buttons
@@ -273,6 +280,7 @@ void TableInterface::hideDoutButtons()
 
 
 
+/** @brief Set the value of cell (`r`, `c`). */
 void TableInterface::setCellData(int r , int c, QVariant val)// r=row num , c=col num , val = value for cell
 {
 
@@ -292,6 +300,7 @@ void TableInterface::setCellData(int r , int c, QVariant val)// r=row num , c=co
 }
 
 
+/** @brief Set the tooltip of cell (`rowNum`, `colNum`). */
 void  TableInterface::setTooltipString(int rowNum,int colNum, const QString & txt)
 {
   /// Key must be in format R1C1 format
@@ -308,6 +317,7 @@ void  TableInterface::setTooltipString(int rowNum,int colNum, const QString & tx
 
 
 
+/** @brief Size the table to `w` x `h`. */
 void TableInterface::setSize(int w,int h)
 {
 /// This is called from the main window to setup the size of the table.
@@ -342,6 +352,7 @@ void TableInterface::setCellWidget(int r,int c, QWidget * w)
 
 
 
+/** @brief Show or hide the page. */
 void TableInterface::setVisibility(bool status)
 
 {
@@ -357,6 +368,7 @@ void TableInterface::setVisibility(bool status)
 
 
 
+/** @brief Update the cells that have a PV. */
 void TableInterface::updateTableCells()
 {
   /// This slot will update the cells for which there exists a PVId.
@@ -372,12 +384,14 @@ void TableInterface::updateTableCells()
 
 
 
+/** @brief Not used. */
 void  TableInterface::onSpinBoxValueChange(int )
 {
 
 }
 
 
+/** @brief Fill column 0 with the instrument names. */
 void  TableInterface::setupNameColumn()
 {
 
@@ -403,6 +417,7 @@ void  TableInterface::setupNameColumn()
 
 }
 
+/** @brief Show digital output PV `pvnm` in cell (`row`, `col`). */
 void  TableInterface::setDoutMonitorPv(int row,int col,QString pvnm)
 {
 /// This method is supposed to be called by TableWidget::setupPage
@@ -431,6 +446,7 @@ void  TableInterface::setDoutMonitorPv(int row,int col,QString pvnm)
 
 }
 
+/** @brief Show digital input PV `pvnm` in cell (`row`, `col`). */
 void TableInterface::setDiMonitorPv(int row,int col,QString pvnm)
 {
     /// This method is supposed to be called by TableWidget::setupPage
@@ -457,6 +473,7 @@ void TableInterface::setDiMonitorPv(int row,int col,QString pvnm)
 
 
 }
+/** @brief A new digital input value: update its cells. */
 void TableInterface::updateDi(QString data,QString pvn)
 {
 
@@ -516,6 +533,7 @@ void TableInterface::setAnalogParameterMonitorPv(int row,int col,QString pvnm)
 
 
 
+/** @brief A new analog input value: update its cells. */
 void TableInterface::updateAi(QString ,QString pvn)
 {
 
@@ -560,6 +578,7 @@ void TableInterface::updateAi(QString ,QString pvn)
 
 
 
+/** @brief `val` with `prec` decimals. */
 QString   TableInterface::roundedValue(float val,int prec)/// Default value of prec is 3, defined in .h file
 {
     QString tempValue;
@@ -582,6 +601,7 @@ return tempValue;
 
 
 
+/** @brief Set up the analog input columns. */
 void  TableInterface::setupAiColumns()
 {
 
@@ -595,6 +615,7 @@ void  TableInterface::setupAiColumns()
 
 }
 
+/** @brief Set up the analog output columns. */
 void  TableInterface::setupAoColumns()
 {
    emit logMessage(QString("TableInterface::setupAoColumns()==>AO Columns Set up is complete for table %1.").arg(id));
@@ -604,6 +625,7 @@ void  TableInterface::setupAoColumns()
 
 
 
+/** @brief Set up the digital input columns. */
 void  TableInterface::setupDiColumns()
 {
        emit logMessage(QString("TableInterface::setupDiColumns()==>DI Columns Set up is complete for table %1.").arg(id));
@@ -615,6 +637,7 @@ void  TableInterface::setupDiColumns()
 
 
 
+/** @brief The default parameters. */
 void  TableInterface::defaultParameterValues()
 {
     /// theses are default parameters for the table interface
@@ -655,6 +678,7 @@ callCount=0;
 }
 
 
+/** @brief Read the table settings. */
 void  TableInterface::loadSettings()
 {
     /// This function loads the table related settings from the global setting
@@ -768,6 +792,7 @@ void TableInterface::onConnectionChanged(QString pvn,bool state)
 
 }
 
+/** @brief Draw the boundary rectangle. */
 void TableInterface::paintEvent(QPaintEvent *)//aPaintEvent
 {
 /// This draws the boundary rectangle

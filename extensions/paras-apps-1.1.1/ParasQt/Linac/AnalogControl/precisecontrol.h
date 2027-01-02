@@ -16,6 +16,7 @@
 #include <QWidget>
 #include<QPushButton>
 #include<QTimer>
+/** @brief The <=> fine-step button. */
 class PreciseControl : public QWidget
 {
     Q_OBJECT

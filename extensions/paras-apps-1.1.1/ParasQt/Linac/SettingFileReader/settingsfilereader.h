@@ -11,6 +11,9 @@
 
 #include <QObject>
 #include<QMap>
+/**
+ * @brief Reads a key=value settings file (KEY_VALUE_SEPERATOR, default "=").
+ */
 class SettingsFileReader : public QObject
 {
     Q_OBJECT

@@ -18,6 +18,7 @@
 #include<QDebug>
 #include<QStringList>
 #include <QPaintEvent>
+/** @brief A parameter's name, value and unit in a frame. */
 class AnalogParameterViewer : public QWidget
 {
     Q_OBJECT
@@ -27,8 +28,11 @@ public:
 signals:
 
 public slots:
+    /** @brief Set the name shown. */
     void setParameterName(QString str) { parameterLabel->setText(str);}
+    /** @brief Set the unit shown. */
     void setUnit(QString str) { unitLabel->setText(str);}
+    /** @brief Show an integer value times the conversion factor. */
     void setValue(long val)
     {
         //double sig=str.toDouble();
@@ -36,6 +40,7 @@ public slots:
         valueLabel->setText(QString("%1").arg(processVal));
     }
 
+    /** @brief Show a value given as text. */
     void setValue(QString str)
     {
         QStringList sl;
@@ -52,6 +57,7 @@ public slots:
         double processVal=sig*convFactor;
         valueLabel->setText(QString("%1").arg(processVal));
     }
+    /** @brief Set the factor the value is multiplied by. */
     void setConversionFactor(double factor)
     {
         convFactor=factor;

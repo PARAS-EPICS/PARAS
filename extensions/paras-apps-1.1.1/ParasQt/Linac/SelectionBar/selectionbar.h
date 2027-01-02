@@ -28,6 +28,7 @@ class SelectionBar : public QWidget
     Q_ENUMS(BTN_NAME)
 public:
     explicit SelectionBar(int /* id*/ ,QStringList/* list of pvnames */,QWidget *parent = 0);
+    /** @brief Set the font size of the name (positive only). */
     void setNameLabelFontSize(int sz)
     {
         if(sz>0)
@@ -46,6 +47,7 @@ public:
     void setButtonTooltip(int btnnum,QString ttStr);
     void setButtonFont(int btnnum,QFont fnt);
     void setButtonText(int btnnum,QString txt);
+    /** @brief The buttons. */
     enum BTN_NAME {ASSIGN=0,RELEASE};
 
 signals:

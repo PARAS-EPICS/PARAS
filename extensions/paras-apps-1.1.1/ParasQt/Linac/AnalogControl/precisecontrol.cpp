@@ -10,6 +10,10 @@
 #include<QKeyEvent>
 #include<QDebug>
 #include<AnalogControl/analogcontrolconstants.h>
+/**
+ * @brief The fine-step button `id`: left click steps down, right click steps
+ *        up, holding repeats.
+ */
 PreciseControl::PreciseControl(int id,QWidget *parent) : QWidget(parent)
 {
     /*
@@ -76,6 +80,7 @@ PreciseControl::PreciseControl(int id,QWidget *parent) : QWidget(parent)
 
 }
 
+/** @brief Scan codes are ignored. */
 void PreciseControl::receiveScanCode(int num)
 {
     if(btnId==0)
@@ -88,12 +93,14 @@ void PreciseControl::receiveScanCode(int num)
 }
 
 
+/** @brief Repeat the held step. */
 void PreciseControl::onTimerTimeout()
 {
 emit rightMousePressed();
 }
 
 
+/** @brief Step up and start repeating. */
 void PreciseControl::onRightMousePressed()
 {
     if(!rightBtnTimer->isActive())
@@ -106,12 +113,14 @@ void PreciseControl::onRightMousePressed()
 
 }
 
+/** @brief Show <<< while stepping down. */
 void PreciseControl::onLeftMousePressed()
 {
     pb->setText(QString("<<<"));
 
 }
 
+/** @brief Stop repeating. */
 void PreciseControl::onRightMouseReleased()
 {
     if(rightBtnTimer->isActive())
@@ -123,6 +132,7 @@ void PreciseControl::onRightMouseReleased()
 
 }
 
+/** @brief Show <=> again. */
 void PreciseControl::onLeftMouseReleased()
 {
 pb->setText(QString("<=>"));
@@ -130,6 +140,7 @@ pb->setText(QString("<=>"));
 }
 
 
+/** @brief Use the repeat interval of rate `mode`. */
 void PreciseControl::receiveTimeIntervalMode(int mode)
 {
 
@@ -155,6 +166,7 @@ void PreciseControl::receiveTimeIntervalMode(int mode)
 
 
 
+/** @brief Set the button text colour. */
 void PreciseControl::setButtonTextColor(int r,int g,int b)
 {
     QString str=QString("color:rgb(%1, %2, %3)").arg(r).arg(g).arg(b);
@@ -167,6 +179,7 @@ void PreciseControl::setButtonTextColor(int r,int g,int b)
 
 
 
+/** @brief Turn mouse presses and releases into the step signals. */
 bool PreciseControl::eventFilter(QObject *, QEvent *event) // QObject * obj
 {
 

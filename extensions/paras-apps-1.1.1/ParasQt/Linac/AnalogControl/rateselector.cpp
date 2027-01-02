@@ -67,12 +67,14 @@ connect(mediumRateRb,SIGNAL(clicked()),this,SLOT(onClicked()));
 connect(fastRateRb,SIGNAL(clicked()),this,SLOT(onClicked()));
 
 }
+/** @brief Frees the buttons. */
 RateSelector::~RateSelector(){
     delete  slowRateRb;
     delete  mediumRateRb;
     delete  fastRateRb;
 }
 
+/** @brief Signal the chosen rate. */
 void RateSelector::onClicked()
 {
     /* This is a private slot called when clicked signal from any one of the
@@ -98,6 +100,7 @@ void RateSelector::onClicked()
     }
 }
 
+/** @brief Enable or disable the selector. */
 void RateSelector::setEnabled(bool state)
 {
        /* This is a public method used for enabling and disabling the
@@ -113,6 +116,7 @@ void RateSelector::setEnabled(bool state)
 
 
 
+/** @brief Build the radio buttons. */
 void RateSelector::setupGui()
 {
     /// Private method

@@ -48,6 +48,7 @@ DigitalOutButton::DigitalOutButton(QString id,QWidget *parent) : QWidget(parent)
     //setupControl();
 }
 
+/** @brief Set the id. */
 void DigitalOutButton::setId(QString id)
 {
     idKey=id;
@@ -55,6 +56,7 @@ void DigitalOutButton::setId(QString id)
 }
 
 
+/** @brief Build the button and colours. */
 void DigitalOutButton::setupGui()
 {
     /// Creating default text color string for zero and one state
@@ -103,6 +105,7 @@ void DigitalOutButton::setupGui()
 
 }
 
+/** @brief Use PV `pv` for writing. */
 void DigitalOutButton::setupControl(QString pv)
 {
     /// Was: a QEString used for writing. The PARAS client writes directly;
@@ -111,11 +114,13 @@ void DigitalOutButton::setupControl(QString pv)
 }
 
 
+/** @brief Set the font. */
 void DigitalOutButton::setFont(const QFont & f)
 {
      rb->setFont(f);
 }
 
+/** @brief Read the settings (INI_FILE_PATH). */
 void DigitalOutButton::loadSettings()
 {
 
@@ -126,6 +131,7 @@ void DigitalOutButton::loadSettings()
 
 }
 
+/** @brief A new value: show its text. */
 void DigitalOutButton::updateText(const QString& data,QString pvn)
 {
    /// This is slot , which is called when the dataAvailable
@@ -152,6 +158,7 @@ void DigitalOutButton::updateText(const QString& data,QString pvn)
   emit stateChanged(rb->isChecked());
 }
 
+/** @brief Update the colours. */
 void DigitalOutButton::updateState(const QString& /*data*/)
 {
 
@@ -161,6 +168,7 @@ void DigitalOutButton::updateState(const QString& /*data*/)
 }
 
 
+/** @brief Write 1 when checked, 0 when not. */
 void DigitalOutButton::onRadioButtonClick(bool state)
 {
     /// Radio button clicked: write 1 when it became checked, else 0 (as the
@@ -174,6 +182,7 @@ void DigitalOutButton::onRadioButtonClick(bool state)
 
 
 
+/** @brief Hide or show the widget. */
 void DigitalOutButton::hideWidget(bool state)
 {
 
@@ -189,6 +198,7 @@ void DigitalOutButton::hideWidget(bool state)
 
 
 
+/** @brief Use PV `vnp_str`. */
 void DigitalOutButton::setVariableNameProperty(QString  vnp_str)
 {
     /// This is a Public Method. This receives the Pv Name
@@ -231,6 +241,7 @@ void DigitalOutButton::setVariableNameProperty(QString  vnp_str)
 }
 
 
+/** @brief Read the button type (normal or reverse) from the configuration. */
 void DigitalOutButton::readButtonType()
 {
 
@@ -254,6 +265,7 @@ void DigitalOutButton::readButtonType()
 }
 
 
+/** @brief Set the button type. */
 void DigitalOutButton::setButtonType(int type)
 {
     if(type==BUTTON_TYPE_NORMAL || type==BUTTON_TYPE_REVERSE)
@@ -280,6 +292,7 @@ void DigitalOutButton::setButtonType(int type)
 }
 
 
+/** @brief Key handling for the button. */
 bool DigitalOutButton::eventFilter(QObject *, QEvent *event) // QObject * obj
 {
     if(event->type() == QEvent::KeyPress )
@@ -306,6 +319,7 @@ bool DigitalOutButton::eventFilter(QObject *, QEvent *event) // QObject * obj
 
 }
 
+ /** @brief The O key. */
  void DigitalOutButton::okAction()
  {
      qDebug()<<"O Pressed";
@@ -321,6 +335,7 @@ bool DigitalOutButton::eventFilter(QObject *, QEvent *event) // QObject * obj
 
  }
 
+ /** @brief Colour by state. */
  void DigitalOutButton::updatePalette()
  {
      if(!pvm) return;

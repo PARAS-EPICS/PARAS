@@ -9,10 +9,12 @@
 #include<QHBoxLayout>
 #include<QDebug>
 #include <QTableWidgetItem>
+/** @brief An empty dialog. */
 SelectionDialog::SelectionDialog(QWidget *parent) :
     QDialog(parent)
 {
 }
+/** @brief A dialog listing `entries`. */
 SelectionDialog::SelectionDialog(const QStringList & entries,QWidget *parent) :
     QDialog(parent)
 {
@@ -21,6 +23,7 @@ SelectionDialog::SelectionDialog(const QStringList & entries,QWidget *parent) :
 }
 
 
+/** @brief Nothing to set. */
 void SelectionDialog::setDefaultValues()
 {
 
@@ -28,6 +31,7 @@ void SelectionDialog::setDefaultValues()
 }
 
 
+/** @brief Fill the table with `entries`. */
 void SelectionDialog::fillTable(const QStringList & entries)
 {
 
@@ -77,6 +81,7 @@ setWindowTitle(QString("Select a parameter from table"));
 }
 
 
+ /** @brief Report the clicked entry and close. */
  void SelectionDialog::onCellClicked(int r,int c)
  {
     /// This is the slot which captures the signal cellClicked.

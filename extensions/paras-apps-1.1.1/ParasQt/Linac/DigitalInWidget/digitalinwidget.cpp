@@ -8,6 +8,7 @@
 #include<pvmonitorfactory.h>
 #include<pvmonitor.h>
 #include<QHBoxLayout>
+/** @brief A widget for `count` digital input PVs named in `pvnmList`. */
 DigitalInWidget::DigitalInWidget(int count,const QStringList & pvnmList,QWidget *parent) : QWidget(parent)
 {
     pvCount=count;/// Count of pv
@@ -34,6 +35,11 @@ DigitalInWidget::DigitalInWidget(int count,const QStringList & pvnmList,QWidget 
 
 }
 
+ /**
+  * @brief A new value of one of the PVs.
+  *
+  * @note The formatted text is discarded (the result of arg() is not kept), so nothing changes.
+  */
  void DigitalInWidget::updateData(QString /*val*/,QString nm)
  {
      if(diPvNameList.indexOf(nm)==1 || diPvNameList.indexOf(nm)==2)
