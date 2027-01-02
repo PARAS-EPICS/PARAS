@@ -1,6 +1,7 @@
 /* SPDX-License-Identifier: LicenseRef-PARAS */
-/*
- * PARAS - FreeRTOS + FreeRTOS+TCP smoke test for ZynqMP (QEMU first)
+/**
+ * @file smoke_main.c
+ * @brief PARAS - FreeRTOS + FreeRTOS+TCP smoke test for ZynqMP (QEMU first)
  *
  * Proves the platform before PARAS goes on it:
  *   1. boot banner on UART0            -> startup, MMU, console OK
@@ -26,7 +27,7 @@
 extern void paras_console_init( void );
 extern volatile uint32_t ulParasIrqCount[];
 
-/* GEM interrupt ID on ZynqMP: SPI 57/59/61/63 for GEM0..3 (+32) */
+/** @brief GEM interrupt ID on ZynqMP: SPI 57/59/61/63 for GEM0..3 (+32) */
 #define GEM_IRQ_ID    ( 89U + 2U * PARAS_GEM_INDEX )
 
 /* Bring-up diagnostics: GEM registers, interrupt counts, descriptor rings.
@@ -35,6 +36,7 @@ extern volatile uint32_t ulParasIrqCount[];
 #define SMOKE_GEM_DUMP    0
 #endif
 
+/** @brief Print the GEM registers and interrupt counts. */
 static void prvDumpGem( void )
 {
     if( !SMOKE_GEM_DUMP )
@@ -87,6 +89,7 @@ static void prvDumpGem( void )
 #undef R
 }
 
+/** @brief Every 5 s: tick count, heap in use and the GEM state. */
 static void prvHeartbeatTask( void * pv )
 {
     ( void ) pv;
@@ -104,6 +107,7 @@ static void prvHeartbeatTask( void * pv )
     }
 }
 
+/** @brief A TCP echo server, once the network is up. */
 static void prvEchoTask( void * pv )
 {
     ( void ) pv;
@@ -153,6 +157,9 @@ static void prvEchoTask( void * pv )
     }
 }
 
+/**
+ * @brief The smoke test: console, network and the heartbeat and echo tasks.
+ */
 int main( void )
 {
     paras_console_init();

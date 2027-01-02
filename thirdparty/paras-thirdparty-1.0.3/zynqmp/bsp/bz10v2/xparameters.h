@@ -1,6 +1,8 @@
 /* SPDX-License-Identifier: LicenseRef-PARAS */
-/*
- * PARAS - hand-written xparameters.h for the BZ10V2 board (ZynqMP, A53 #0)
+/**
+ * @file xparameters.h
+ * @brief PARAS - hand-written xparameters.h for the BZ10V2 board (ZynqMP, A53
+ *        #0)
  *
  * Values taken from the board vendor's Vitis platform (test3.xsa / SDT
  * pcw.dtsi / generated xparameters.h of freertos_psu_cortexa53_0):
@@ -70,7 +72,7 @@
 #define XPAR_XEMACPS_0_IS_CACHE_COHERENT          0U
 #define XPAR_XEMACPS_0_ENET_CLK_FREQ_HZ           124998749U
 
-/* Reference-clock divisors used by the xemacps config table. */
+/** @brief Reference-clock divisors used by the xemacps config table. */
 #define XPAR_XEMACPS_0_ENET_SLCR_1000Mbps_DIV0    12U
 #define XPAR_XEMACPS_0_ENET_SLCR_1000Mbps_DIV1    1U
 #define XPAR_XEMACPS_0_ENET_SLCR_100Mbps_DIV0     60U

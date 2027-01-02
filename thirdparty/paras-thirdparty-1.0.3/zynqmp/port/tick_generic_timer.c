@@ -1,6 +1,7 @@
 /* SPDX-License-Identifier: LicenseRef-PARAS */
-/*
- * PARAS - FreeRTOS tick and interrupt glue for ZynqMP Cortex-A53 (EL3)
+/**
+ * @file tick_generic_timer.c
+ * @brief PARAS - FreeRTOS tick and interrupt glue for ZynqMP Cortex-A53 (EL3)
  *
  * Replaces portZynqUltrascale.c from the Xilinx FreeRTOS BSP. The tick
  * comes from the ARM generic timer instead of a TTC, because:
@@ -22,14 +23,21 @@
 #define PARAS_TICK_PPI   29U
 #endif
 
-/* GIC driver instance; the Xilinx CA53 port.c references it by this name. */
+/**
+ * @brief GIC driver instance; the Xilinx CA53 port.c references it by this
+ *        name.
+ */
 XScuGic xInterruptController;
 
 static uint64_t ullTickStep;   /* counter increments per RTOS tick */
 
-/* Per-interrupt-ID counters, for bring-up diagnostics (read by the smoke test) */
+/**
+ * @brief Per-interrupt-ID counters, for bring-up diagnostics (read by the smoke
+ *        test)
+ */
 volatile uint32_t ulParasIrqCount[ XSCUGIC_MAX_NUM_INTR_INPUTS ];
 
+/** @brief The generic timer frequency (CNTFRQ_EL0). */
 static inline uint64_t prvReadCntfrq( void )
 {
     uint64_t v;
@@ -37,6 +45,7 @@ static inline uint64_t prvReadCntfrq( void )
     return v;
 }
 
+/** @brief The physical count (CNTPCT_EL0). */
 static inline uint64_t prvReadCntpct( void )
 {
     uint64_t v;
@@ -44,6 +53,7 @@ static inline uint64_t prvReadCntpct( void )
     return v;
 }
 
+/** @brief The secure physical timer compare value. */
 static inline uint64_t prvReadCval( void )
 {
     uint64_t v;
@@ -51,17 +61,22 @@ static inline uint64_t prvReadCval( void )
     return v;
 }
 
+/** @brief Set the secure physical timer compare value. */
 static inline void prvWriteCval( uint64_t v )
 {
     __asm volatile ( "msr cntps_cval_el1, %0; isb" :: "r" ( v ) : "memory" );
 }
 
+/** @brief Set the secure physical timer control. */
 static inline void prvWriteCtl( uint64_t v )
 {
     __asm volatile ( "msr cntps_ctl_el1, %0; isb" :: "r" ( v ) : "memory" );
 }
 
-/* Called by the port (configSETUP_TICK_INTERRUPT) from xPortStartScheduler */
+/**
+ * @brief Called by the port (configSETUP_TICK_INTERRUPT) from
+ *        xPortStartScheduler
+ */
 void FreeRTOS_SetupTickInterrupt( void )
 {
     extern void FreeRTOS_Tick_Handler( void );
@@ -87,7 +102,7 @@ void FreeRTOS_SetupTickInterrupt( void )
     prvWriteCtl( 1 );                                   /* ENABLE=1, IMASK=0 */
 }
 
-/* Called by FreeRTOS_Tick_Handler (configCLEAR_TICK_INTERRUPT) */
+/** @brief Called by FreeRTOS_Tick_Handler (configCLEAR_TICK_INTERRUPT) */
 void FreeRTOS_ClearTickInterrupt( void )
 {
     uint64_t ullNext = prvReadCval() + ullTickStep;
@@ -104,7 +119,9 @@ void FreeRTOS_ClearTickInterrupt( void )
     __asm volatile ( "dsb sy; isb sy" ::: "memory" );
 }
 
-/* Called from FreeRTOS_IRQ_Handler (portASM.S) with the GIC IAR value. */
+/**
+ * @brief Called from FreeRTOS_IRQ_Handler (portASM.S) with the GIC IAR value.
+ */
 void vApplicationIRQHandler( uint32_t ulICCIAR )
 {
     extern XScuGic_Config XScuGic_ConfigTable[];
@@ -127,6 +144,7 @@ void vApplicationIRQHandler( uint32_t ulICCIAR )
 
 /* ---- Kernel hooks -------------------------------------------------------- */
 
+/** @brief configASSERT failed: print where and stop. */
 void vApplicationAssert( const char * pcFile, uint32_t ulLine )
 {
     taskDISABLE_INTERRUPTS();
@@ -137,6 +155,7 @@ void vApplicationAssert( const char * pcFile, uint32_t ulLine )
     }
 }
 
+/** @brief The FreeRTOS heap is exhausted: print it and stop. */
 void vApplicationMallocFailedHook( void )
 {
     taskDISABLE_INTERRUPTS();
@@ -147,6 +166,7 @@ void vApplicationMallocFailedHook( void )
     }
 }
 
+/** @brief A task overflowed its stack: print its name and stop. */
 void vApplicationStackOverflowHook( TaskHandle_t xTask, char * pcTaskName )
 {
     ( void ) xTask;

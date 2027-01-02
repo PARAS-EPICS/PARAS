@@ -1,6 +1,8 @@
 /* SPDX-License-Identifier: LicenseRef-PARAS */
-/*
- * PARAS - FreeRTOSConfig.h for ZynqMP Cortex-A53 (Xilinx ARM_CA53 port, EL3)
+/**
+ * @file FreeRTOSConfig.h
+ * @brief PARAS - FreeRTOSConfig.h for ZynqMP Cortex-A53 (Xilinx ARM_CA53 port,
+ *        EL3)
  *
  * Values follow the Xilinx freertos10_xilinx BSP defaults for psu_cortexa53,
  * sized up for a C++ PVA/CA server. Keep task-level settings in step with

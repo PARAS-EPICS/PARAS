@@ -1,6 +1,7 @@
 /* SPDX-License-Identifier: LicenseRef-PARAS */
-/*
- * PARAS - FreeRTOS+TCP bring-up on the ZynqMP GEM
+/**
+ * @file paras_net.c
+ * @brief PARAS - FreeRTOS+TCP bring-up on the ZynqMP GEM
  *
  * paras_net_start() registers the GEM with FreeRTOS+TCP, gives it a static
  * IPv4 end-point and starts the IP task. paras_net_wait_up() blocks until
@@ -20,7 +21,7 @@
 #include "paras_net.h"
 #include "xparameters.h"   /* board network defaults (PARAS_NET_*) */
 
-/* Provided by the xilinx_ultrascale NetworkInterface.c */
+/** @brief Provided by the xilinx_ultrascale NetworkInterface.c */
 extern NetworkInterface_t * pxUltrascale_FillInterfaceDescriptor( BaseType_t xEMACIndex,
                                                                    NetworkInterface_t * pxInterface );
 
@@ -55,6 +56,9 @@ BaseType_t paras_net_wait_up( TickType_t xTimeout )
 
 /* ---- FreeRTOS+TCP hooks --------------------------------------------------- */
 
+/**
+ * @brief FreeRTOS+TCP: network up or down; sets or clears the network-up event.
+ */
 void vApplicationIPNetworkEventHook_Multi( eIPCallbackEvent_t eNetworkEvent,
                                            struct xNetworkEndPoint * pxEndPoint )
 {
@@ -75,9 +79,12 @@ void vApplicationIPNetworkEventHook_Multi( eIPCallbackEvent_t eNetworkEvent,
     }
 }
 
-/* Pseudo-random numbers from the generic timer.
- * Good enough for TCP ISNs / port numbers on a private control network;
- * NOT cryptographically strong. */
+/**
+ * @brief Pseudo-random numbers from the generic timer.
+ *
+ * Good enough for TCP ISNs / port numbers on a private control network; NOT
+ * cryptographically strong.
+ */
 static uint64_t prvNextRandom( void )
 {
     static uint64_t ullState;
@@ -91,12 +98,20 @@ static uint64_t prvNextRandom( void )
     return ullState;
 }
 
+/**
+ * @brief FreeRTOS+TCP: a random number (timer-based; not cryptographically
+ *        strong).
+ */
 BaseType_t xApplicationGetRandomNumber( uint32_t * pulNumber )
 {
     *pulNumber = ( uint32_t ) prvNextRandom();
     return pdTRUE;
 }
 
+/**
+ * @brief FreeRTOS+TCP: the initial TCP sequence number of a connection
+ *        (timer-based).
+ */
 uint32_t ulApplicationGetNextSequenceNumber( uint32_t ulSourceAddress,
                                              uint16_t usSourcePort,
                                              uint32_t ulDestinationAddress,

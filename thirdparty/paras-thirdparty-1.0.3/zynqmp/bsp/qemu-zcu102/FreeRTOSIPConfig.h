@@ -1,6 +1,8 @@
 /* SPDX-License-Identifier: LicenseRef-PARAS */
-/*
- * PARAS - FreeRTOSIPConfig.h for ZynqMP GEM (FreeRTOS+TCP xilinx_ultrascale driver)
+/**
+ * @file FreeRTOSIPConfig.h
+ * @brief PARAS - FreeRTOSIPConfig.h for ZynqMP GEM (FreeRTOS+TCP
+ *        xilinx_ultrascale driver)
  *
  * Merge your POSIX-build FreeRTOSIPConfig.h into this file. The settings
  * marked [ZynqMP] are required by the UltraScale+ network driver.
@@ -37,7 +39,9 @@
 #define nicUSE_UNCACHED_MEMORY                  0   /* packets in cached DDR + cache maintenance */
 #define ipconfigBUFFER_PADDING                  14
 #define ipconfigPACKET_FILLER_SIZE              2
-/* Link with BufferAllocation_1.c (the driver provides the buffer RAM) */
+/**
+ * @brief Link with BufferAllocation_1.c (the driver provides the buffer RAM)
+ */
 #define ipconfigNUM_NETWORK_BUFFER_DESCRIPTORS  512
 #define ipconfigUSE_LINKED_RX_MESSAGES          1
 #define ipconfigNIC_N_TX_DESC                   32
@@ -77,8 +81,11 @@
 /* ---- Logging ----------------------------------------------------------------- */
 #define ipconfigHAS_DEBUG_PRINTF                0   /* 1 + FreeRTOS_debug_printf for stack tracing */
 #define ipconfigHAS_PRINTF                      1
-/* Non-blocking (port/paras_netlog.c): the stack prints from its top-priority
- * tasks, and a blocking UART printf there starves the receive path. */
+/**
+ * @brief Non-blocking (port/paras_netlog.c): the stack prints from its
+ *        top-priority tasks, and a blocking UART printf there starves the
+ *        receive path.
+ */
 void paras_net_printf( const char * pcFormat, ... );
 #define FreeRTOS_printf( X )                    paras_net_printf X
 

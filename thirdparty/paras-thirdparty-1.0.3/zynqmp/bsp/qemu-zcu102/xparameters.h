@@ -1,6 +1,7 @@
 /* SPDX-License-Identifier: LicenseRef-PARAS */
-/*
- * PARAS - hand-written xparameters.h for ZynqMP PS (QEMU xlnx-zcu102)
+/**
+ * @file xparameters.h
+ * @brief PARAS - hand-written xparameters.h for ZynqMP PS (QEMU xlnx-zcu102)
  *
  * Replaces the file Vitis normally generates from the XSA. Only PS
  * peripherals used by the PARAS FreeRTOS build are described:
@@ -71,7 +72,7 @@
 #define XPAR_XEMACPS_0_IS_CACHE_COHERENT          0U
 #define XPAR_XEMACPS_0_ENET_CLK_FREQ_HZ           125000000U
 
-/* Reference-clock divisors used by the xemacps config table. */
+/** @brief Reference-clock divisors used by the xemacps config table. */
 #define XPAR_XEMACPS_0_ENET_SLCR_1000Mbps_DIV0    12U
 #define XPAR_XEMACPS_0_ENET_SLCR_1000Mbps_DIV1    1U
 #define XPAR_XEMACPS_0_ENET_SLCR_100Mbps_DIV0     60U

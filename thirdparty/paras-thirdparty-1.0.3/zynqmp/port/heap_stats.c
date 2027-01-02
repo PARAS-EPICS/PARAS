@@ -1,6 +1,8 @@
 /* SPDX-License-Identifier: LicenseRef-PARAS */
-/*
- * PARAS - heap for heap_3 (pvPortMalloc -> newlib malloc): _sbrk() and statistics
+/**
+ * @file heap_stats.c
+ * @brief PARAS - heap for heap_3 (pvPortMalloc -> newlib malloc): _sbrk() and
+ *        statistics
  *
  * _sbrk() hands out the region the linker script reserves for the heap
  * (_heap_start .. _heap_end, PARAS_HEAP_SIZE). It replaces the standalone
@@ -27,7 +29,7 @@ extern unsigned char _heap_end[];
 
 static size_t xMinimumEverFree = ( size_t ) -1;
 
-/* Called by newlib's malloc (through _sbrk_r) under __malloc_lock. */
+/** @brief Called by newlib's malloc (through _sbrk_r) under __malloc_lock. */
 void * _sbrk( ptrdiff_t incr )
 {
     static unsigned char * pucBreak = NULL;
@@ -55,6 +57,10 @@ void * _sbrk( ptrdiff_t incr )
     return pucPrev;
 }
 
+/**
+ * @brief FreeRTOS API: the free heap (between the break and the heap end) in
+ *        bytes.
+ */
 size_t xPortGetFreeHeapSize( void )
 {
     const size_t xTotal = ( size_t ) ( _heap_end - _heap_start );
@@ -76,6 +82,7 @@ size_t xPortGetFreeHeapSize( void )
     return xFree;
 }
 
+/** @brief FreeRTOS API: the smallest free heap seen, in bytes. */
 size_t xPortGetMinimumEverFreeHeapSize( void )
 {
     ( void ) xPortGetFreeHeapSize();

@@ -1,7 +1,8 @@
 /* SPDX-License-Identifier: LicenseRef-PARAS */
-/*
- * PARAS - hand-written xparameters.h for the AMD/Xilinx ZCU216 (RFSoC
- * ZU49DR, A53 #0), TIFR Linac design.
+/**
+ * @file xparameters.h
+ * @brief PARAS - hand-written xparameters.h for the AMD/Xilinx ZCU216 (RFSoC
+ *        ZU49DR, A53 #0), TIFR Linac design.
  *
  * Values taken from the Vitis platform baremetal_09_01_freertos
  * (design_1_wrapper.xsa, generated xparameters.h of freertos10_xilinx_domain):
@@ -72,7 +73,7 @@
 #define XPAR_XEMACPS_0_IS_CACHE_COHERENT          0U
 #define XPAR_XEMACPS_0_ENET_CLK_FREQ_HZ           124998749U
 
-/* Reference-clock divisors used by the xemacps config table. */
+/** @brief Reference-clock divisors used by the xemacps config table. */
 #define XPAR_XEMACPS_0_ENET_SLCR_1000Mbps_DIV0    12U
 #define XPAR_XEMACPS_0_ENET_SLCR_1000Mbps_DIV1    1U
 #define XPAR_XEMACPS_0_ENET_SLCR_100Mbps_DIV0     60U

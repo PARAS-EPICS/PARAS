@@ -1,6 +1,7 @@
 /* SPDX-License-Identifier: LicenseRef-PARAS */
-/*
- * PARAS - console UART bring-up
+/**
+ * @file paras_console.c
+ * @brief PARAS - console UART bring-up
  *
  * On the board the FSBL configures UART0 (baud rate, enable). When the ELF
  * is loaded straight into QEMU nothing has run before us and the Cadence
@@ -23,6 +24,9 @@
 #define CR_TXEN      0x10U
 #define MR_8N1       0x20U   /* 8 data bits, no parity, 1 stop */
 
+/**
+ * @brief Set up the console UART (QEMU only: hardware is set up by the FSBL).
+ */
 void paras_console_init( void )
 {
 #if defined( QEMU )
@@ -32,11 +36,13 @@ void paras_console_init( void )
 #endif
 }
 
+/** @brief Send one character to the console (newlib/xil_printf output). */
 void outbyte( char c )
 {
     XUartPs_SendByte( STDOUT_BASEADDRESS, ( u8 ) c );
 }
 
+/** @brief Read one character from the console. */
 char inbyte( void )
 {
     return ( char ) XUartPs_RecvByte( STDIN_BASEADDRESS );

@@ -1,6 +1,7 @@
 /* SPDX-License-Identifier: LicenseRef-PARAS */
-/*
- * PARAS - usleep()/sleep()/XTime_* for the FreeRTOS ZynqMP build
+/**
+ * @file xil_time_freertos.c
+ * @brief PARAS - usleep()/sleep()/XTime_* for the FreeRTOS ZynqMP build
  *
  * Replaces sleep.c, xtime_l.c and xil_sleepcommon.c from the standalone BSP.
  * Those enable the system counter through IOU_SCNTRS (0xFF260000) on every
@@ -17,6 +18,7 @@
 #include "xtime_l.h"
 #include "sleep.h"
 
+/** @brief The physical count. */
 static inline u64 prvCounter( void )
 {
     u64 v;
@@ -24,6 +26,7 @@ static inline u64 prvCounter( void )
     return v;
 }
 
+/** @brief The counter frequency. */
 static inline u64 prvFrequency( void )
 {
     u64 v;
@@ -31,6 +34,7 @@ static inline u64 prvFrequency( void )
     return v;
 }
 
+/** @brief Spin for `ullMicroseconds`. */
 static void prvBusyWaitUs( u64 ullMicroseconds )
 {
     const u64 ullStart = prvCounter();
@@ -41,6 +45,10 @@ static void prvBusyWaitUs( u64 ullMicroseconds )
     }
 }
 
+/**
+ * @brief Wait `ullMicroseconds`: a task delay (rounded up) once the scheduler
+ *        runs and the time is at least a tick, else a busy wait.
+ */
 static void prvDelayUs( u64 ullMicroseconds )
 {
     const u64 ullTickUs = 1000000ULL / configTICK_RATE_HZ;
@@ -57,12 +65,20 @@ static void prvDelayUs( u64 ullMicroseconds )
     }
 }
 
+/** @brief Xilinx API: sleep in microseconds. */
 void usleep( ULONG useconds )             { prvDelayUs( useconds ); }
+/** @brief Xilinx API: sleep in milliseconds. */
 void msleep( unsigned long mseconds )     { prvDelayUs( ( u64 ) mseconds * 1000ULL ); }
+/** @brief Xilinx API: sleep in seconds. */
 void sleep( u32 seconds )                 { prvDelayUs( ( u64 ) seconds * 1000000ULL ); }
+/** @brief Xilinx API (A53): sleep in microseconds. */
 int usleep_A53( unsigned long useconds )  { prvDelayUs( useconds ); return 0; }
+/** @brief Xilinx API (A53): sleep in seconds. */
 unsigned sleep_A53( unsigned int seconds ){ prvDelayUs( ( u64 ) seconds * 1000000ULL ); return 0; }
 
+/** @brief Xilinx API: nothing to do (the counter already runs). */
 void XTime_StartTimer( void )             { /* counter already running (FSBL / QEMU) */ }
+/** @brief Xilinx API: ignored (the counter cannot be set). */
 void XTime_SetTime( XTime Xtime_Global )  { ( void ) Xtime_Global; }
+/** @brief Xilinx API: the physical count. */
 void XTime_GetTime( XTime * Xtime_Global ){ *Xtime_Global = prvCounter(); }

@@ -1,6 +1,7 @@
 /* SPDX-License-Identifier: LicenseRef-PARAS */
-/*
- * PARAS - read-only file system for the FreeRTOS ZynqMP build
+/**
+ * @file paras_romfs.c
+ * @brief PARAS - read-only file system for the FreeRTOS ZynqMP build
  *
  * PARAS reads its database and DBD with std::ifstream / fopen. On bare
  * metal there is no file system, so - like the RTEMS build - the files are
@@ -25,7 +26,9 @@
 #include <fcntl.h>
 #include <stdio.h>     /* SEEK_SET, SEEK_CUR */
 
-/* Provided by the PARAS build; weak so images without files still link. */
+/**
+ * @brief Provided by the PARAS build; weak so images without files still link.
+ */
 extern const unsigned char paras_rootfs_tar[] __attribute__( ( weak ) );
 extern const unsigned long paras_rootfs_tar_size __attribute__( ( weak ) );
 
@@ -34,6 +37,7 @@ extern char inbyte( void );
 #define ROMFS_MAX_OPEN    16
 #define ROMFS_FD_BASE     3
 
+/** @brief An open file of the read-only file system. */
 typedef struct
 {
     const unsigned char * data;   /* NULL = slot free */
@@ -43,6 +47,7 @@ typedef struct
 
 static RomFile_t xFiles[ ROMFS_MAX_OPEN ];
 
+/** @brief A tar header octal number field. */
 static unsigned long prvOctal( const unsigned char * p, int len )
 {
     unsigned long v = 0;
@@ -60,7 +65,7 @@ static unsigned long prvOctal( const unsigned char * p, int len )
     return v;
 }
 
-/* Find "path" (leading '/' ignored) in the ustar archive. */
+/** @brief Find "path" (leading '/' ignored) in the ustar archive. */
 static int prvLookup( const char * path, const unsigned char ** data, unsigned long * size )
 {
     unsigned long off = 0;
@@ -129,6 +134,7 @@ static int prvLookup( const char * path, const unsigned char ** data, unsigned l
     return 0;
 }
 
+/** @brief The open file `fd`, or NULL. */
 static RomFile_t * prvFile( int fd )
 {
     int i = fd - ROMFS_FD_BASE;
@@ -141,6 +147,11 @@ static RomFile_t * prvFile( int fd )
     return &xFiles[ i ];
 }
 
+/**
+ * @brief newlib: open a file of the built-in tar archive (read only).
+ *
+ * @return a file descriptor, or -1 with errno
+ */
 int _open( const char * path, int flags, int mode )
 {
     const unsigned char * data;
@@ -176,6 +187,7 @@ int _open( const char * path, int flags, int mode )
     return -1;
 }
 
+/** @brief newlib: read from an open file. */
 int _read( int fd, char * buf, int len )
 {
     RomFile_t * f;
@@ -213,6 +225,7 @@ int _read( int fd, char * buf, int len )
     return ( int ) n;
 }
 
+/** @brief newlib: close a file. */
 int _close( int fd )
 {
     RomFile_t * f = prvFile( fd );
@@ -232,6 +245,7 @@ int _close( int fd )
     return 0;
 }
 
+/** @brief newlib: move the file position. */
 off_t _lseek( int fd, off_t offset, int whence )
 {
     RomFile_t * f = prvFile( fd );
@@ -256,6 +270,10 @@ off_t _lseek( int fd, off_t offset, int whence )
     return ( off_t ) f->pos;
 }
 
+/**
+ * @brief newlib: file size and type (the console descriptors are character
+ *        devices).
+ */
 int _fstat( int fd, struct stat * st )
 {
     RomFile_t * f = prvFile( fd );
@@ -279,15 +297,21 @@ int _fstat( int fd, struct stat * st )
     return -1;
 }
 
+/** @brief newlib: 1 for the console descriptors. */
 int _isatty( int fd )
 {
     return ( fd >= 0 && fd < ROMFS_FD_BASE ) ? 1 : 0;
 }
 
-/* Non-underscore names, for code that calls them directly. */
+/** @brief Non-underscore names, for code that calls them directly. */
 int open( const char * path, int flags, ... )      { return _open( path, flags, 0 ); }
+/** @brief read() for code that calls it directly. */
 int read( int fd, void * buf, size_t len )         { return _read( fd, ( char * ) buf, ( int ) len ); }
+/** @brief close() for code that calls it directly. */
 int close( int fd )                                { return _close( fd ); }
+/** @brief lseek() for code that calls it directly. */
 off_t lseek( int fd, off_t offset, int whence )    { return _lseek( fd, offset, whence ); }
+/** @brief fstat() for code that calls it directly. */
 int fstat( int fd, struct stat * st )              { return _fstat( fd, st ); }
+/** @brief isatty() for code that calls it directly. */
 int isatty( int fd )                               { return _isatty( fd ); }

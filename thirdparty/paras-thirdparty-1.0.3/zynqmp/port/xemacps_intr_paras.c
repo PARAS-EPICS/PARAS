@@ -6,8 +6,10 @@
  * Changes for PARAS (ISR read once): Copyright 2026 BARC, DAE. Licensed, like
  * the original, under the MIT licence (licenses/MIT-Xilinx-embeddedsw.txt in paras-thirdparty).
  */
-/*
- * PARAS - GEM interrupt handler (replaces XEmacPs_IntrHandler from embeddedsw)
+/**
+ * @file xemacps_intr_paras.c
+ * @brief PARAS - GEM interrupt handler (replaces XEmacPs_IntrHandler from
+ *        embeddedsw).
  *
  * Why: the vendor handler reads the interrupt status register (ISR) twice -
  * once as "RegISR" and again as the queue-0 status, because for queue 0 the
@@ -25,6 +27,7 @@
  */
 #include "xemacps.h"
 
+/** @brief The GEM interrupt handler: the vendor logic with ISR read once. */
 void XEmacPs_IntrHandler( void * XEmacPsPtr )
 {
     XEmacPs * InstancePtr = ( XEmacPs * ) XEmacPsPtr;

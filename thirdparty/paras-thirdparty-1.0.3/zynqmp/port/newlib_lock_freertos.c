@@ -1,6 +1,7 @@
 /* SPDX-License-Identifier: LicenseRef-PARAS */
-/*
- * PARAS - make newlib malloc() thread safe under FreeRTOS
+/**
+ * @file newlib_lock_freertos.c
+ * @brief PARAS - make newlib malloc() thread safe under FreeRTOS
  *
  * PARAS is C++: operator new -> malloc() is called from many tasks.
  * newlib calls __malloc_lock/__malloc_unlock around every heap change;
@@ -11,6 +12,10 @@
 #include "FreeRTOS.h"
 #include "task.h"
 
+/**
+ * @brief newlib's malloc lock: suspends the scheduler once it runs (malloc is
+ *        then safe from every task).
+ */
 void __malloc_lock( struct _reent * r )
 {
     ( void ) r;
@@ -21,6 +26,7 @@ void __malloc_lock( struct _reent * r )
     }
 }
 
+/** @brief newlib's malloc unlock: resumes the scheduler. */
 void __malloc_unlock( struct _reent * r )
 {
     ( void ) r;

@@ -1,6 +1,7 @@
 /* SPDX-License-Identifier: LicenseRef-PARAS */
-/*
- * PARAS - non-blocking FreeRTOS_printf for the network stack
+/**
+ * @file paras_netlog.c
+ * @brief PARAS - non-blocking FreeRTOS_printf for the network stack
  *
  * Why: FreeRTOS+TCP prints from its two most urgent tasks: the GEM handler
  * task ("emacps_handle_error: Receive buffer not available", priority
@@ -37,6 +38,9 @@ static size_t xDropped;
 static TaskHandle_t xLogTask;
 static BaseType_t xLogTaskClaimed;    /* one caller creates the writer */
 
+/**
+ * @brief The writer task: prints the buffered log text, outside the IP task.
+ */
 static void prvLogTask( void * pvParameters )
 {
     char cOut[ 128 ];
