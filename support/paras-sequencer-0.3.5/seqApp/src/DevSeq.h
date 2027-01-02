@@ -41,7 +41,9 @@
 class DevSeq : public DeviceSupport
 {
 public:
+    /** @brief The record type this instance serves. */
     enum Kind { Stringin, Stringout, Waveform, Bo, Longin };
+    /** @brief Device support for record type `kind`. */
     explicit DevSeq(Kind kind) : kind_(kind) {}
 
     /**
@@ -77,6 +79,7 @@ public:
      */
     void setCompletion(void* privateData, const std::function<void()>& done) override;
 
+    /** @brief True for stringout and bo. */
     bool isOutput() const { return kind_ == Stringout || kind_ == Bo; }
 
 private:

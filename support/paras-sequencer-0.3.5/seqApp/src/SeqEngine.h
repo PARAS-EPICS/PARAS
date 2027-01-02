@@ -39,6 +39,7 @@ struct PvData
     std::string text;       ///< strings (and the text of any value, for logs)
     int severity;           ///< 0 NO_ALARM, 1 MINOR, 2 MAJOR, 3 INVALID
 
+    /** @brief Disconnected, no value. */
     PvData() : connected(false), hasValue(false), number(0), severity(0) {}
 };
 
@@ -56,10 +57,20 @@ struct PvData
 class IPvSink
 {
 public:
+    /** @brief Deleted through this interface. */
     virtual ~IPvSink() {}
+    /** @brief PV `pv` connected (`up`) or disconnected. */
     virtual void pvConnection(int pv, bool up) = 0;
+    /** @brief A new value (monitor update) of PV `pv`. */
     virtual void pvValue(int pv, const PvData& data) = 0;
+    /**
+     * @brief The put with `token` finished (`ok`, or the reason in `message`).
+     */
     virtual void pvPutDone(uint64_t token, bool ok, const std::string& message) = 0;
+    /**
+     * @brief The get with `token` finished with `data` (or failed, `message`
+     *        says why).
+     */
     virtual void pvGetDone(uint64_t token, bool ok, const PvData& data, const std::string& message) = 0;
 };
 
@@ -71,6 +82,7 @@ public:
 class IPvBackend
 {
 public:
+    /** @brief Deleted through this interface. */
     virtual ~IPvBackend() {}
     /**
      * @brief Open every PV of the definition; results arrive through `sink`.
@@ -82,15 +94,19 @@ public:
      * With wait, pvPutDone follows.
      */
     virtual bool put(int pv, double value, bool wait, uint64_t token) = 0;
+    /** @brief The same for a string value. */
     virtual bool putString(int pv, const std::string& value, bool wait, uint64_t token) = 0;
     /** @brief Start a get; pvGetDone follows. */
     virtual bool get(int pv, uint64_t token) = 0;
+    /** @brief Close every PV; no more results arrive. */
     virtual void close() = 0;
 };
 
+/** @brief Where the engine takes its time from. */
 class IClock
 {
 public:
+    /** @brief Deleted through this interface. */
     virtual ~IClock() {}
     virtual uint64_t nowUs() = 0;           ///< monotonic
 };
@@ -109,10 +125,18 @@ public:
 class IStatusSink
 {
 public:
+    /** @brief Deleted through this interface. */
     virtual ~IStatusSink() {}
+    /**
+     * @brief The machine entered state `name` (index `index`; `fault` for a
+     *        fault state).
+     */
     virtual void stateChanged(const std::string& name, int index, bool fault) = 0;
+    /** @brief A log line for the status message record. */
     virtual void message(const std::string& line) = 0;
+    /** @brief The transition count and the number of PVs disconnected. */
     virtual void counters(uint64_t transitions, int disconnected) = 0;
+    /** @brief The machine was enabled or disabled. */
     virtual void enabledChanged(bool enabled) = 0;
 };
 
@@ -121,6 +145,7 @@ public:
  */
 typedef std::function<int(const std::vector<double>&)> BspFunction;
 
+/** @brief The BSP functions machines may call by name ("call" actions). */
 class FunctionRegistry
 {
 public:
@@ -146,6 +171,10 @@ struct Settings
     unsigned maxTransitionsPerSecond;
     std::size_t logLines;
 
+    /**
+     * @brief The defaults (10 s put timeout, 1 ms call budget, 5 s connect
+     *        timeout, ...); fromEnvironment() applies the PSEQ_* variables.
+     */
     Settings()
         : putTimeoutMs(10000), callBudgetUs(1000), connectTimeoutMs(5000), queueCapacity(1000),
           defaultMonitorQueue(10), maxTransitionsPerSecond(100), logLines(200) {}
@@ -239,8 +268,13 @@ private:
      */
     enum Phase { IDLE, CONNECTING, ENTERING, RUNNING };
 
+    /**
+     * @brief One event for the machine's task: a connection, value, put or get
+     *        reply, command, enable or override.
+     */
     struct Event
     {
+        /** @brief Which event. */
         enum Type { CONNECTION, VALUE, PUT_DONE, GET_DONE, COMMAND, ENABLE, OVERRIDE };
         Type type;
         int pv;
@@ -249,6 +283,7 @@ private:
         PvData data;
         std::string text;       ///< command, override state, message
         std::string who;
+        /** @brief An empty VALUE event. */
         Event() : type(VALUE), pv(-1), flag(false), token(0) {}
     };
 
@@ -312,7 +347,12 @@ private:
     void runOneAction();
     void actionFailed(const std::string& reason);
     bool evaluate(const std::string* command);
+    /**
+     * @brief True when every input of `e` is connected and has a value (else
+     *        `why`).
+     */
     bool inputsValid(const Expression& e, std::string* why) const { return validIn(values_, e, why); }
+    /** @brief The value of `e` on the current inputs. */
     double evalExpression(const Expression& e) const { return evalIn(values_, e); }
     bool validIn(const std::vector<PvData>& values, const Expression& e, std::string* why) const;
     static double evalIn(const std::vector<PvData>& values, const Expression& e);
@@ -320,6 +360,7 @@ private:
     bool timeDue(uint64_t now) const;
     void computeDeadline();
     void logLine(const std::string& line);
+    /** @brief The inputs of `e` as text. */
     std::string valuesOf(const Expression& e) const { return valuesIn(values_, e); }
     std::string valuesIn(const std::vector<PvData>& values, const Expression& e) const;
     int disconnectTarget() const;

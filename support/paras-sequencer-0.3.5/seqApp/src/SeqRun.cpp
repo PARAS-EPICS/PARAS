@@ -39,6 +39,7 @@ using pva::osal::LockGuard;
 
 namespace {
 
+/** @brief `s` without leading and trailing blanks. */
 std::string trim(const std::string& s)
 {
     std::size_t a = 0, b = s.size();
@@ -49,6 +50,7 @@ std::string trim(const std::string& s)
     return s.substr(a, b - a);
 }
 
+/** @brief `s` split into words at blanks. */
 std::vector<std::string> words(const std::string& s)
 {
     std::vector<std::string> out;
@@ -92,12 +94,18 @@ std::string substitute(const std::string& text, const std::map<std::string, std:
     return out;
 }
 
+/**
+ * @brief Reads a sequence file (JSON): steps and groups of steps with their
+ *        variables.
+ */
 class SequenceLoader
 {
 public:
+    /** @brief A loader filling `out`; `exists` checks machine names. */
     SequenceLoader(SequenceDef& out, std::string& error, const std::function<bool(const std::string&)>& exists)
         : out_(out), error_(error), exists_(exists) {}
 
+    /** @brief The whole file: name, doc, variables and steps. */
     bool load(const paras::JsonValue& root)
     {
         if(root.type != paras::JsonValue::OBJECT)
@@ -131,12 +139,22 @@ private:
     std::string& error_;
     std::function<bool(const std::string&)> exists_;
 
+    /**
+     * @brief Record the error `what` at step `where`.
+     *
+     * @return false
+     */
     bool fail(const std::string& where, const std::string& what)
     {
         error_ = out_.source + ": " + (where.empty() ? "" : "step " + where + ": ") + what;
         return false;
     }
 
+    /**
+     * @brief The string `key` of `v`, with the variables replaced.
+     *
+     * @return false when absent
+     */
     static bool str(const paras::JsonValue& v, const char* key, std::string& out,
                     const std::map<std::string, std::string>& vars)
     {
@@ -156,6 +174,9 @@ private:
         return true;
     }
 
+    /**
+     * @brief The duration `key` of `v`; `ok` false when it is not a duration.
+     */
     bool duration(const paras::JsonValue& v, const char* key, const std::string& path,
                   const std::map<std::string, std::string>& vars, int64_t& ms, bool& ok)
     {
@@ -171,6 +192,7 @@ private:
         return true;
     }
 
+    /** @brief Every step of `arr`, with path prefix `prefix`. */
     bool loadSteps(const paras::JsonValue& arr, const std::string& prefix, const std::map<std::string, std::string>& vars)
     {
         for(std::size_t i = 0; i < arr.items.size(); ++i)
@@ -189,6 +211,9 @@ private:
         return true;
     }
 
+    /**
+     * @brief A group: its steps with the group's variables, under its name.
+     */
     bool loadGroup(const paras::JsonValue& v, const std::string& prefix, const std::map<std::string, std::string>& vars)
     {
         std::string name;
@@ -231,6 +256,10 @@ private:
         return true;
     }
 
+    /**
+     * @brief One step: its kind (command, wait, check, put, delay, log) and
+     *        options.
+     */
     bool loadStep(const paras::JsonValue& v, const std::string& prefix, const std::map<std::string, std::string>& vars)
     {
         static const char* const keys[] = {"name", "doc", "machine", "command", "expect", "wait", "check", "pvs",
@@ -459,7 +488,9 @@ struct Runner::Pv
     bool putDone = false, putOk = false;
     std::string putMessage;
     uint64_t putToken = 0;
+    /** @brief A mutex. */
     Pv() : mutex(pva::osal::createMutex()) {}
+    /** @brief Frees the mutex. */
     ~Pv() { delete mutex; }
 };
 
@@ -509,6 +540,7 @@ std::shared_ptr<Runner::Pv> Runner::pv(const std::string& name)
 
 /* ---- runner ------------------------------------------------------------------------- */
 
+/** @brief A runner using `machines` and `clock`, idle. */
 Runner::Runner(IMachines& machines, IClock& clock)
     : machines_(machines), clock_(clock), mutex_(pva::osal::createMutex()), configured_(false), haveRun_(false),
       phase_(IDLE), index_(0), stepStarted_(false), stepOnce_(false), pauseRequested_(false), skipBreakOnce_(false),
@@ -517,6 +549,7 @@ Runner::Runner(IMachines& machines, IClock& clock)
 {
 }
 
+/** @brief Frees the mutex. */
 Runner::~Runner()
 {
     delete mutex_;
@@ -530,11 +563,13 @@ void Runner::configure(const std::string& idName, const std::string& sequenceDir
     configured_ = true;
 }
 
+/** @brief Milliseconds from the runner's clock. */
 int64_t Runner::nowMs() const
 {
     return static_cast<int64_t>(clock_.nowUs() / 1000);
 }
 
+/** @brief The local time in `format`, or "" when the clock is not set. */
 static std::string localTime(const char* format)
 {
     pva::osal::TimeStamp t;
@@ -548,6 +583,10 @@ static std::string localTime(const char* format)
     return text;
 }
 
+/**
+ * @brief A new run ID: today's date and a two-digit counter that restarts each
+ *        day.
+ */
 std::string Runner::newId()
 {
     const std::string day = localTime("%Y-%m-%d");
@@ -561,6 +600,7 @@ std::string Runner::newId()
     return idName_ + "-" + day + "-" + n;
 }
 
+/** @brief Add a time-stamped line to the log (the last 64 are kept). */
 void Runner::logLine(const std::string& text)
 {
     log_.push_back(localTime("%H:%M:%S") + " " + text);
@@ -568,6 +608,7 @@ void Runner::logLine(const std::string& text)
         log_.pop_front();
 }
 
+/** @brief A duration as text: "12.3 s", or "N min N s" from a minute. */
 std::string Runner::seconds(int64_t ms)
 {
     char t[32];
@@ -586,6 +627,9 @@ const Runner::Run* Runner::previewLocked() const
     return next < queue_.size() ? &queue_[next] : nullptr;
 }
 
+/**
+ * @brief The index of step `path` in the current (or previewed) run, or -1.
+ */
 int Runner::indexOf(const std::string& path) const
 {
     const Run* p = previewLocked();
@@ -598,6 +642,11 @@ int Runner::indexOf(const std::string& path) const
     return -1;
 }
 
+/**
+ * @brief Queue a run: "SEQ [macros]" from `who`.
+ *
+ * @return false with `error` when it cannot load
+ */
 bool Runner::add(const std::string& request, const std::string& who, std::string& error)
 {
     const std::vector<std::string> w = words(request);
@@ -650,6 +699,11 @@ bool Runner::add(const std::string& request, const std::string& who, std::string
     return true;
 }
 
+/**
+ * @brief Remove a waiting run by ID.
+ *
+ * @return false with `error` when there is none or it is running
+ */
 bool Runner::remove(const std::string& id, std::string& error)
 {
     {
@@ -684,6 +738,11 @@ bool Runner::remove(const std::string& id, std::string& error)
     return true;
 }
 
+/**
+ * @brief The controls allowed now (start, pause, resume, stop, skip, ...).
+ *
+ * Called with the mutex held.
+ */
 std::vector<std::string> Runner::allowedLocked() const
 {
     std::vector<std::string> a;
@@ -725,6 +784,11 @@ std::vector<std::string> Runner::allowedLocked() const
     return a;
 }
 
+/**
+ * @brief Start the next queued run, dropping the finished one.
+ *
+ * @return false when none is waiting
+ */
 bool Runner::beginRun()
 {
     if(haveRun_)
@@ -899,6 +963,7 @@ bool Runner::control(const std::string& text, const std::string& who, std::strin
     return true;
 }
 
+/** @brief Pause at the current step, with the reason. */
 void Runner::pauseHere(const std::string& why)
 {
     phase_ = PAUSED;
@@ -908,6 +973,7 @@ void Runner::pauseHere(const std::string& why)
     logLine(why);
 }
 
+/** @brief End the run with final state `state` and `why`. */
 void Runner::finish(const std::string& state, const std::string& why)
 {
     phase_ = FINISHED;
@@ -920,6 +986,10 @@ void Runner::finish(const std::string& state, const std::string& why)
     logLine(r.id + " " + why);
 }
 
+/**
+ * @brief Record the result of the current step and go to the next (or pause,
+ *        skip or stop as its on_error says).
+ */
 void Runner::completeStep(const std::string& result, const std::string& message)
 {
     Run& r = queue_.front();
@@ -1021,6 +1091,7 @@ bool Runner::guardValue(const StepDef& s, bool& value, std::string& missing, std
     return true;
 }
 
+/** @brief Start the current step (or finish when there are no more). */
 void Runner::startStep()
 {
     Run& r = queue_.front();
@@ -1072,6 +1143,7 @@ void Runner::startStep()
     }
 }
 
+/** @brief Check the current step: its condition, timeout or delay. */
 void Runner::pollStep()
 {
     Run& r = queue_.front();
@@ -1269,18 +1341,23 @@ void Runner::process()
     publish();
 }
 
+/** @brief The last published snapshot. */
 Runner::Snapshot Runner::snapshot() const
 {
     LockGuard g(*mutex_);
     return published_;
 }
 
+/**
+ * @brief Build a snapshot and list the fields that changed (the mutex held).
+ */
 void Runner::publishLocked(std::vector<Field>& changed)
 {
     const Snapshot s = buildLocked();
     diffLocked(s, changed);
 }
 
+/** @brief What the records show now (the mutex held). */
 Runner::Snapshot Runner::buildLocked() const
 {
     Snapshot s;
@@ -1370,6 +1447,10 @@ void Runner::diffLocked(const Snapshot& s, std::vector<Field>& changed)
     published_ = s;
 }
 
+/**
+ * @brief Publish a new snapshot: request I/O Intr processing for the fields
+ *        that changed.
+ */
 void Runner::publish()
 {
     std::vector<Field> changed;

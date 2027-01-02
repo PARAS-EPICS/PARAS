@@ -26,6 +26,10 @@ namespace {
  */
 enum Field { F_STATE, F_CMD, F_CMDS, F_MSG, F_SINCE, F_TYPE, F_ENABLE, F_TRANS, F_DISC };
 
+/**
+ * @brief One machine field a record may serve: its name, the field, the record
+ *        type it needs and its I/O Intr list.
+ */
 struct FieldInfo { const char* name; Field field; DevSeq::Kind kind; int list; };
 
 const FieldInfo kFields[] = {
@@ -40,6 +44,7 @@ const FieldInfo kFields[] = {
     { "DISC",   F_DISC,   DevSeq::Longin,    MachineStatus::DISC },
 };
 
+/** @brief The record type's name, for messages. */
 const char* kindName(DevSeq::Kind k)
 {
     switch(k)
@@ -74,6 +79,10 @@ struct SeqRecord
     std::string refusal;            ///< CMD: why the last put was refused
 };
 
+/**
+ * @brief Set the record's alarm (message: status and detail; cleared at
+ *        severity 0).
+ */
 void setAlarm(SeqRecord& r, int severity, const char* status, const std::string& detail)
 {
     r.severity = severity;

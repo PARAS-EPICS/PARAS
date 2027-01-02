@@ -35,6 +35,7 @@ int Definition::stateIndex(const std::string& name) const
     return -1;
 }
 
+/** @brief The index of PV `name` of the definition, or -1. */
 int Definition::pvIndex(const std::string& name) const
 {
     for(std::size_t i = 0; i < pvs.size(); ++i)
@@ -45,6 +46,7 @@ int Definition::pvIndex(const std::string& name) const
 
 namespace {
 
+/** @brief Milliseconds as text: whole seconds as "N s", else "N ms". */
 std::string msText(int64_t ms)
 {
     if(ms % 1000 == 0)
@@ -140,6 +142,11 @@ bool parseMacros(const std::string& list, std::map<std::string, std::string>& ou
     return true;
 }
 
+/**
+ * @brief Expand $(NAME) macros in `text` with `values`, at most 10 deep.
+ *
+ * @return false with `error` for an undefined macro or a loop
+ */
 bool expand(const std::string& text, const std::map<std::string, std::string>& values, int depth, std::string& out,
             std::string& error)
 {
@@ -337,6 +344,10 @@ namespace {
 class Loader
 {
 public:
+    /**
+     * @brief A loader filling `def`; errors go to `error`, BSP names are
+     *        checked with `functions`; `seq` names the file for messages.
+     */
     Loader(Definition& def, std::string& error, const FunctionCheck& functions, const std::string& seq)
         : def_(def), error_(error), functions_(functions), seq_(seq) {}
 
@@ -349,6 +360,11 @@ private:
     std::string seq_;
     std::string where_;
 
+    /**
+     * @brief Record the error `what` with the file and the place being read.
+     *
+     * @return false
+     */
     bool fail(const std::string& what)
     {
         error_ = def_.source + ": " + (where_.empty() ? "" : where_ + ": ") + what;
@@ -376,6 +392,7 @@ bool Loader::onlyKeys(const paras::JsonValue& v, const std::set<std::string>& al
     return true;
 }
 
+/** @brief The string `key` of `obj` (an error when required and missing). */
 bool Loader::getString(const paras::JsonValue& obj, const char* key, std::string& out, bool required)
 {
     const paras::JsonValue* v = obj.get(key);
@@ -387,6 +404,7 @@ bool Loader::getString(const paras::JsonValue& obj, const char* key, std::string
     return true;
 }
 
+/** @brief The duration `key` of `obj` ("2 s", "500 ms"), if present. */
 bool Loader::getDuration(const paras::JsonValue& obj, const char* key, int64_t& ms)
 {
     const paras::JsonValue* v = obj.get(key);
@@ -404,6 +422,7 @@ bool Loader::getDuration(const paras::JsonValue& obj, const char* key, int64_t& 
     return true;
 }
 
+/** @brief The state named by `key` of `obj`, as an index. */
 bool Loader::stateRef(const paras::JsonValue& obj, const char* key, int& out)
 {
     std::string name;
@@ -480,6 +499,9 @@ void Loader::usePv(State& s, int pv)
     s.pvsUsed.push_back(pv);
 }
 
+/**
+ * @brief One action: exactly one of put, get, call or log, with its options.
+ */
 bool Loader::loadAction(const paras::JsonValue& v, Action& a)
 {
     if(v.type != paras::JsonValue::OBJECT)
@@ -580,6 +602,10 @@ bool Loader::loadAction(const paras::JsonValue& v, Action& a)
     return getString(v, "log", a.text, true);
 }
 
+/**
+ * @brief One transition: guard (and held), after, or command, and its target
+ *        state.
+ */
 bool Loader::loadTransition(const paras::JsonValue& v, Transition& t)
 {
     if(v.type != paras::JsonValue::OBJECT)
@@ -634,6 +660,10 @@ bool Loader::loadTransition(const paras::JsonValue& v, Transition& t)
     return true;
 }
 
+/**
+ * @brief The whole definition: machine, status, start, PVs, states and failure
+ *        targets, then the cross-checks.
+ */
 bool Loader::load(const paras::JsonValue& root)
 {
     if(root.type != paras::JsonValue::OBJECT)
@@ -816,6 +846,11 @@ bool loadText(const std::string& text, const std::string& source, const std::str
     return loader.load(root);
 }
 
+/**
+ * @brief Load a machine definition from the JSON file `path` with `macros`.
+ *
+ * @return false with `error` (file, place and reason)
+ */
 bool loadFile(const std::string& path, const std::string& macros, Definition& out, std::string& error,
               const FunctionCheck& functionExists)
 {

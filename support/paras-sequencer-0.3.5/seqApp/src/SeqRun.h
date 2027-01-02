@@ -61,7 +61,12 @@ namespace pseq {
  */
 struct StepDef
 {
+    /** @brief What the step does. */
     enum Kind { COMMAND, WAIT, CHECK, PUT, DELAY, LOG };
+    /**
+     * @brief What a failed step does: pause the run, skip the step, or stop the
+     *        run.
+     */
     enum OnError { PAUSE, SKIP, STOP };
     Kind kind;
     std::string path;            ///< "Resonators/M1R1/rfon"
@@ -75,11 +80,13 @@ struct StepDef
     Expression guard;                              ///< WAIT, CHECK
     int64_t heldMs, timeoutMs, warnAfterMs, delayMs;
     OnError onError;
+    /** @brief A log step. */
     StepDef() : kind(LOG), isString(false), number(0), heldMs(0), timeoutMs(0), warnAfterMs(0), delayMs(0),
                 onError(PAUSE) {}
     std::string describe() const;  ///< "M1R1:LLRF:AMPER > 0.18 held 2 s" (for RUN:GUARD and seqRunShow)
 };
 
+/** @brief A loaded sequence: name, file, description and steps. */
 struct SequenceDef
 {
     std::string name, source, doc;
@@ -99,8 +106,15 @@ bool loadSequence(const std::string& path, const std::string& macros, SequenceDe
 class IMachines
 {
 public:
+    /** @brief Deleted through this interface. */
     virtual ~IMachines() {}
+    /** @brief True when a machine of that name is loaded. */
     virtual bool exists(const std::string& machine) = 0;
+    /**
+     * @brief Send `command` to the machine.
+     *
+     * @return false with `error` when refused
+     */
     virtual bool command(const std::string& machine, const std::string& command, std::string& error) = 0;
     /**
      * @brief Current state; `fault` when it is a fault state.
@@ -122,8 +136,10 @@ public:
 class Runner
 {
 public:
+    /** @brief The run-control record fields (one I/O Intr list each). */
     enum Field { STATE, ID, SEQ, MSG, STEP, GUARD, CMDS, BREAK, TREE, COUNTS, LOG, QUEUE, kFields };
 
+    /** @brief What the run-control records show. */
     struct Snapshot
     {
         std::string state, id, seq, msg, step, guard;
@@ -140,6 +156,7 @@ public:
      *        names in QUEUE:ADD are files \<dir>/\<name>.json.
      */
     void configure(const std::string& idName, const std::string& sequenceDir);
+    /** @brief True after setup (seqRunSetup). */
     bool configured() const { return configured_; }
 
     /** @brief Thread-safe operator inputs; false with the reason. */
@@ -151,16 +168,22 @@ public:
     void process();
 
     Snapshot snapshot() const;
+    /** @brief The I/O Intr list of field `f`. */
     paras::IoScanList& list(Field f) { return lists_[f]; }
     std::string show() const;                        ///< seqRunShow
 
 private:
     struct Pv;
+    /** @brief The result of one step of a run. */
     struct Step
     {
         std::string result = "Pending", message;
         int64_t durationMs = -1;
     };
+    /**
+     * @brief One queued or running run: ID, sequence, macros, requester, start
+     *        time, state and steps.
+     */
     struct Run
     {
         std::string id, seqName, macros, who, start, state = "waiting";

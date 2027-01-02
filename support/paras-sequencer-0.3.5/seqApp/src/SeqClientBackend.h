@@ -69,6 +69,10 @@ public:
     struct Shared;     ///< the sink, guarded: late callbacks after close() are dropped
 
 private:
+    /**
+     * @brief One PV of the machine: the channel name, the structure field, the
+     *        protocol and the client objects.
+     */
     struct Pv
     {
         std::string channelName;     // as given to the client (with its prefix)
@@ -76,6 +80,7 @@ private:
         bool pva;
         std::shared_ptr<paras::client::Channel> channel;
         std::shared_ptr<paras::client::Subscription> subscription;
+        /** @brief pvAccess by default. */
         Pv() : pva(true) {}
     };
     std::vector<Pv> pvs_;

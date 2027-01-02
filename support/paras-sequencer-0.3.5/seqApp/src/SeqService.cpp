@@ -42,11 +42,13 @@ static std::string localTimeNow()
     return text;
 }
 
+/** @brief The status of one machine (the name is in the definition). */
 MachineStatus::MachineStatus(const std::string& machine) : mutex_(pva::osal::createMutex()), machine_(0)
 {
     (void)machine;
 }
 
+/** @brief Frees the mutex. */
 MachineStatus::~MachineStatus()
 {
     delete mutex_;
@@ -86,6 +88,7 @@ void MachineStatus::setFaultStates(const Definition& def)
             faultStates_.push_back(def.states[targets[i]].name);
 }
 
+/** @brief True when `state` is one of the machine's fault states. */
 bool MachineStatus::isFaultState(const std::string& state) const
 {
     LockGuard g(*mutex_);
@@ -106,6 +109,7 @@ void MachineStatus::connecting()
     paras::scanIoRequest(&lists_[STATE]);
 }
 
+/** @brief Recompute the allowed commands and publish them if they changed. */
 void MachineStatus::refreshCommands()
 {
     /* Called without our lock: allowedCommands() takes the machine's. */
@@ -295,6 +299,10 @@ Service& Service::instance()
     return *s;
 }
 
+/**
+ * @brief The service: settings from the environment, the runner, and the tick
+ *        period (PSEQ_TICK_MS, default 10 ms).
+ */
 Service::Service()
     : mutex_(pva::osal::createMutex()), settings_(Settings::fromEnvironment()), runner_(*this, clock_),
       started_(false), stop_(false), wake_(0), engine_(0), ticker_(0), tick_(0), tickMs_(10)
@@ -436,6 +444,7 @@ bool Service::startAll(std::string& error)
     return ok;
 }
 
+/** @brief The tick task: wakes the engine every tick for the timers. */
 void Service::tickLoop()
 {
     if(!tick_->start(tickMs_, true))
@@ -451,6 +460,9 @@ void Service::tickLoop()
     }
 }
 
+/**
+ * @brief The engine task: runs every machine and the runner on each wake-up.
+ */
 void Service::engineLoop()
 {
     while(!stop_)
@@ -502,6 +514,12 @@ bool Service::state(const std::string& machine, std::string& state, bool& fault)
     return true;
 }
 
+/**
+ * @brief Set up run control: the ID record name and the sequence directory;
+ *        `records` gets the records to load.
+ *
+ * @return false with `error` (after iocInit, or a bad directory)
+ */
 bool Service::setupRuns(const std::string& idName, const std::string& sequenceDir, std::string& records,
                         std::string& error)
 {
@@ -525,6 +543,7 @@ bool Service::setupRuns(const std::string& idName, const std::string& sequenceDi
     return true;
 }
 
+/** @brief The machine entry `machine`, or null. */
 MachineEntry* Service::find(const std::string& machine)
 {
     LockGuard g(*mutex_);
@@ -534,6 +553,7 @@ MachineEntry* Service::find(const std::string& machine)
     return 0;
 }
 
+/** @brief Every machine entry. */
 std::vector<MachineEntry*> Service::machines()
 {
     LockGuard g(*mutex_);
@@ -561,6 +581,11 @@ std::string Service::list() const
     return o.str();
 }
 
+/**
+ * @brief The seqShow text for one machine.
+ *
+ * @return "" with `error` when there is no such machine
+ */
 std::string Service::show(const std::string& machine, std::string& error)
 {
     MachineEntry* e = find(machine);

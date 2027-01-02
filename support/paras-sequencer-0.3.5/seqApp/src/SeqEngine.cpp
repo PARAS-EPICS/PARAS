@@ -57,9 +57,11 @@ struct Registry
 {
     std::unique_ptr<pva::osal::IMutex> mutex;
     std::map<std::string, BspFunction> functions;
+    /** @brief An empty registry with its mutex. */
     Registry() : mutex(pva::osal::createMutex()) {}
 };
 
+/** @brief The BSP function registry (made on first use). */
 Registry& registry()
 {
     static Registry r;
@@ -90,6 +92,7 @@ long envNumber(const char* name, long fallback, long low, long high)
 
 } // namespace
 
+/** @brief Register BSP function `name` (before the machines load). */
 void FunctionRegistry::add(const std::string& name, const BspFunction& function)
 {
     Registry& r = registry();
@@ -97,6 +100,7 @@ void FunctionRegistry::add(const std::string& name, const BspFunction& function)
     r.functions[name] = function;
 }
 
+/** @brief True when BSP function `name` is registered. */
 bool FunctionRegistry::exists(const std::string& name)
 {
     Registry& r = registry();
@@ -104,6 +108,7 @@ bool FunctionRegistry::exists(const std::string& name)
     return r.functions.count(name) != 0;
 }
 
+/** @brief The BSP function `name` (empty if none). */
 BspFunction FunctionRegistry::find(const std::string& name)
 {
     Registry& r = registry();
@@ -112,6 +117,7 @@ BspFunction FunctionRegistry::find(const std::string& name)
     return it == r.functions.end() ? BspFunction() : it->second;
 }
 
+/** @brief The registered BSP function names. */
 std::vector<std::string> FunctionRegistry::names()
 {
     Registry& r = registry();
@@ -154,6 +160,7 @@ Machine::Machine(std::shared_ptr<const Definition> def, IPvBackend& backend, ICl
 {
 }
 
+/** @brief Closes the backend. */
 Machine::~Machine()
 {
     backend_.close();
@@ -291,6 +298,7 @@ std::vector<std::string> Machine::allowedCommands() const
     return out;
 }
 
+/** @brief Enable or disable the machine (queued for its task). */
 void Machine::setEnabled(bool enabled)
 {
     Event e;
@@ -299,6 +307,11 @@ void Machine::setEnabled(bool enabled)
     post(e);
 }
 
+/**
+ * @brief Force the machine into `state` (operator override, logged with `who`).
+ *
+ * @return false with `error` for an unknown state
+ */
 bool Machine::overrideState(const std::string& state, const std::string& who, std::string& error)
 {
     if(def_->stateIndex(state) < 0)
@@ -526,12 +539,14 @@ void Machine::applyConnection(int pv, bool up)
     logLine(def_->pvs[pv].pv + (up ? " connected" : " disconnected"));
 }
 
+/** @brief Copy PV `pv`'s value to the snapshot the show command reads. */
 void Machine::snapshotValue(int pv)
 {
     LockGuard g(*snapMutex_);
     snapValues_[pv] = values_[pv];
 }
 
+/** @brief Store a new value from a VALUE event. */
 void Machine::applyValue(const Event& e)
 {
     if(e.pv < 0 || e.pv >= static_cast<int>(values_.size()))
@@ -543,6 +558,10 @@ void Machine::applyValue(const Event& e)
     snapshotValue(e.pv);
 }
 
+/**
+ * @brief An event before the machine runs (waiting for its start PVs): only
+ *        connections, values, enable and override are applied.
+ */
 void Machine::handleConnecting(const Event& e)
 {
     switch(e.type)
@@ -591,6 +610,10 @@ bool Machine::isUrgent(const Event& e) const
     }
 }
 
+/**
+ * @brief Events handled whatever the machine does: put and get replies (a reply
+ *        with an old token is ignored; its timeout already decided).
+ */
 void Machine::handleUrgent(const Event& e)
 {
     switch(e.type)
@@ -634,6 +657,10 @@ void Machine::handleUrgent(const Event& e)
     }
 }
 
+/**
+ * @brief An event while running: a disconnect of a PV the state uses goes to
+ *        the disconnect target (rule 10); values re-evaluate the guards.
+ */
 void Machine::handleRunning(const Event& e)
 {
     switch(e.type)
@@ -676,6 +703,7 @@ void Machine::handleRunning(const Event& e)
     }
 }
 
+/** @brief True when the current state uses PV `pv`. */
 bool Machine::usedByCurrent(int pv) const
 {
     if(current_ < 0)
@@ -687,6 +715,7 @@ bool Machine::usedByCurrent(int pv) const
     return false;
 }
 
+/** @brief True when every PV the start state uses is connected (rule 17). */
 bool Machine::startReady() const
 {
     const State& s = def_->states[def_->start];
@@ -707,6 +736,10 @@ int Machine::disconnectTarget() const
     return def_->onDisconnect;
 }
 
+/**
+ * @brief Where a failed put goes: the current state's on_put_failure, else the
+ *        machine's.
+ */
 int Machine::putFailureTarget() const
 {
     if(current_ >= 0 && def_->states[current_].onPutFailure >= 0)
@@ -714,6 +747,7 @@ int Machine::putFailureTarget() const
     return def_->onPutFailure;
 }
 
+/** @brief Enable or disable the machine now (on its task) and report it. */
 void Machine::setEnabledLocal(bool on)
 {
     {
@@ -844,6 +878,9 @@ void Machine::failTo(int target, const std::string& reason)
     enterState(target, reason, true);
 }
 
+/**
+ * @brief The pending put or get failed: go to the put-failure target (rule 3).
+ */
 void Machine::actionFailed(const std::string& reason)
 {
     waiting_ = false;
@@ -995,6 +1032,7 @@ double Machine::evalIn(const std::vector<PvData>& values, const Expression& e)
     return e.calc->evaluate(args, 0.0);
 }
 
+/** @brief The inputs of `e` as name=value text, for logs. */
 std::string Machine::valuesIn(const std::vector<PvData>& values, const Expression& e) const
 {
     std::ostringstream out;
@@ -1079,6 +1117,10 @@ bool Machine::evaluate(const std::string* command)
     return false;
 }
 
+/**
+ * @brief True when a timer of the current state is due: an "after" delay or a
+ *        held guard.
+ */
 bool Machine::timeDue(uint64_t now) const
 {
     if(current_ < 0 || !enabled())
@@ -1150,30 +1192,55 @@ void Machine::logLine(const std::string& line)
         log_.pop_front();
 }
 
+/**
+ * @brief The current state's name.
+ *
+ * Read under the snapshot mutex: safe from any task.
+ */
 std::string Machine::stateName() const
 {
     LockGuard g(*snapMutex_);
     return snapState_;
 }
 
+/**
+ * @brief True when the machine is enabled.
+ *
+ * Read under the snapshot mutex: safe from any task.
+ */
 bool Machine::enabled() const
 {
     LockGuard g(*snapMutex_);
     return enabled_;
 }
 
+/**
+ * @brief True when the machine is in a fault state.
+ *
+ * Read under the snapshot mutex: safe from any task.
+ */
 bool Machine::fault() const
 {
     LockGuard g(*snapMutex_);
     return fault_;
 }
 
+/**
+ * @brief Transitions so far.
+ *
+ * Read under the snapshot mutex: safe from any task.
+ */
 uint64_t Machine::transitions() const
 {
     LockGuard g(*snapMutex_);
     return transitions_;
 }
 
+/**
+ * @brief The last `n` log lines.
+ *
+ * Read under the snapshot mutex: safe from any task.
+ */
 std::vector<std::string> Machine::logTail(std::size_t n) const
 {
     LockGuard g(*snapMutex_);

@@ -66,6 +66,7 @@ struct PvSpec
     unsigned queue;         ///< monitor queue size; 0 = the application default
     std::string doc;
 
+    /** @brief No monitor, default queue. */
     PvSpec() : monitor(false), queue(0) {}
 };
 
@@ -90,6 +91,7 @@ struct Expression
  */
 struct Action
 {
+    /** @brief What the action does: put, get, call a BSP function or log. */
     enum Kind { PUT, GET, CALL, LOG };
     Kind kind;
     int pv;                     ///< PUT, GET
@@ -104,6 +106,7 @@ struct Action
     std::vector<double> args;   ///< CALL
     std::string doc;
 
+    /** @brief A log action that waits, with the default timeout. */
     Action() : kind(LOG), pv(-1), hasCalc(false), number(0), isString(false), wait(true), timeoutMs(-1) {}
 };
 
@@ -116,6 +119,10 @@ struct Action
  */
 struct Transition
 {
+    /**
+     * @brief What fires the transition: a guard (optionally held), a delay
+     *        after entry, or an operator command.
+     */
     enum Trigger { GUARD, AFTER, COMMAND };
     Trigger trigger;
     Expression guard;           ///< GUARD
@@ -125,6 +132,7 @@ struct Transition
     int to;                     ///< target state index
     std::string doc;
 
+    /** @brief A guard transition, not held, to no state yet. */
     Transition() : trigger(GUARD), heldMs(0), afterMs(0), to(-1) {}
     std::string describe() const;
 };
@@ -143,9 +151,14 @@ struct State
     std::vector<int> pvsUsed;   ///< PVs in the entry actions and guards (rule 10)
     std::string doc;
 
+    /** @brief No per-state failure targets. */
     State() : onDisconnect(-1), onPutFailure(-1) {}
 };
 
+/**
+ * @brief A loaded machine: name, status prefix, PVs, states, the start state
+ *        and the failure targets.
+ */
 struct Definition
 {
     std::string machine;
@@ -160,6 +173,7 @@ struct Definition
     std::vector<State> states;
     std::vector<std::string> commands;   ///< every command a transition names
 
+    /** @brief Nothing loaded yet. */
     Definition() : start(-1), onDisconnect(-1), onPutFailure(-1), onFault(-1) {}
     int stateIndex(const std::string& name) const;
     int pvIndex(const std::string& name) const;

@@ -49,8 +49,12 @@ namespace pseq {
 class MachineStatus : public IStatusSink
 {
 public:
+    /**
+     * @brief The status record fields of a machine (one I/O Intr list each).
+     */
     enum Field { STATE, CMDS, MSG, SINCE, ENABLE, TRANS, DISC, kFields };
 
+    /** @brief What the status records of a machine show. */
     struct Snapshot
     {
         std::string state;
@@ -61,11 +65,13 @@ public:
         std::string since;            ///< local time of the last state change
         uint64_t transitions;
         int disconnected;
+        /** @brief Not started. */
         Snapshot() : state("(not started)"), fault(false), enabled(true), transitions(0), disconnected(0) {}
     };
 
     explicit MachineStatus(const std::string& machine);
     ~MachineStatus();
+    /** @brief The machine this status belongs to. */
     void attach(Machine* machine) { machine_ = machine; }
     /**
      * @brief The states the definition names as fault targets (on_disconnect,
@@ -77,6 +83,7 @@ public:
     void connecting();
 
     Snapshot snapshot() const;
+    /** @brief The I/O Intr list of field `f`. */
     paras::IoScanList& list(Field f) { return lists_[f]; }
 
     void stateChanged(const std::string& name, int index, bool fault) override;
@@ -106,6 +113,7 @@ struct MachineEntry
     std::unique_ptr<MachineStatus> status;
     std::unique_ptr<Machine> machine;
     bool started;
+    /** @brief Not started. */
     MachineEntry() : started(false) {}
 };
 
@@ -136,6 +144,7 @@ public:
      * Once.
      */
     bool startAll(std::string& error);
+    /** @brief True after iocInit started the machines. */
     bool started() const { return started_; }
 
     MachineEntry* find(const std::string& machine);
@@ -145,6 +154,7 @@ public:
     std::string list() const;
     std::string show(const std::string& machine, std::string& error);
 
+    /** @brief The settings in force. */
     Settings settings() const { return settings_; }
 
     /**

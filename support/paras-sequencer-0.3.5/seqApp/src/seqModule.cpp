@@ -61,6 +61,10 @@ const Entry kEntries[] = {
     { "bo",        "devBoSeq",        &s_bo },
     { "longin",    "devLonginSeq",    &s_longin },
 };
+/**
+ * @brief One run-control device support: record type, implementation name and
+ *        object.
+ */
 struct RunEntry { const char* record; const char* name; DevRun* impl; };
 const RunEntry kRunEntries[] = {
     { "stringin",  "devStringinSeqRun",  &r_stringin },
@@ -147,6 +151,10 @@ void addCommand(paras::Ioc& ioc, const char* name, const char* usage, const char
     ioc.shellCommands().add(c);
 }
 
+/**
+ * @brief The machine named by a shell command's first argument (writes why when
+ *        none).
+ */
 pseq::MachineEntry* machineArg(const std::vector<std::string>& a, const CommandContext& out)
 {
     if(a.size() < 2)
@@ -165,6 +173,10 @@ pseq::MachineEntry* machineArg(const std::vector<std::string>& a, const CommandC
     return e;
 }
 
+/**
+ * @brief The sequencer's shell commands: seqShow, seqCmd, seqEnable,
+ *        seqOverride, seqLog, seqRunShow, seqRun, seqLoad.
+ */
 void addShellCommands(paras::Ioc& ioc)
 {
     addCommand(ioc, "seqShow", "seqShow [machine]",

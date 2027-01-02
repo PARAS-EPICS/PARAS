@@ -47,12 +47,17 @@ const RunField kRunFields[] = {
     { "QUEUE:START", DevRun::Waveform, Runner::QUEUE }, { "QUEUE:STATE", DevRun::Waveform, Runner::QUEUE },
 };
 
+/**
+ * @brief Per-record data of a run-control record: its field, and the reason of
+ *        the last refused control.
+ */
 struct RunRecord
 {
     const RunField* field = 0;
     std::string refusal;
 };
 
+/** @brief `s` without blanks and a leading @. */
 std::string trimmed(const std::string& s)
 {
     std::size_t a = s.find_first_not_of(" \t@");

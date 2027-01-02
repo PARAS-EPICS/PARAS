@@ -51,11 +51,14 @@ class FakeClock : public IClock
 {
 public:
     uint64_t now;
+    /** @brief A clock at 1 s. */
     FakeClock() : now(1000000) {}
     uint64_t nowUs() { return now; }
+    /** @brief Let `ms` milliseconds pass. */
     void advanceMs(uint64_t ms) { now += ms * 1000; }
 };
 
+/** @brief One put the fake backend received. */
 struct PutRecord
 {
     int pv;
@@ -81,6 +84,7 @@ public:
     bool opened;
     bool closed;
 
+    /** @brief A backend that accepts puts, not opened. */
     FakeBackend() : sink(0), refusePuts(false), opened(false), closed(false) {}
     bool open(const Definition& def, unsigned defaultQueue, IPvSink& s, std::string&)
     {
@@ -124,6 +128,7 @@ public:
     std::vector<bool> enables;
     uint64_t transitions;
     int disconnected;
+    /** @brief No reports yet. */
     FakeStatus() : transitions(0), disconnected(-1) {}
     void stateChanged(const std::string& name, int, bool fault)
     {
@@ -176,6 +181,11 @@ struct Rig
         }
         return true;
     }
+    /**
+     * @brief Load `json` and start a machine on the fakes.
+     *
+     * @return false when it does not load
+     */
     bool start(const std::string& json)
     {
         if(!load(json))
@@ -190,6 +200,7 @@ struct Rig
         }
         return true;
     }
+    /** @brief The index of PV `name`. */
     int pv(const std::string& name) { return def->pvIndex(name); }
     void connect(const std::string& name, double value, int severity = 0)
     {
@@ -197,7 +208,9 @@ struct Rig
         m->pvValue(pv(name), num(value, severity));
     }
     void value(const std::string& name, double v, int severity = 0) { m->pvValue(pv(name), num(v, severity)); }
+    /** @brief Let the machine handle its queued events. */
     void run() { m->process(); }
+    /** @brief The current state's name. */
     std::string state() { return m->stateName(); }
     void completeLastPut(bool ok = true, const std::string& msg = "")
     {
@@ -331,6 +344,7 @@ void testRule7Pulse()
     CHECK(r.backend.queues.size() == 1 && r.backend.queues[0] == 5, "queue size passed to the back end");
 }
 
+/** @brief Checks: rule 8, a full queue is a fault. */
 void testRule8Overflow()
 {
     g_test = "rule 8: a full queue is a fault";
@@ -434,6 +448,7 @@ void testTimers()
     CHECK(r.state() == "c", "b's after 0.2 s, not a's 10 s: %s", r.state().c_str());
 }
 
+/** @brief Checks: rule 3, a put that fails, times out or cannot be sent. */
 void testPutFailure()
 {
     g_test = "rule 3: put fails, times out, or cannot be sent";
@@ -499,6 +514,7 @@ void testRule2Deferred()
     CHECK(r.state() == "b", "the queued 7 was checked after entry: %s", r.state().c_str());
 }
 
+/** @brief Checks: put without wait, get, and a computed put. */
 void testNoWaitAndGetAndCalc()
 {
     g_test = "put without wait, get, computed put";
@@ -532,6 +548,7 @@ void testNoWaitAndGetAndCalc()
     CHECK(r.state() == "done", "%s", r.state().c_str());
 }
 
+/** @brief Checks: a computed put with an invalid input fails. */
 void testCalcInvalid()
 {
     g_test = "computed put with invalid input fails";
@@ -548,6 +565,7 @@ void testCalcInvalid()
 
 int g_calls = 0;
 
+/** @brief Checks: rule 23, BSP calls. */
 void testBspCalls()
 {
     g_test = "rule 23: BSP calls";
@@ -605,6 +623,7 @@ void testBspCalls()
     }
 }
 
+/** @brief Checks: rules 14 to 16, disable, commands and override. */
 void testOperatorControl()
 {
     g_test = "rules 14-16: disable, commands, override";
@@ -644,6 +663,7 @@ void testOperatorControl()
     CHECK(r.state() == "c", "command: %s", r.state().c_str());
 }
 
+/** @brief Checks: the commands allowed in each state, and refusals. */
 void testAllowedCommands()
 {
     g_test = "commands allowed per state, refusals (design doc R3)";
@@ -688,6 +708,10 @@ void testAllowedCommands()
     CHECK(r.m->allowedCommands() == std::vector<std::string>({"Reset"}), "FAULT: Reset");
 }
 
+/**
+ * @brief Checks: a failure in the fault state's own entry stays there (no
+ *        loop).
+ */
 void testFaultStateEntryFails()
 {
     g_test = "a failure in the fault state's own entry stays there (no loop)";
@@ -733,6 +757,7 @@ void testFaultStateEntryFails()
     CHECK(r.state() == "ok" && !r.m->fault(), "reset once the board is back: %s", r.state().c_str());
 }
 
+/** @brief Checks: rule 19, a loop between states. */
 void testRule19Loop()
 {
     g_test = "rule 19: a loop between states";
@@ -746,6 +771,7 @@ void testRule19Loop()
     CHECK(r.state() == "stuck" && r.m->fault() && !r.m->enabled(), "%s", r.state().c_str());
 }
 
+/** @brief Checks: rule 17, start waits for the PVs, then times out. */
 void testRule17Start()
 {
     g_test = "rule 17: start waits for the PVs, then times out";
@@ -763,6 +789,7 @@ void testRule17Start()
     CHECK(r.state() == "nolink" && r.m->fault(), "%s", r.state().c_str());
 }
 
+/** @brief Checks: the pseqShow output. */
 void testShow()
 {
     g_test = "pseqShow output";
@@ -778,6 +805,7 @@ void testShow()
     CHECK(s.find("DISCONNECTED") != std::string::npos, "amp not connected shown");
 }
 
+/** @brief Checks: a failure with nowhere to go. */
 void testNoTargetStays()
 {
     g_test = "failure with nowhere to go";
@@ -808,6 +836,10 @@ public:
     }
 };
 
+/**
+ * @brief Checks: rule 10 during entry, and operator inputs during start and
+ *        entry.
+ */
 void testDuringEntryAndStart()
 {
     g_test = "rule 10 during entry; operator inputs during start and entry";
@@ -895,6 +927,10 @@ void testDuringEntryAndStart()
     }
 }
 
+/**
+ * @brief Checks: settings, wake-up, get failure, no-wait failure and a backend
+ *        refusal.
+ */
 void testMisc()
 {
     g_test = "settings, wake-up, get failure, no-wait failure, back end refusal";
@@ -957,6 +993,10 @@ void testMisc()
 
 } // namespace
 
+/**
+ * @brief Runs the tests of this file and prints the result; a failed check
+ *        makes the program fail.
+ */
 int main()
 {
     testTurnOn();

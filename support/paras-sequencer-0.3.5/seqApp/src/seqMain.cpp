@@ -21,6 +21,9 @@
  */
 PARAS_USE_MODULE(pseq);
 
+/**
+ * @brief pseq: the generic IOC with the sequencer module (st.cmd or .db files).
+ */
 int main(int argc, char** argv)
 {
     return paras::iocMain(argc, argv, [](paras::Ioc& ioc) {

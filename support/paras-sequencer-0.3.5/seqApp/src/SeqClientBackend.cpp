@@ -136,12 +136,18 @@ struct ClientBackend::Shared
 {
     pva::osal::IMutex* mutex;
     IPvSink* sink;
+    /** @brief No sink yet; a mutex. */
     Shared() : mutex(pva::osal::createMutex()), sink(0) {}
+    /** @brief Frees the mutex. */
     ~Shared() { delete mutex; }
 };
 
+/**
+ * @brief A backend with its shared state (kept alive by pending callbacks).
+ */
 ClientBackend::ClientBackend() : shared_(std::make_shared<Shared>()) {}
 
+/** @brief Closes the PVs. */
 ClientBackend::~ClientBackend()
 {
     close();

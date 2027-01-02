@@ -55,6 +55,9 @@ const std::string kBase = R"({"machine":"m","start":"a","on_disconnect":"a","on_
   "pvs":{"x":{"pv":"$(P=)X","monitor":true},"y":"$(P=)Y"},
   "states":{"a":{"when":[{"guard":"x>1","to":"b"}]},"b":{}}})";
 
+/**
+ * @brief The base definition with `from` replaced by `to` (a variant to load).
+ */
 std::string with(const std::string& from, const std::string& to)
 {
     std::string s = kBase;
@@ -69,6 +72,10 @@ std::string with(const std::string& from, const std::string& to)
 
 } // namespace
 
+/**
+ * @brief Runs the loader tests and prints the result; a failed check makes the
+ *        program fail.
+ */
 int main(int argc, char** argv)
 {
     // ---- durations ----

@@ -21,7 +21,9 @@
 class DevRun : public DeviceSupport
 {
 public:
+    /** @brief The record type this instance serves. */
     enum Kind { Stringin, Stringout, Waveform };
+    /** @brief Device support for record type `kind`. */
     explicit DevRun(Kind kind) : kind_(kind) {}
 
     void* createPrivateData(PVRecord& record) override;
