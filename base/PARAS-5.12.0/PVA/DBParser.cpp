@@ -17,6 +17,10 @@
 #include <sstream>
 #include "PVALog.h"
 
+/**
+ * @brief A lexer over `text`, from line 1. The text is not copied and must
+ *        outlive the lexer.
+ */
 DBParser::Lexer::Lexer(const std::string& text)
     : _text(text),
       _pos(0),
@@ -65,6 +69,7 @@ bool DBParser::Lexer::rawBraced(std::string& out, bool& error)
     return true;
 }
 
+/** @brief The line the lexer is on (1-based), for error messages. */
 int DBParser::Lexer::currentLine() const
 {
     return _line;
@@ -350,6 +355,12 @@ bool DBParser::parseArgument(Lexer& lexer,
 }
 
 
+/**
+ * @brief Parse one `record(TYPE, "NAME") { ... }` after the keyword: the type
+ *        and name, then the body with field(), info() and alias() entries.
+ *
+ * @return false with an error logged (file and line) on a syntax error
+ */
 bool DBParser::parseRecord(Lexer& lexer,
                            DBRecordDef& record)
 {

@@ -42,10 +42,7 @@ const uint32_t kTriggerTimeoutMs = 1000;
 class LlrfAcq : public Driver
 {
 public:
-    /**
-     * @brief ---- Step 4: parameters
-     *        ----------------------------------------------
-     */
+    /** @brief ---- Step 4: parameters ---- */
     LlrfAcq(const std::string& name, const hal::DeviceDesc& device)
         : Driver(name), device_(device.name), dmaDevice_(device.value("dma"))
     {
@@ -205,10 +202,7 @@ public:
         return true;
     }
 
-    /**
-     * @brief ---- Step 9: writes from records
-     *        -------------------------------------
-     */
+    /** @brief ---- Step 9: writes from records ---- */
     bool writeInt32(int index, int32_t value, std::string& error) override
     {
         if(index == P_SAMPLES && (value < 16 || value > static_cast<int32_t>(maxSamples_)))
@@ -298,10 +292,9 @@ private:
     }
 
     /**
-     * @brief ---- Step 7: the acquisition task
-     *        ------------------------------------ Runs at kPriorityAcquisition,
+     * @brief ---- Step 7: the acquisition task Runs at kPriorityAcquisition,
      *        above the scan, I/O Intr and network tasks: it must block (on the
-     *        events) and never spin.
+     *        events) and never spin. ----
      */
     void loop()
     {

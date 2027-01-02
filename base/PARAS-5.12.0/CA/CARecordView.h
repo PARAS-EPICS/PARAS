@@ -27,7 +27,8 @@
  * bo), double array (waveform), string. Structure and NTNDArray records
  * have no CA representation and are not served (searches are not answered).
  *
- * VAL (and the bits of an mbboDirect) are writable; a put goes through IProcessVariable::put (PARASIOC),
+ * VAL (and the bits of an mbboDirect) are writable; a put goes through
+ * IProcessVariable::put (PARASIOC),
  * exactly like a PVA put: write, process, forward link.
  *
  * All record access happens under PVDatabase::withRecord (the record lock).

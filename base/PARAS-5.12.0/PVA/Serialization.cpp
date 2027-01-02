@@ -22,6 +22,14 @@ namespace
 #ifndef PARAS_PVA_MAX_ARRAY_ELEMENTS
 #define PARAS_PVA_MAX_ARRAY_ELEMENTS 65536u
 #endif
+/**
+ * @brief True when `count` elements of at least `minBytesPerElement` bytes can
+ *        be in what is left of the message, and the count is within
+ *        PARAS_PVA_MAX_ARRAY_ELEMENTS.
+ *
+ * Checked before resizing, so a bad count cannot make the server allocate
+ * memory it does not need.
+ */
 bool safeArrayCount(const BufferReader& in, uint32_t count, size_t minBytesPerElement)
 {
     if(count > static_cast<uint32_t>(PARAS_PVA_MAX_ARRAY_ELEMENTS) || minBytesPerElement == 0)
@@ -32,54 +40,99 @@ bool safeArrayCount(const BufferReader& in, uint32_t count, size_t minBytesPerEl
 
 
 
+/**
+ * @brief Read one byte.
+ *
+ * @return false when the data ended
+ */
 bool Serialization::read(BufferReader& in,uint8_t& value)
 {
     value=in.get8();
     return in.good();
 }
 
+/**
+ * @brief Read a 16-bit value, big-endian.
+ *
+ * @return false when the data ended
+ */
 bool Serialization::read(BufferReader& in,uint16_t& v)
 {
     v=in.get16();
     return in.good();
 }
 
+/**
+ * @brief Read a 32-bit value, big-endian.
+ *
+ * @return false when the data ended
+ */
 bool Serialization::read(BufferReader& in,uint32_t& v)
 {
     v=in.get32();
     return in.good();
 }
 
+/**
+ * @brief Read a 64-bit value, big-endian.
+ *
+ * @return false when the data ended
+ */
 bool Serialization::read(BufferReader& in,uint64_t& v)
 {
     v=in.get64();
     return in.good();
 }
 
+/**
+ * @brief Write one byte.
+ *
+ * @return false when it did not fit
+ */
 bool Serialization::write(BufferWriter& out,uint8_t v)
 {
     out.put8(v);
     return out.good();
 }
 
+/**
+ * @brief Write a 16-bit value, big-endian.
+ *
+ * @return false when it did not fit
+ */
 bool Serialization::write(BufferWriter& out,uint16_t v)
 {
     out.put16(v);
     return out.good();
 }
 
+/**
+ * @brief Write a 32-bit value, big-endian.
+ *
+ * @return false when it did not fit
+ */
 bool Serialization::write(BufferWriter& out,uint32_t v)
 {
     out.put32(v);
     return out.good();
 }
 
+/**
+ * @brief Write a 64-bit value, big-endian.
+ *
+ * @return false when it did not fit
+ */
 bool Serialization::write(BufferWriter& out,uint64_t v)
 {
     out.put64(v);
     return out.good();
 }
 
+/**
+ * @brief Read a signed 32-bit value, big-endian.
+ *
+ * @return false when the data ended
+ */
 bool Serialization::read(BufferReader& in,
                          int32_t& value)
 {
@@ -93,6 +146,11 @@ bool Serialization::read(BufferReader& in,
     return true;
 }
 
+/**
+ * @brief Write a signed 32-bit value, big-endian.
+ *
+ * @return false when it did not fit
+ */
 bool Serialization::write(BufferWriter& out,
                           int32_t value)
 {
@@ -100,6 +158,11 @@ bool Serialization::write(BufferWriter& out,
                  static_cast<uint32_t>(value));
 }
 
+/**
+ * @brief Copy `len` bytes to `dst`.
+ *
+ * @return false when the data ended
+ */
 bool Serialization::readBytes(BufferReader& in,
                void* dst,
                size_t len)
@@ -108,6 +171,11 @@ bool Serialization::readBytes(BufferReader& in,
     return in.good();
 }
 
+/**
+ * @brief Copy `len` bytes from `src`.
+ *
+ * @return false when they did not fit
+ */
 bool Serialization::writeBytes(BufferWriter& out,
                 const void* src,
                 size_t len)
@@ -116,6 +184,7 @@ bool Serialization::writeBytes(BufferWriter& out,
     return out.good();
 }
 
+/** @brief Read a 12-byte server GUID. */
 bool Serialization::readGUID(BufferReader& in,
               uint8_t guid[12])
 {
@@ -123,6 +192,7 @@ bool Serialization::readGUID(BufferReader& in,
     return in.good();
 }
 
+/** @brief Write a 12-byte server GUID. */
 bool Serialization::writeGUID(BufferWriter& out,
                const uint8_t guid[12])
 {
@@ -148,6 +218,7 @@ bool Serialization::read(BufferReader& in,
     return in.good();
 }
 
+/** @brief Write an 8-byte message header (the payload size big-endian). */
 bool Serialization::write(BufferWriter& out,
            const PVAHeader& h)
 {
@@ -160,6 +231,7 @@ bool Serialization::write(BufferWriter& out,
     return out.good();
 }
 
+/** @brief Decode a beacon (PVABeacon::deserialize()). */
 bool Serialization::read(BufferReader& in,
           PVABeacon& b)
 {
@@ -195,6 +267,10 @@ bool Serialization::readSize(BufferReader& in,
     return readLE32(in, value);   // in the reader's byte order
 }
 
+/**
+ * @brief A pvData size: one byte for 0 to 253, else 254 and 4 bytes
+ *        little-endian.
+ */
 bool Serialization::writeSize(BufferWriter& out,
                               uint32_t value)
 {
@@ -229,6 +305,7 @@ bool Serialization::readString(BufferReader& in,
     return in.readBytes((uint8_t*)&value[0],len);
 }
 
+/** @brief A pvData string: its size, then the bytes. */
 bool Serialization::writeString(BufferWriter& out,
                                 const std::string& value)
 {
@@ -306,6 +383,7 @@ bool Serialization::readString(BufferReader& in,
     return true;
 }
 
+/** @brief A double as 8 bytes of IEEE 754, big-endian. */
 bool Serialization::write(BufferWriter& out,
                           double value)
 {
@@ -319,6 +397,11 @@ bool Serialization::write(BufferWriter& out,
     return write(out, bits);
 }
 
+/**
+ * @brief Write a signed 64-bit value, big-endian.
+ *
+ * @return false when it did not fit
+ */
 bool Serialization::write(BufferWriter& out,
                           int64_t value)
 {
@@ -327,6 +410,7 @@ bool Serialization::write(BufferWriter& out,
 }
 
 
+/** @brief A 32-bit value, little-endian. */
 bool writeLE32(BufferWriter& out, uint32_t v)
 {
     out.put8(static_cast<uint8_t>(v & 0xff));
@@ -338,6 +422,7 @@ bool writeLE32(BufferWriter& out, uint32_t v)
 }
 
 
+/** @brief A 64-bit value, little-endian. */
 bool writeLE64(BufferWriter& out, uint64_t v)
 {
     out.put8(static_cast<uint8_t>(v & 0xff));
@@ -352,6 +437,12 @@ bool writeLE64(BufferWriter& out, uint64_t v)
     return out.good();
 }
 
+/**
+ * @brief A 16-bit value in the message's byte order (little-endian unless the
+ *        peer said big).
+ *
+ * @return false when the data ended
+ */
 bool Serialization::readLE16(
     BufferReader& reader,
     uint16_t& value)
@@ -400,6 +491,7 @@ bool  Serialization::readLE32(BufferReader& in, uint32_t& v)
     return true;
 }
 
+/** @brief A signed 32-bit value in the message's byte order. */
 bool Serialization::readLEInt32(
     BufferReader& in,
     int32_t& v)
@@ -414,6 +506,7 @@ bool Serialization::readLEInt32(
     return true;
 }
 
+/** @brief A signed 32-bit value, little-endian. */
 bool Serialization::writeLEInt32(BufferWriter& out,
                                  int32_t value)
 {
@@ -421,6 +514,7 @@ bool Serialization::writeLEInt32(BufferWriter& out,
                      static_cast<uint32_t>(value));
 }
 
+/** @brief A signed 64-bit value, little-endian. */
 bool Serialization::writeLEInt64(BufferWriter& out,
                                  int64_t value)
 {
@@ -428,6 +522,7 @@ bool Serialization::writeLEInt64(BufferWriter& out,
                      static_cast<uint64_t>(value));
 }
 
+/** @brief A double as 8 bytes of IEEE 754, little-endian. */
 bool Serialization::writeLEDouble(BufferWriter& out,
                                   double value)
 {
@@ -440,6 +535,7 @@ bool Serialization::writeLEDouble(BufferWriter& out,
     return writeLE64(out, bits);
 }
 
+/** @brief A signed 64-bit value in the given byte order. */
 bool Serialization::write(BufferWriter& out,
 		int64_t value, Endian endian){
 	 if(endian == ::Endian::Little)
@@ -451,6 +547,7 @@ bool Serialization::write(BufferWriter& out,
 
 }
 
+/** @brief A signed 32-bit value in the given byte order. */
 bool Serialization::write(BufferWriter& out,
         int32_t value, Endian endian){
 	 if(endian == ::Endian::Little)
@@ -462,6 +559,7 @@ bool Serialization::write(BufferWriter& out,
 
 }
 
+/** @brief A 32-bit value in the given byte order. */
 bool Serialization::write(BufferWriter& out,
                           uint32_t value,
                           Endian endian)
@@ -1410,6 +1508,7 @@ bool Serialization::writeNTScalar(
 
 
 
+/** @brief A 16-bit value in the given byte order. */
 bool Serialization::read(BufferReader& in,
                            uint16_t& value,
                            Endian endian)
@@ -1422,6 +1521,7 @@ bool Serialization::read(BufferReader& in,
     return in.good();
 }
 
+/** @brief A 32-bit value in the given byte order. */
 bool Serialization::read(BufferReader& in,
                            uint32_t& value,
                            Endian endian)
@@ -1456,6 +1556,10 @@ bool Serialization::read(BufferReader& in,
     return in.good();
 }
 
+/**
+ * @brief The byte order of a message, from its header flags: bit 7 set means
+ *        big-endian.
+ */
 Endian
 Serialization::getEndian(uint8_t flags)
 {
@@ -1798,6 +1902,11 @@ static void buildChangedBitSetRecursive(
 
 namespace
 {
+/**
+ * @brief Whether two doubles have the same bits (so NaN equals NaN, and -0.0
+ *        differs from 0.0): a change the client could see on the wire is never
+ *        missed.
+ */
 bool sameBits(double a, double b)
 {
     /* Bitwise: NaN equals NaN, and -0.0 differs from 0.0, so a change the
@@ -1807,6 +1916,10 @@ bool sameBits(double a, double b)
 
 bool sameNode(const PVValue::Node& a, const PVValue::Node& b);
 
+/**
+ * @brief Whether two structures' members have the same names and the same
+ *        values (sameNode() on each).
+ */
 bool sameChildren(const std::map<std::string, PVValue::Node>& a,
                   const std::map<std::string, PVValue::Node>& b)
 {
@@ -1861,6 +1974,7 @@ bool sameNode(const PVValue::Node& a, const PVValue::Node& b)
     return false;
 }
 
+/** @brief The child `name` of `parent`, or null. */
 const PVValue::Node* childNode(const PVValue::Node* parent, const std::string& name)
 {
     if(parent == nullptr)

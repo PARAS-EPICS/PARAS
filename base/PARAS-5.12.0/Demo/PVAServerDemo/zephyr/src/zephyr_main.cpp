@@ -44,9 +44,12 @@ extern "C" const char *paras_zephyr_dbd_text(void)
 
 /* ---- IOC shell console: the board's Zephyr console UART ------------------ */
 
-/* Next character, or -1 if none is waiting. Never blocks: RtosConsole
- * sleeps between polls, so other tasks run meanwhile. A board without a
- * console UART gets no input (the IOC still runs). */
+/**
+ * @brief Next character, or -1 if none is waiting.
+ *
+ * Never blocks: RtosConsole sleeps between polls, so other tasks run meanwhile.
+ * A board without a console UART gets no input (the IOC still runs).
+ */
 extern "C" int paras_console_read_char(void)
 {
 #if DT_HAS_CHOSEN(zephyr_console)
@@ -58,8 +61,11 @@ extern "C" int paras_console_read_char(void)
     return -1;
 }
 
-/* Same path as PVA_LOG (stdout), so shell output and log lines keep their
- * order; FreeRTOSConsole::write holds the log lock around the call. */
+/**
+ * @brief Same path as PVA_LOG (stdout), so shell output and log lines keep
+ *        their order; FreeRTOSConsole::write holds the log lock around the
+ *        call.
+ */
 extern "C" void paras_console_write(const char *text, unsigned length)
 {
     std::fwrite(text, 1, length, stdout);

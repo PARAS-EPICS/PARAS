@@ -10,6 +10,10 @@
  */
 #include "MonitorOutbox.h"
 
+/**
+ * @brief An open, empty outbox with its mutex and the two events (new update,
+ *        send done).
+ */
 MonitorOutbox::MonitorOutbox()
     : closed_(false),
       inFlight_(false),
@@ -24,6 +28,11 @@ MonitorOutbox::MonitorOutbox()
     lastSentKey_.serverChannelID = lastSentKey_.requestID = 0;
 }
 
+/**
+ * @brief Frees the mutex and events.
+ *
+ * The owner closes the outbox and stops its sender first.
+ */
 MonitorOutbox::~MonitorOutbox()
 {
     delete sendDone_;
@@ -222,6 +231,10 @@ bool MonitorOutbox::idle() const
     return true;
 }
 
+/**
+ * @brief The queue size a client asked for (pvRequest record[queueSize]), kept
+ *        between 1 and PARAS_PVA_MONITOR_QUEUE_MAX (default 32).
+ */
 size_t MonitorOutbox::clampQueueSize(long long requested)
 {
     if(requested < 1)

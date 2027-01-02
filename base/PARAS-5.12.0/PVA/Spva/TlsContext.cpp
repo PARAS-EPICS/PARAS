@@ -28,6 +28,10 @@ const char* const kSignatureAlgorithms =
     "ecdsa_secp256r1_sha256:ecdsa_secp384r1_sha384:ed25519:"
     "rsa_pss_rsae_sha256:rsa_pss_rsae_sha384:rsa_pss_rsae_sha512";
 
+/**
+ * @brief `what`, then the last OpenSSL error if any; the error queue is
+ *        cleared.
+ */
 std::string lastError(const char* what)
 {
     const unsigned long code = ERR_peek_last_error();
@@ -42,6 +46,7 @@ std::string lastError(const char* what)
     return text;
 }
 
+/** @brief True when the certificate issued itself (a root CA). */
 bool selfIssued(X509* cert)
 {
     return X509_check_issued(cert, cert) == X509_V_OK;
@@ -60,6 +65,10 @@ bool hasExtendedKeyUsage(X509* cert, uint32_t usage)
            (X509_get_extended_key_usage(cert) & usage) != 0;
 }
 
+/**
+ * @brief OpenSSL verify callback on the server: the client's own certificate
+ *        must also allow client authentication (extended key usage clientAuth).
+ */
 int verifyClient(int ok, X509_STORE_CTX* store)
 {
     if(ok == 1 && X509_STORE_CTX_get_error_depth(store) == 0 &&
@@ -71,6 +80,10 @@ int verifyClient(int ok, X509_STORE_CTX* store)
     return ok;
 }
 
+/**
+ * @brief OpenSSL verify callback on the client: the server's certificate must
+ *        also allow server authentication (extended key usage serverAuth).
+ */
 int verifyServer(int ok, X509_STORE_CTX* store)
 {
     if(ok == 1 && X509_STORE_CTX_get_error_depth(store) == 0 &&
@@ -96,12 +109,17 @@ bool applyProfile(SSL_CTX* ctx)
     return true;
 }
 
+/**
+ * @brief What a PKCS#12 keychain holds: the private key, the certificate and
+ *        the CA certificates that came with it.
+ */
 struct Keychain
 {
     EVP_PKEY* key = nullptr;
     X509* cert = nullptr;
     STACK_OF(X509)* authorities = nullptr;
 
+    /** @brief Frees the key and the certificates. */
     ~Keychain()
     {
         EVP_PKEY_free(key);
@@ -169,6 +187,7 @@ bool readKeychain(const std::string& path, const std::string& passwordFile, bool
 
 } // namespace
 
+/** @brief An empty context; create() loads it. */
 TlsContext::TlsContext(const TlsServerConfig& config)
     : config_(config),
       ctx_(nullptr),
@@ -177,6 +196,11 @@ TlsContext::TlsContext(const TlsServerConfig& config)
 {
 }
 
+/**
+ * @brief Frees the certificates and the OpenSSL context.
+ *
+ * Sessions made with it hold their own references.
+ */
 TlsContext::~TlsContext()
 {
     X509_free(cert_);
@@ -184,6 +208,10 @@ TlsContext::~TlsContext()
     SSL_CTX_free(ctx_);
 }
 
+/**
+ * @brief The trust anchors of the OpenSSL context (the keychain's CA
+ *        certificates), or null before loading.
+ */
 X509_STORE* TlsContext::trustStore() const
 {
     return ctx_ != nullptr ? SSL_CTX_get_cert_store(ctx_) : nullptr;
@@ -315,12 +343,14 @@ TlsSocket* TlsContext::wrap(pva::osal::ITcpSocket* accepted)
 // Client side
 // ===========================================================================
 
+/** @brief An empty client context; create() loads it. */
 TlsClientContext::TlsClientContext()
     : ctx_(nullptr),
       cert_(nullptr)
 {
 }
 
+/** @brief Frees the certificate and the OpenSSL context. */
 TlsClientContext::~TlsClientContext()
 {
     X509_free(cert_);

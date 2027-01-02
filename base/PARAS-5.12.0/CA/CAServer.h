@@ -20,7 +20,8 @@
  * paras::MonitorFanout, with the event mask PARASIOC raised (DBE_VALUE past
  * MDEL, DBE_LOG past ADEL, DBE_ALARM). A subscription is sent an update only
  * when that mask meets its own, as with an EPICS IOC. onRecordUpdate() only
- * marks subscriptions pending and wakes the circuit's event task, which reads the record's current state when it
+ * marks subscriptions pending and wakes the circuit's event task, which reads
+ * the record's current state when it
  * sends, so a slow client gets the latest value rather than a backlog, and
  * record processing never waits for the network (as in RSRV).
  *

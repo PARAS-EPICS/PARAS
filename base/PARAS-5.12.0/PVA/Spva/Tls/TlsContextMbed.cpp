@@ -39,6 +39,7 @@ namespace spva {
 
 /* ---- MbedContext / MbedSession ------------------------------------------------ */
 
+/** @brief Empty Mbed TLS structures (init only). */
 MbedContext::MbedContext()
 {
     mbedtls_ssl_config_init(&conf);
@@ -47,6 +48,7 @@ MbedContext::MbedContext()
     mbedtls_pk_init(&key);
 }
 
+/** @brief Frees the Mbed TLS structures, under mbedLock(). */
 MbedContext::~MbedContext()
 {
     pva::osal::LockGuard lock(mbedLock());
@@ -56,11 +58,13 @@ MbedContext::~MbedContext()
     mbedtls_pk_free(&key);
 }
 
+/** @brief A new session on context `c` (kept alive by the session). */
 MbedSession::MbedSession(const std::shared_ptr<MbedContext>& c) : context(c)
 {
     mbedtls_ssl_init(&ssl);
 }
 
+/** @brief Frees the session, under mbedLock(). */
 MbedSession::~MbedSession()
 {
     pva::osal::LockGuard lock(mbedLock());
@@ -100,6 +104,11 @@ const uint16_t kSignatureAlgorithms[] = {
     MBEDTLS_TLS1_3_SIG_NONE
 };
 
+/**
+ * @brief The whole file at `path` into `data`.
+ *
+ * @return false when it cannot be opened
+ */
 bool readFile(const std::string& path, std::string& data)
 {
     std::ifstream in(path.c_str(), std::ios::in | std::ios::binary);
@@ -111,6 +120,7 @@ bool readFile(const std::string& path, std::string& data)
     return true;
 }
 
+/** @brief True when `text` ends with `suffix`. */
 bool endsWith(const std::string& text, const char* suffix)
 {
     const std::string s(suffix);
@@ -155,6 +165,11 @@ std::string keyBlock(const std::string& text)
     return std::string();
 }
 
+/**
+ * @brief Add the PEM certificates in `pem` to `list`.
+ *
+ * @return false with `error` naming `where` when one cannot be read
+ */
 bool parseCertificate(mbedtls_x509_crt* list, const std::string& pem, std::string& error, const std::string& where)
 {
     const int rc = mbedtls_x509_crt_parse(list, reinterpret_cast<const unsigned char*>(pem.c_str()),
@@ -167,6 +182,10 @@ bool parseCertificate(mbedtls_x509_crt* list, const std::string& pem, std::strin
     return true;
 }
 
+/**
+ * @brief True when the certificate issued itself (issuer name equals subject
+ *        name).
+ */
 bool selfIssued(const mbedtls_x509_crt* cert)
 {
     return cert->issuer_raw.len == cert->subject_raw.len &&
@@ -185,6 +204,7 @@ int verifyClient(void*, mbedtls_x509_crt* cert, int depth, uint32_t* flags)
 }
 
 #if defined(MBEDTLS_DEBUG_C)
+/** @brief Mbed TLS debug output to stderr (when debugging is switched on). */
 void debugLine(void*, int level, const char* file, int line, const char* text)
 {
     std::fprintf(stderr, "mbedtls[%d] %s:%d: %s", level, file, line, text);
@@ -195,6 +215,7 @@ void debugLine(void*, int level, const char* file, int line, const char* text)
 
 /* ---- TlsContext ----------------------------------------------------------------- */
 
+/** @brief An empty context; create() loads it. */
 TlsContext::TlsContext(const TlsServerConfig& config)
     : config_(config),
       ctx_(nullptr),
@@ -203,11 +224,19 @@ TlsContext::TlsContext(const TlsServerConfig& config)
 {
 }
 
+/**
+ * @brief Nothing to free here: the Mbed TLS context goes with the last session
+ *        using it.
+ */
 TlsContext::~TlsContext()
 {
     /* mbed_ goes with its last session. */
 }
 
+/**
+ * @brief No OpenSSL trust store in the Mbed TLS build: null (certificate status
+ *        is OpenSSL only).
+ */
 X509_STORE* TlsContext::trustStore() const
 {
     return nullptr;                       // certificate status is OpenSSL only

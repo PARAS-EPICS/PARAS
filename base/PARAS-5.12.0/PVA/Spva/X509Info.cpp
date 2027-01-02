@@ -19,6 +19,7 @@ namespace spva {
 
 namespace {
 
+/** @brief An ASN.1 string as UTF-8 text (empty when absent). */
 std::string asn1Text(const ASN1_STRING* value)
 {
     if(value == nullptr)
@@ -50,6 +51,7 @@ std::vector<std::string> nameValues(X509_NAME* name, int nid)
     return values;
 }
 
+/** @brief The values joined with `separator`. */
 std::string join(const std::vector<std::string>& values, const char* separator)
 {
     std::string text;
@@ -62,6 +64,7 @@ std::string join(const std::vector<std::string>& values, const char* separator)
     return text;
 }
 
+/** @brief Bytes as lower-case hexadecimal. */
 std::string hex(const unsigned char* data, int length)
 {
     static const char digits[] = "0123456789abcdef";

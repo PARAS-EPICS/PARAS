@@ -3,7 +3,8 @@
  * @file testAsynPortDriver.h
  * @brief Asyn driver that inherits from the asynPortDriver class to demonstrate its use.
  * It simulates a digital scope looking at a 1kHz 1000-point noisy sine wave.  Controls are
- * provided for time/division, volts/division, volt offset, trigger delay, noise amplitude, update time,
+ * provided for time/division, volts/division, volt offset, trigger delay, noise
+ * amplitude, update time,
  * and run/stop.
  * Readbacks are provides for the waveform data, min, max and mean values.
  *

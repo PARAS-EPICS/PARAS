@@ -24,14 +24,24 @@
 namespace paras {
 namespace spva {
 
+/**
+ * @brief The certificate-status state of one TLS session, shared between the
+ *        server (which learns status changes) and the connection (which obeys
+ *        them).
+ *
+ * The session is paused while either side's certificate is not GOOD, and closed
+ * when one is BAD.
+ */
 class SessionGate
 {
 public:
+    /** @brief A running, not paused, not closed gate with no socket yet. */
     SessionGate()
         : ownGood_(true), peerGood_(true), closed_(false),
           mutex_(pva::osal::createMutex()), socket_(nullptr)
     {
     }
+    /** @brief Frees the mutex. */
     ~SessionGate() { delete mutex_; }
 
     /**
@@ -44,13 +54,16 @@ public:
         if(closed_)
             socket_->shutdown();
     }
+    /** @brief The session ended: forget its socket. */
     void detach()
     {
         pva::osal::LockGuard lock(*mutex_);
         socket_ = nullptr;
     }
 
+    /** @brief This server's own certificate is GOOD (true) or not. */
     void setOwnGood(bool good) { ownGood_ = good; }
+    /** @brief The client's certificate is GOOD (true) or not. */
     void setPeerGood(bool good) { peerGood_ = good; }
 
     /** @brief BAD: end the session (from any task). */
@@ -62,7 +75,9 @@ public:
             socket_->shutdown();
     }
 
+    /** @brief True while either certificate is not GOOD: requests wait. */
     bool paused() const { return !(ownGood_.load() && peerGood_.load()); }
+    /** @brief True once close() was called: the session must end. */
     bool closed() const { return closed_.load(); }
 
     /** @brief A session is running on it (attach() done, detach() not yet). */

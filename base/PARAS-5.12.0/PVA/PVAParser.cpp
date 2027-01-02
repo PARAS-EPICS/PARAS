@@ -10,11 +10,13 @@
 #include <string.h>
 #include <cstdio>
 
+/** @brief Big-endian 16-bit value at `p`. */
 static uint16_t get16(const uint8_t* p)
 {
     return (p[0]<<8)|p[1];
 }
 
+/** @brief Big-endian 32-bit value at `p`. */
 static uint32_t get32(const uint8_t* p)
 {
     return (p[0]<<24)|(p[1]<<16)|(p[2]<<8)|p[3];

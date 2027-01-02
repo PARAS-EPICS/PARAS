@@ -13,7 +13,8 @@
  *
  * A block is GAIN x (the DAC output + a sine of amplitude 1000), with a little
  * noise: the ADC input is wired to the DAC output (loopback). VALUE is its
- * mean, so VALUE = GAIN x DAC_RB; COUNT counts blocks. DATA_READY raises the interrupt line
+ * mean, so VALUE = GAIN x DAC_RB; COUNT counts blocks. DATA_READY raises the
+ * interrupt line
  * (level) while IRQ_EN is set, as the PL IP would. Keep the model in step
  * with the real device when you change the register map: the driver's tests
  * run against it.

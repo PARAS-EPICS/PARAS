@@ -11,6 +11,10 @@
 #include "BufferReader.h"
 #include <string.h>
 
+/**
+ * @brief Read `len` bytes at `b`; the reader does not copy or own them, so they
+ *        must stay alive while it is used.
+ */
 BufferReader::BufferReader(const uint8_t* b,
                            size_t len)
     : data(b)
@@ -19,16 +23,22 @@ BufferReader::BufferReader(const uint8_t* b,
     , valid(true)
 {}
 
+/**
+ * @brief False once a read or skip went past the end; every later read then
+ *        returns 0.
+ */
 bool BufferReader::good() const
 {
     return valid;
 }
 
+/** @brief Bytes left to read. */
 size_t BufferReader::remaining() const
 {
     return size-pos;
 }
 
+/** @brief One byte; 0 and the failed state past the end. */
 uint8_t BufferReader::get8()
 {
     if(pos>=size)
@@ -40,6 +50,7 @@ uint8_t BufferReader::get8()
     return data[pos++];
 }
 
+/** @brief A 16-bit value, big-endian (network order). */
 uint16_t BufferReader::get16()
 {
     uint16_t v=0;
@@ -50,6 +61,7 @@ uint16_t BufferReader::get16()
     return v;
 }
 
+/** @brief A 16-bit value in the given byte order. */
 uint16_t BufferReader::get16(Endian endian)
 {
     return endian == Endian::Little
@@ -57,6 +69,7 @@ uint16_t BufferReader::get16(Endian endian)
          : get16();
 }
 
+/** @brief A 16-bit value, little-endian. */
 uint16_t BufferReader::getLE16()
 {
     uint16_t v = 0;
@@ -69,6 +82,7 @@ uint16_t BufferReader::getLE16()
 
 
 
+/** @brief A 32-bit value, big-endian (network order). */
 uint32_t BufferReader::get32()
 {
     uint32_t v=0;
@@ -101,6 +115,7 @@ uint32_t BufferReader::get32(Endian endian)
     return get32();
 }
 
+/** @brief A 64-bit value, big-endian: the high 32 bits first. */
 uint64_t BufferReader::get64()
 {
     uint64_t hi=get32();
@@ -109,6 +124,10 @@ uint64_t BufferReader::get64()
     return (hi<<32)|lo;
 }
 
+/**
+ * @brief Copy `len` bytes to `dst`; past the end nothing is copied and the
+ *        reader fails.
+ */
 void BufferReader::getBytes(void* dst,
                             size_t len)
 {
@@ -123,6 +142,7 @@ void BufferReader::getBytes(void* dst,
     pos+=len;
 }
 
+/** @brief Skip `len` bytes; past the end the reader fails. */
 void BufferReader::skip(size_t len)
 {
     pos+=len;
@@ -131,11 +151,17 @@ void BufferReader::skip(size_t len)
         valid=false;
 }
 
+/** @brief Bytes read so far (the offset of the next byte). */
 size_t BufferReader::position() const
 {
     return pos;
 }
 
+/**
+ * @brief Read a big-endian 32-bit value.
+ *
+ * @return false when the data ended
+ */
 bool BufferReader::readU32(uint32_t& value)
 {
     value = get32();
@@ -143,6 +169,11 @@ bool BufferReader::readU32(uint32_t& value)
     return good();
 }
 
+/**
+ * @brief Read a big-endian 16-bit value.
+ *
+ * @return false when the data ended
+ */
 bool BufferReader::readU16(uint16_t& value)
 {
     value = get16();
@@ -150,6 +181,11 @@ bool BufferReader::readU16(uint16_t& value)
     return good();
 }
 
+/**
+ * @brief Read one byte.
+ *
+ * @return false when the data ended
+ */
 bool BufferReader::readU8(uint8_t& value)
 {
     value = get8();
@@ -157,6 +193,11 @@ bool BufferReader::readU8(uint8_t& value)
     return good();
 }
 
+/**
+ * @brief Read a big-endian 64-bit value.
+ *
+ * @return false when the data ended
+ */
 bool BufferReader::readU64(uint64_t& value)
 {
     value = get64();

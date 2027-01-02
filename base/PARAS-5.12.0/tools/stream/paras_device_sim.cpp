@@ -48,7 +48,8 @@
  * 30 V / 10 A supply into a 1 ohm load; output follows the set current when
  * enabled (RSD 0), within the voltage limit.
  *
- * ---- fc (fc.proto) and bpm (beam.proto) --------------------------------------
+ * ---- fc (fc.proto) and bpm (beam.proto)
+ * --------------------------------------
  * Terminator ':' both ways.
  *   fc   \@A\<a>F\<f>G1C<0|1>   move cup f of channel a out (0) / in (1), no reply
  *        \@A\<a>F1G1S1         status: @ a  s  1  0000  nnnnn

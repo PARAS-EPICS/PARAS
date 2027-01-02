@@ -15,6 +15,10 @@ namespace ntndarray {
 
 namespace {
 
+/**
+ * @brief One member of the NTNDArray value union: its name, the PARAS field
+ *        type and the pvData element code.
+ */
 struct Member { const char* name; PVATypeCode type; uint8_t code; };
 
 /** @brief Union members in the order of the NTNDArray standard. */
@@ -32,6 +36,10 @@ const Member MEMBERS[] = {
     { "doubleValue",  DoubleArray,  0x43 },
 };
 
+/**
+ * @brief Add a time_t sub-structure `name` (secondsPastEpoch, nanoseconds,
+ *        userTag) under `parent`.
+ */
 void addTime(TypeDef& t, TypeDef::Field* parent, const char* name)
 {
     TypeDef::Field* f = t.addStruct(parent, name, "time_t");

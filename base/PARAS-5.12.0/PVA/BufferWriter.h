@@ -1,8 +1,8 @@
 /* SPDX-License-Identifier: LicenseRef-PARAS */
 /**
  * @file BufferWriter.h
- * @brief BufferWriter: appends pvAccess wire data (integers, sizes, strings) to
- *        a byte vector in the connection's byte order.
+ * @brief BufferWriter: writes integers and bytes into a fixed-size buffer,
+ *        big-endian (network order); a write that does not fit marks it failed.
  * @date Aug 7, 2026
  * @author radhika
  */
@@ -16,6 +16,14 @@
 #include <stddef.h>
 #include "PVAStructures.h"
 
+/**
+ * @brief Writes integers and bytes into a fixed-size buffer, big-endian
+ *        (network order), with bounds checking.
+ *
+ * Used for the small UDP messages (search, search response, beacon). A write
+ * that does not fit is dropped and sets the failed state, so the caller checks
+ * good() once after building the message.
+ */
 class BufferWriter
 {
 public:

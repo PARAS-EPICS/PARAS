@@ -12,6 +12,11 @@
 
 #include "TypeDef.h"
 
+/**
+ * @brief Builds the layout (TypeDef) of an NTScalar with a double value; the
+ *        optional display, form, control and valueAlarm parts are included on
+ *        request.
+ */
 class NTScalarType
 {
 public:

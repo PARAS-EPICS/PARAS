@@ -17,6 +17,11 @@
 #include "PVValue.h"
 #include "OSAL/OSALMutex.h"
 
+/**
+ * @brief What kind of pvAccess value a record serves: a Normative Type scalar
+ *        (NTScalar and the other NT types), a general structure, or an array of
+ *        structures.
+ */
 enum class PVDataType {
     NTScalar,
     Structure,
@@ -79,6 +84,10 @@ struct PVRecord {
     enum AsyncPhase { AsyncNone, AsyncStart, AsyncComplete };
     AsyncPhase asyncPhase = AsyncNone;
 
+    /**
+     * @brief An empty NTScalar record with its own mutex (filled by
+     *        PVRecordFactory).
+     */
     PVRecord()
         : dataType(PVDataType::NTScalar),
           maxArrayElements(0),
@@ -86,6 +95,7 @@ struct PVRecord {
     {
     }
 
+    /** @brief Frees the record's mutex. */
     ~PVRecord()
     {
         delete mutex_;
@@ -95,6 +105,10 @@ struct PVRecord {
     PVRecord(const PVRecord&) = delete;
     PVRecord& operator=(const PVRecord&) = delete;
 
+    /**
+     * @brief Move a record (records are moved into the database, never copied);
+     *        the mutex moves with it.
+     */
     PVRecord(PVRecord&& other)
         : name(std::move(other.name)),
           dataType(other.dataType),
@@ -111,6 +125,10 @@ struct PVRecord {
         other.mutex_ = 0;
     }
 
+    /**
+     * @brief Move-assign a record: its mutex is freed and the other's taken
+     *        over.
+     */
     PVRecord& operator=(PVRecord&& other)
     {
         if(this != &other)

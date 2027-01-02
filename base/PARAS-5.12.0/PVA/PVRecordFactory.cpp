@@ -57,9 +57,11 @@ std::string getField(
  */
 struct FieldError : std::runtime_error
 {
+    /** @brief The message says which field and which text. */
     explicit FieldError(const std::string& what) : std::runtime_error(what) {}
 };
 
+/** @brief `t` without leading and trailing blanks. */
 std::string trimmedText(const std::string& t)
 {
     const std::string::size_type b = t.find_first_not_of(" \t\r\n");
@@ -68,6 +70,11 @@ std::string trimmedText(const std::string& t)
     return t.substr(b, t.find_last_not_of(" \t\r\n") - b + 1);
 }
 
+/**
+ * @brief A field's text as a double: decimal, or hexadecimal with 0x.
+ *
+ * @throws FieldError when the text is empty, not a number or out of range
+ */
 double parseDoubleText(const std::string& raw, const std::string& field)
 {
     const std::string t = trimmedText(raw);
@@ -83,6 +90,11 @@ double parseDoubleText(const std::string& raw, const std::string& field)
     return v;
 }
 
+/**
+ * @brief A field's text as a 64-bit integer: decimal, or hexadecimal with 0x.
+ *
+ * @throws FieldError when the text is empty, not an integer or out of range
+ */
 int64_t parseInt64Text(const std::string& raw, const std::string& field)
 {
     const std::string t = trimmedText(raw);
@@ -98,6 +110,11 @@ int64_t parseInt64Text(const std::string& raw, const std::string& field)
     return static_cast<int64_t>(v);
 }
 
+/**
+ * @brief A field's text as a 32-bit integer (see parseInt64Text()).
+ *
+ * @throws FieldError also when the value does not fit 32 bits
+ */
 int32_t parseInt32Text(const std::string& raw, const std::string& field)
 {
     const int64_t v = parseInt64Text(raw, field);
@@ -293,11 +310,7 @@ bool createStructureArray(
 
     return true;
 }
-/**
- * @brief ============================================================
- *        NTScalar\<double> Used by: ai, ao
- *        ============================================================
- */
+/** @brief ---- NTScalar\<double> Used by: ai, ao ---- */
 double getDoubleField(
     const DBRecordDef& def,
     const std::string& name,
@@ -324,6 +337,10 @@ struct LimitFields
     double displayLow, displayHigh, controlLow, controlHigh;
 };
 
+/**
+ * @brief The display limits LOPR/HOPR, and the control limits: DRVL/DRVH for ao
+ *        and longout, else the display limits again.
+ */
 LimitFields getLimitFields(const DBRecordDef& def)
 {
     LimitFields l;
@@ -597,6 +614,10 @@ bool createNTScalarDouble(
 // Used by: longin, longout
 // ============================================================
 
+/**
+ * @brief longin and longout: an NTScalar with an int32 value, alarm, timeStamp,
+ *        display, control and valueAlarm filled from the .db fields.
+ */
 bool createNTScalarInt32(
     const DBRecordDef& def,
     PVRecord& record)
@@ -927,6 +948,10 @@ bool createNTScalarInt32(
 // Used by: bi, bo
 // ============================================================
 
+/**
+ * @brief bi, bo, mbbi and mbbo: an NTEnum (value.index and value.choices, the
+ *        state names ZNAM/ONAM or ZRST..FFST), with alarm and timeStamp.
+ */
 bool createNTEnum(
     const DBRecordDef& def,
     PVRecord& record)
@@ -1129,6 +1154,10 @@ bool createNTEnum(
 // Used by: stringin, stringout
 // ============================================================
 
+/**
+ * @brief stringin and stringout: an NTScalar with a string value, alarm and
+ *        timeStamp.
+ */
 bool createNTScalarString(
     const DBRecordDef& def,
     PVRecord& record)
@@ -1269,6 +1298,11 @@ bool createNTScalarString(
 // does not make them optional), so they are always initialized.
 // ============================================================
 
+/**
+ * @brief Record type "ntscalar": an NTScalar double whose optional parts are
+ *        chosen with the fields DISPLAY, FORM, CTRL and VALARM (1 to include, 0
+ *        to leave out).
+ */
 bool createNTScalar(
     const DBRecordDef& def,
     PVRecord& record)
@@ -1365,6 +1399,10 @@ bool createNTScalar(
 // TEST:STRUCT.
 // ============================================================
 
+/**
+ * @brief Record type "testStructure": a fixed example structure (temperature,
+ *        pressure, status).
+ */
 bool createTestStructure(
     const DBRecordDef& def,
     PVRecord& record)
@@ -1438,6 +1476,10 @@ bool createTestStructure(
 //     field(position.x, 1.0)
 // ============================================================
 
+/**
+ * @brief Record type "nestedStructure": a fixed example with a sub-structure
+ *        (position.x/y/z and status).
+ */
 bool createNestedStructure(
     const DBRecordDef& def,
     PVRecord& record)
@@ -1544,6 +1586,12 @@ bool createNestedStructure(
 //     }
 // ============================================================
 
+/**
+ * @brief The field type for a type name of field(NAME, TYPE, VALUE): double,
+ *        int32, int64, string, bool, double[] or string[].
+ *
+ * @return false for any other name
+ */
 bool leafTypeFromString(
     const std::string& typeName,
     PVATypeCode& code)
@@ -1970,6 +2018,10 @@ static bool createWaveformArray(
     PVRecord& record,
     bool strings);
 
+/**
+ * @brief waveform and aao with FTVL DOUBLE: an NTScalarArray of doubles (see
+ *        createWaveformArray()).
+ */
 bool  createWaveformDouble(
     const DBRecordDef& def,
     PVRecord& record)
@@ -1977,6 +2029,7 @@ bool  createWaveformDouble(
     return createWaveformArray(def, record, false);
 }
 
+/** @brief waveform with FTVL STRING: an NTScalarArray of strings. */
 bool  createWaveformString(
     const DBRecordDef& def,
     PVRecord& record)
@@ -2355,6 +2408,7 @@ namespace
 {
 typedef std::map<std::string, PVRecordFactory::CreateFunction> CustomTypes;
 
+/** @brief The record types added by registerRecordType(), by name. */
 CustomTypes& customTypes()
 {
     static CustomTypes types;
@@ -2384,6 +2438,10 @@ bool PVRecordFactory::isRegisteredType(const std::string& type)
     return customTypes().count(type) != 0;
 }
 
+/**
+ * @brief Add a record type created by `create` (see the declaration in
+ *        PVRecordFactory.h).
+ */
 bool PVRecordFactory::registerRecordType(const std::string& type, CreateFunction create)
 {
     if(type.empty() || create == 0 || isBuiltInType(type))

@@ -20,7 +20,8 @@
  *   retrieveSnapshot  id                                     samples (+ missing PVs)
  *   info                                                     text
  *
- * Times: ISO 8601, seconds since 1970, or now / now-10m / -3600 (db::parseTime);
+ * Times: ISO 8601, seconds since 1970, or now / now-10m / -3600
+ * (db::parseTime);
  * `at` defaults to now. `pvs`: names separated by commas or spaces.
  * Short aliases: pvs, groups, at, save, snapshots, snapshot.
  *

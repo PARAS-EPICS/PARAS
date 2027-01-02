@@ -3,7 +3,8 @@
  * @file HDF5Storage.cpp
  * @brief PARAS hybrid waveform storage.
  *
- * Layout appendable-v3 stores one appendable, chunked stream per PV and waveform length:
+ * Layout appendable-v3 stores one appendable, chunked stream per PV and
+ * waveform length:
  *   /waveforms/\<encoded-pv>/length_\<N>/samples       [records, N]
  *   /waveforms/\<encoded-pv>/length_\<N>/timestamp_ns  [records]
  *   /waveforms/\<encoded-pv>/length_\<N>/sample_count  [records]

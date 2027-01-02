@@ -18,6 +18,13 @@
 #include "BufferReader.h"
 #include "BufferWriter.h"
 
+/**
+ * @brief A SEARCH message: sequence id, flags, where to send the reply, the
+ *        protocols the client accepts and the names it looks for.
+ *
+ * Servers decode it (deserialize()); PVAUDP::sendSearch() also encodes one as a
+ * client would.
+ */
 class PVASearchRequest
 {
 public:
@@ -56,6 +63,10 @@ public:
     std::vector<std::string> protocols;
 
 
+    /**
+     * @brief One name searched for, with the client's id for it (returned in
+     *        the reply).
+     */
     struct Channel
     {
         int32_t searchInstanceID;

@@ -30,12 +30,20 @@
 #include <deque>
 #include <memory>
 
+/**
+ * @brief State of a channel on one connection: created, or destroyed by the
+ *        client.
+ */
 enum class ChannelState
 {
     CONNECTED,
     DESTROYED
 };
 
+/**
+ * @brief State of one GET, PUT or PUT_GET request: INIT received, ready for
+ *        requests, a request being processed, or destroyed.
+ */
 enum class RequestState
 {
     INIT,
@@ -53,6 +61,10 @@ enum class ConnectionState
     DISCONNECTED
 };
 
+/**
+ * @brief One channel a client created on this connection: the client's and the
+ *        server's IDs, the PV name, and its open requests and monitors.
+ */
 struct ChannelContext
 {
     uint32_t clientChannelID;
@@ -76,6 +88,10 @@ struct ChannelContext
      */
     std::unordered_map<uint32_t, size_t> monitorQueueSizes;
 
+    /**
+     * @brief An empty, connected channel (the IDs and name are filled by
+     *        CREATE_CHANNEL).
+     */
     ChannelContext()
         : clientChannelID(0),
           serverChannelID(0),
@@ -131,6 +147,10 @@ public:
      *        TCP connection went away): the normal end, not a fault.
      */
     bool closedByPeer() const { return closedByPeer_; }
+    /**
+     * @brief The command code of the last message received (logged with
+     *        closeReason() when the connection closes).
+     */
     uint8_t lastCommand() const { return lastCommand_; }
 
     // ---- Message handlers (public so tests can drive them directly) -------
@@ -186,17 +206,21 @@ public:
     void setSearchIdentity(const uint8_t guid[12], uint16_t tcpPort);
 
     /**
-     * @brief ---- Secure PVA (PARAS_PROTO_SPVA)
-     *        ------------------------------------ Who the client is: before
+     * @brief ---- Secure PVA (PARAS_PROTO_SPVA) Who the client is: before
      *        handshake(), what the transport knows (peer address; TLS and the
-     *        verified certificate for a TLS connection).
+     *        verified certificate for a TLS connection). ---- In a Secure PVA
+     *        build the connection validation then adds the method the client
+     *        selected (x509, ca or anonymous) and its account.
      *
-     * In a Secure PVA build the connection validation then adds the method the
-     * client selected (x509, ca or anonymous) and its account. (Declared in
-     * every build so the class layout never depends on the configuration; only
-     * Secure PVA builds act on it.)
+     * (Declared in every build so the class layout never depends on the
+     * configuration; only Secure PVA builds act on it.)
      */
     void setPeerCredentials(const paras::spva::PeerCredentials& peer) { peer_ = peer; }
+    /**
+     * @brief Who the client is: the authentication method and account from
+     *        connection validation (ca, x509 or anonymous) and, for access
+     *        security, its host.
+     */
     const paras::spva::PeerCredentials& peerCredentials() const { return peer_; }
 
     /**
@@ -311,6 +335,10 @@ public:
     Endian endian;
 
 private:
+    /**
+     * @brief What recvHeaderTimed() got: a header, a receive timeout (time to
+     *        send an echo), or an error (the connection is over).
+     */
     enum class RecvHeaderResult
     {
         Ok,
@@ -334,6 +362,11 @@ private:
      * configuration.
      */
     std::shared_ptr<paras::spva::SessionGate> gate_;
+    /**
+     * @brief A message kept while the session is paused (Secure PVA certificate
+     *        status): its header and payload, replayed in order when the
+     *        session resumes.
+     */
     struct HeldMessage
     {
         uint8_t header[8];

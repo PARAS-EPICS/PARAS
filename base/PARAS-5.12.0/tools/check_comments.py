@@ -152,6 +152,9 @@ class Scope:
                 self.reset()
             else:
                 self.add(c, ln)
+                if c == ':' and re.search(r'(?:^|[;\s])(?:public|private|protected|signals|slots|Q_SLOTS|Q_SIGNALS)\s*:$',
+                                         self.pending) and not self.pending.endswith('::'):
+                    self.reset()           # an access specifier, not part of a declaration
             i += 1
         return False
 

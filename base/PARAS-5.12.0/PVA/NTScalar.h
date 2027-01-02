@@ -18,6 +18,12 @@
 #include <string>
 #include <vector>
 
+/**
+ * @brief The parts of an NTScalar as plain C++ fields: value, alarm, timeStamp,
+ *        display (with form), control and valueAlarm.
+ *
+ * PVValueConverter copies it into a record's value tree.
+ */
 struct NTScalar
 {
     double value;

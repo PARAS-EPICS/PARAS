@@ -7,11 +7,13 @@
 #include "PVDatabase.h"
 #include <utility>
 
+/** @brief An empty database with its own mutex. */
 PVDatabase::PVDatabase()
     : mutex_(pva::osal::createMutex())
 {
 }
 
+/** @brief Frees the mutex; the records go with the map. */
 PVDatabase::~PVDatabase()
 {
     delete mutex_;
@@ -93,6 +95,12 @@ bool PVDatabase::exists(const std::string& name) const
 }
 
 
+/**
+ * @brief The record with this name or alias.
+ *
+ * @return null when there is none
+ * @warning The pointer stays valid only while the record stays in the database (records are never removed after iocInit); the caller locks the record itself before using it.
+ */
 PVRecord* PVDatabase::find(const std::string& name)
 {
     pva::osal::LockGuard lock(*mutex_);
@@ -107,6 +115,10 @@ PVRecord* PVDatabase::find(const std::string& name)
 }
 
 
+/**
+ * @brief The record with this name or alias, read-only (see the non-const
+ *        find()).
+ */
 const PVRecord* PVDatabase::find(const std::string& name) const
 {
     pva::osal::LockGuard lock(*mutex_);

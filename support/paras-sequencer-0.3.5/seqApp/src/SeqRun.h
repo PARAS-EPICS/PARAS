@@ -26,7 +26,8 @@
  * (default: the run pauses for the operator), "skip" (logged as a Warning, the
  * run goes on) or "stop" (Fatal: the run stops).
  *
- * The runner: one run at a time, from a queue. Controls (RUN:CTRL or the shell):
+ * The runner: one run at a time, from a queue. Controls (RUN:CTRL or the
+ * shell):
  *   start  pause  resume  step  skip  retry  stop
  *   break \<path>  clear \<path>  from \<path>
  * Each is refused, with the reason, when the run's state does not allow it.

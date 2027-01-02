@@ -19,6 +19,13 @@
 
 #include "PVRecord.h"
 
+/**
+ * @brief The database of records: name to PVRecord, plus aliases.
+ *
+ * Filled once at iocInit (add(), addAlias()) and then only looked up: by the
+ * protocol servers for each channel, by the IOC for links. Its own mutex guards
+ * the map; each record's data is guarded by the record's mutex.
+ */
 class PVDatabase
 {
 public:
@@ -49,24 +56,20 @@ public:
     bool get(const std::string& name,
                  PVRecord& record) const;
 
-    /**
-     * @brief ------------------------------------------------------------
-     *        Locking contract for PVRecord:
-     *
-     * `type`, `name`, and `dataType` are set once when a record is
-     * added (PVAProject.cpp, at startup, before any client thread
-     * exists) and never change afterward. They're safe to read
-     * through find()'s returned pointer with no further locking.
-     *
-     * `scalar` and `value` are live, mutable state shared across
-     * connection, scan and I/O threads. `find()` returns a raw
-     * pointer after the map lock is released and must therefore
-     * not be used for live state access. Use withRecord() instead.
-     * withRecord() holds the database lock only long enough to find
-     * the stable record object, then releases it and takes the
-     * record-local lock for the callback.
-     * ------------------------------------------------------------
-     */
+    // ---- Locking contract for PVRecord: ----
+    // `type`, `name`, and `dataType` are set once when a record is
+    // added (PVAProject.cpp, at startup, before any client thread
+    // exists) and never change afterward. They're safe to read
+    // through find()'s returned pointer with no further locking.
+    //
+    // `scalar` and `value` are live, mutable state shared across
+    // connection, scan and I/O threads. `find()` returns a raw
+    // pointer after the map lock is released and must therefore
+    // not be used for live state access. Use withRecord() instead.
+    // withRecord() holds the database lock only long enough to find
+    // the stable record object, then releases it and takes the
+    // record-local lock for the callback.
+    // ------------------------------------------------------------
     bool withRecord(
         const std::string& name,
         const std::function<void(PVRecord&)>& fn);

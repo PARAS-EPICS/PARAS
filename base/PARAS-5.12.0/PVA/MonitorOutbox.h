@@ -40,12 +40,14 @@ struct MonitorKey
     uint32_t serverChannelID;
     uint32_t requestID;
 
+    /** @brief Order by channel, then request (keys of a std::map). */
     bool operator<(const MonitorKey& other) const
     {
         return serverChannelID != other.serverChannelID
             ? serverChannelID < other.serverChannelID
             : requestID < other.requestID;
     }
+    /** @brief Same channel and same request. */
     bool operator==(const MonitorKey& other) const
     {
         return serverChannelID == other.serverChannelID &&
@@ -96,6 +98,10 @@ struct MonitorKey
 class MonitorOutbox
 {
 public:
+    /**
+     * @brief One queued update of one monitor: the record's value and layout,
+     *        the changed bits, the overrun bits and a sequence number.
+     */
     struct Update
     {
         MonitorKey key;
@@ -182,8 +188,10 @@ public:
     bool idle() const;
 
 private:
+    /** @brief The queue of one monitor, with the size its client asked for. */
     struct Slot
     {
+        /** @brief An empty queue of one update. */
         Slot() : queue(), capacity(1), newestSequence(0) {}
         std::deque<Update> queue;   // oldest first
         size_t capacity;

@@ -36,7 +36,7 @@ public:
     explicit ParasAnalogSlider(QWidget *parent = nullptr);
     ParasAnalogSlider(ParasPVManager *manager, QWidget *parent = nullptr);
 
-    /** @brief ---- QEAnalogSlider-compatible API ---- */
+    // ---- QEAnalogSlider-compatible API ----
     void setVariableNameProperty(const QString &pvName);    ///< setpoint (written)
     QString getVariableNameProperty() const { return m_setPV; }
     void setReadbackNameProperty(const QString &pvName);    ///< readback marker

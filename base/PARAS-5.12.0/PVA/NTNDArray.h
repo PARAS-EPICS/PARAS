@@ -56,6 +56,10 @@ bool elementFromFtvl(const std::string& ftvl, uint8_t& elementCode);
  */
 const char* unionMember(uint8_t elementCode);
 
+/**
+ * @brief One NDAttribute of a frame: name, value, description and where it came
+ *        from (as areaDetector's NDAttribute).
+ */
 struct Attribute
 {
     std::string name;
@@ -63,9 +67,17 @@ struct Attribute
     std::string descriptor;
     int32_t sourceType;       ///< 0 driver, 1 param, 2 EPICS PV, 3 function
     std::string source;
+    /** @brief An empty attribute from the driver (sourceType 0). */
     Attribute() : sourceType(0) {}
 };
 
+/**
+ * @brief One image (or N-dimensional frame) to publish as an NTNDArray: the
+ *        data, its dimensions, id, time, codec and attributes.
+ *
+ * The data is not copied until setFrame() puts it into the record's value; it
+ * must stay valid until then.
+ */
 struct Frame
 {
     uint8_t elementCode;            ///< pvData element code
@@ -77,6 +89,9 @@ struct Frame
     int32_t nanoseconds;
     std::string codec;              ///< empty = uncompressed
     std::vector<Attribute> attributes;
+    /**
+     * @brief An empty uncompressed frame of unsigned bytes (element code 0x24).
+     */
     Frame() : elementCode(0x24), data(0), bytes(0), uniqueId(0),
               secondsPastEpoch(0), nanoseconds(0) {}
 };

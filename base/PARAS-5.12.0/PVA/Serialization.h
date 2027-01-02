@@ -26,6 +26,14 @@
 #include "TypeDef.h"
 #include "PVValue.h"
 
+/**
+ * @brief Encoding and decoding of pvAccess data: integers in either byte order,
+ *        sizes, strings, GUIDs, headers, and whole values (structures, arrays,
+ *        unions) with their field descriptions and changed-bits.
+ *
+ * All functions are static and report failure by returning false (the data
+ * ended, or the value did not fit).
+ */
 class Serialization
 {
 public:

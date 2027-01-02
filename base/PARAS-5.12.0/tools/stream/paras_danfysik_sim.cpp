@@ -24,7 +24,8 @@
  *   REM / LOC   remote / local              CMD    " REM" or " LOC" (leading space)
  *   ADR [n]     address (multidrop; any n accepted)
  *   VER         "PARAS-SIM DANFYSIK 8000 1.0"
- * Unknown commands, and writes in local mode: "?" (as the supply's error reply).
+ * Unknown commands, and writes in local mode: "?" (as the supply's error
+ * reply).
  * The current ramps to the setpoint at --slew ppm/s while power is on; off
  * ramps to 0. Voltage follows the current (a 1 ohm load scaled to full scale).
  *

@@ -15,6 +15,13 @@
 
 #include "DBRecord.h"
 
+/**
+ * @brief The .db file parser, as EPICS dbLoadRecords reads databases.
+ *
+ * parseFile()/parseText() read `record`, `grecord` and top-level `alias`
+ * entries into DBRecordDefs, merging a record defined twice (addOrMerge()).
+ * Macros ($(P)) are expanded before parsing, by the caller (ParasIoc.cpp).
+ */
 class DBParser
 {
 public:
@@ -46,6 +53,10 @@ public:
                            std::string& error);
 
 private:
+    /**
+     * @brief Splits .db text into tokens (words, quoted strings, punctuation),
+     *        skipping comments, and counts lines for error messages.
+     */
     class Lexer
     {
     public:

@@ -34,8 +34,11 @@
 /* ---- Entropy ---------------------------------------------------------------- */
 
 #if defined(__linux__)
-/* Linux: the kernel's generator (getrandom, else /dev/urandom). A board
- * build replaces nothing here; the boards are not Linux. */
+/**
+ * @brief Linux: the kernel's generator (getrandom, else /dev/urandom).
+ *
+ * A board build replaces nothing here; the boards are not Linux.
+ */
 extern "C" __attribute__((weak)) int paras_spva_entropy(unsigned char* buffer, std::size_t size)
 {
 #if defined(PARAS_HAVE_GETRANDOM)
@@ -51,15 +54,19 @@ extern "C" __attribute__((weak)) int paras_spva_entropy(unsigned char* buffer, s
     return n2 < 0 ? -1 : static_cast<int>(n2);
 }
 #else
-/* RTOS without a board entropy source: no TLS. The board provides a strong
- * paras_spva_entropy() (PL TRNG, ADC noise; OSAL/FreeRTOS/zynqmp/paras_entropy.c). */
+/**
+ * @brief RTOS without a board entropy source: no TLS.
+ *
+ * The board provides a strong paras_spva_entropy() (PL TRNG, ADC noise;
+ * OSAL/FreeRTOS/zynqmp/paras_entropy.c).
+ */
 extern "C" __attribute__((weak)) int paras_spva_entropy(unsigned char*, std::size_t)
 {
     return -1;
 }
 #endif
 
-/* Mbed TLS entry point (MBEDTLS_ENTROPY_HARDWARE_ALT). */
+/** @brief Mbed TLS entry point (MBEDTLS_ENTROPY_HARDWARE_ALT). */
 extern "C" int mbedtls_hardware_poll(void* data, unsigned char* output, size_t len, size_t* olen)
 {
     (void)data;
@@ -81,7 +88,7 @@ mbedtls_time_t parasTime(mbedtls_time_t* t);
 
 } // namespace
 
-/* MBEDTLS_PLATFORM_STD_TIME (paras_mbedtls_config.h). */
+/** @brief MBEDTLS_PLATFORM_STD_TIME (paras_mbedtls_config.h). */
 extern "C" time_t paras_mbedtls_time(time_t* timer)
 {
     return parasTime(timer);
@@ -89,6 +96,10 @@ extern "C" time_t paras_mbedtls_time(time_t* timer)
 
 namespace {
 
+/**
+ * @brief The current time for Mbed TLS (certificate validity), from the OSAL
+ *        clock; 0 when it is not set.
+ */
 mbedtls_time_t parasTime(mbedtls_time_t* t)
 {
     pva::osal::TimeStamp now;
@@ -101,7 +112,10 @@ mbedtls_time_t parasTime(mbedtls_time_t* t)
 
 } // namespace
 
-/* MBEDTLS_PLATFORM_MS_TIME_ALT: TLS 1.3 timers (ticket ages; unused here). */
+/**
+ * @brief MBEDTLS_PLATFORM_MS_TIME_ALT: TLS 1.3 timers (ticket ages; unused
+ *        here).
+ */
 extern "C" mbedtls_ms_time_t mbedtls_ms_time(void)
 {
     return static_cast<mbedtls_ms_time_t>(pva::osal::monotonicMilliseconds());
@@ -117,6 +131,10 @@ bool g_ready = false;
 std::string g_failure;
 } // namespace
 
+/**
+ * @brief The one mutex around Mbed TLS calls that share state (the random
+ *        generator, freeing contexts).
+ */
 pva::osal::IMutex& mbedLock()
 {
     static pva::osal::IMutex* lock = pva::osal::createMutex();
@@ -194,6 +212,10 @@ int mbedRandom(void* context, unsigned char* output, std::size_t size)
     return mbedtls_ctr_drbg_random(&g_drbg, output, size);
 }
 
+/**
+ * @brief The shared random number generator (seeded once by
+ *        mbedInit()).
+ */
 mbedtls_ctr_drbg_context* mbedDrbg()
 {
     return &g_drbg;

@@ -21,6 +21,7 @@ namespace {
 /** @brief SPvaCertStatusURI, 1.3.6.1.4.1.37427.1, DER content bytes. */
 const unsigned char kStatusUriOid[] = { 0x2B, 0x06, 0x01, 0x04, 0x01, 0x82, 0xA4, 0x33, 0x01 };
 
+/** @brief True when `oid` is the DER-encoded OID `der` of `size` bytes. */
 bool oidIs(const mbedtls_asn1_buf& oid, const char* der, std::size_t size)
 {
     return oid.len == size && std::equal(oid.p, oid.p + size, reinterpret_cast<const unsigned char*>(der));
@@ -42,6 +43,7 @@ std::vector<std::string> nameValues(const mbedtls_x509_name* name, const char* o
 
 #define NAME_VALUES(name, OID) nameValues((name), OID, sizeof(OID) - 1)
 
+/** @brief The values joined with `separator`. */
 std::string join(const std::vector<std::string>& values, const char* separator)
 {
     std::string text;
@@ -54,6 +56,7 @@ std::string join(const std::vector<std::string>& values, const char* separator)
     return text;
 }
 
+/** @brief Bytes as lower-case hexadecimal. */
 std::string hex(const unsigned char* data, std::size_t size)
 {
     static const char digits[] = "0123456789abcdef";
@@ -134,6 +137,7 @@ std::string serialText(const mbedtls_x509_crt* cert)
 
 } // namespace
 
+/** @brief The first CN of a name, or empty. */
 std::string mbedCommonName(const mbedtls_x509_name* name)
 {
     const std::vector<std::string> cn = NAME_VALUES(name, MBEDTLS_OID_AT_CN);
@@ -171,6 +175,10 @@ MbedCertificateSummary summarizeMbedCertificate(const mbedtls_x509_crt* cert)
     return summary;
 }
 
+/**
+ * @brief True when the certificate has an extended key usage extension that
+ *        includes `oid`.
+ */
 static bool hasUsage(const mbedtls_x509_crt* cert, const char* oid, std::size_t size)
 {
     return mbedtls_x509_crt_has_ext_type(cert, MBEDTLS_X509_EXT_EXTENDED_KEY_USAGE) &&
@@ -182,6 +190,10 @@ bool mbedHasServerAuth(const mbedtls_x509_crt* cert)
     return hasUsage(cert, MBEDTLS_OID_SERVER_AUTH, MBEDTLS_OID_SIZE(MBEDTLS_OID_SERVER_AUTH));
 }
 
+/**
+ * @brief True when the certificate allows client authentication (extended key
+ *        usage clientAuth).
+ */
 bool mbedHasClientAuth(const mbedtls_x509_crt* cert)
 {
     return hasUsage(cert, MBEDTLS_OID_CLIENT_AUTH, MBEDTLS_OID_SIZE(MBEDTLS_OID_CLIENT_AUTH));

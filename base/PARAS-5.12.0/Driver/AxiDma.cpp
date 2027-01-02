@@ -87,11 +87,7 @@ uint32_t Engine::ackInterrupts(Direction d)
 
 } // namespace axidma
 
-/**
- * @brief ============================================================================
- *        Driver "axidma-loopback"
- *        ==========================================================================
- */
+// ---- Driver "axidma-loopback" ----
 namespace {
 
 using pva::osal::LockGuard;
@@ -295,7 +291,7 @@ public:
 private:
     /**
      * @brief ---- interrupt handlers (ISR context: registers, atomics, events
-     *        only)
+     *        only) ----
      */
     static void onMm2s(void* self)
     {

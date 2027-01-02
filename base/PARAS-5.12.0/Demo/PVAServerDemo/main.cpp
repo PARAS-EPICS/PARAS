@@ -58,10 +58,12 @@ extern "C" {
 #include "FreeRTOSNetworkSupport.h"
 #include "OSALTime.h"
 
-/*
- * Board hook: set the IOC clock once the network is up, before the IOC
- * starts (PINI records are processed at start and take their timestamp
- * then). Implement it in the application, e.g.:
+/**
+ * @brief Board hook: set the IOC clock once the network is up, before the IOC
+ *        starts (PINI records are processed at start and take their timestamp
+ *        then).
+ *
+ * Implement it in the application, e.g.:
  *
  *   extern "C" void paras_time_init(void)
  *   {
@@ -128,11 +130,9 @@ static void startIOCShell(PVAServerDemo *server)
 
 
 /**
- * @brief ============================================================ FreeRTOS
- *        PVA application task
- *        ============================================================
+ * @brief ---- FreeRTOS PVA application task ---- This task is created before
+ *        the scheduler starts.
  *
- * This task is created before the scheduler starts.
  * Its code executes after vTaskStartScheduler().
  */
 static void PVAApplicationTask(void *pvParameter)
@@ -247,8 +247,12 @@ extern "C" {
 #define PARAS_UCOS_APP_STACK_WORDS 8192u
 #endif
 
-/* Board hook: set the IOC clock before the IOC starts (see docs/TIMESTAMP.md).
- * The simulator needs none: its clock comes from the host. */
+/**
+ * @brief Board hook: set the IOC clock before the IOC starts (see
+ *        docs/TIMESTAMP.md).
+ *
+ * The simulator needs none: its clock comes from the host.
+ */
 extern "C" __attribute__((weak)) void paras_time_init(void)
 {
 }
@@ -354,8 +358,12 @@ static void UcosApplicationTask(void *argument)
 #include "../../Shell/IOCCommands.h"
 #endif
 
-/* Board hook: set the IOC clock before the IOC starts (see docs/TIMESTAMP.md),
- * e.g. from an RTC or SNTP. Without it, use the shell's timeSet. */
+/**
+ * @brief Board hook: set the IOC clock before the IOC starts (see
+ *        docs/TIMESTAMP.md), e.g. from an RTC or SNTP.
+ *
+ * Without it, use the shell's timeSet.
+ */
 extern "C" __attribute__((weak)) void paras_time_init(void)
 {
 }
@@ -431,9 +439,13 @@ static void startIOCShell(PVAServerDemo *server)
 extern "C" const char *paras_zephyr_database_text(void);
 extern "C" const char *paras_zephyr_dbd_text(void);
 
-/* Board hook: set the IOC clock before the IOC starts (see docs/TIMESTAMP.md),
- * e.g. with SNTP (sntp_simple()) or from an RTC, then setCurrentTime().
- * Without it, use the shell's timeSet. */
+/**
+ * @brief Board hook: set the IOC clock before the IOC starts (see
+ *        docs/TIMESTAMP.md), e.g. with SNTP (sntp_simple()) or from an RTC,
+ *        then setCurrentTime().
+ *
+ * Without it, use the shell's timeSet.
+ */
 extern "C" __attribute__((weak)) void paras_time_init(void)
 {
 }

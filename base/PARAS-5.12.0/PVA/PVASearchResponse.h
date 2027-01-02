@@ -17,6 +17,11 @@
 #include "BufferReader.h"
 #include "BufferWriter.h"
 
+/**
+ * @brief A SEARCH_RESPONSE message: our GUID, the client's sequence id, where
+ *        to connect (address, port, protocol), whether the names were found,
+ *        and the ids of the names we have.
+ */
 class PVASearchResponse
 {
 public:

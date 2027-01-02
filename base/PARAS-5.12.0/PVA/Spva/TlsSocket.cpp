@@ -90,6 +90,7 @@ TlsSocket::TlsSocket(pva::osal::ITcpSocket* inner, SSL* ssl, Role role)
     credentials_.isTLS = true;
 }
 
+/** @brief Frees the TLS session, the wrapped socket and the mutex. */
 TlsSocket::~TlsSocket()
 {
     SSL_free(ssl_);
@@ -105,6 +106,10 @@ std::string TlsSocket::sessionDescription() const
     return text;
 }
 
+/**
+ * @brief The stream is unusable (a send or receive failed): every later call
+ *        fails at once.
+ */
 void TlsSocket::markBroken()
 {
     broken_ = true;
@@ -274,6 +279,10 @@ X509* TlsSocket::peerCertificate() const
 #endif
 }
 
+/**
+ * @brief The certificate that issued the client's verified certificate (from
+ *        the verified chain), or null.
+ */
 X509* TlsSocket::peerIssuer() const
 {
     if(!credentials_.hasCertificate)
@@ -425,27 +434,41 @@ int TlsSocket::receiveFor(uint8_t* data, std::size_t size, int timeoutMs)
     }
 }
 
+/**
+ * @brief Receive timeout of the wrapped TCP socket (a TLS read waits for
+ *        network data through it).
+ */
 void TlsSocket::setReceiveTimeoutSeconds(int seconds)
 {
     inner_->setReceiveTimeoutSeconds(seconds);
 }
 
+/** @brief Send timeout of the wrapped TCP socket. */
 void TlsSocket::setSendTimeoutMilliseconds(int milliseconds)
 {
     inner_->setSendTimeoutMilliseconds(milliseconds);
 }
 
+/** @brief The peer's address, from the wrapped TCP socket. */
 bool TlsSocket::peerAddress(char* text, std::size_t size) const
 {
     return inner_->peerAddress(text, size);
 }
 
+/**
+ * @brief Stop the connection from any task: the stream is marked broken and the
+ *        TCP socket shut down, so a blocked receive returns.
+ */
 void TlsSocket::shutdown()
 {
     markBroken();
     inner_->shutdown();
 }
 
+/**
+ * @brief End the session: a TLS close_notify when it is still healthy (best
+ *        effort), then close the TCP socket.
+ */
 void TlsSocket::close()
 {
     if(established_ && !broken_)

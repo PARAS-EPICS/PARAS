@@ -13,6 +13,11 @@
 
 #include <stdint.h>
 
+/**
+ * @brief The 8-byte header of every pvAccess message: magic 0xCA, protocol
+ *        version, flags (bit 7 big-endian, bit 6 from server, bit 0 control
+ *        message), command code and payload size in bytes.
+ */
 struct PVAHeader
 {
     uint8_t  magic;
@@ -22,6 +27,7 @@ struct PVAHeader
     uint32_t payloadSize;
 };
 
+/** @brief Byte order of a pvAccess message, from bit 7 of the header flags. */
 enum class Endian
 {
     Big,
@@ -33,6 +39,10 @@ enum class Endian
 
 
 
+/**
+ * @brief A CREATE_CHANNEL request as the old PVAParser decoded it (only used by
+ *        that unused decoder).
+ */
 struct PVACreateChannel
 {
     PVAHeader hdr;

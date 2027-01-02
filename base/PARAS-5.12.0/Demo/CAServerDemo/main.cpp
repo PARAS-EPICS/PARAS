@@ -276,8 +276,12 @@ extern "C" {
 #define PARAS_SHELL_TASK_PRIORITY (tskIDLE_PRIORITY + 1)
 #endif
 
-/* Board hook, as in PVAServerDemo: set the IOC clock once the network is up,
- * before the IOC starts. The POSIX simulator's clock comes from the host. */
+/**
+ * @brief Board hook, as in PVAServerDemo: set the IOC clock once the network is
+ *        up, before the IOC starts.
+ *
+ * The POSIX simulator's clock comes from the host.
+ */
 extern "C" __attribute__((weak)) void paras_time_init(void)
 {
 }

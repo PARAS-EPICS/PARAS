@@ -15,6 +15,14 @@
 #include "BufferReader.h"
 #include "BufferWriter.h"
 
+/**
+ * @brief A pvAccess BEACON message (UDP): the server's GUID, a sequence number,
+ *        a change count, its address, TCP port and protocol.
+ *
+ * Servers send beacons at start and then periodically, so clients that lost a
+ * connection retry at once when the server is back. deserialize() decodes
+ * received beacons and serialize() encodes ours.
+ */
 class PVABeacon
 {
 public:

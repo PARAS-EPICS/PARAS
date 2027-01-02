@@ -59,10 +59,7 @@ Fifo& fifo(const std::string& core)
     return *f;
 }
 
-/**
- * @brief ---- "llrf-core"
- *        -----------------------------------------------------------
- */
+/** @brief ---- "llrf-core" ---- */
 class CoreModel : public sim::Model
 {
 public:

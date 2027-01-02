@@ -12,6 +12,12 @@
 
 class IProcessVariable;
 
+/**
+ * @brief An IProcessVariable that forwards every call to another one.
+ *
+ * The PVA server talks to this bridge, so the object behind it (the IOC's
+ * PARASIOC, or a test double) can be chosen when the server is made.
+ */
 class PVAIOCBridge : public IProcessVariable
 {
 public:

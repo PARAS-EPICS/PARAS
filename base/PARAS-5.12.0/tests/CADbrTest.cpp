@@ -24,10 +24,7 @@ static int failures = 0;
 #define CHECK(cond) do { if(!(cond)) { ++failures; \
     std::printf("FAIL %s:%d: %s\n", __FILE__, __LINE__, #cond); } } while(0)
 
-/**
- * @brief ---- db_access.h struct replicas
- *        --------------------------------------
- */
+// ---- db_access.h struct replicas ----
 namespace dba {
 typedef int16_t  i16; typedef uint16_t u16; typedef int32_t i32;
 typedef uint8_t  u8;  typedef float f32;    typedef double f64;

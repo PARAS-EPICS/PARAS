@@ -11,6 +11,12 @@
 #include <vector>
 #include <string>
 
+/**
+ * @brief One record as read from a .db file: type, name, fields as text,
+ *        optional field types, info items and aliases.
+ *
+ * PVRecordFactory turns it into a PVRecord.
+ */
 struct DBRecordDef
 {
     std::string type;

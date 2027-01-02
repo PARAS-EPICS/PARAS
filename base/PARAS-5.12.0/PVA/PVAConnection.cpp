@@ -78,26 +78,27 @@ static constexpr int SEND_TIMEOUT_MILLISECONDS = 2000;
 #define PARAS_MONITOR_SENDER_STACK_BYTES (32u * 1024u)
 #endif
 
-/**
- * @brief ============================================================================
- *        Process-wide monitor registry
- *
- * Maps (connection, channel, request) to the connection's MonitorOutbox so
- * that an update produced anywhere in the process (scanner, IOC shell, a PUT
- * on another connection) can reach every subscribed client.
- *
- * Locking rules:
- *   - The registry mutex protects only the vector below. While holding it,
- *     code may call MonitorOutbox::post()/forget() (which take the outbox's
- *     own short lock) but must never send on a socket.
- *   - Publishers therefore never dereference a PVAConnection. They hold a
- *     shared_ptr to the outbox, which stays valid even if the connection is
- *     being destroyed concurrently; a closed outbox ignores posts.
- *   - Lock order: registry mutex -> outbox mutex. Never the reverse.
- * ============================================================================
- */
+// ---- Process-wide monitor registry ----
+// Maps (connection, channel, request) to the connection's MonitorOutbox so
+// that an update produced anywhere in the process (scanner, IOC shell, a PUT
+// on another connection) can reach every subscribed client.
+//
+// Locking rules:
+//   - The registry mutex protects only the vector below. While holding it,
+//     code may call MonitorOutbox::post()/forget() (which take the outbox's
+//     own short lock) but must never send on a socket.
+//   - Publishers therefore never dereference a PVAConnection. They hold a
+//     shared_ptr to the outbox, which stays valid even if the connection is
+//     being destroyed concurrently; a closed outbox ignores posts.
+//   - Lock order: registry mutex -> outbox mutex. Never the reverse.
+// ============================================================================
 namespace
 {
+/**
+ * @brief One active monitor in the process-wide registry: which connection and
+ *        request it belongs to, the outbox its updates go to, and the channel
+ *        it watches.
+ */
 struct MonitorRegistration
 {
     const PVAConnection* owner;  ///< identity only; never dereferenced
@@ -106,6 +107,12 @@ struct MonitorRegistration
     MonitorKey key;              ///< (server channel ID, request ID)
 };
 
+/**
+ * @brief The process-wide list of active monitors, searched by the record
+ *        publishers on every update.
+ *
+ * Guarded by monitorRegistryMutex().
+ */
 std::vector<MonitorRegistration>& monitorRegistry()
 {
     /* Intentionally never destroyed: detached connection threads may still
@@ -115,6 +122,11 @@ std::vector<MonitorRegistration>& monitorRegistry()
     return *registry;
 }
 
+/**
+ * @brief The mutex of the monitor registry (and of lastPublished()).
+ *
+ * Taken before any outbox mutex, never after.
+ */
 pva::osal::IMutex& monitorRegistryMutex()
 {
     /* C++11 guarantees thread-safe initialization of function-local statics. */
@@ -163,6 +175,10 @@ void unregisterMonitorsIf(const PVAConnection* owner, Predicate predicate)
         removed[i].first->forget(removed[i].second);
 }
 
+/**
+ * @brief Remove one monitor (a DESTROY_REQUEST or CANCEL of it); its outbox
+ *        forgets any update not yet sent.
+ */
 void unregisterMonitor(const PVAConnection* owner,
                        uint32_t serverChannelID,
                        uint32_t requestID)
@@ -174,6 +190,7 @@ void unregisterMonitor(const PVAConnection* owner,
     });
 }
 
+/** @brief Remove every monitor of one channel (DESTROY_CHANNEL). */
 void unregisterChannelMonitors(const PVAConnection* owner,
                                uint32_t serverChannelID)
 {
@@ -183,6 +200,7 @@ void unregisterChannelMonitors(const PVAConnection* owner,
     });
 }
 
+/** @brief Remove every monitor of a connection (the connection is closing). */
 void unregisterAllMonitors(const PVAConnection* owner)
 {
     unregisterMonitorsIf(owner, [](const MonitorRegistration&) { return true; });
@@ -270,6 +288,10 @@ std::size_t PVAConnection::monitorRegistrationCount(
     return count;
 }
 
+/**
+ * @brief Number of monitors registered by all connections (tests and
+ *        diagnostics).
+ */
 std::size_t PVAConnection::monitorRegistrationTotal()
 {
     pva::osal::LockGuard lock(monitorRegistryMutex());
@@ -282,6 +304,10 @@ bool PVAConnection::monitorDeliveryIdle() const
 }
 
 namespace {
+/**
+ * @brief The flag behind setPublishOwnPuts() / publishOwnPuts(); process-wide,
+ *        on by default.
+ */
 pva::osal::Atomic<bool>& publishOwnPutsFlag()
 {
     static pva::osal::Atomic<bool> flag(true);
@@ -294,6 +320,10 @@ void PVAConnection::setPublishOwnPuts(bool publish)
     publishOwnPutsFlag().store(publish);
 }
 
+/**
+ * @brief Whether a put on a PVA connection publishes the changed record to PVA
+ *        monitors (setPublishOwnPuts()).
+ */
 bool PVAConnection::publishOwnPuts()
 {
     return publishOwnPutsFlag().load();
@@ -334,6 +364,11 @@ void markLeaves(const TypeDef::Field* field, BitSet& changed)
         markLeaves(child.get(), changed);
 }
 
+/**
+ * @brief The value last queued per monitored channel name (see LastPublished).
+ *
+ * Guarded by monitorRegistryMutex(); never destroyed, as the registry.
+ */
 std::map<std::string, LastPublished>& lastPublished()
 {
     static std::map<std::string, LastPublished>* last = new std::map<std::string, LastPublished>();
@@ -480,6 +515,11 @@ void PVAConnection::monitorSenderLoop()
             static_cast<void*>(this), pva::osal::currentTaskStackHighWaterBytes());
 }
 
+/**
+ * @brief The TCP stream can no longer be trusted (a send failed or timed out,
+ *        possibly half-way through a message): record why, and shut the socket
+ *        down so the receive loop ends and the connection closes.
+ */
 void PVAConnection::markStreamBroken()
 {
     /* A partial frame may already be on the wire, so the stream can never be
@@ -783,13 +823,13 @@ bool PVAConnection::recvAll(uint8_t* data,
 }
 
 
-PVAConnection::RecvHeaderResult
 /**
  * @brief Wait for the next 8-byte header.
  *
  * A receive timeout is not an error: it is when the connection sends an echo to
  * check the peer is still there.
  */
+PVAConnection::RecvHeaderResult
 PVAConnection::recvHeaderTimed(uint8_t* header)
 {
     size_t received = 0;
@@ -895,6 +935,11 @@ bool PVAConnection::requestIdInUse(uint32_t requestID) const
     return false;
 }
 
+/**
+ * @brief The channel with this server channel ID on this connection.
+ *
+ * @return null when the client has no such channel (it was never created, or was destroyed)
+ */
 ChannelContext* PVAConnection::findChannel(
     uint32_t serverChannelID)
 {
@@ -2644,6 +2689,12 @@ bool PVAConnection::sendEchoMessage(
     return sendAll(payload, payloadSize);
 }
 
+/**
+ * @brief Send an ECHO request with the server's tag ("PRAS"); the client's
+ *        reply shows it is still there.
+ *
+ * Sent when the connection has been quiet for a receive timeout.
+ */
 bool PVAConnection::sendEchoRequest()
 {
     PVA_LOG(LogLevel::DEBUG,"TX Echo probe\n");
@@ -5010,6 +5061,12 @@ std::string requestedField(const PVValue& pvRequest)
  */
 const std::size_t kMaxArrayElements = PVA_MAX_MESSAGE_BYTES / 8;
 
+/**
+ * @brief A pvData size that must not be negative (ARRAY offsets, counts and
+ *        lengths).
+ *
+ * @return false when the data ended or the size is -1
+ */
 bool readCount(BufferReader& in, std::size_t& value)
 {
     int64_t size = 0;

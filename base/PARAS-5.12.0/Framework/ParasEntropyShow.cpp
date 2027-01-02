@@ -38,7 +38,10 @@
 #include <string>
 #include <vector>
 
-/* Provided by paras_entropy.c in board images; these weak defaults say "none". */
+/**
+ * @brief Provided by paras_entropy.c in board images; these weak defaults say
+ *        "none".
+ */
 extern "C" __attribute__((weak)) const char* paras_entropy_source(void)
 {
     return 0;
@@ -53,7 +56,9 @@ extern "C" __attribute__((weak)) int paras_entropy_failed_check(void)
 {
     return 0;
 }
-/* TRNG builds only (ZYNQMP_ENTROPY=trng); -2 = no TRNG in this build. */
+/**
+ * @brief TRNG builds only (ZYNQMP_ENTROPY=trng); -2 = no TRNG in this build.
+ */
 extern "C" __attribute__((weak)) int paras_trng_reg_access(uint32_t offset, int write, uint32_t* value)
 {
     (void)offset;

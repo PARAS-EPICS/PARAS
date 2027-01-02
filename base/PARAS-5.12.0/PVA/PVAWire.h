@@ -46,6 +46,7 @@ bool readSize(BufferReader& in, int64_t& size);
 bool readString(BufferReader& in, std::string& text);
 
 // ---- Status -------------------------------------------------------------------
+/** @brief The kind of a pvAccess Status: OK, warning, error or fatal. */
 enum StatusType { STATUS_OK = 0, STATUS_WARNING = 1, STATUS_ERROR = 2, STATUS_FATAL = 3 };
 /**
  * @brief OK is the single byte 0xFF; others are type, message and (empty) call
@@ -54,6 +55,13 @@ enum StatusType { STATUS_OK = 0, STATUS_WARNING = 1, STATUS_ERROR = 2, STATUS_FA
 bool writeStatus(BufferWriter& out, StatusType type, const std::string& message = std::string());
 
 // ---- Introspection --------------------------------------------------------------
+/**
+ * @brief A field description (introspection) received from a client: type code,
+ *        type ID, members, element type, bound.
+ *
+ * Built by readFieldDesc() from the wire and kept in the connection's
+ * IntrospectionCache, so a later message can refer to it by ID.
+ */
 struct WireField
 {
     uint8_t code;              ///< pvData type code (0x80 structure, 0x43 double, ...)
@@ -61,6 +69,7 @@ struct WireField
     std::vector<std::pair<std::string, std::shared_ptr<WireField> > > fields;
     std::shared_ptr<WireField> element;  ///< structure array element
     uint32_t boundedSize;      ///< fixed or bounded arrays and strings
+    /** @brief Not yet read: code 0xFF, the pvData "null" marker. */
     WireField() : code(0xFF), boundedSize(0) {}
 };
 

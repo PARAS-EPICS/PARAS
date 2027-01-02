@@ -15,6 +15,15 @@
 #include <stddef.h>
 #include <vector>
 
+/**
+ * @brief A pvAccess BitSet: which fields of a structure a GET or MONITOR reply
+ *        carries.
+ *
+ * Bit n is the field at offset n in the structure's depth-first numbering
+ * (TypeDef); setting a structure's bit means all of its fields. Stored as
+ * 64-bit words, encoded by Serialization as a size and then the bytes, least
+ * significant first.
+ */
 class BitSet
 {
 public:

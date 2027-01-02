@@ -13,10 +13,15 @@
 #include <sstream>
 #include <stdexcept>
 
+/** @brief An empty layout (no root); used before a record's type is built. */
 TypeDef::TypeDef()
 {
 }
 
+/**
+ * @brief A layout whose root is a field of type `type` with the type ID `id`
+ *        ("epics:nt/NTScalar:1.0").
+ */
 TypeDef::TypeDef(
     PVATypeCode type,
     const std::string& id)
@@ -25,11 +30,15 @@ TypeDef::TypeDef(
         new Field(id, type, id));
 }
 
+/**
+ * @brief The root field (the whole structure), or null for an empty layout.
+ */
 TypeDef::Field* TypeDef::root()
 {
     return _root.get();
 }
 
+/** @brief The root field, read-only. */
 const TypeDef::Field* TypeDef::root() const
 {
     return _root.get();
@@ -63,6 +72,11 @@ TypeDef::Field* TypeDef::addField(
     return parent->children.back().get();
 }
 
+/**
+ * @brief Add a sub-structure `name` with type ID `id` under `parent`.
+ *
+ * @return the new field, or null when parent is null
+ */
 TypeDef::Field* TypeDef::addStruct(
     Field* parent,
     const std::string& name,
@@ -146,6 +160,12 @@ void TypeDef::assignOffsetsRecursive(
 	    }
 	}
 
+/**
+ * @brief Number every field depth-first from the root (offset 0), the numbering
+ *        the pvAccess BitSet uses.
+ *
+ * Call it once the layout is complete.
+ */
 void TypeDef::assignOffsets()
 {
     if(!_root)
@@ -158,6 +178,10 @@ void TypeDef::assignOffsets()
         nullptr,
         nextOffset);
 }
+/**
+ * @brief The field at a dotted path ("alarm.severity"), or null (see the const
+ *        find()).
+ */
 TypeDef::Field* TypeDef::find(
     const std::string& path)
 {
@@ -269,6 +293,7 @@ void TypeDef::dumpRecursive(
     }
 }
 
+/** @brief Print the layout as an indented tree (DEBUG log). */
 void TypeDef::dump() const
 {
     if(!_root)
@@ -311,6 +336,9 @@ TypeDef TypeDef::buildTestStructureType()
     return type;
 }
 
+/**
+ * @brief An example layout (position.x/y/z and status); nothing calls it.
+ */
 TypeDef TypeDef::buildNestedStructureType()
 {
     TypeDef type(
@@ -350,6 +378,9 @@ TypeDef TypeDef::buildNestedStructureType()
     return type;
 }
 
+/**
+ * @brief An example layout with an array of structures; nothing calls it.
+ */
 TypeDef TypeDef::buildStructureArrayType()
 {
     TypeDef type(

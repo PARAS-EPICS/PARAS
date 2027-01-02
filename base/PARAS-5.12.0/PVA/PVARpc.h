@@ -22,9 +22,17 @@
 #include "PVValue.h"
 #include "TypeDef.h"
 
+/**
+ * @brief An RPC service: code that answers pvcall requests on a channel name
+ *        (pvAccess RPC, command 0x14).
+ *
+ * Registered with RpcServiceRegistry::registerService(); the arguments and the
+ * result are structures.
+ */
 class IRpcService
 {
 public:
+    /** @brief Services are deleted by their owner, through this class too. */
     virtual ~IRpcService() {}
 
     /**
@@ -41,6 +49,12 @@ public:
                       std::string& error) = 0;
 };
 
+/**
+ * @brief The RPC services by channel name, kept in PARASRegistry (table
+ *        "rpc-service").
+ *
+ * The name "server" is reserved for the built-in server channel.
+ */
 class RpcServiceRegistry
 {
 public:

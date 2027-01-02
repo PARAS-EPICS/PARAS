@@ -16,6 +16,9 @@ namespace {
 const char* const REGISTRY = "rpc-service";
 }
 
+/**
+ * @brief Register `service` for RPC on `channelName` (see the declaration).
+ */
 bool RpcServiceRegistry::registerService(const std::string& channelName, IRpcService* service)
 {
     if(channelName.empty() || channelName == PVA_SERVER_CHANNEL || service == 0)
@@ -23,16 +26,23 @@ bool RpcServiceRegistry::registerService(const std::string& channelName, IRpcSer
     return PARASRegistry::instance().add(REGISTRY, channelName, service);
 }
 
+/**
+ * @brief Remove the service registered on `channelName`.
+ *
+ * @return false when there is none
+ */
 bool RpcServiceRegistry::unregisterService(const std::string& channelName)
 {
     return PARASRegistry::instance().remove(REGISTRY, channelName);
 }
 
+/** @brief The service registered on `channelName`, or null. */
 IRpcService* RpcServiceRegistry::find(const std::string& channelName)
 {
     return static_cast<IRpcService*>(PARASRegistry::instance().find(REGISTRY, channelName));
 }
 
+/** @brief The names of every RPC channel registered (for pvlist). */
 std::vector<std::string> RpcServiceRegistry::names()
 {
     return PARASRegistry::instance().names(REGISTRY);

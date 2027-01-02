@@ -297,11 +297,15 @@ void addShellCommands(paras::Ioc& ioc)
 
 } // namespace
 
-// The module's registration function, run when the IOC program adds the
-// module. It registers device supports, gives the IOC the matching .dbd
-// text (module.dbd), and adds the start-up commands st.cmd may use.
-// [&ioc] in the lambdas: they keep a reference to the IOC, which lives
-// as long as the program.
+/**
+ * @brief The module's registration function, run when the IOC program adds the
+ *        module.
+ *
+ * It registers device supports, gives the IOC the matching .dbd text
+ * (module.dbd), and adds the start-up commands st.cmd may use. [&ioc] in the
+ * lambdas: they keep a reference to the IOC, which lives as long as the
+ * program.
+ */
 PARAS_MODULE(pseq, APP_VERSION)
 {
     std::string dbd;

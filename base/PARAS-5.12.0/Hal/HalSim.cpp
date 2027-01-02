@@ -211,10 +211,7 @@ void ensureThread()
     }
 }
 
-/**
- * @brief ---- default model: a register file
- *        ---------------------------------------
- */
+/** @brief ---- default model: a register file ---- */
 class RamModel : public Model
 {
 public:

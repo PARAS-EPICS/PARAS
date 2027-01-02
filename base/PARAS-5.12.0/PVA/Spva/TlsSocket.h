@@ -51,9 +51,19 @@ namespace spva {
 
 struct MbedSession;
 
+/**
+ * @brief A TLS connection that looks like a plain TCP socket (ITcpSocket), so
+ *        PVAConnection runs unchanged over TLS.
+ *
+ * It wraps an accepted (or connected) TCP socket; acceptHandshake() (server)
+ * or connectHandshake() (client) runs the TLS handshake, then send() and
+ * receive() encrypt and decrypt. OpenSSL and Mbed TLS builds have their own
+ * implementation files.
+ */
 class TlsSocket final : public pva::osal::ITcpSocket
 {
 public:
+    /** @brief Which end of the TLS connection this is. */
     enum class Role { Server, Client };
 
     /**
@@ -94,6 +104,10 @@ public:
      *        PVA connection validation; `peer` is filled in by the caller.
      */
     const PeerCredentials& credentials() const { return credentials_; }
+    /**
+     * @brief Who the peer is, filled by the handshake (method x509 when it sent
+     *        a verified certificate).
+     */
     PeerCredentials& credentials() { return credentials_; }
 
     /**
@@ -112,7 +126,9 @@ public:
     X509* peerIssuer() const;
 
     // ---- ITcpSocket ---------------------------------------------------------
+    /** @brief Not a listening socket: always false. */
     bool listen(uint16_t, int) override { return false; }
+    /** @brief Not a listening socket: always null. */
     ITcpSocket* accept() override { return nullptr; }
     int send(const uint8_t* data, std::size_t size) override;
     int receive(uint8_t* data, std::size_t size) override;
@@ -127,6 +143,10 @@ private:
     TlsSocket(const TlsSocket&) = delete;
     TlsSocket& operator=(const TlsSocket&) = delete;
 
+    /**
+     * @brief What an attempt to read decrypted data gave: data, a need for more
+     *        network input, a clean close, or a failure.
+     */
     enum class ReadResult { Data, NeedInput, Closed, Failed };
 
     /** @brief Under mutex_: decrypt into `data`. */

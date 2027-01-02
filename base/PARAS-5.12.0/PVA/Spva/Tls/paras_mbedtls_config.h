@@ -47,10 +47,7 @@ time_t paras_mbedtls_time(time_t* timer);
 #define MBEDTLS_CTR_DRBG_C
 #define MBEDTLS_HMAC_DRBG_C                /* deterministic ECDSA */
 
-/**
- * @brief ---- Cryptography (PSA, as TLS 1.3 requires)
- *        -----------------------------
- */
+// ---- Cryptography (PSA, as TLS 1.3 requires) ----
 #define MBEDTLS_PSA_CRYPTO_C
 #define MBEDTLS_USE_PSA_CRYPTO
 #define MBEDTLS_CIPHER_C
@@ -89,10 +86,7 @@ time_t paras_mbedtls_time(time_t* timer);
 #define MBEDTLS_BASE64_C
 #define MBEDTLS_PEM_PARSE_C
 
-/**
- * @brief ---- X.509
- *        ---------------------------------------------------------------
- */
+// ---- X.509 ----
 #define MBEDTLS_X509_USE_C
 #define MBEDTLS_X509_CRT_PARSE_C
 /**
@@ -104,10 +98,7 @@ time_t paras_mbedtls_time(time_t* timer);
  */
 #define MBEDTLS_X509_RSASSA_PSS_SUPPORT
 
-/**
- * @brief ---- TLS 1.3 server only
- *        -------------------------------------------------
- */
+// ---- TLS 1.3 server only ----
 #define MBEDTLS_SSL_TLS_C
 #define MBEDTLS_SSL_SRV_C
 #define MBEDTLS_SSL_PROTO_TLS1_3

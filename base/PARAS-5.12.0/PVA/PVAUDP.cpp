@@ -158,6 +158,7 @@ PVAUDP::PVAUDP(PVDatabase& db,IProcessVariable& service):running_(false),databas
 
 }
 
+/** @brief Closes the sockets and tasks (close()). */
 PVAUDP::~PVAUDP()
 {
     close();
@@ -339,6 +340,12 @@ bool PVAUDP::receivePacket()
 
     return true;
 }
+/**
+ * @brief The command code of a datagram, after checking its length and the
+ *        magic byte.
+ *
+ * @return false for anything that is not a pvAccess message
+ */
 bool PVAUDP::parseHeader(const uint8_t* packet,
                          size_t len,
                          uint8_t& cmd)
@@ -1052,6 +1059,12 @@ void PVAUDP::serviceSession(pva::osal::ITcpSocket* clientSocket,
 // (default 5076).
 // ---------------------------------------------------------------------------
 
+/**
+ * @brief Encode our beacon: GUID, sequence, address ::ffff:0.0.0.0 ("use the
+ *        datagram's source"), the TCP port and "tcp".
+ *
+ * @return false when it did not fit the buffer
+ */
 bool PVAUDP::buildBeacon(std::vector<uint8_t>& packet)
 {
     /* Encoded by PVABeacon, the same class that decodes received beacons. */
@@ -1166,6 +1179,15 @@ void PVAUDP::forEachGate(const std::function<void(paras::spva::SessionGate&)>& f
         fn(*live[i]);
 }
 
+/**
+ * @brief Secure PVA: this server's own certificate status changed
+ *        (CertStatusMonitor).
+ *
+ * BAD (revoked, expired) is final: TLS is switched off and the TLS sessions are
+ * closed. GOOD offers TLS in searches and lets paused sessions run; any other
+ * status stops offering TLS and pauses the TLS sessions until it is GOOD again.
+ * Without certificate status in the build it does nothing.
+ */
 void PVAUDP::onOwnStatus(const paras::spva::StatusReport& report)
 {
 #if !PARAS_SPVA_STATUS

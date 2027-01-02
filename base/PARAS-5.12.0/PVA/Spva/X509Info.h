@@ -20,6 +20,10 @@ namespace spva {
  */
 constexpr const char* kCertStatusUriOid = "1.3.6.1.4.1.37427.1";
 
+/**
+ * @brief What PARAS takes from a certificate: its names, subject, status PV and
+ *        certificate ID.
+ */
 struct CertificateSummary
 {
     std::string commonName;        ///< CN

@@ -33,6 +33,11 @@
 namespace paras {
 namespace spva {
 
+/**
+ * @brief Who the peer of a connection is: the authentication method and account
+ *        (anonymous, ca or x509), its host, its address, whether it came over
+ *        TLS, and the details of its verified certificate.
+ */
 struct PeerCredentials
 {
     std::string method = "anonymous";
@@ -42,10 +47,7 @@ struct PeerCredentials
     std::string peer;
     bool isTLS = false;
 
-    /**
-     * @brief ---- From the verified client certificate (TLS with a certificate)
-     *        ----
-     */
+    // ---- From the verified client certificate (TLS with a certificate) ----
     bool hasCertificate = false;
     std::string subject;           ///< "CN=\<x>, O=\<y>[, OU=\<z>...]" (section 5.3)
     std::string organization;      ///< O

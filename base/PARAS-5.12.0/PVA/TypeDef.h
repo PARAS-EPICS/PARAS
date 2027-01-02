@@ -16,6 +16,10 @@
 #include <vector>
 #include <memory>
 
+/**
+ * @brief The pvData field types PARAS handles: structure, structure array,
+ *        scalars, scalar arrays, union and variant.
+ */
 enum  PVATypeCode
 {
     Struct,
@@ -28,7 +32,7 @@ enum  PVATypeCode
     StringArray,
 	DoubleArray,
 
-    /** @brief Added for NTNDArray and other normative types. */
+    // Added for NTNDArray and other normative types.
     Union,          ///< regular union: children are the members, one selected
     Variant,        ///< "any": holds a value of any type, or nothing
     BoolArray,
@@ -64,6 +68,10 @@ class TypeDef
 {
 public:
 
+    /**
+     * @brief One field of a layout: name, type ID, type code, offset (its bit
+     *        in the BitSet), parent and children.
+     */
     struct Field
     {
         std::string name;

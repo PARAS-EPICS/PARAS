@@ -8,15 +8,18 @@
  */
 #include "BitSet.h"
 
+/** @brief An empty set: no bit set. */
 BitSet::BitSet()
 {
 }
 
+/** @brief Clear every bit. */
 void BitSet::clear()
 {
     words.clear();
 }
 
+/** @brief Set bit `bit` (a field offset), growing the set as needed. */
 void BitSet::set(size_t bit)
 {
     size_t wordIndex = bit / 64;
@@ -29,6 +32,10 @@ void BitSet::set(size_t bit)
         (uint64_t(1) << bitIndex);
 }
 
+/**
+ * @brief Clear bit `bit`; trailing all-zero words are dropped, so empty() stays
+ *        exact.
+ */
 void BitSet::reset(size_t bit)
 {
     size_t wordIndex = bit / 64;
@@ -43,6 +50,9 @@ void BitSet::reset(size_t bit)
     trim();
 }
 
+/**
+ * @brief True when bit `bit` is set; a bit beyond the stored words is clear.
+ */
 bool BitSet::test(size_t bit) const
 {
     size_t wordIndex = bit / 64;
@@ -56,11 +66,16 @@ bool BitSet::test(size_t bit) const
          (uint64_t(1) << bitIndex)) != 0;
 }
 
+/** @brief True when no bit is set (trim() keeps no all-zero trailing word). */
 bool BitSet::empty() const
 {
     return words.empty();
 }
 
+/**
+ * @brief Number of bits the stored words can hold (a multiple of 64), not the
+ *        number set.
+ */
 size_t BitSet::size() const
 {
     return words.size() * 64;
@@ -121,6 +136,10 @@ uint8_t BitSet::byte(size_t index) const
         0xFF);
 }
 
+/**
+ * @brief Drop all-zero words at the end, so the encoding is as short as
+ *        possible.
+ */
 void BitSet::trim()
 {
     while(!words.empty() &&

@@ -284,10 +284,7 @@ Event* createEvent();
 /** @brief True inside an interrupt handler. */
 bool inInterrupt();
 
-/**
- * @brief ---- backend interface (implemented once per backend)
- *        ----------------------
- */
+// ---- backend interface (implemented once per backend) ----
 namespace backend {
 const char* name();
 Region* createRegion(const DeviceDesc& device, const std::string& key, uint64_t base, uint64_t size,

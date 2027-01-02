@@ -15,7 +15,8 @@
  *     auto sub = ch->monitor(kEventValue | kEventAlarm, [](const Data& d) { ... });
  *
  * Threads: the context runs a search task and one task per server circuit.
- * Callbacks run on those tasks and must not block; a GUI adapter (ParasQt, in paras-apps)
+ * Callbacks run on those tasks and must not block; a GUI adapter (ParasQt, in
+ * paras-apps)
  * queues them to its own thread. Monitor callbacks deliver every update the
  * server sends; a slow consumer should keep only the latest (Data is a
  * value type, cheap to copy).

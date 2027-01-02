@@ -23,6 +23,10 @@
 namespace paras {
 namespace spva {
 
+/**
+ * @brief The Mbed TLS side of a TlsContext: the TLS configuration, our
+ *        certificate chain, the trust anchors and the private key.
+ */
 struct MbedContext
 {
     mbedtls_ssl_config conf;
@@ -37,6 +41,11 @@ struct MbedContext
     MbedContext& operator=(const MbedContext&) = delete;
 };
 
+/**
+ * @brief The Mbed TLS side of one TLS session, with an in-memory transport:
+ *        received bytes are queued in `in`, produced bytes collected in `out`,
+ *        as OpenSSL's memory BIOs.
+ */
 struct MbedSession
 {
     std::shared_ptr<MbedContext> context;

@@ -29,12 +29,14 @@ const char* serverSetting(const EnvLookup& env, const std::string& suffix)
     return env(common.c_str());
 }
 
+/** @brief True for YES, yes, Yes, 1, TRUE or true. */
 bool isYes(const std::string& text)
 {
     return text == "YES" || text == "yes" || text == "Yes" || text == "1" ||
            text == "TRUE" || text == "true";
 }
 
+/** @brief True for NO, no, No, 0, FALSE or false. */
 bool isNo(const std::string& text)
 {
     return text == "NO" || text == "no" || text == "No" || text == "0" ||

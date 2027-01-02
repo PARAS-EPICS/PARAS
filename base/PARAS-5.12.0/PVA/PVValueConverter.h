@@ -9,6 +9,10 @@
 #include "NTScalar.h"
 #include "PVValue.h"
 
+/**
+ * @brief Fills a value tree (PVValue) from an NTScalar: the value and its
+ *        alarm, timeStamp, display, control and valueAlarm parts.
+ */
 class PVValueConverter
 {
 public:

@@ -25,7 +25,8 @@
  * DeviceSupport.h), so a slow device never holds up the IOC's scan task.
  * A put runs it at once, so the client gets the device's answer. Either
  * way it holds the port for the whole protocol, bounded by its timeouts; a
- * port that is down fails at once (reconnects in the background). Records with SCAN "I/O Intr" and a protocol starting with
+ * port that is down fails at once (reconnects in the background). Records with
+ * SCAN "I/O Intr" and a protocol starting with
  * "in" process for each matching unsolicited message. Outputs run \@init at
  * start, so they start from the device's value.
  *

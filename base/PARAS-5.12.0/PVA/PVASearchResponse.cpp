@@ -12,6 +12,10 @@
 #include <stdio.h>
 #include <string.h>
 
+/**
+ * @brief An empty reply with its header set: magic 0xCA, version 2, flags 0xC0
+ *        (from a server, big-endian) and command 0x04 SEARCH_RESPONSE.
+ */
 PVASearchResponse::PVASearchResponse()
 {
     clear();
@@ -23,6 +27,7 @@ PVASearchResponse::PVASearchResponse()
     hdr.payloadSize = 0;
 }
 
+/** @brief Empty every field: no GUID, address, port, protocol or ids. */
 void PVASearchResponse::clear()
 {
     memset(guid, 0, sizeof(guid));
@@ -325,6 +330,9 @@ bool PVASearchResponse::serialize(BufferWriter& out) const
     return out.good();
 }
 
+/**
+ * @brief True when this reply offers the protocol `supported` ("tcp" or "tls").
+ */
 bool PVASearchResponse::isProtocolSupported(
         const std::string& supported) const
 {

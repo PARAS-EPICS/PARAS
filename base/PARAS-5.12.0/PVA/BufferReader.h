@@ -14,6 +14,14 @@
 #include <stddef.h>
 #include "PVAStructures.h"
 
+/**
+ * @brief Reads integers and bytes from a received buffer, with bounds checking.
+ *
+ * A read past the end does not crash: it returns 0 and sets the failed state,
+ * which good() reports, so a parser can read a whole message and check once at
+ * the end. get16/get32/get64 are big-endian; the Endian overloads follow the
+ * message's byte order (pvAccess messages say theirs in the header flags).
+ */
 class BufferReader
 {
 public:
@@ -50,6 +58,9 @@ public:
      * little-endian.
      */
     void setByteOrder(Endian order) { order_ = order; }
+    /**
+     * @brief Byte order of the message being decoded (set with setByteOrder()).
+     */
     Endian byteOrder() const { return order_; }
 
            uint8_t  get8();

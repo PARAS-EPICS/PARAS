@@ -33,6 +33,10 @@ constexpr std::size_t kWriteChunk = 16384;    ///< Mbed TLS writes one record at
 
 /* ---- Memory transport ---------------------------------------------------------- */
 
+/**
+ * @brief Mbed TLS send callback: the encrypted bytes are collected in the
+ *        session's `out` buffer, sent later by flushLocked().
+ */
 int sendToBuffer(void* context, const unsigned char* data, std::size_t size)
 {
     MbedSession* session = static_cast<MbedSession*>(context);
@@ -61,6 +65,7 @@ int receiveFromBuffer(void* context, unsigned char* data, std::size_t size)
     return static_cast<int>(n);
 }
 
+/** @brief True when two raw distinguished names are the same bytes. */
 bool sameName(const mbedtls_x509_buf& a, const mbedtls_x509_buf& b)
 {
     return a.len == b.len && std::memcmp(a.p, b.p, a.len) == 0;
@@ -81,6 +86,9 @@ const mbedtls_x509_crt* issuerOf(const mbedtls_x509_crt* cert, const mbedtls_x50
     return nullptr;
 }
 
+/**
+ * @brief Mbed TLS certificate verification flags as readable text for the log.
+ */
 std::string verifyText(uint32_t flags)
 {
     if(flags & MBEDTLS_X509_BADCERT_EXT_KEY_USAGE)
@@ -125,6 +133,7 @@ TlsSocket::TlsSocket(pva::osal::ITcpSocket* inner, MbedSession* session)
     credentials_.isTLS = true;
 }
 
+/** @brief Frees the Mbed TLS session, the wrapped socket and the mutex. */
 TlsSocket::~TlsSocket()
 {
     delete mbed_;
@@ -143,6 +152,10 @@ std::string TlsSocket::sessionDescription() const
     return text;
 }
 
+/**
+ * @brief The stream is unusable (a send or receive failed): every later call
+ *        fails at once.
+ */
 void TlsSocket::markBroken()
 {
     broken_ = true;
@@ -305,6 +318,10 @@ X509* TlsSocket::peerCertificate() const
     return nullptr;          // OpenSSL objects, for certificate status only
 }
 
+/**
+ * @brief No issuer certificate in the Mbed TLS build (certificate status is
+ *        OpenSSL only): null.
+ */
 X509* TlsSocket::peerIssuer() const
 {
     return nullptr;
@@ -452,27 +469,41 @@ int TlsSocket::receiveFor(uint8_t* data, std::size_t size, int timeoutMs)
     }
 }
 
+/**
+ * @brief Receive timeout of the wrapped TCP socket (a TLS read waits for
+ *        network data through it).
+ */
 void TlsSocket::setReceiveTimeoutSeconds(int seconds)
 {
     inner_->setReceiveTimeoutSeconds(seconds);
 }
 
+/** @brief Send timeout of the wrapped TCP socket. */
 void TlsSocket::setSendTimeoutMilliseconds(int milliseconds)
 {
     inner_->setSendTimeoutMilliseconds(milliseconds);
 }
 
+/** @brief The peer's address, from the wrapped TCP socket. */
 bool TlsSocket::peerAddress(char* text, std::size_t size) const
 {
     return inner_->peerAddress(text, size);
 }
 
+/**
+ * @brief Stop the connection from any task: the stream is marked broken and the
+ *        TCP socket shut down, so a blocked receive returns.
+ */
 void TlsSocket::shutdown()
 {
     markBroken();
     inner_->shutdown();
 }
 
+/**
+ * @brief End the session: a TLS close_notify when it is still healthy, then
+ *        close the TCP socket.
+ */
 void TlsSocket::close()
 {
     if(established_ && !broken_)

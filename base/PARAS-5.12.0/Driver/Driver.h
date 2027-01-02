@@ -27,7 +27,8 @@
  *   4. register the type: PARAS_DRIVER_TYPE(myDriver, "my-type") and create
  *      instances from the board file ("driver = my-type dev0") or in code.
  *
- * Threading: the set, get and publish calls are task context and thread safe; never call
+ * Threading: the set, get and publish calls are task context and thread safe;
+ * never call
  * them from an interrupt handler (signal a hal::Event and do it in a task).
  * write*() run in the task processing the record, with the record locked
  * and the driver unlocked.
@@ -97,10 +98,7 @@ public:
      */
     void publish();
 
-    /**
-     * @brief ---- writes from records (override to act on them)
-     *        ------------------
-     */
+    // ---- writes from records (override to act on them) ----
     virtual bool writeInt32(int index, int32_t value, std::string& error);
     virtual bool writeFloat64(int index, double value, std::string& error);
     virtual bool writeString(int index, const std::string& value, std::string& error);

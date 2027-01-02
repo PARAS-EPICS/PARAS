@@ -19,7 +19,8 @@
  * Demo/PVAServerDemo/zephyr/Kconfig) when it defines them, otherwise from
  * the defaults below; a -D on the compiler command line overrides both.
  *
- * Priorities: Zephyr preemptible threads use 0 .. CONFIG_NUM_PREEMPT_PRIORITIES-1,
+ * Priorities: Zephyr preemptible threads use 0 ..
+ * CONFIG_NUM_PREEMPT_PRIORITIES-1,
  * lower numbers run first. Cooperative threads (negative priorities) are
  * above all of them; the network stack's RX/TX threads are cooperative by
  * default (CONFIG_NET_TC_THREAD_COOPERATIVE), so record processing can never

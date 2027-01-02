@@ -36,6 +36,11 @@ typedef struct x509_store_st X509_STORE;
 namespace paras {
 namespace spva {
 
+/**
+ * @brief What a certificate status means for a session: GOOD (use it), BAD
+ *        (revoked or expired: close it) or UNKNOWN (no usable status yet: pause
+ *        it).
+ */
 enum class StatusClass { Unknown, Good, Bad };
 
 const char* className(StatusClass c);
@@ -45,6 +50,7 @@ struct OcspResult
 {
     bool present = false;       ///< ocsp_response not empty
     bool verified = false;      ///< signature, signer and certificate ID checked
+    /** @brief The OCSP status of the certificate: good, revoked or unknown. */
     enum Status { Good, Revoked, Unknown } status = Unknown;
     int64_t thisUpdate = 0;     ///< POSIX seconds; 0 if absent
     int64_t nextUpdate = 0;     ///< POSIX seconds; 0 if absent

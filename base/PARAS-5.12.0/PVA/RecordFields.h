@@ -37,6 +37,10 @@ inline std::string trimField(const std::string& text)
     return text.substr(b, e - b + 1);
 }
 
+/**
+ * @brief True when the record's .db sets field `name` to something other than
+ *        blanks.
+ */
 inline bool hasField(const PVRecord& record, const std::string& name)
 {
     std::map<std::string, std::string>::const_iterator it = record.fields.find(name);
@@ -91,11 +95,17 @@ inline uint32_t bitsOf(double v)
     return static_cast<uint32_t>(static_cast<int64_t>(v));
 }
 
+/** @brief Set field `name` to `text` (as dbpf would). */
 inline void setFieldText(PVRecord& record, const std::string& name, const std::string& text)
 {
     record.fields[name] = text;
 }
 
+/**
+ * @brief Set field `name` to a number, written as EPICS prints it: whole
+ *        numbers without a decimal point, others with 17 significant digits
+ *        (round-trips exactly).
+ */
 inline void setFieldNumber(PVRecord& record, const std::string& name, double value)
 {
     char buf[40];

@@ -40,6 +40,11 @@ namespace paras {
 namespace spva {
 
 
+/**
+ * @brief The server side of Secure PVA: the keychain (key, certificate, CAs)
+ *        loaded into a TLS 1.3 context, from which each accepted connection
+ *        gets its TLS session (wrap()).
+ */
 class TlsContext
 {
 public:
@@ -56,12 +61,17 @@ public:
      */
     TlsSocket* wrap(pva::osal::ITcpSocket* accepted);
 
+    /** @brief The settings the context was made with. */
     const TlsServerConfig& config() const { return config_; }
 
     /**
      * @brief This server's certificate subject and certificate ID, for logs.
      */
     const std::string& identity() const { return identity_; }
+    /**
+     * @brief This server's certificate ID (issuer key id and serial), for logs
+     *        and status.
+     */
     const std::string& certId() const { return certId_; }
 
     /**
@@ -71,7 +81,12 @@ public:
      * Valid while the context exists.
      */
     X509* certificate() const { return cert_; }
+    /** @brief The certificate that issued this server's certificate. */
     X509* issuer() const { return issuer_; }
+    /**
+     * @brief This server's certificate-status PV (empty: the certificate has
+     *        none).
+     */
     const std::string& statusPv() const { return statusPv_; }
     X509_STORE* trustStore() const;
 

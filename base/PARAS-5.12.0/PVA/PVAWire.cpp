@@ -22,6 +22,11 @@ const uint8_t ONLY_ID = 0xFE;
 const uint8_t FULL_WITH_ID = 0xFD;
 const int MAX_DEPTH = 32;   ///< nesting guard against hostile input
 
+/**
+ * @brief One byte.
+ *
+ * @return false when the data ended
+ */
 bool readByte(BufferReader& in, uint8_t& b) { return in.readU8(b); }
 
 bool readFieldDescDepth(BufferReader& in, IntrospectionCache& cache,
@@ -382,6 +387,10 @@ bool writeNodeDesc(BufferWriter& out, const PVValue::Node& node)
     }
 }
 
+/**
+ * @brief A raw (already encoded) array: the element count, then the bytes as
+ *        stored.
+ */
 bool writeRaw(BufferWriter& out, const PVValue::Node& node)
 {
     const unsigned width = pvDataElementWidth(node.elementCode);
@@ -390,6 +399,10 @@ bool writeRaw(BufferWriter& out, const PVValue::Node& node)
     return node.rawBytes.empty() || out.writeBytes(&node.rawBytes[0], node.rawBytes.size());
 }
 
+/**
+ * @brief A structure's or union's member list: type ID, count, then each
+ *        member's name and field description.
+ */
 bool writeMembers(BufferWriter& out, const TypeDef::Field& field, const std::string& id)
 {
     if(!writeString(out, id) || !writeSize(out, static_cast<uint32_t>(field.children.size())))
@@ -400,6 +413,10 @@ bool writeMembers(BufferWriter& out, const TypeDef::Field& field, const std::str
     return true;
 }
 
+/**
+ * @brief The child `name` of `node`, or null when the node is null or has no
+ *        such child.
+ */
 const PVValue::Node* child(const PVValue::Node* node, const std::string& name)
 {
     if(node == 0)
@@ -408,6 +425,7 @@ const PVValue::Node* child(const PVValue::Node* node, const std::string& name)
     return it == node->children.end() ? 0 : &it->second;
 }
 
+/** @brief A double as 8 bytes of IEEE 754, little-endian. */
 bool writeDouble(BufferWriter& out, double d)
 {
     uint64_t raw = 0;
@@ -418,28 +436,50 @@ bool writeDouble(BufferWriter& out, double d)
 } // namespace
 
 // ---- Primitives ---------------------------------------------------------------
+/**
+ * @brief A 16-bit value, little-endian.
+ *
+ * @return false when it did not fit
+ */
 bool writeLE16(BufferWriter& out, uint16_t v)
 {
     return out.writeU8(static_cast<uint8_t>(v)) && out.writeU8(static_cast<uint8_t>(v >> 8));
 }
+/**
+ * @brief A 32-bit value, little-endian.
+ *
+ * @return false when it did not fit
+ */
 bool writeLE32(BufferWriter& out, uint32_t v)
 {
     for(int i = 0; i < 4; ++i)
         if(!out.writeU8(static_cast<uint8_t>(v >> (8 * i)))) return false;
     return true;
 }
+/**
+ * @brief A 64-bit value, little-endian.
+ *
+ * @return false when it did not fit
+ */
 bool writeLE64(BufferWriter& out, uint64_t v)
 {
     for(int i = 0; i < 8; ++i)
         if(!out.writeU8(static_cast<uint8_t>(v >> (8 * i)))) return false;
     return true;
 }
+/**
+ * @brief A pvData size: one byte for 0 to 253, else 0xFE and 4 bytes
+ *        little-endian.
+ */
 bool writeSize(BufferWriter& out, uint32_t size)
 {
     if(size < 254)
         return out.writeU8(static_cast<uint8_t>(size));
     return out.writeU8(0xFE) && writeLE32(out, size);
 }
+/**
+ * @brief A pvData string: its size, then the UTF-8 bytes (no terminating NUL).
+ */
 bool writeString(BufferWriter& out, const std::string& text)
 {
     return writeSize(out, static_cast<uint32_t>(text.size())) &&
@@ -459,6 +499,12 @@ bool readLE16(BufferReader& in, uint16_t& v)
                                       : static_cast<uint16_t>(a | (b << 8));
     return true;
 }
+/**
+ * @brief A 32-bit value in the message's byte order (BufferReader::byteOrder();
+ *        little-endian unless the peer said big).
+ *
+ * @return false when the data ended
+ */
 bool readLE32(BufferReader& in, uint32_t& v)
 {
     v = 0;
@@ -470,6 +516,11 @@ bool readLE32(BufferReader& in, uint32_t& v)
     }
     return true;
 }
+/**
+ * @brief A 64-bit value in the message's byte order.
+ *
+ * @return false when the data ended
+ */
 bool readLE64(BufferReader& in, uint64_t& v)
 {
     v = 0;
@@ -497,6 +548,13 @@ bool readSize(BufferReader& in, int64_t& size)
     size = b;
     return true;
 }
+/**
+ * @brief A pvData string: size then bytes.
+ *
+ * A size of -1 (null string) or 0 gives "".
+ *
+ * @return false when the data ended or the size is larger than what is left
+ */
 bool readString(BufferReader& in, std::string& text)
 {
     int64_t size = 0;

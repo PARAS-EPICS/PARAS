@@ -8,6 +8,7 @@
 #include <sstream>
 #include <cstdlib>
 
+/** @brief An empty value: a root structure with no fields. */
 PVValue::PVValue()
 {
     root.kind = Kind::Structure;
@@ -382,6 +383,12 @@ bool PVValue::setBool(
 }
 
 
+/**
+ * @brief Set the value at a dotted path ("display.limitLow") to a 32-bit
+ *        integer, creating the path and replacing the node's kind.
+ *
+ * @return false when the path cannot be created (it runs through a node that is not a structure)
+ */
 bool PVValue::setInt32(
     const std::string& path,
     int32_t value)
@@ -402,6 +409,12 @@ bool PVValue::setInt32(
 }
 
 
+/**
+ * @brief Set the value at a dotted path ("display.limitLow") to a 64-bit
+ *        integer, creating the path and replacing the node's kind.
+ *
+ * @return false when the path cannot be created (it runs through a node that is not a structure)
+ */
 bool PVValue::setInt64(
     const std::string& path,
     int64_t value)
@@ -422,6 +435,12 @@ bool PVValue::setInt64(
 }
 
 
+/**
+ * @brief Set the value at a dotted path ("display.limitLow") to a double,
+ *        creating the path and replacing the node's kind.
+ *
+ * @return false when the path cannot be created (it runs through a node that is not a structure)
+ */
 bool PVValue::setFloat64(
     const std::string& path,
     double value)
@@ -442,6 +461,12 @@ bool PVValue::setFloat64(
 }
 
 
+/**
+ * @brief Set the value at a dotted path ("display.limitLow") to a string,
+ *        creating the path and replacing the node's kind.
+ *
+ * @return false when the path cannot be created (it runs through a node that is not a structure)
+ */
 bool PVValue::setString(
     const std::string& path,
     const std::string& value)
@@ -462,6 +487,12 @@ bool PVValue::setString(
 }
 
 
+/**
+ * @brief Set the value at a dotted path ("display.limitLow") to a string array,
+ *        creating the path and replacing the node's kind.
+ *
+ * @return false when the path cannot be created (it runs through a node that is not a structure)
+ */
 bool PVValue::setStringArray(
     const std::string& path,
     const std::vector<std::string>& value)
@@ -481,6 +512,12 @@ bool PVValue::setStringArray(
     return true;
 }
 
+/**
+ * @brief Set the value at a dotted path ("display.limitLow") to a double array,
+ *        creating the path and replacing the node's kind.
+ *
+ * @return false when the path cannot be created (it runs through a node that is not a structure)
+ */
 bool PVValue::setDoubleArray(
     const std::string& path,
     const std::vector<double>& value)

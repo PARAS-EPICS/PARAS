@@ -26,6 +26,7 @@ class PVValue
 {
 public:
 
+    /** @brief Which member of a Node holds its value. */
     enum class Kind
     {
         None,
@@ -43,6 +44,14 @@ public:
         Variant     // value in children[""], or no child for "empty"
     };
 
+    /**
+     * @brief One node of the value tree: a scalar, an array, a structure
+     *        (children), a union or a variant.
+     *
+     * `kind` says which member holds the value; the other members are unused.
+     * Typed numeric arrays other than double are kept as raw little-endian
+     * bytes (`rawBytes`, with `elementCode` the pvData element type).
+     */
     struct Node
     {
         Kind kind;
@@ -85,6 +94,7 @@ public:
          */
         std::string unionSelector;
 
+        /** @brief An empty node (Kind::None, no element type). */
         Node()
             : kind(Kind::None),
               boolValue(false),

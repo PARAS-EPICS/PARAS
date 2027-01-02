@@ -39,6 +39,14 @@ namespace client { class Context; }
 
 namespace spva {
 
+/**
+ * @brief Follows the status PVs of certificates (PVACMS) for Secure PVA
+ *        sessions; see the file description.
+ *
+ * watch() starts following one certificate and returns a Watch handle; every
+ * change of class or state calls the listener. One PV monitor serves every
+ * watch of the same certificate.
+ */
 class CertStatusMonitor
 {
 public:
@@ -82,6 +90,10 @@ private:
     pva::osal::Atomic<bool> stopping_;
 };
 
+/**
+ * @brief A handle on one certificate's status; destroying it stops its
+ *        listener.
+ */
 class CertStatusMonitor::Watch
 {
 public:
@@ -91,6 +103,7 @@ public:
 
 private:
     friend class CertStatusMonitor;
+    /** @brief Made by CertStatusMonitor::watch() only. */
     Watch(const std::shared_ptr<Entry>& entry, int id) : entry_(entry), id_(id) {}
     std::shared_ptr<Entry> entry_;
     int id_;

@@ -146,10 +146,7 @@ bool parseTime(const std::string& text, TimeNs& out, std::string& error);
 /** @brief ISO 8601 UTC with nanoseconds: "2026-12-06T08:15:30.250000000Z". */
 std::string formatTime(TimeNs t);
 
-/**
- * @brief ---- MASAR-style snapshots
- *        ------------------------------------------------------
- */
+/** @brief ---- MASAR-style snapshots ---- */
 struct SnapshotInfo
 {
     std::string id;              ///< unique, chosen by the store when empty on save

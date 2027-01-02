@@ -42,6 +42,9 @@ struct CertStatusMonitor::Entry
     std::shared_ptr<client::Channel> channel;
     std::shared_ptr<client::Subscription> subscription;
 
+    /**
+     * @brief Stops the PV monitor and frees the certificates and the mutex.
+     */
     ~Entry()
     {
         if(subscription)
@@ -129,6 +132,7 @@ CertStatusMonitor::~CertStatusMonitor()
     delete mutex_;
 }
 
+/** @brief The current time in POSIX seconds (0 when the clock is not set). */
 int64_t CertStatusMonitor::now()
 {
     pva::osal::TimeStamp t;
@@ -143,7 +147,6 @@ std::size_t CertStatusMonitor::activeMonitors() const
     return entries_.size();
 }
 
-std::shared_ptr<CertStatusMonitor::Watch>
 /**
  * @brief Watch one certificate's status PV; connections with the same
  *        certificate share one entry.
@@ -153,6 +156,7 @@ std::shared_ptr<CertStatusMonitor::Watch>
  * over plain pvAccess: the content is trusted by its OCSP signature, not by the
  * transport.
  */
+std::shared_ptr<CertStatusMonitor::Watch>
 CertStatusMonitor::watch(const std::string& pv, X509* cert, X509* issuer, const Listener& listener)
 {
     std::shared_ptr<Entry> entry;
@@ -298,18 +302,28 @@ void CertStatusMonitor::freshnessLoop()
     }
 }
 
+/**
+ * @brief Stop this watch: its listener is not called again.
+ *
+ * The PV monitor itself stays a while for the next user.
+ */
 CertStatusMonitor::Watch::~Watch()
 {
     pva::osal::LockGuard lock(*entry_->mutex);
     entry_->listeners.erase(id_);
 }
 
+/**
+ * @brief The certificate's current status (received false while none has
+ *        arrived).
+ */
 StatusReport CertStatusMonitor::Watch::report() const
 {
     pva::osal::LockGuard lock(*entry_->mutex);
     return entry_->report;
 }
 
+/** @brief The status PV this watch follows. */
 const std::string& CertStatusMonitor::Watch::pv() const
 {
     return entry_->pv;

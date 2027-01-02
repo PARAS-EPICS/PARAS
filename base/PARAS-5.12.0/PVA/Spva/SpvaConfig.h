@@ -47,6 +47,10 @@ namespace spva {
 
 constexpr uint16_t kDefaultTlsPort = 5076;
 
+/**
+ * @brief The server's Secure PVA settings, read from the EPICS_PVAS_TLS_*
+ *        environment variables (readTlsServerConfig()).
+ */
 struct TlsServerConfig
 {
     std::string keychain;          ///< empty: TLS off
@@ -63,6 +67,10 @@ struct TlsServerConfig
      */
     std::vector<std::string> warnings;
 
+    /**
+     * @brief True when a keychain is set (EPICS_PVAS_TLS_KEYCHAIN): TLS is
+     *        wanted.
+     */
     bool enabled() const { return !keychain.empty(); }
 };
 

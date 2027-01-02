@@ -47,7 +47,7 @@ std::string run(paras::shell::CommandRegistry& reg, const std::vector<std::strin
 
 } // namespace
 
-/* The board's hooks, as paras_entropy.c provides them. */
+/** @brief The board's hooks, as paras_entropy.c provides them. */
 extern "C" const char* paras_entropy_source(void)
 {
     return g_source == S_NONE ? 0 : "test source (mt19937)";

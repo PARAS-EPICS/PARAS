@@ -68,6 +68,10 @@ bool PVASearchRequest::addProtocol(
     return true;
 }
 
+/**
+ * @brief Set the UDP port the server should reply to (sendSearch() gives its
+ *        own local port).
+ */
 void PVASearchRequest::setResponsePort(uint16_t port)
 {
     responsePort = port;

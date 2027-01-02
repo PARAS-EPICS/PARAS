@@ -20,6 +20,7 @@ namespace spva {
 
 namespace {
 
+/** @brief An ASN.1 time as POSIX seconds (0 when absent or unreadable). */
 int64_t asnTime(const ASN1_GENERALIZEDTIME* t)
 {
     if(t == nullptr)
@@ -31,6 +32,7 @@ int64_t asnTime(const ASN1_GENERALIZEDTIME* t)
     return static_cast<int64_t>(timegm(&parts));
 }
 
+/** @brief `text` in upper case (status names compare without case). */
 std::string upper(const std::string& text)
 {
     std::string out(text);
@@ -39,6 +41,10 @@ std::string upper(const std::string& text)
     return out;
 }
 
+/**
+ * @brief The last OpenSSL error as text, and the OpenSSL error queue cleared
+ *        (empty when there was none).
+ */
 std::string lastError()
 {
     const unsigned long code = ERR_peek_last_error();
@@ -50,6 +56,7 @@ std::string lastError()
     return text;
 }
 
+/** @brief POSIX seconds as "YYYY-MM-DD HH:MM:SSZ" (UTC), for logs. */
 std::string timeText(int64_t t)
 {
     char text[32] = "";
@@ -91,6 +98,7 @@ OCSP_SINGLERESP* findResponse(OCSP_BASICRESP* basic, X509* cert, X509* issuer)
 
 } // namespace
 
+/** @brief "GOOD", "BAD" or "UNKNOWN". */
 const char* className(StatusClass c)
 {
     switch(c)
@@ -101,6 +109,10 @@ const char* className(StatusClass c)
     }
 }
 
+/**
+ * @brief The report as one line for logs: class, state, detail and, for GOOD,
+ *        until when it is current.
+ */
 std::string StatusReport::describe() const
 {
     std::string text = std::string(className(cls)) + " (" + (state.empty() ? "no state" : state);
